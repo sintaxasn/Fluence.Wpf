@@ -29,7 +29,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 <#
 .SYNOPSIS
-    Captures all ten Controls Tour categories in Light and Dark themes.
+    Captures all thirteen Controls Tour categories in Light and Dark themes.
 .DESCRIPTION
     Opens the actual 06-ControlsTour.ps1 XAML and initializer, selects each category,
     waits for WPF layout, and writes opaque WPF RenderTargetBitmap PNGs. Each theme
@@ -54,7 +54,7 @@ param(
     [ValidateSet('Both', 'Light', 'Dark')]
     [string]$Theme = 'Both',
 
-    [ValidateSet('All', 'Inputs', 'Color', 'Selection', 'Commands', 'Data', 'Navigation', 'Status', 'Surfaces', 'Acrylic', 'Layout')]
+    [ValidateSet('All', 'Inputs', 'Color', 'Selection', 'Commands', 'Data', 'Navigation', 'Status', 'Surfaces', 'Acrylic', 'Layout', 'Workflows', 'Editing', 'Panels')]
     [string]$Category = 'All',
 
     [string]$OutputDirectory,

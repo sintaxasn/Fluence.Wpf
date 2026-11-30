@@ -62,6 +62,16 @@ Describe 'Build-Module version alignment before staging' {
     ) {
         [System.IO.File]::WriteAllText($script:propsPath, "<Project><PropertyGroup><VersionPrefix>0.9.0</VersionPrefix>$SuffixXml</PropertyGroup></Project>", $script:encoding)
         [System.IO.File]::WriteAllText($script:manifestPath, "@{ ModuleVersion = '0.9.0'; PrivateData = @{ PSData = @{ Prerelease = '$ManifestSuffix' } } }", $script:encoding)
+        $expectedVersion = if ($ManifestSuffix) { "0.9.0-$ManifestSuffix" } else { '0.9.0' }
+        Mock Get-Item {
+            $target = [System.IO.Directory]::GetParent($LiteralPath).Name
+            [pscustomobject]@{ VersionInfo = @{ ProductVersion = $expectedVersion; FileDescription = "Fluence.Wpf ($target)" } }
+        } -ParameterFilter {
+            $LiteralPath -like '*Fluence.Wpf.dll'
+        }
+        Mock Get-Item {
+            [pscustomobject]@{ Attributes = [System.IO.FileAttributes]::Directory }
+        } -ParameterFilter { $LiteralPath -eq (Join-Path $moduleSource 'lib') }
 
         & $script:isolatedScript | Out-Null
 
@@ -89,6 +99,55 @@ Describe 'Build-Module version alignment before staging' {
 
         (Get-FileHash -LiteralPath $stagedLibrary).Hash | Should -Be $originalHash
         @(Get-ChildItem -LiteralPath (Join-Path $moduleSource 'lib') -Recurse -File).Count | Should -Be 1
+    }
+
+    It 'preserves existing staging when the binaries contain <Label>' -ForEach @(
+        @{ Label = 'a stale stable version'; Net472Version = '0.9.0-rc.1+abc'; Net8Version = '0.8.9+abc' }
+        @{ Label = 'the wrong prerelease'; Net472Version = '0.9.0-rc.1+abc'; Net8Version = '0.9.0-rc.2+abc' }
+        @{ Label = 'mixed source revisions'; Net472Version = '0.9.0-rc.1+abc'; Net8Version = '0.9.0-rc.1+def' }
+        @{ Label = 'missing version metadata'; Net472Version = ''; Net8Version = '0.9.0-rc.1+abc' }
+    ) {
+        [System.IO.File]::WriteAllText($script:propsPath, '<Project><PropertyGroup><VersionPrefix>0.9.0</VersionPrefix><VersionSuffix>rc.1</VersionSuffix></PropertyGroup></Project>', $script:encoding)
+        [System.IO.File]::WriteAllText($script:manifestPath, "@{ ModuleVersion = '0.9.0'; PrivateData = @{ PSData = @{ Prerelease = 'rc.1' } } }", $script:encoding)
+        Mock Get-Item { [pscustomobject]@{ VersionInfo = @{ ProductVersion = $Net472Version; FileDescription = 'Fluence.Wpf (net472)' } } } -ParameterFilter {
+            $LiteralPath -like '*net472*Fluence.Wpf.dll'
+        }
+        Mock Get-Item { [pscustomobject]@{ VersionInfo = @{ ProductVersion = $Net8Version; FileDescription = 'Fluence.Wpf (net8.0-windows10.0.26100.0)' } } } -ParameterFilter {
+            $LiteralPath -like '*net8.0-windows10.0.26100.0*Fluence.Wpf.dll'
+        }
+
+        $priorHash = (Get-FileHash -LiteralPath $stagedLibrary).Hash
+        { & $script:isolatedScript | Out-Null } | Should -Throw '*informational version*Rebuild both targets*'
+        (Get-FileHash -LiteralPath $stagedLibrary).Hash | Should -Be $priorHash
+        @(Get-ChildItem -LiteralPath (Join-Path $moduleSource 'lib') -Recurse -File).Count | Should -Be 1
+    }
+
+    It 'rejects a same-version assembly in the wrong target directory' {
+        [System.IO.File]::WriteAllText($script:propsPath, '<Project><PropertyGroup><VersionPrefix>0.9.0</VersionPrefix></PropertyGroup></Project>', $script:encoding)
+        [System.IO.File]::WriteAllText($script:manifestPath, "@{ ModuleVersion = '0.9.0' }", $script:encoding)
+        Mock Get-Item {
+            [pscustomobject]@{ VersionInfo = @{ ProductVersion = '0.9.0'; FileDescription = 'Fluence.Wpf (net8.0-windows10.0.26100.0)' } }
+        } -ParameterFilter { $LiteralPath -like '*net472*Fluence.Wpf.dll' }
+
+        $priorHash = (Get-FileHash -LiteralPath $stagedLibrary).Hash
+        { & $script:isolatedScript | Out-Null } | Should -Throw '*target identity*Fluence.Wpf (net472)*'
+        (Get-FileHash -LiteralPath $stagedLibrary).Hash | Should -Be $priorHash
+    }
+
+    It 'rejects a reparse point at the staging root before removing anything' {
+        [System.IO.File]::WriteAllText($script:propsPath, '<Project><PropertyGroup><VersionPrefix>0.9.0</VersionPrefix></PropertyGroup></Project>', $script:encoding)
+        [System.IO.File]::WriteAllText($script:manifestPath, "@{ ModuleVersion = '0.9.0' }", $script:encoding)
+        Mock Get-Item {
+            $target = [System.IO.Directory]::GetParent($LiteralPath).Name
+            [pscustomobject]@{ VersionInfo = @{ ProductVersion = '0.9.0'; FileDescription = "Fluence.Wpf ($target)" } }
+        } -ParameterFilter { $LiteralPath -like '*Fluence.Wpf.dll' }
+        Mock Get-Item {
+            [pscustomobject]@{ Attributes = [System.IO.FileAttributes]::ReparsePoint }
+        } -ParameterFilter { $LiteralPath -eq (Join-Path $moduleSource 'lib') }
+
+        $priorHash = (Get-FileHash -LiteralPath $stagedLibrary).Hash
+        { & $script:isolatedScript | Out-Null } | Should -Throw '*stage through a reparse point*'
+        (Get-FileHash -LiteralPath $stagedLibrary).Hash | Should -Be $priorHash
     }
 }
 

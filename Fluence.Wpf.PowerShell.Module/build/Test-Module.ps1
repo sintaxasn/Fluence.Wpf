@@ -44,10 +44,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     The Fluence.Wpf assemblies must already be staged under src/Fluence.Wpf.PowerShell/lib (see
     Build-Module.ps1); the Pester lane imports the module and fails fast without them.
 
-    Runs on Windows PowerShell 5.1 and PowerShell 7.4+. Run it under both to cover both editions.
+    Qualification runs on Windows PowerShell 5.1 and PowerShell 7.6 LTS.
 .PARAMETER IncludeUi
     Also run the UI-tagged Pester cases. They open and self-close real windows, so run this on an
     interactive desktop, one batch at a time.
+.PARAMETER DesktopSmoke
+    Run the focused UI-tagged window transport and progress lifetime cases on an interactive desktop.
 .PARAMETER SkipAnalyzer
     Skip the PSScriptAnalyzer gate (Pester only).
 .PARAMETER SkipPester
@@ -72,6 +74,9 @@ param
     [switch]$IncludeUi,
 
     [Parameter()]
+    [switch]$DesktopSmoke,
+
+    [Parameter()]
     [switch]$SkipAnalyzer,
 
     [Parameter()]
@@ -88,6 +93,21 @@ $failed = $false
 # Pin Pester before PSScriptAnalyzer resolves Describe and It during analysis.
 # Otherwise command auto-loading can load a different installed Pester assembly into the process.
 Import-Module Pester -RequiredVersion 6.2.0 -ErrorAction Stop
+
+if (-not $SkipPester)
+{
+    # Command discovery during analysis can otherwise load a separately installed Fluence module.
+    $manifestPath = Join-Path $moduleRoot 'src/Fluence.Wpf.PowerShell/Fluence.Wpf.PowerShell.psd1'
+    $stagedModule = Import-Module -Name $manifestPath -PassThru -ErrorAction Stop
+    $stagedLibrary = & $stagedModule { Get-FluenceLibraryPath -ModuleRoot $script:ModuleRoot }
+    $loadedLibrary = [System.AppDomain]::CurrentDomain.GetAssemblies() |
+        Where-Object { $_.GetName().Name -eq 'Fluence.Wpf' } |
+        Select-Object -First 1
+    if ($null -eq $loadedLibrary -or -not [string]::Equals($loadedLibrary.Location, $stagedLibrary, [System.StringComparison]::OrdinalIgnoreCase))
+    {
+        throw "The test process must load the staged Fluence.Wpf assembly at '$stagedLibrary'."
+    }
+}
 
 if (-not $SkipAnalyzer)
 {
@@ -137,7 +157,7 @@ if (-not $SkipPester)
     $previousUi = $env:FLUENCE_PS_UI
     try
     {
-        if ($IncludeUi)
+        if ($IncludeUi -or $DesktopSmoke)
         {
             $env:FLUENCE_PS_UI = '1'
         }
@@ -146,7 +166,15 @@ if (-not $SkipPester)
         $configuration.Run.Path = Join-Path $moduleRoot 'tests'
         $configuration.Run.PassThru = $true
         $configuration.Output.Verbosity = 'Detailed'
-        if (-not $IncludeUi)
+        if ($DesktopSmoke)
+        {
+            $configuration.Run.Path = @(
+                (Join-Path $moduleRoot 'tests/Show-FluenceWindow.Mta.Tests.ps1')
+                (Join-Path $moduleRoot 'tests/ProgressLifetime.Render.Tests.ps1')
+            )
+            $configuration.Filter.Tag = 'UI'
+        }
+        elseif (-not $IncludeUi)
         {
             $configuration.Filter.ExcludeTag = 'UI'
         }
@@ -158,7 +186,7 @@ if (-not $SkipPester)
         }
 
         $apartment = [System.Threading.Thread]::CurrentThread.GetApartmentState()
-        Write-Output "Pester $((Get-Module Pester).Version) on $PSEdition ($apartment); UI lane: $([bool]$IncludeUi)"
+        Write-Output "Pester $((Get-Module Pester).Version) on $PSEdition $($PSVersionTable.PSVersion) ($apartment); UI lane: $($IncludeUi -or $DesktopSmoke)"
         $result = Invoke-Pester -Configuration $configuration
 
         Write-Output ("Pester: total {0}, passed {1}, failed {2}, skipped {3}, not run {4}." -f
@@ -168,6 +196,19 @@ if (-not $SkipPester)
         if ($result.FailedCount -gt 0 -or $result.TotalCount -eq 0 -or $result.Result -ne 'Passed')
         {
             $failed = $true
+        }
+        if ($DesktopSmoke)
+        {
+            $required = @('crosses a value back through -Data from the content block', 'closes progress during reimport and allows the next progress window')
+            $passedNames = @($result.Passed | ForEach-Object -MemberName Name)
+            foreach ($testName in $required)
+            {
+                if ($testName -cnotin $passedNames)
+                {
+                    $failed = $true
+                    Write-Output "Required desktop case did not pass: $testName"
+                }
+            }
         }
     }
     finally

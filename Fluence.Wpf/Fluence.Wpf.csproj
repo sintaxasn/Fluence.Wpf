@@ -5,6 +5,8 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>Fluence.Wpf</RootNamespace>
     <AssemblyName>Fluence.Wpf</AssemblyName>
+    <!-- The module stager reads this value from the PE version resource without loading the DLL. -->
+    <AssemblyTitle Condition="'$(TargetFramework)' != ''">Fluence.Wpf ($(TargetFramework))</AssemblyTitle>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <NoWarn>$(NoWarn);SYSLIB1045;SYSLIB1054;S1244</NoWarn>
     <DocumentationFile Condition="'$(TargetFramework)' != ''">bin/$(Configuration)/$(TargetFramework)/Fluence.Wpf.xml</DocumentationFile>
@@ -30,6 +32,11 @@
       <ContainsDesignTimeResources>true</ContainsDesignTimeResources>
     </Page>
   </ItemGroup>
+
+  <PropertyGroup Label="Published package API validation">
+    <EnablePackageValidation Condition="'$(EnablePackageValidation)' == '' and '$(GITHUB_ACTIONS)' == 'true'">true</EnablePackageValidation>
+    <PackageValidationBaselineVersion Condition="'$(EnablePackageValidation)' == 'true' and '$(PackageValidationBaselineVersion)' == ''">0.9.7</PackageValidationBaselineVersion>
+  </PropertyGroup>
 
   <ItemGroup Label="NuGet package content">
     <None Include="..\README.md" Pack="true" PackagePath="\" />
