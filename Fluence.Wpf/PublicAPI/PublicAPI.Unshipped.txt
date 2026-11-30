@@ -280,6 +280,22 @@ static readonly Fluence.Wpf.Controls.RangeSelector.StepFrequencyProperty -> Syst
 static readonly Fluence.Wpf.Controls.RangeSelector.UpperValueProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.Controls.CommandBarItemCollection
 Fluence.Wpf.Controls.CommandBarItemCollection.CommandBarItemCollection() -> void
+Fluence.Wpf.Controls.MetadataControl
+Fluence.Wpf.Controls.MetadataControl.AccessibleSeparator.get -> string!
+Fluence.Wpf.Controls.MetadataControl.AccessibleSeparator.set -> void
+Fluence.Wpf.Controls.MetadataControl.MetadataControl() -> void
+Fluence.Wpf.Controls.MetadataControl.Separator.get -> string!
+Fluence.Wpf.Controls.MetadataControl.Separator.set -> void
+Fluence.Wpf.Controls.MetadataItem
+Fluence.Wpf.Controls.MetadataItem.AccessibleLabel.get -> string?
+Fluence.Wpf.Controls.MetadataItem.AccessibleLabel.set -> void
+Fluence.Wpf.Controls.MetadataItem.Command.get -> System.Windows.Input.ICommand?
+Fluence.Wpf.Controls.MetadataItem.Command.set -> void
+Fluence.Wpf.Controls.MetadataItem.CommandParameter.get -> object?
+Fluence.Wpf.Controls.MetadataItem.CommandParameter.set -> void
+Fluence.Wpf.Controls.MetadataItem.Label.get -> string!
+Fluence.Wpf.Controls.MetadataItem.Label.set -> void
+Fluence.Wpf.Controls.MetadataItem.MetadataItem() -> void
 Fluence.Wpf.Controls.RichTextEditor
 Fluence.Wpf.Controls.RichTextEditor.Document.get -> System.Windows.Documents.FlowDocument?
 Fluence.Wpf.Controls.RichTextEditor.Document.set -> void
@@ -291,7 +307,14 @@ Fluence.Wpf.Controls.RichTextEditor.IsReadOnly.set -> void
 Fluence.Wpf.Controls.RichTextEditor.IsUnderlined.get -> bool?
 Fluence.Wpf.Controls.RichTextEditor.RichTextEditor() -> void
 Fluence.Wpf.Controls.TextBoxExtensions
+override Fluence.Wpf.Controls.MetadataControl.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.RichTextEditor.OnApplyTemplate() -> void
+static readonly Fluence.Wpf.Controls.MetadataControl.AccessibleSeparatorProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.MetadataControl.SeparatorProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.MetadataItem.AccessibleLabelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.MetadataItem.CommandParameterProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.MetadataItem.CommandProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.MetadataItem.LabelProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.RichTextEditor.DocumentProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.RichTextEditor.IsBoldProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.RichTextEditor.IsCenteredProperty -> System.Windows.DependencyProperty!
@@ -299,6 +322,28 @@ static readonly Fluence.Wpf.Controls.RichTextEditor.IsItalicProperty -> System.W
 static readonly Fluence.Wpf.Controls.RichTextEditor.IsReadOnlyProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.RichTextEditor.IsUnderlinedProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TextBoxExtensions.AutoSelectOnFocusProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.Controls.AnimatedIcon
+Fluence.Wpf.Controls.AnimatedIcon.AnimatedIcon() -> void
+Fluence.Wpf.Controls.AnimatedIcon.Source.get -> Fluence.Wpf.Icons.AnimatedIconSource?
+Fluence.Wpf.Controls.AnimatedIcon.Source.set -> void
+Fluence.Wpf.Controls.AnimatedIcon.State.get -> string?
+Fluence.Wpf.Controls.AnimatedIcon.State.set -> void
+Fluence.Wpf.Controls.IconSourceElement
+Fluence.Wpf.Controls.IconSourceElement.IconSourceElement() -> void
+Fluence.Wpf.Controls.IconSourceElement.Source.get -> Fluence.Wpf.Icons.IconSource?
+Fluence.Wpf.Controls.IconSourceElement.Source.set -> void
+Fluence.Wpf.Controls.ImageCropper
+Fluence.Wpf.Controls.ImageCropper.AspectRatio.get -> double
+Fluence.Wpf.Controls.ImageCropper.AspectRatio.set -> void
+Fluence.Wpf.Controls.ImageCropper.CropRectangle.get -> System.Windows.Rect
+Fluence.Wpf.Controls.ImageCropper.CropRectangle.set -> void
+Fluence.Wpf.Controls.ImageCropper.GetCroppedBitmap() -> System.Windows.Media.Imaging.CroppedBitmap?
+Fluence.Wpf.Controls.ImageCropper.ImageCropper() -> void
+Fluence.Wpf.Controls.ImageCropper.SaveCrop(System.IO.Stream! destination) -> bool
+Fluence.Wpf.Controls.ImageCropper.Source.get -> System.Windows.Media.Imaging.BitmapSource?
+Fluence.Wpf.Controls.ImageCropper.Source.set -> void
+Fluence.Wpf.Controls.ImageCropper.Stretch.get -> System.Windows.Media.Stretch
+Fluence.Wpf.Controls.ImageCropper.Stretch.set -> void
 Fluence.Wpf.Controls.TokenizingTextBox
 Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderText.get -> string!
 Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderText.set -> void
@@ -315,6 +360,42 @@ Fluence.Wpf.Controls.TokenizingTextBox.Tokens.get -> System.Collections.Generic.
 Fluence.Wpf.Controls.TokenizingTextBox.Tokens.set -> void
 Fluence.Wpf.Controls.TokenizingTextBox.TryAddToken(string? text) -> bool
 Fluence.Wpf.Helpers.ColorContrast
+Fluence.Wpf.Icons.AnimatedIconSource
+Fluence.Wpf.Icons.AnimatedIconSource.AnimatedIconSource() -> void
+Fluence.Wpf.Icons.AnimatedIconSource.Icon.get -> Fluence.Wpf.Icons.IconSource?
+Fluence.Wpf.Icons.AnimatedIconSource.Icon.set -> void
+Fluence.Wpf.Icons.AnimatedIconSource.Transitions.get -> System.Windows.FreezableCollection<Fluence.Wpf.Icons.AnimatedIconTransition!>!
+Fluence.Wpf.Icons.AnimatedIconSource.Transitions.set -> void
+Fluence.Wpf.Icons.AnimatedIconTransition
+Fluence.Wpf.Icons.AnimatedIconTransition.AnimatedIconTransition() -> void
+Fluence.Wpf.Icons.AnimatedIconTransition.FromState.get -> string?
+Fluence.Wpf.Icons.AnimatedIconTransition.FromState.set -> void
+Fluence.Wpf.Icons.AnimatedIconTransition.Storyboard.get -> System.Windows.Media.Animation.Storyboard?
+Fluence.Wpf.Icons.AnimatedIconTransition.Storyboard.set -> void
+Fluence.Wpf.Icons.AnimatedIconTransition.ToState.get -> string?
+Fluence.Wpf.Icons.AnimatedIconTransition.ToState.set -> void
+Fluence.Wpf.Icons.BitmapIconSource
+Fluence.Wpf.Icons.BitmapIconSource.BitmapIconSource() -> void
+Fluence.Wpf.Icons.BitmapIconSource.ImageSource.get -> System.Windows.Media.ImageSource?
+Fluence.Wpf.Icons.BitmapIconSource.ImageSource.set -> void
+Fluence.Wpf.Icons.BitmapIconSource.ShowAsMonochrome.get -> bool
+Fluence.Wpf.Icons.BitmapIconSource.ShowAsMonochrome.set -> void
+Fluence.Wpf.Icons.IconSource
+Fluence.Wpf.Icons.IconSource.IconSource() -> void
+Fluence.Wpf.Icons.IconSource.Stretch.get -> System.Windows.Media.Stretch
+Fluence.Wpf.Icons.IconSource.Stretch.set -> void
+Fluence.Wpf.Icons.ImageIconSource
+Fluence.Wpf.Icons.ImageIconSource.ImageIconSource() -> void
+Fluence.Wpf.Icons.ImageIconSource.ImageSource.get -> System.Windows.Media.ImageSource?
+Fluence.Wpf.Icons.ImageIconSource.ImageSource.set -> void
+Fluence.Wpf.Icons.PathIconSource
+Fluence.Wpf.Icons.PathIconSource.Data.get -> System.Windows.Media.Geometry?
+Fluence.Wpf.Icons.PathIconSource.Data.set -> void
+Fluence.Wpf.Icons.PathIconSource.PathIconSource() -> void
+override Fluence.Wpf.Controls.AnimatedIcon.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.ImageCropper.BeginInit() -> void
+override Fluence.Wpf.Controls.ImageCropper.EndInit() -> void
+override Fluence.Wpf.Controls.ImageCropper.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.TokenizingTextBox.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.TokenizingTextBox.OnPreviewKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
 static Fluence.Wpf.Controls.TextBoxExtensions.GetAutoSelectOnFocus(this System.Windows.DependencyObject! element) -> bool
@@ -324,12 +405,29 @@ static Fluence.Wpf.Helpers.ColorContrast.ChooseForeground(System.Windows.Media.C
 static Fluence.Wpf.Helpers.ColorContrast.GetRatio(System.Windows.Media.Color foreground, System.Windows.Media.Color background) -> double
 static Fluence.Wpf.Helpers.ColorContrast.GetRatio(System.Windows.Media.Color foreground, System.Windows.Media.Color background, System.Windows.Media.Color backing) -> double
 static Fluence.Wpf.Helpers.ColorContrast.GetRelativeLuminance(System.Windows.Media.Color color) -> double
+static readonly Fluence.Wpf.Controls.AnimatedIcon.SourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.AnimatedIcon.StateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.IconSourceElement.SourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ImageCropper.AspectRatioProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ImageCropper.CropRectangleProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ImageCropper.SourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ImageCropper.StretchProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderTextProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionItemsSourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionTextMemberPathProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TextProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TokenSeparatorsProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TokensProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.AnimatedIconSource.IconProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.AnimatedIconSource.TransitionsProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.AnimatedIconTransition.FromStateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.AnimatedIconTransition.StoryboardProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.AnimatedIconTransition.ToStateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.BitmapIconSource.ImageSourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.BitmapIconSource.ShowAsMonochromeProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.IconSource.StretchProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.ImageIconSource.ImageSourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Icons.PathIconSource.DataProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.ColorSpectrumAxes.HueSaturation = 2 -> Fluence.Wpf.ColorSpectrumAxes
 Fluence.Wpf.ColorSpectrumAxes.HueValue = 4 -> Fluence.Wpf.ColorSpectrumAxes
 Fluence.Wpf.ColorSpectrumAxes.SaturationHue = 3 -> Fluence.Wpf.ColorSpectrumAxes

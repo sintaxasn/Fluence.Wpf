@@ -858,6 +858,10 @@ dotnet_diagnostic.S2333.severity = none
 dotnet_diagnostic.MA0038.severity = none
 dotnet_diagnostic.MA0204.severity = none
 
+# IconSourceElement.xaml instantiates the bitmap opacity mask converter through compiled XAML.
+[Fluence.Wpf/Controls/BitmapIconOpacityMaskConverter.cs]
+dotnet_diagnostic.MA0182.severity = none
+
 # ColorPickerButton.xaml instantiates the swatch brush converter through compiled XAML.
 [Fluence.Wpf/Controls/ColorPickerButtonBrushConverter.cs]
 dotnet_diagnostic.MA0182.severity = none

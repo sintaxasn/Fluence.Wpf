@@ -75,8 +75,12 @@
         <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/FlipView.xaml" />
         <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/RadioButtons.xaml" />
         <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/RangeSelector.xaml" />
+        <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/MetadataControl.xaml" />
         <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/RichTextEditor.xaml" />
         <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/TokenizingTextBox.xaml" />
+        <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/IconSourceElement.xaml" />
+        <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/AnimatedIcon.xaml" />
+        <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/ImageCropper.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
 </ResourceDictionary>
