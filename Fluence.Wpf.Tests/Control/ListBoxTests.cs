@@ -29,6 +29,7 @@
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
@@ -45,6 +46,70 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ListBoxTests : IClassFixture<LightThemeFixture>
     {
+        [Fact]
+        public Task ItemPressState_ClearsOnReleaseLeaveDisableAndUnloadAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Controls.ListBoxItem item = new() { Content = "Press target" };
+                Window window = new() { Content = item, Width = 240, Height = 100 };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    Assert.True(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent,
+                    });
+                    Assert.False(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    item.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0)
+                    {
+                        RoutedEvent = UIElement.MouseLeaveEvent,
+                    });
+                    Assert.False(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    item.IsEnabled = false;
+                    Assert.False(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.IsEnabled = true;
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    Assert.True(Controls.ItemPressState.GetIsPressed(item));
+                    item.DataContext = new object();
+                    Assert.False(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    Assert.True(Controls.ItemPressState.GetIsPressed(item));
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+                Assert.False(Controls.ItemPressState.GetIsPressed(item));
+            });
+        }
+
         public ListBoxTests(LightThemeFixture fixture)
         {
             _ = fixture;

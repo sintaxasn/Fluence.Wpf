@@ -291,6 +291,95 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        [Fact]
+        public Task TreeView_DataSelection_CascadesToUnrealizedChildrenAndVirtualizesAsync()
+        {
+            return RunLargeTreeAsync(TreeViewSelectionMode.Multiple, optIn: true, static (tree, viewer, items, _) =>
+            {
+                TreeState root = items[0];
+                root.Children[0].Children.Add(new TreeState());
+                foreach (TreeState checkedItem in items.Skip(100).Take(700))
+                {
+                    checkedItem.Checked = true;
+                }
+                root.Children.Add(items[500]);
+                TreeStateAdapter adapter = new();
+                tree.DataSelectionAdapter = adapter;
+                WpfTestSta.DrainDispatcher(tree.Dispatcher);
+
+                IList selected = tree.SelectedItems;
+                Assert.Equal(700, selected.Count);
+                Assert.Same(items[500], selected[0]);
+                Assert.Same(items[100], selected[1]);
+                Assert.Same(items[799], selected[699]);
+                Assert.True(tree.IsDataSelectionActive);
+                Assert.True(viewer.CanContentScroll);
+                Assert.True(CountRealizedRoots(tree) < tree.Items.Count);
+
+                adapter.ChildLookupCount = 0;
+                adapter.CheckedLookupCount = 0;
+                viewer.ScrollToVerticalOffset(50);
+                WpfTestSta.DrainDispatcher(tree.Dispatcher);
+                Assert.True(viewer.VerticalOffset > 0);
+                Assert.Equal(0, adapter.ChildLookupCount);
+                Assert.InRange(adapter.CheckedLookupCount, 1, 100);
+                Assert.Equal(700, selected.Count);
+                viewer.ScrollToVerticalOffset(0);
+                WpfTestSta.DrainDispatcher(tree.Dispatcher);
+
+                GetRoot(tree, 0).SetCurrentValue(Controls.TreeViewItem.IsSelectionCheckedProperty, value: true);
+                Assert.True(root.Children[0].Children[0].Checked);
+                Assert.Contains(root.Children[0].Children[0], selected.Cast<object>());
+                Assert.Same(selected, tree.SelectedItems);
+
+                root.Children[0].Children[0].Checked = false;
+                adapter.RaiseStateChanged();
+                Assert.Null(root.Checked);
+                Assert.False(root.Children[0].Checked);
+                Assert.DoesNotContain(root, selected.Cast<object>());
+
+                root.Children.RemoveAt(1);
+                adapter.RaiseStateChanged();
+                Assert.Same(selected, tree.SelectedItems);
+                Assert.DoesNotContain(root.Children[0].Children[0], selected.Cast<object>());
+
+                tree.DataSelectionAdapter = null;
+                Assert.False(tree.IsDataSelectionActive);
+                Assert.False(viewer.CanContentScroll);
+            });
+        }
+
+        private sealed class TreeStateAdapter : Controls.ITreeViewSelectionAdapter
+        {
+            public event EventHandler<EventArgs>? StateChanged;
+
+            public int ChildLookupCount { get; set; }
+
+            public int CheckedLookupCount { get; set; }
+
+            public IEnumerable GetChildren(object item)
+            {
+                ChildLookupCount++;
+                return ((TreeState)item).Children;
+            }
+
+            public bool? GetChecked(object item)
+            {
+                CheckedLookupCount++;
+                return ((TreeState)item).Checked;
+            }
+
+            public void SetChecked(object item, bool? value)
+            {
+                ((TreeState)item).Checked = value;
+            }
+
+            public void RaiseStateChanged()
+            {
+                StateChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
         private static ScrollViewer GetTreeViewer(Controls.TreeView tree)
         {
             return Assert.IsType<ScrollViewer>(tree.Template.FindName("PART_ScrollViewer", tree), exactMatch: false);
@@ -410,6 +499,38 @@ namespace Fluence.Wpf.Tests.Control
         {
             return Assert.IsType<Border>(
                 FindVisualChildByName<Border>(item, "SelectionIndicator"), exactMatch: false);
+        }
+
+        [Theory]
+        [InlineData(TreeViewSelectionMode.Single)]
+        [InlineData(TreeViewSelectionMode.Multiple)]
+        public Task TreeViewItem_DefaultRowPlateUsesWinUiMinimumAsync(TreeViewSelectionMode mode)
+        {
+            return WpfTestSta.RunOnStaAsync(() =>
+            {
+                Controls.TreeViewItem root = new() { Header = "Root", IsExpanded = true };
+                Controls.TreeViewItem child = new() { Header = "Child" };
+                _ = root.Items.Add(child);
+                Controls.TreeView tree = new() { SelectionMode = mode };
+                _ = tree.Items.Add(root);
+                Window window = new() { Content = tree, Width = 300, Height = 200 };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    foreach (Controls.TreeViewItem item in new[] { root, child })
+                    {
+                        Border plate = Assert.IsType<Border>(FindVisualChildByName<Border>(item, "ItemBorder"), exactMatch: false);
+                        Assert.Equal(28, item.MinHeight);
+                        Assert.Equal(28, plate.MinHeight);
+                        Assert.True(plate.ActualHeight >= 28);
+                    }
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
         }
 
         [Fact]

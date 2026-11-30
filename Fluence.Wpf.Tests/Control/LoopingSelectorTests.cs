@@ -35,7 +35,9 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
@@ -78,6 +80,62 @@ namespace Fluence.Wpf.Tests.Control
             }
 
             return values;
+        }
+
+        [Fact]
+        public Task LoopingSelectorList_AccentGlyphClip_StaysOnBandAsGlyphMovesAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Window window = new() { Width = 300, Height = 600 };
+                Controls.LoopingSelectorList list = new();
+                try
+                {
+                    LoopingSelectorColumns.SetLoopingSource(list, BuildLoopingValues(12), 5);
+                    window.Content = list;
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+
+                    ListBoxItem row = Assert.IsType<ListBoxItem>(
+                        list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex), exactMatch: false);
+                    ContentPresenter accent = Assert.IsType<ContentPresenter>(
+                        row.Template.FindName("AccentHost", row), exactMatch: false);
+                    ScrollViewer viewer = Assert.IsType<ScrollViewer>(
+                        list.Template.FindName("PART_ScrollViewer", list), exactMatch: false);
+                    ContentPresenter normal = Assert.IsType<ContentPresenter>(
+                        row.Template.FindName("ContentHost", row), exactMatch: false);
+                    Assert.Equal(row.Content, accent.Content);
+                    Assert.False(accent.IsHitTestVisible);
+                    Assert.NotEqual(TextElement.GetForeground(normal), TextElement.GetForeground(accent));
+                    Assert.True(ScrollViewer.GetCanContentScroll(list));
+
+                    // The stock virtualizing panel coerces offsets to whole items. Move a
+                    // realized row across the band to exercise the same clip translation at
+                    // an intermediate visual position without changing logical scrolling.
+                    double initialOffset = viewer.VerticalOffset;
+                    double initialGlyphTop = accent.TranslatePoint(new Point(), list).Y;
+                    row.RenderTransform = new TranslateTransform(0, list.ItemHeight / 2);
+                    list.InvalidateArrange();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.Equal(initialOffset, viewer.VerticalOffset);
+
+                    RectangleGeometry clip = Assert.IsType<RectangleGeometry>(accent.Clip);
+                    double bandTop = (list.ActualHeight - list.ItemHeight) / 2;
+                    Point clipTop = accent.TranslatePoint(new Point(clip.Rect.Left, clip.Rect.Top), list);
+                    Assert.Equal(bandTop, clipTop.Y, 1);
+                    Assert.Equal(list.ItemHeight, clip.Rect.Height, 1);
+                    double glyphTop = accent.TranslatePoint(new Point(), list).Y;
+                    Assert.Equal(initialGlyphTop + (list.ItemHeight / 2), glyphTop, 1);
+                    Assert.True(glyphTop < bandTop + list.ItemHeight);
+                    Assert.True(glyphTop + accent.ActualHeight > bandTop + list.ItemHeight);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
         }
 
         [Fact]

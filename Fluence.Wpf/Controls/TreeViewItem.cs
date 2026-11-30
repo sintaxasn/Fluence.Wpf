@@ -69,6 +69,7 @@ namespace Fluence.Wpf.Controls
         /// templates and visual styles specific to TreeViewItem.</remarks>
         static TreeViewItem()
         {
+            ItemPressState.Register<TreeViewItem>();
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(TreeViewItem),
                 new FrameworkPropertyMetadata(typeof(TreeViewItem)));
@@ -155,6 +156,10 @@ namespace Fluence.Wpf.Controls
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             PrepareGeneratedContainer(element, item, base.PrepareContainerForItemOverride);
+            if (element is TreeViewItem child)
+            {
+                FindOwningTreeView()?.ApplyDataSelectionToContainer(child, item);
+            }
             if (NeedsDeferredChildReconciliation)
             {
                 FindOwningTreeView()?.QueueChildSelectionRefresh(this);
@@ -364,7 +369,8 @@ namespace Fluence.Wpf.Controls
                 return;
             }
 
-            if (!item.IsPreparingWithPendingParentCheck())
+            if (!item.IsPreparingWithPendingParentCheck()
+                && !(item._isPreparingGeneratedContainer && owner.IsDataSelectionActive))
             {
                 owner.UpdateSelectionFromItem(item, isChecked);
             }

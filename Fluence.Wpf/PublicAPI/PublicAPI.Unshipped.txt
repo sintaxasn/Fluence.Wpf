@@ -370,6 +370,7 @@ static readonly Fluence.Wpf.Controls.RangeSelector.StepFrequencyProperty -> Syst
 static readonly Fluence.Wpf.Controls.RangeSelector.UpperValueProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.Controls.CommandBarItemCollection
 Fluence.Wpf.Controls.CommandBarItemCollection.CommandBarItemCollection() -> void
+Fluence.Wpf.Controls.ListViewExtensions
 Fluence.Wpf.Controls.MetadataControl
 Fluence.Wpf.Controls.MetadataControl.AccessibleSeparator.get -> string!
 Fluence.Wpf.Controls.MetadataControl.AccessibleSeparator.set -> void
@@ -421,6 +422,7 @@ Fluence.Wpf.Markup.EnumValuesExtension.EnumValuesExtension(System.Type! enumType
 override Fluence.Wpf.Controls.MetadataControl.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.RichTextEditor.OnApplyTemplate() -> void
 override Fluence.Wpf.Markup.EnumValuesExtension.ProvideValue(System.IServiceProvider! serviceProvider) -> object!
+static readonly Fluence.Wpf.Controls.ListViewExtensions.ItemInvokedCommandProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.MetadataControl.AccessibleSeparatorProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.MetadataControl.SeparatorProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.MetadataItem.AccessibleLabelProperty -> System.Windows.DependencyProperty!
@@ -575,6 +577,8 @@ static Fluence.Wpf.Controls.ControlSizeTrigger.SetMaxHeight(System.Windows.Frame
 static Fluence.Wpf.Controls.ControlSizeTrigger.SetMaxWidth(System.Windows.FrameworkElement! element, double value) -> void
 static Fluence.Wpf.Controls.ControlSizeTrigger.SetMinHeight(System.Windows.FrameworkElement! element, double value) -> void
 static Fluence.Wpf.Controls.ControlSizeTrigger.SetMinWidth(System.Windows.FrameworkElement! element, double value) -> void
+static Fluence.Wpf.Controls.ListViewExtensions.GetItemInvokedCommand(this System.Windows.DependencyObject! element) -> System.Windows.Input.ICommand?
+static Fluence.Wpf.Controls.ListViewExtensions.SetItemInvokedCommand(this System.Windows.DependencyObject! element, System.Windows.Input.ICommand? value) -> void
 static Fluence.Wpf.Controls.TextBoxExtensions.GetAutoSelectOnFocus(this System.Windows.DependencyObject! element) -> bool
 static Fluence.Wpf.Controls.TextBoxExtensions.SetAutoSelectOnFocus(this System.Windows.DependencyObject! element, bool value) -> void
 static Fluence.Wpf.Controls.TokenizingTextBox.RemoveTokenCommand.get -> System.Windows.Input.RoutedUICommand!
@@ -675,6 +679,17 @@ static readonly Fluence.Wpf.Controls.RelativePanel.AlignVerticalCenterWithProper
 static readonly Fluence.Wpf.Controls.RelativePanel.BelowProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.RelativePanel.LeftOfProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.RelativePanel.RightOfProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.Controls.ITreeViewSelectionAdapter
+Fluence.Wpf.Controls.ITreeViewSelectionAdapter.GetChecked(object! item) -> bool?
+Fluence.Wpf.Controls.ITreeViewSelectionAdapter.GetChildren(object! item) -> System.Collections.IEnumerable!
+Fluence.Wpf.Controls.ITreeViewSelectionAdapter.SetChecked(object! item, bool? value) -> void
+Fluence.Wpf.Controls.ITreeViewSelectionAdapter.StateChanged -> System.EventHandler<System.EventArgs!>?
+Fluence.Wpf.Controls.TreeView.DataSelectionAdapter.get -> Fluence.Wpf.Controls.ITreeViewSelectionAdapter?
+Fluence.Wpf.Controls.TreeView.DataSelectionAdapter.set -> void
+Fluence.Wpf.Controls.TreeView.IsDataSelectionActive.get -> bool
+Fluence.Wpf.Controls.TreeView.RefreshDataSelection() -> void
+static readonly Fluence.Wpf.Controls.TreeView.DataSelectionAdapterProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TreeView.IsDataSelectionActiveProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.ColorSpectrumAxes.HueSaturation = 2 -> Fluence.Wpf.ColorSpectrumAxes
 Fluence.Wpf.ColorSpectrumAxes.HueValue = 4 -> Fluence.Wpf.ColorSpectrumAxes
 Fluence.Wpf.ColorSpectrumAxes.SaturationHue = 3 -> Fluence.Wpf.ColorSpectrumAxes

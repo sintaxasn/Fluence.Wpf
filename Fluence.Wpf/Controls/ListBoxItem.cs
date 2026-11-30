@@ -42,6 +42,7 @@ namespace Fluence.Wpf.Controls
         /// ensuring that the correct style is applied to all instances of the class.</remarks>
         static ListBoxItem()
         {
+            ItemPressState.Register<ListBoxItem>();
             DefaultStyleKeyProperty.OverrideMetadata(typeof(ListBoxItem),
                 new FrameworkPropertyMetadata(typeof(ListBoxItem)));
         }

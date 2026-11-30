@@ -54,6 +54,7 @@ namespace Fluence.Wpf.Controls
         /// applications.</remarks>
         static ListView()
         {
+            ItemPressState.Register<ListViewItem>();
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(ListView),
                 new FrameworkPropertyMetadata(typeof(ListView)));
