@@ -41,12 +41,6 @@ namespace Fluence.Wpf.Demo.Pages
     /// </summary>
     public partial class GallerySettingsPage : Page
     {
-        // The page-level horizontal inset (DemoPageContentMargin) now lives on the outer
-        // PageContentGrid via GalleryPageContentGridStyle, so SettingsScrollViewer.ActualWidth
-        // is already net of that margin, and the host borrows the scrollbar rail back out of it
-        // (DemoPageScrollHostMargin). This constant only needs the scrolling StackPanel's own
-        // right-hand gutter (DemoPageScrollContentMargin = 0,0,44,48); only its horizontal part matters here.
-        private const double PageHorizontalMargin = 44.0;
         private const double PageMaxWidth = 1064.0;
         private const double CompactSettingsWidth = 640.0;
         private const double RegularPickerWidth = 240.0;
@@ -145,7 +139,8 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            double availableWidth = Math.Max(0.0, viewportWidth - PageHorizontalMargin);
+            Thickness margin = PageContent.Margin;
+            double availableWidth = Math.Max(0.0, viewportWidth - margin.Left - margin.Right);
             double contentWidth = Math.Min(PageMaxWidth, availableWidth);
             if (contentWidth > 0.0)
             {
@@ -211,6 +206,11 @@ namespace Fluence.Wpf.Demo.Pages
 
         private SettingsNavigationOption GetCurrentNavigationOption()
         {
+            if (_owner?.IsDemoNavigationAutomatic is true)
+            {
+                return SettingsNavigationOption.Automatic;
+            }
+
             NavigationViewPaneDisplayMode? mode = _owner?.GetDemoNavigationPaneDisplayMode();
             bool isPaneOpen = (_owner?.IsDemoNavigationPaneOpen()) is true;
 
@@ -264,7 +264,14 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            _owner.SetDemoNavigationPaneDisplayMode(MapNavigation(option));
+            if (MapNavigation(option) is NavigationViewPaneDisplayMode mode)
+            {
+                _owner.SetDemoNavigationPaneDisplayMode(mode);
+            }
+            else
+            {
+                _owner.UseAutomaticDemoNavigation();
+            }
         }
 
         private void BackdropComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -388,14 +395,15 @@ namespace Fluence.Wpf.Demo.Pages
             };
         }
 
-        private static NavigationViewPaneDisplayMode MapNavigation(SettingsNavigationOption option)
+        private static NavigationViewPaneDisplayMode? MapNavigation(SettingsNavigationOption option)
         {
             return option switch
             {
                 SettingsNavigationOption.Top => NavigationViewPaneDisplayMode.Top,
                 SettingsNavigationOption.Left => NavigationViewPaneDisplayMode.Left,
                 SettingsNavigationOption.LeftCompact => NavigationViewPaneDisplayMode.LeftCompact,
-                _ => NavigationViewPaneDisplayMode.Left,
+                SettingsNavigationOption.Automatic => null,
+                _ => null,
             };
         }
 

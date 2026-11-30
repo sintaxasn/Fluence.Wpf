@@ -32,9 +32,11 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Navigation;
-using System.Windows.Threading;
+using Fluence.Wpf.Demo.Helpers;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Demo.Pages
 {
@@ -44,10 +46,9 @@ namespace Fluence.Wpf.Demo.Pages
     /// documentation links and copy a real window backdrop setting.
     /// </summary>
     /// <remarks>
-    /// The page sets <see cref="Control.Background"/> to the documented brush or to a material
-    /// tile's explicitly named solid preview, and <see cref="Control.Foreground"/> to the
-    /// contrasting text brush with
-    /// <see cref="FrameworkElement.SetResourceReference"/>, so both follow theme changes.
+    /// Ordinary tiles paint their documented brush, while window material references paint the
+    /// named solid preview. In-app acrylic tiles paint their recipe on the rounded content border
+    /// and retain the corresponding solid brush as a reference for text contrast.
     /// <see cref="TileCornerRadius"/> lets the first and last tiles in a row round their outer
     /// corners to sit flush inside the rounded tile-grid surface, which WPF's <c language="csharp">Border</c>
     /// does not clip for them.
@@ -144,6 +145,20 @@ namespace Fluence.Wpf.Demo.Pages
         public ColorTile()
         {
             InitializeComponent();
+            Unloaded += OnUnloaded;
+        }
+
+        internal void SetAcrylicSurface(Brush sourceBrush, string recipeKey)
+        {
+            Controls.Border source = new() { Background = sourceBrush, IsHitTestVisible = false };
+            _ = source.SetBinding(Border.CornerRadiusProperty,
+                new Binding(nameof(TileCornerRadius)) { Source = this });
+            TileSurfaceGrid.Children.Insert(0, source);
+            _ = GalleryAcrylicSurface.Set(TileBackground, Border.BackgroundProperty, source, recipeKey);
+            if (AutoContrastForeground)
+            {
+                ApplyAutoContrastForeground();
+            }
         }
 
         /// <summary>
@@ -151,10 +166,10 @@ namespace Fluence.Wpf.Demo.Pages
         /// </summary>
         /// <remarks>
         /// The WinUI Gallery paints a few tiles whose brush is light in both themes (the on-accent
-        /// disabled and selected-text tiles) with a literal black foreground. Fluence has no brush
-        /// that is dark in every theme, so when this is set the tile picks whichever of the primary
-        /// and on-accent text brushes contrasts more with its <see cref="Control.Background"/>, and
-        /// re-evaluates whenever a theme change republishes that background. A
+        /// disabled and selected-text tiles) with a literal black foreground. The tile compares
+        /// its theme text brushes against <see cref="Control.Background"/> using WCAG contrast.
+        /// It can select opaque black or white when those brushes miss the target. It re-evaluates
+        /// when a theme or accent change republishes the background. A
         /// <see cref="GradientBrush"/> background (for example a tile documenting an elevation
         /// border) is reduced to the equally weighted average of its gradient stops first, since
         /// there is no single tile color to compare against.
@@ -185,6 +200,13 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void ApplyAutoContrastForeground()
         {
+            bool highContrast = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.HighContrast;
+            if (highContrast && TileBackground is not null && GalleryAcrylicSurface.GetController(TileBackground) is not null)
+            {
+                SetResourceReference(ForegroundProperty, SystemColors.WindowTextBrushKey);
+                return;
+            }
+
             Color tileColor;
             if (Background is SolidColorBrush tileBrush)
             {
@@ -202,12 +224,21 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            Color surface = TryFindResource(BaseSurfaceKey) is SolidColorBrush surfaceBrush ? surfaceBrush.Color : Colors.White;
-            double tileLuminance = Luminance(Composite(tileColor, surface));
-            double primaryLuminance = TryFindResource(PrimaryTextKey) is SolidColorBrush primary ? Luminance(Composite(primary.Color, surface)) : 0;
-            double onAccentLuminance = TryFindResource(OnAccentTextKey) is SolidColorBrush onAccent ? Luminance(Composite(onAccent.Color, surface)) : 1;
-            string key = Math.Abs(primaryLuminance - tileLuminance) >= Math.Abs(onAccentLuminance - tileLuminance) ? PrimaryTextKey : OnAccentTextKey;
-            SetResourceReference(ForegroundProperty, key);
+            Color backing = TryFindResource(BaseSurfaceKey) is SolidColorBrush surface
+                && surface.Color.A is byte.MaxValue ? surface.Color : SystemColors.WindowColor;
+            tileColor.A = (byte)Math.Round(tileColor.A * Background.Opacity, MidpointRounding.AwayFromZero);
+            double primaryRatio = GetTextContrast(PrimaryTextKey, tileColor, backing);
+            double accentRatio = GetTextContrast(OnAccentTextKey, tileColor, backing);
+            const double minimumContrast = 4.5;
+            if (highContrast || Math.Max(primaryRatio, accentRatio) >= minimumContrast)
+            {
+                SetResourceReference(ForegroundProperty, primaryRatio >= accentRatio ? PrimaryTextKey : OnAccentTextKey);
+            }
+            else
+            {
+                Color readable = ColorContrast.ChooseForeground(tileColor, backing, [Colors.Black, Colors.White], minimumContrast);
+                Foreground = readable == Colors.Black ? Brushes.Black : Brushes.White;
+            }
         }
 
         private static Color AverageGradientStopColor(GradientBrush gradient)
@@ -237,18 +268,16 @@ namespace Fluence.Wpf.Demo.Pages
                 (byte)Math.Round(b / stops.Count, MidpointRounding.AwayFromZero));
         }
 
-        private static Color Composite(Color color, Color surface)
+        private double GetTextContrast(string key, Color tile, Color backing)
         {
-            double alpha = color.A / 255d;
-            return Color.FromRgb(
-                (byte)Math.Round((color.R * alpha) + (surface.R * (1 - alpha)), MidpointRounding.AwayFromZero),
-                (byte)Math.Round((color.G * alpha) + (surface.G * (1 - alpha)), MidpointRounding.AwayFromZero),
-                (byte)Math.Round((color.B * alpha) + (surface.B * (1 - alpha)), MidpointRounding.AwayFromZero));
-        }
+            if (TryFindResource(key) is not SolidColorBrush brush)
+            {
+                return 0;
+            }
 
-        private static double Luminance(Color color)
-        {
-            return ((0.2126 * color.R) + (0.7152 * color.G) + (0.0722 * color.B)) / 255d;
+            Color text = brush.Color;
+            text.A = (byte)Math.Round(text.A * brush.Opacity, MidpointRounding.AwayFromZero);
+            return ColorContrast.GetRatio(text, tile, backing);
         }
 
         /// <summary>
@@ -317,14 +346,10 @@ namespace Fluence.Wpf.Demo.Pages
             set => SetValue(TileCornerRadiusProperty, value);
         }
 
-        /// <summary>
-        /// Reports the most recent completed copy attempt for the gallery test fixture.
-        /// </summary>
-        internal bool? LastCopyResult { get; private set; }
+        internal Action<string, Action<bool>?> ClipboardWriter { get; set; } = DemoClipboard.SetText;
 
         private void CopyBrushNameButton_Click(object sender, RoutedEventArgs e)
         {
-            LastCopyResult = null;
             string copyText = string.IsNullOrWhiteSpace(CopyPayload) ? ColorBrushName : CopyPayload;
             if (string.IsNullOrWhiteSpace(copyText))
             {
@@ -337,9 +362,8 @@ namespace Fluence.Wpf.Demo.Pages
                 // retry runs on a dispatcher timer, so a copy that another process is blocking has
                 // not failed yet at this point and a cue shown now would claim a success that may
                 // never happen.
-                DemoClipboard.SetText(copyText, copied =>
+                ClipboardWriter(copyText, copied =>
                 {
-                    LastCopyResult = copied;
                     if (copied)
                     {
                         ShowCopiedFeedback();
@@ -349,7 +373,6 @@ namespace Fluence.Wpf.Demo.Pages
             catch (ThreadStateException)
             {
                 Debug.WriteLine("Clipboard access requires an STA thread.");
-                LastCopyResult = false;
             }
         }
 
@@ -368,26 +391,27 @@ namespace Fluence.Wpf.Demo.Pages
             CopyBrushNameGlyph.SetCurrentValue(Controls.FontIcon.GlyphProperty, CopiedGlyph);
             CopyBrushNameButton?.SetCurrentValue(ToolTipProperty, IsBackdropReference ? BackdropCopiedToolTip : CopiedToolTip);
 
-            _copiedRevert?.Stop();
-            _copiedRevert = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
-            {
-                Interval = CopiedFeedbackDuration,
-            };
-            _copiedRevert.Tick += OnCopiedRevertTick;
-            _copiedRevert.Start();
+            _copiedRevert ??= new DispatcherDebouncer(Dispatcher, CopiedFeedbackDuration);
+            _copiedRevert.Schedule(ResetCopiedFeedback);
         }
 
         /// <summary>
         /// Puts the copy glyph and tooltip back once the success cue has been seen.
         /// </summary>
-        /// <param name="sender">The source of the event.</param>
-        /// <param name="e">The event data.</param>
-        private void OnCopiedRevertTick(object? sender, EventArgs e)
+        private void ResetCopiedFeedback()
         {
-            _copiedRevert?.Stop();
-            _copiedRevert = null;
             CopyBrushNameGlyph?.SetCurrentValue(Controls.FontIcon.GlyphProperty, CopyGlyph);
             CopyBrushNameButton?.SetCurrentValue(ToolTipProperty, IsBackdropReference ? BackdropCopyToolTip : CopyToolTip);
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            if (_copiedRevert is not null)
+            {
+                _copiedRevert.Dispose();
+                _copiedRevert = null;
+                ResetCopiedFeedback();
+            }
         }
 
         private static void OnIsBackdropReferenceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -439,8 +463,8 @@ namespace Fluence.Wpf.Demo.Pages
         private static readonly TimeSpan CopiedFeedbackDuration = TimeSpan.FromMilliseconds(1200);
 
         /// <summary>
-        /// The timer that reverts the success cue, or null while no cue is showing.
+        /// The timer that resets the copied cue after the latest successful copy.
         /// </summary>
-        private DispatcherTimer? _copiedRevert;
+        private DispatcherDebouncer? _copiedRevert;
     }
 }

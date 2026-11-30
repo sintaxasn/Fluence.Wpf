@@ -22,7 +22,7 @@
                 DocsAnchor="typography-geometry-and-motion"
                 DocsDocument="theming.md"
                 Title="Typography" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Fluent type styles use Segoe UI Variable when available and fall back to Segoe UI." />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Compare the type ramp from page titles to captions, then open Source code to reuse the styles. Segoe UI Variable is used when available, with Segoe UI as fallback." />
 
             <fluence:SmoothScrollViewer
                 Grid.Row="2"
@@ -49,7 +49,7 @@
                             </Grid>
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Type ramp" />
+                    <local:DemoSampleControl SampleId="type-ramp" SampleDescription="Compare each text style by size and emphasis, then use the named style resources in your XAML." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

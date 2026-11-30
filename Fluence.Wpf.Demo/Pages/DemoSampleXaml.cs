@@ -36,6 +36,31 @@ namespace Fluence.Wpf.Demo.Pages
     internal static class DemoSampleXaml
     {
         /// <summary>
+        /// Builds a complete source pair for a demonstration whose behavior is entirely in XAML.
+        /// </summary>
+        /// <param name="slot">The sample slot number on the page.</param>
+        /// <param name="className">The complete namespace and class name for the consumer control.</param>
+        /// <param name="body">The self-contained declarative markup for the live sample.</param>
+        /// <returns>A complete XAML and C# source pair.</returns>
+        internal static DemoSampleSource DeclarativeSource(int slot, string className, string body)
+        {
+            string xaml = UserControl(className, "    " + string.Join("\n    ", body.TrimEnd().Split('\n')) + "\n");
+            string shortName = className[(className.LastIndexOf('.') + 1)..];
+            string code = "using System.Windows.Controls;\n\n" +
+                "namespace Fluence.Wpf.Samples\n" +
+                "{\n" +
+                "    public partial class " + shortName + " : UserControl\n" +
+                "    {\n" +
+                "        public " + shortName + "()\n" +
+                "        {\n" +
+                "            InitializeComponent();\n" +
+                "        }\n" +
+                "    }\n" +
+                "}\n";
+            return new DemoSampleSource(slot, xaml, code);
+        }
+
+        /// <summary>
         /// Wraps a sample body in the canonical UserControl root: the given <c language="xaml">x:Class</c>,
         /// the WPF presentation and XAML namespaces, and the single
         /// <c language="xaml">xmlns:fluence="http://schemas.fluencewpf.com"</c> declaration the library
@@ -49,7 +74,8 @@ namespace Fluence.Wpf.Demo.Pages
                 "    x:Class=\"" + className + "\"\n" +
                 "    xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"\n" +
                 "    xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"\n" +
-                "    xmlns:fluence=\"http://schemas.fluencewpf.com\">\n" +
+                "    xmlns:fluence=\"http://schemas.fluencewpf.com\"\n" +
+                "    xmlns:sys=\"clr-namespace:System;assembly=mscorlib\">\n" +
                 body +
                 "</UserControl>\n";
         }

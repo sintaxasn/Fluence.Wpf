@@ -22,6 +22,7 @@
     </Page>
     <Resource Include="Resources\ControlImages\*.png" />
     <Resource Include="Resources\SampleMedia\*.png" />
+    <Resource Include="Resources\SampleMedia\AlpineLake.jpg" />
     <Resource Include="Resources\SegoeFluentIcons.tsv" />
     <Content Include="Resources\BootstrapIcons.LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

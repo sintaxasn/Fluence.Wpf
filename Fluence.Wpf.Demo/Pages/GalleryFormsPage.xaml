@@ -18,8 +18,8 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <local:GalleryPageHeader DocsAnchor="text-forms-and-pickers" Title="Forms" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Forms group related inputs, labels, validation feedback, and actions into a single task flow." />
+            <local:GalleryPageHeader DocsAnchor="text-forms-and-pickers" Title="Pickers" />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Use a time or date picker to choose individual values, a calendar to browse dates, and a color picker to select a color visually or enter its exact value." />
 
             <fluence:SmoothScrollViewer
                 Grid.Row="2"
@@ -32,9 +32,7 @@
                         <fluence:StackPanel HorizontalAlignment="Left" Spacing="8">
                             <fluence:TimePicker
                                 x:Name="DemoTimePicker"
-                                Header="Reminder time"
-                                MinuteIncrement="5"
-                                PlaceholderText="Pick a time"
+                                AutomationProperties.Name="Reminder time"
                                 SelectedTimeChanged="DemoTimePicker_SelectedTimeChanged" />
                             <TextBlock
                                 x:Name="TimePickerResultLabel"
@@ -43,15 +41,15 @@
                                 Text="No time selected" />
                         </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use TimePicker for choosing a time from hour, minute, and AM/PM columns in a flyout." />
-
+                    <local:DemoSampleControl SampleId="time-picker" SampleDescription="Choose a time from hour and minute columns, with an AM/PM column for 12-hour clocks." />
 
                     <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
                         <fluence:StackPanel HorizontalAlignment="Left" Spacing="8">
                             <fluence:DatePicker
                                 x:Name="DemoDatePicker"
-                                Header="Due date"
-                                PlaceholderText="Pick a date"
+                                AutomationProperties.Name="Due date"
+                                Header="Pick a date"
+                                Language="en-US"
                                 SelectedDateChanged="DemoDatePicker_SelectedDateChanged" />
                             <TextBlock
                                 x:Name="DatePickerResultLabel"
@@ -60,10 +58,20 @@
                                 Text="No date selected" />
                         </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use DatePicker for choosing a date from day, month, and year columns in a flyout." />
-
+                    <local:DemoSampleControl SampleId="date-picker" SampleDescription="Choose a date from month, day, and year columns. This sample uses US date order; other cultures follow their own date order by default." />
 
                     <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel MaxWidth="420" HorizontalAlignment="Left" Spacing="10">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Calendar date picker" />
+                            <TextBlock Text="Choose a due date from the calendar or enter it in the field." TextWrapping="Wrap" />
+                            <DatePicker x:Name="CalendarDateSample" Width="240" HorizontalAlignment="Left" AutomationProperties.Name="Due date"
+                                Style="{DynamicResource FluentCalendarDatePickerStyle}" />
+                            <TextBlock Text="{Binding SelectedDate, ElementName=CalendarDateSample, StringFormat='Selected: {0:d}', TargetNullValue='Select a date above'}" />
+                        </fluence:StackPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="calendar-date-picker" SampleDescription="Calendar date picker. Choose or type a date in the native WPF DatePicker with a Fluent calendar." />
+
+                    <ContentControl x:Name="DemoSampleSlot04DemoContentHost" Visibility="Collapsed">
                         <fluence:StackPanel HorizontalAlignment="Left" Spacing="8">
                             <fluence:ColorPicker
                                 x:Name="DemoColorPicker"
@@ -84,7 +92,7 @@
                                 Text="Color: #FFFF0000" />
                         </fluence:StackPanel>
                     </ContentControl>
-                    <ContentControl x:Name="DemoSampleSlot03RightRailContentHost" Visibility="Collapsed">
+                    <ContentControl x:Name="DemoSampleSlot04RightRailContentHost" Visibility="Collapsed">
                         <fluence:StackPanel Spacing="8">
                             <fluence:CheckBox
                                 x:Name="SpectrumVisibleCheckBox"
@@ -124,137 +132,12 @@
                                 IsChecked="False" />
                         </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use ColorPicker for choosing a color from a saturation/value spectrum with a hue slider, alpha, RGB/HSV channel text input, and hex input." />
-
-
-                    <ContentControl x:Name="DemoSampleSlot04DemoContentHost" Visibility="Collapsed">
-                        <StackPanel MaxWidth="480" HorizontalAlignment="Left">
-                            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Email" />
-                            <fluence:TextBox
-                                x:Name="SignInEmailBox"
-                                Margin="{DynamicResource DemoControlBottomGapMargin}"
-                                PlaceholderText="name@example.com"
-                                TextChanged="SignInField_Changed" />
-                            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Password" />
-                            <PasswordBox
-                                x:Name="SignInPasswordBox"
-                                Margin="{DynamicResource DemoControlBottomGapMargin}"
-                                PasswordChanged="SignInField_Changed"
-                                fluence:PasswordBoxExtensions.PlaceholderText="Password"
-                                fluence:PasswordBoxExtensions.RevealButtonEnabled="True"
-                                fluence:PasswordBoxExtensions.ShowCapsLockIndicator="True"
-                                fluence:PasswordBoxExtensions.ShowPasswordStrength="True" />
-                            <fluence:CheckBox
-                                x:Name="RememberMeCheckBox"
-                                Margin="{DynamicResource DemoSampleBlockMargin}"
-                                Content="Remember me" />
-                            <StackPanel Orientation="Horizontal">
-                                <fluence:Button
-                                    x:Name="SignInButton"
-                                    Margin="{DynamicResource DemoInlineControlTrailingGapMargin}"
-                                    Appearance="Accent"
-                                    Click="SignInButton_Click"
-                                    Content="Sign in"
-                                    IsEnabled="False" />
-                                <fluence:Button Content="Create account" />
-                            </StackPanel>
-                        </StackPanel>
-                    </ContentControl>
-                    <ContentControl x:Name="DemoSampleSlot04OutputContentHost" Visibility="Collapsed">
-                        <fluence:InfoBar
-                            x:Name="SignInStatusBar"
-                            Title="Ready"
-                            IsClosable="True"
-                            IsOpen="False"
-                            Message="Signed in for this demo session."
-                            Severity="{x:Static fluence:InfoBarSeverity.Success}" />
-                    </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use a compact form for account access, with clear labels and a primary action." />
-
+                    <local:DemoSampleControl SampleId="color-picker" SampleDescription="Use ColorPicker for choosing a color from a saturation/value spectrum with a hue slider, alpha, RGB/HSV channel text input, and hex input." />
 
                     <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
-                        <StackPanel MaxWidth="560" HorizontalAlignment="Left">
-                            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Contact email" />
-                            <fluence:TextBox Margin="{DynamicResource DemoControlBottomGapMargin}" PlaceholderText="name@example.com" />
-                            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Shipping speed" />
-                            <fluence:ComboBox Margin="{DynamicResource DemoControlBottomGapMargin}" SelectedIndex="1">
-                                <ComboBoxItem Content="Standard" />
-                                <ComboBoxItem Content="Priority" />
-                                <ComboBoxItem Content="Overnight" />
-                            </fluence:ComboBox>
-                            <Grid x:Name="CheckoutFieldsGrid" Margin="{DynamicResource DemoSampleBlockMargin}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="180" />
-                                    <ColumnDefinition Width="16" />
-                                    <ColumnDefinition Width="280" />
-                                </Grid.ColumnDefinitions>
-                                <fluence:NumberBox
-                                    x:Name="QuantityNumberBox"
-                                    Grid.Column="0"
-                                    Width="180"
-                                    Header="Quantity"
-                                    Maximum="10"
-                                    Minimum="1"
-                                    SpinButtonPlacementMode="Compact"
-                                    Value="2" />
-                                <fluence:TextBox
-                                    x:Name="OptionalTextBox"
-                                    Grid.Column="2"
-                                    Width="280"
-                                    VerticalAlignment="Bottom"
-                                    PlaceholderText="Optional" />
-                            </Grid>
-                            <fluence:CheckBox
-                                x:Name="GiftCheckBox"
-                                Margin="{DynamicResource DemoSampleBlockMargin}"
-                                Content="This is a gift"
-                                Description="Hide prices on the packing slip." />
-                            <StackPanel x:Name="CheckoutButtonsPanel" Orientation="Horizontal">
-                                <fluence:Button
-                                    Margin="{DynamicResource DemoInlineControlTrailingGapMargin}"
-                                    Appearance="Accent"
-                                    Content="Place order" />
-                                <fluence:Button Content="Save for later" />
-                            </StackPanel>
-                        </StackPanel>
+                        <fluence:ColorPickerButton HorizontalAlignment="Left" Color="SteelBlue" AutomationProperties.Name="Sample color" />
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Combine contact, shipping, and quantity fields when a form needs several related decisions." />
-
-
-                    <ContentControl x:Name="DemoSampleSlot06DemoContentHost" Visibility="Collapsed">
-                        <StackPanel MaxWidth="560" HorizontalAlignment="Left">
-                            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Display name" />
-                            <fluence:TextBox Margin="{DynamicResource DemoControlBottomGapMargin}" Text="Avery Stone" />
-                            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Theme" />
-                            <fluence:ComboBox Margin="{DynamicResource DemoControlBottomGapMargin}" SelectedIndex="0">
-                                <ComboBoxItem Content="Use system setting" />
-                                <ComboBoxItem Content="Light" />
-                                <ComboBoxItem Content="Dark" />
-                            </fluence:ComboBox>
-                            <fluence:ToggleSwitch
-                                x:Name="EmailUpdatesToggle"
-                                Margin="{DynamicResource DemoSampleBlockMargin}"
-                                Content="Email updates"
-                                IsChecked="True"
-                                OffContent="Off"
-                                OnContent="On" />
-                            <fluence:Button
-                                HorizontalAlignment="Left"
-                                Appearance="Accent"
-                                Click="SaveSettingsButton_Click"
-                                Content="Save settings" />
-                        </StackPanel>
-                    </ContentControl>
-                    <ContentControl x:Name="DemoSampleSlot06OutputContentHost" Visibility="Collapsed">
-                        <fluence:InfoBar
-                            x:Name="SettingsSavedBar"
-                            Title="Saved"
-                            IsClosable="True"
-                            IsOpen="False"
-                            Message="Your preferences were saved."
-                            Severity="{x:Static fluence:InfoBarSeverity.Success}" />
-                    </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use form controls to edit a small set of preferences and show confirmation after saving." />
+                    <local:DemoSampleControl SampleId="color-picker-button" SampleDescription="ColorPickerButton. Open a color picker from a swatch." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

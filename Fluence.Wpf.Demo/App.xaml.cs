@@ -27,16 +27,21 @@
  */
 
 using System;
+using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Fluence.Wpf.Demo.Pages;
 
 namespace Fluence.Wpf.Demo
 {
     public partial class App : Application
     {
-        private const string IconsPageTitle = "Icons";
         private const string SmokeTestArgument = "--smoke-test";
         private static readonly Uri DemoSharedStylesUri = new(
             "/Fluence.Wpf.Demo;component/Resources/DemoSharedStyles.xaml",
@@ -53,47 +58,113 @@ namespace Fluence.Wpf.Demo
         {
             base.OnStartup(e);
 
+            if (IsSmokeTest(e.Args))
+            {
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                _ = Dispatcher.BeginInvoke(new Action(RunSmokeTest), DispatcherPriority.ApplicationIdle);
+                return;
+            }
+
+            _ = OpenGallery(smokeTest: false);
+        }
+
+        private MainWindow OpenGallery(bool smokeTest)
+        {
             ApplicationThemeManager.Apply(ApplicationTheme.Auto, WindowBackdropType.Mica);
             ApplicationAccentColorManager.ApplySystemAccent();
             LoadDemoSharedStyles();
 
             MainWindow mainWindow = new();
-            MainWindow = mainWindow;
-            mainWindow.Show();
-
-            // Headless self-test used by CI and the screenshot harness; not part of the normal
-            // app flow - safe to ignore when learning the startup sequence.
-            if (IsSmokeTest(e.Args))
+            if (smokeTest)
             {
-                _ = Dispatcher.BeginInvoke(new Action(delegate { RunSmokeTest(mainWindow); }), DispatcherPriority.ApplicationIdle);
+                mainWindow.ShowActivated = false;
+                mainWindow.ShowInTaskbar = false;
+                mainWindow.Opacity = 0;
             }
+
+            MainWindow = mainWindow;
+            mainWindow.SourceInitialized += (_, _) => mainWindow.FitStartupWindowToWorkArea();
+            // Create the source before Show so WPF centers the window using its fitted size.
+            _ = new WindowInteropHelper(mainWindow).EnsureHandle();
+            mainWindow.Show();
+            return mainWindow;
         }
 
-        private static void RunSmokeTest(MainWindow mainWindow)
+        [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The executable smoke test reports any startup or navigation failure through its exit code.")]
+        private void RunSmokeTest()
         {
-            foreach (DemoNavigationItem item in DemoNavigationCatalog.Items)
-            {
-                mainWindow.NavigateTo(item.Title);
-                mainWindow.UpdateLayout();
-                DrainDispatcher(mainWindow.Dispatcher);
-                if (string.Equals(item.Title, IconsPageTitle, StringComparison.Ordinal))
-                {
-                    RealizeIconsList(mainWindow);
-                }
+            List<InvalidOperationException> bitmapFailures = [];
 
-                ExerciseSmokePageThemes(mainWindow);
+            void RecordBitmapFailure(object? sender, FirstChanceExceptionEventArgs e)
+            {
+                if (Dispatcher.CheckAccess() && e.Exception is InvalidOperationException error &&
+                    (error.TargetSite?.DeclaringType == typeof(BitmapImage) ||
+                     error.StackTrace?.IndexOf("System.Windows.Media.Imaging.BitmapImage.", StringComparison.Ordinal) >= 0))
+                {
+                    bitmapFailures.Add(error);
+                }
             }
 
-            mainWindow.NavigateTo("settings");
+            int exitCode;
+            AppDomain.CurrentDomain.FirstChanceException += RecordBitmapFailure;
+            try
+            {
+                MainWindow mainWindow = OpenGallery(smokeTest: true);
+                foreach (DemoNavigationItem item in DemoNavigationCatalog.Items)
+                {
+                    ExerciseSmokePage(mainWindow, item);
+                }
+
+                ExerciseSmokePage(mainWindow, DemoNavigationCatalog.SettingsItem);
+                ExerciseSmokeChrome(mainWindow);
+                ApplicationThemeManager.Apply(ApplicationTheme.HighContrast);
+                ApplicationThemeManager.Apply(ApplicationTheme.Light);
+                DrainDispatcher(mainWindow.Dispatcher);
+
+                if (bitmapFailures.Count is not 0)
+                {
+                    throw new InvalidOperationException("Gallery navigation raised a BitmapImage exception.", bitmapFailures[0]);
+                }
+
+                Console.WriteLine("Fluence Gallery smoke test passed.");
+                exitCode = 0;
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error);
+                exitCode = 1;
+            }
+            finally
+            {
+                AppDomain.CurrentDomain.FirstChanceException -= RecordBitmapFailure;
+            }
+
+            Shutdown(exitCode);
+        }
+
+        private static void ExerciseSmokePage(MainWindow mainWindow, DemoNavigationItem item)
+        {
+            mainWindow.NavigateTo(item.Route);
             mainWindow.UpdateLayout();
             DrainDispatcher(mainWindow.Dispatcher);
+            if (mainWindow.PageFrame.Content is not Page page || page.GetType() != item.PageType || !page.IsLoaded)
+            {
+                throw new InvalidOperationException($"Gallery route '{item.Route}' did not load {item.PageType.Name}.");
+            }
+
+            if (page is GalleryIconsPage)
+            {
+                RealizeIconsList(page);
+            }
+
+            if (page is GalleryToolkitExtensionsPage &&
+                (page.FindName("CropSample") is not Controls.ImageCropper cropper ||
+                 cropper.GetCroppedBitmap() is not { PixelWidth: > 0, PixelHeight: > 0 }))
+            {
+                throw new InvalidOperationException($"Gallery route '{item.Route}' did not produce a cropped bitmap.");
+            }
+
             ExerciseSmokePageThemes(mainWindow);
-            ExerciseSmokeChrome(mainWindow);
-
-            ApplicationThemeManager.Apply(ApplicationTheme.HighContrast);
-            ApplicationThemeManager.Apply(ApplicationTheme.Light);
-
-            mainWindow.Close();
         }
 
         private static void ExerciseSmokePageThemes(MainWindow mainWindow)

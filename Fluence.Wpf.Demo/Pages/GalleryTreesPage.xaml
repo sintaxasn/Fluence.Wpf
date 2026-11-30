@@ -19,7 +19,7 @@
             </Grid.RowDefinitions>
 
             <local:GalleryPageHeader DocsAnchor="data-collections-and-people" Title="Trees" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="TreeView presents nested items that users can expand, collapse, and select." />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Expand folders, select nodes, and try multiple selection to see how TreeView presents hierarchy and reports the current choice." />
 
             <fluence:SmoothScrollViewer
                 Grid.Row="2"
@@ -48,7 +48,7 @@
                             </fluence:TreeViewItem>
                         </fluence:TreeView>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use TreeViewItem nesting for compact folder, outline, or category hierarchies." />
+                    <local:DemoSampleControl SampleId="tree-view-nesting" SampleDescription="Use TreeViewItem nesting for compact folder, outline, or category hierarchies." />
 
 
                     <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
@@ -71,7 +71,7 @@
                             </fluence:TreeViewItem>
                         </fluence:TreeView>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Handle SelectedItemChanged when selecting a node should update related content." />
+                    <local:DemoSampleControl SampleId="tree-view-selection" SampleDescription="Handle SelectedItemChanged when selecting a node should update related content." />
 
 
                     <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
@@ -90,7 +90,7 @@
                             </fluence:TreeViewItem>
                         </fluence:TreeView>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use multiple selection when people need to select several nodes from the same hierarchy." />
+                    <local:DemoSampleControl SampleId="tree-view-multiple-selection" SampleDescription="Use multiple selection when people need to select several nodes from the same hierarchy." />
 
 
                     <ContentControl x:Name="DemoSampleSlot04DemoContentHost" Visibility="Collapsed">
@@ -125,7 +125,7 @@
                                 Content="Collapse all" />
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Set IsExpanded directly, or walk the item collection when a command controls the tree." />
+                    <local:DemoSampleControl SampleId="tree-view-expansion" SampleDescription="Set IsExpanded directly, or walk the item collection when a command controls the tree." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

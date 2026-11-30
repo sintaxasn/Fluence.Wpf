@@ -27,6 +27,7 @@
  */
 
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
@@ -65,6 +66,12 @@ namespace Fluence.Wpf.Demo.Pages
                 typeof(string),
                 typeof(DemoSampleControl),
                 new FrameworkPropertyMetadata(string.Empty, OnSampleDescriptionChanged));
+
+        /// <summary>
+        /// Identifies the stable sample identifier used for direct gallery navigation.
+        /// </summary>
+        public static readonly DependencyProperty SampleIdProperty =
+            DependencyProperty.Register(nameof(SampleId), typeof(string), typeof(DemoSampleControl), new FrameworkPropertyMetadata(string.Empty));
 
         /// <summary>
         /// Identifies the <see cref="XamlSource"/> dependency property.
@@ -121,6 +128,9 @@ namespace Fluence.Wpf.Demo.Pages
         public DemoSampleControl()
         {
             InitializeComponent();
+#if NET10_0_OR_GREATER
+            AutomationProperties.SetHeadingLevel(SampleDescriptionTextBlock, AutomationHeadingLevel.Level2);
+#endif
             UpdateSampleDescriptionVisibility();
             UpdateDemoContentVisibility();
             UpdateOutputVisibility();
@@ -136,6 +146,15 @@ namespace Fluence.Wpf.Demo.Pages
         {
             get => (string)GetValue(SampleDescriptionProperty);
             set => SetValue(SampleDescriptionProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the stable identifier for this sample within its gallery page.
+        /// </summary>
+        public string SampleId
+        {
+            get => (string)GetValue(SampleIdProperty);
+            set => SetValue(SampleIdProperty, value);
         }
 
         /// <summary>
@@ -365,7 +384,7 @@ namespace Fluence.Wpf.Demo.Pages
             viewer.MinHeight = SourceViewerMinHeight;
             _ = panel.Children.Add(viewer);
 
-            Border copyButtonHost = CreateCopyButtonHost(CreateCopyButton(source));
+            Border copyButtonHost = CreateCopyButtonHost(CreateCopyButton(source, language));
             _ = panel.Children.Add(copyButtonHost);
 
             return panel;
@@ -388,8 +407,9 @@ namespace Fluence.Wpf.Demo.Pages
             return border;
         }
 
-        private static Controls.Button CreateCopyButton(string source)
+        private static Controls.Button CreateCopyButton(string source, DemoSourceLanguage language)
         {
+            string label = language is DemoSourceLanguage.Xaml ? "Copy XAML source" : "Copy C# source";
             Controls.Button button = new()
             {
                 Name = "CopySourceButton",
@@ -399,7 +419,9 @@ namespace Fluence.Wpf.Demo.Pages
                 MinWidth = 0,
                 Padding = GetThicknessResource("DemoSourceCopyButtonPadding", new Thickness(8, 4, 8, 4)),
                 Tag = source,
+                ToolTip = label,
             };
+            AutomationProperties.SetName(button, label);
             button.Click += OnCopySourceButtonClick;
             return button;
         }

@@ -27,13 +27,14 @@
             <ContentPresenter />
         </ControlTemplate>
     </UserControl.Template>
-    <Grid>
+    <Grid x:Name="TileSurfaceGrid">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <fluence:Border
+            x:Name="TileBackground"
             Padding="{DynamicResource DemoColorTilePadding}"
             Background="{Binding Background, ElementName=Root}"
             CornerRadius="{Binding TileCornerRadius, ElementName=Root}">
@@ -80,10 +81,19 @@
                     Grid.Row="1"
                     Margin="{DynamicResource DemoColorTileExplanationMargin}"
                     Foreground="{Binding Foreground, ElementName=Root}"
-                    Opacity="0.8"
-                    Style="{StaticResource CaptionTextBlockStyle}"
                     Text="{Binding ColorExplanation, ElementName=Root}"
-                    TextWrapping="Wrap" />
+                    TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="{x:Type TextBlock}">
+                            <Setter Property="Opacity" Value="0.8" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding AutoContrastForeground, ElementName=Root}" Value="True">
+                                    <Setter Property="Opacity" Value="1" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
 
                 <TextBlock
                     Grid.Row="3"

@@ -18,8 +18,8 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <local:GalleryPageHeader DocsAnchor="status-and-layout" Title="Status" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Status controls communicate progress, busy work, and contextual outcomes without interrupting the current task." />
+            <local:GalleryPageHeader DocsAnchor="status-and-layout" Title="Status" RelatedSamples="buttons|button-text;data grid|data-grid-editing" />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Start and reset each example to compare progress, loading placeholders, and inline messages. Choose the pattern that matches what the app can tell people about the task." />
 
             <fluence:SmoothScrollViewer
                 Grid.Row="2"
@@ -85,7 +85,7 @@
                             SpinButtonPlacementMode="{x:Static fluence:NumberBoxSpinButtonPlacementMode.Inline}"
                             Value="25" />
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use ProgressBar for measurable work where the current value can be reported." />
+                    <local:DemoSampleControl SampleId="progress-bar" SampleDescription="Use ProgressBar for measurable work where the current value can be reported." />
 
 
                     <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
@@ -106,7 +106,7 @@
                             OnContent="On / Off"
                             Unchecked="IndeterminateToggle_Toggled" />
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use indeterminate mode when work is active but no reliable percentage is available." />
+                    <local:DemoSampleControl SampleId="progress-bar-indeterminate" SampleDescription="Use indeterminate mode when work is active but no reliable percentage is available." />
 
 
                     <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
@@ -141,7 +141,7 @@
                                 Tag="Next" />
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use step progress for ordered tasks where users understand the current milestone." />
+                    <local:DemoSampleControl SampleId="step-progress" SampleDescription="Use step progress for ordered tasks where users understand the current milestone." />
 
 
                     <ContentControl x:Name="DemoSampleSlot04DemoContentHost" Visibility="Collapsed">
@@ -265,7 +265,7 @@
                                 Text="Error" />
                         </Grid>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use ProgressRing when space is tight or when progress belongs next to compact content." />
+                    <local:DemoSampleControl SampleId="progress-ring" SampleDescription="Use ProgressRing when space is tight or when progress belongs next to compact content." />
 
 
                     <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
@@ -314,7 +314,46 @@
                             Click="ResetInfoBars_Click"
                             Content="Reset All InfoBars" />
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use InfoBar for inline messages that explain status, validation, or recoverable outcomes." />
+                    <local:DemoSampleControl SampleId="info-bar" SampleDescription="Use InfoBar for inline messages that explain status, validation, or recoverable outcomes." />
+                    <ContentControl x:Name="DemoSampleSlot06DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel MaxWidth="620" Spacing="12">
+                            <fluence:ToggleButton x:Name="ProfileLoadingToggle" HorizontalAlignment="Left" Content="Show loading state" IsChecked="True" AutomationProperties.Name="Show loading state" />
+                            <Border Padding="{DynamicResource DemoFeatureProfileCardPadding}" Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{DynamicResource DemoFeatureProjectCornerRadius}">
+                                <fluence:StackPanel Spacing="12">
+                                    <StackPanel Orientation="Horizontal">
+                                        <fluence:Shimmer Width="64" Height="64" Margin="{DynamicResource DemoFeatureProfileAvatarGap}"
+                                            CornerRadius="{DynamicResource DemoFeatureAvatarCornerRadius}" IsActive="{Binding IsChecked, ElementName=ProfileLoadingToggle}">
+                                            <fluence:FontIcon Glyph="&#xE77B;" IconFontSize="{DynamicResource DemoFeatureAvatarIconSize}" />
+                                        </fluence:Shimmer>
+                                        <fluence:StackPanel Spacing="7" VerticalAlignment="Center">
+                                            <fluence:Shimmer Width="220" Height="24" HorizontalAlignment="Left" CornerRadius="{DynamicResource DemoFeatureLineCornerRadius}" IsActive="{Binding IsChecked, ElementName=ProfileLoadingToggle}">
+                                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Morgan Chen" />
+                                            </fluence:Shimmer>
+                                            <fluence:Shimmer Width="190" Height="20" HorizontalAlignment="Left" CornerRadius="{DynamicResource DemoFeatureLineCornerRadius}" IsActive="{Binding IsChecked, ElementName=ProfileLoadingToggle}">
+                                                <TextBlock Text="Senior product designer" />
+                                            </fluence:Shimmer>
+                                            <fluence:Shimmer Width="145" Height="18" HorizontalAlignment="Left" CornerRadius="{DynamicResource DemoFeatureLineCornerRadius}" IsActive="{Binding IsChecked, ElementName=ProfileLoadingToggle}">
+                                                <TextBlock Text="Design department" />
+                                            </fluence:Shimmer>
+                                        </fluence:StackPanel>
+                                    </StackPanel>
+                                    <fluence:Separator />
+                                    <fluence:StackPanel Spacing="8">
+                                        <TextBlock Text="Email" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <fluence:Shimmer Width="250" Height="20" HorizontalAlignment="Left" CornerRadius="{DynamicResource DemoFeatureLineCornerRadius}" IsActive="{Binding IsChecked, ElementName=ProfileLoadingToggle}">
+                                            <TextBlock Text="morgan.chen@example.com" />
+                                        </fluence:Shimmer>
+                                        <TextBlock Margin="{DynamicResource DemoFeatureProfileDetailGap}" Text="Phone" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <fluence:Shimmer Width="170" Height="20" HorizontalAlignment="Left" CornerRadius="{DynamicResource DemoFeatureLineCornerRadius}" IsActive="{Binding IsChecked, ElementName=ProfileLoadingToggle}">
+                                            <TextBlock Text="(416) 555-0187" />
+                                        </fluence:Shimmer>
+                                    </fluence:StackPanel>
+                                </fluence:StackPanel>
+                            </Border>
+                        </fluence:StackPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="shimmer" SampleDescription="Shimmer. Toggle a loading state for a complete profile card: avatar, name, role, department, email and phone reveal when loading ends." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

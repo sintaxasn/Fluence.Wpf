@@ -53,7 +53,7 @@
                 Grid.Row="1"
                 Margin="{DynamicResource DemoNoMargin}"
                 Style="{StaticResource SectionDescriptionStyle}"
-                Text="The brushes below ship with Fluence and you can reference them in your app. For example:" />
+                Text="Switch between theme brush groups to compare their roles in Light, Dark, and High Contrast. Select a tile to copy its resource key for use in your XAML. For example:" />
 
             <!--  WinUI Gallery ColorPage.xaml: SampleCodePresenter (inline, IsCopyButtonVisible="False").  -->
             <local:DemoCodePresenter
@@ -86,10 +86,12 @@
                 belongs to the section that is showing and travels with it through the slide.
                 Each section's scroll viewer takes focus on click, which is what gives Home, End,
                 Page Up and Page Down to the content while the SelectorBar keeps the arrow keys.
+                The presenter extends to both page edges so its clip includes both gutters.
             -->
             <fluence:SlideNavigationPresenter
                 x:Name="ColorSectionPresenter"
-                Grid.Row="4" />
+                Grid.Row="4"
+                Margin="{DynamicResource DemoPageScrollHostMargin}" />
         </Grid>
     </Grid>
 </Page>

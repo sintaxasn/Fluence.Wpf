@@ -56,7 +56,7 @@ namespace Fluence.Wpf.Demo.Pages
             "        </fluence:DataGrid.Columns>\n" +
             "    </fluence:DataGrid>\n");
 
-        private const string BasicCSharpSource = "using System.Windows.Controls;\n" +
+        private const string BasicCSharpSource = SampleModelUsings +
                                                  "\n" +
                                                  "namespace Fluence.Wpf.Demo.Pages.DataGrid\n" +
                                                  "{\n" +
@@ -66,13 +66,13 @@ namespace Fluence.Wpf.Demo.Pages
                                                  "        {\n" +
                                                  "            InitializeComponent();\n" +
                                                  "\n" +
-                                                 "            // DataGridSampleItem is the gallery's product row model.\n" +
                                                  "            BasicGrid.ItemsSource = DataGridSampleItem.CreateCatalog(1000);\n" +
                                                  "\n" +
                                                  "            // IsItemSelectable = false is the WinUI SelectionMode=\"None\" case.\n" +
                                                  "            BasicGrid.IsItemSelectable = true;\n" +
                                                  "            BasicGrid.GridLinesVisibility = DataGridGridLinesVisibility.Horizontal;\n" +
                                                  "        }\n" +
+                                                 SampleRowSource +
                                                  "    }\n" +
                                                  "}\n";
 
@@ -90,8 +90,7 @@ namespace Fluence.Wpf.Demo.Pages
             "        </fluence:DataGrid.Columns>\n" +
             "    </fluence:DataGrid>\n");
 
-        private const string GroupedCSharpSource = "using System.Globalization;\n" +
-                                                   "using System.Windows.Controls;\n" +
+        private const string GroupedCSharpSource = SampleModelUsings +
                                                    "using System.Windows.Data;\n" +
                                                    "\n" +
                                                    "namespace Fluence.Wpf.Demo.Pages.DataGrid\n" +
@@ -104,7 +103,6 @@ namespace Fluence.Wpf.Demo.Pages
                                                    "        {\n" +
                                                    "            InitializeComponent();\n" +
                                                    "\n" +
-                                                   "            // DataGridSampleItem is the gallery's product row model.\n" +
                                                    "            _view = new ListCollectionView(DataGridSampleItem.CreateCatalog(40));\n" +
                                                    "            _view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(DataGridSampleItem.Category)));\n" +
                                                    "            GroupedGrid.ItemsSource = _view;\n" +
@@ -128,15 +126,20 @@ namespace Fluence.Wpf.Demo.Pages
                                                    "        {\n" +
                                                    "            GroupedGrid.CollapseAllGroups();\n" +
                                                    "        }\n" +
+                                                   SampleRowSource +
                                                    "    }\n" +
                                                    "}\n";
 
         private static readonly string EditableXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.DataGrid.EditableDataGrid",
+            "    <Grid>\n" +
+            "    <Grid.ColumnDefinitions><ColumnDefinition Width=\"*\" /><ColumnDefinition Width=\"Auto\" /></Grid.ColumnDefinitions>\n" +
             "    <fluence:DataGrid\n" +
             "        x:Name=\"EditableGrid\"\n" +
             "        AutoGenerateColumns=\"False\"\n" +
-            "        CanUserAddRows=\"False\">\n" +
+            "        CanUserAddRows=\"False\"\n" +
+            "        CellEditEnding=\"EditableGrid_CellEditEnding\"\n" +
+            "        RowEditEnding=\"EditableGrid_RowEditEnding\">\n" +
             "        <fluence:DataGrid.EmptyContent>\n" +
             "            <TextBlock Text=\"No products.\" />\n" +
             "        </fluence:DataGrid.EmptyContent>\n" +
@@ -147,7 +150,7 @@ namespace Fluence.Wpf.Demo.Pages
             "            <DataGridTemplateColumn Header=\"Rating\" SortMemberPath=\"Rating\">\n" +
             "                <DataGridTemplateColumn.CellTemplate>\n" +
             "                    <DataTemplate>\n" +
-            "                        <fluence:RatingControl IsReadOnly=\"True\" Value=\"{Binding Rating}\" />\n" +
+            "                        <fluence:RatingControl Value=\"{Binding Rating, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}\" />\n" +
             "                    </DataTemplate>\n" +
             "                </DataGridTemplateColumn.CellTemplate>\n" +
             "            </DataGridTemplateColumn>\n" +
@@ -159,33 +162,201 @@ namespace Fluence.Wpf.Demo.Pages
             "                </DataGridTemplateColumn.CellTemplate>\n" +
             "            </DataGridTemplateColumn>\n" +
             "        </fluence:DataGrid.Columns>\n" +
-            "    </fluence:DataGrid>\n");
+            "    </fluence:DataGrid>\n" +
+            "    <StackPanel Grid.Column=\"1\" Margin=\"24,0,0,0\">\n" +
+            "        <fluence:Button Content=\"Clear rows\" Click=\"ClearRows_Click\" />\n" +
+            "        <fluence:Button Content=\"Restore rows\" Click=\"RestoreRows_Click\" />\n" +
+            "        <TextBlock Text=\"Output:\" />\n" +
+            "        <TextBlock x:Name=\"EditResultText\" Text=\"No edits yet.\" TextWrapping=\"Wrap\" />\n" +
+            "    </StackPanel>\n" +
+            "    </Grid>\n");
 
-        private const string EditableCSharpSource = "using System.Collections.ObjectModel;\n" +
-                                                    "using System.Windows.Controls;\n" +
+        private const string EditableCSharpSource = SampleModelUsings +
+                                                    "using System.Linq;\n" +
+                                                    "using System.Windows.Threading;\n" +
                                                     "\n" +
                                                     "namespace Fluence.Wpf.Demo.Pages.DataGrid\n" +
                                                     "{\n" +
                                                     "    public partial class EditableDataGrid : UserControl\n" +
                                                     "    {\n" +
                                                     "        private readonly ObservableCollection<DataGridSampleItem> _rows = DataGridSampleItem.CreateCatalog(8);\n" +
+                                                    "        private string? _rowEditColumn;\n" +
                                                     "\n" +
                                                     "        public EditableDataGrid()\n" +
                                                     "        {\n" +
                                                     "            InitializeComponent();\n" +
                                                     "\n" +
-                                                    "            // DataGridSampleItem is the gallery's product row model. It implements\n" +
-                                                    "            // INotifyDataErrorInfo, so invalid edits show the Fluent error outline and tooltip.\n" +
+                                                    "            // The row model reports validation errors to the grid.\n" +
                                                     "            EditableGrid.ItemsSource = _rows;\n" +
+                                                    "            foreach (DataGridSampleItem row in _rows) row.PropertyChanged += Row_PropertyChanged;\n" +
+                                                    "        }\n" +
+                                                    "\n" +
+                                                    "        private void Row_PropertyChanged(object? sender, PropertyChangedEventArgs e)\n" +
+                                                    "        {\n" +
+                                                    "            if (string.Equals(e.PropertyName, nameof(DataGridSampleItem.Rating), StringComparison.Ordinal) && sender is DataGridSampleItem row)\n" +
+                                                    "                EditResultText.Text = row.Name + \" rating: \" + row.Rating.ToString(CultureInfo.CurrentCulture);\n" +
+                                                    "        }\n" +
+                                                    "\n" +
+                                                    "        private void EditableGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)\n" +
+                                                    "        {\n" +
+                                                    "            if (e.EditAction != DataGridEditAction.Commit)\n" +
+                                                    "            {\n" +
+                                                    "                EditResultText.Text = \"Edit cancelled.\";\n" +
+                                                    "                return;\n" +
+                                                    "            }\n" +
+                                                    "\n" +
+                                                    "            string column = e.Column.Header as string ?? string.Empty;\n" +
+                                                    "            DataGridCell? cell = e.EditingElement.Parent as DataGridCell;\n" +
+                                                    "            object row = e.Row.Item;\n" +
+                                                    "            _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => OnCellCommitSettled(cell, column, row)));\n" +
+                                                    "        }\n" +
+                                                    "\n" +
+                                                    "        private void EditableGrid_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e)\n" +
+                                                    "        {\n" +
+                                                    "            if (e.EditAction == DataGridEditAction.Commit)\n" +
+                                                    "            {\n" +
+                                                    "                object row = e.Row.Item;\n" +
+                                                    "                _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => ReportEditResult(row)));\n" +
+                                                    "            }\n" +
+                                                    "            else\n" +
+                                                    "            {\n" +
+                                                    "                _rowEditColumn = null;\n" +
+                                                    "                EditResultText.Text = \"Edit cancelled.\";\n" +
+                                                    "            }\n" +
+                                                    "        }\n" +
+                                                    "\n" +
+                                                    "        private void OnCellCommitSettled(DataGridCell? cell, string column, object row)\n" +
+                                                    "        {\n" +
+                                                    "            if (cell?.IsEditing == true) return;\n" +
+                                                    "            _rowEditColumn ??= column;\n" +
+                                                    "            ReportEditResult(row);\n" +
+                                                    "        }\n" +
+                                                    "\n" +
+                                                    "        private void ReportEditResult(object row)\n" +
+                                                    "        {\n" +
+                                                    "            if (_rowEditColumn is not string column || row is not DataGridSampleItem item\n" +
+                                                    "                || EditableGrid.ItemContainerGenerator.ContainerFromItem(item) is DataGridRow { IsEditing: true }) return;\n" +
+                                                    "\n" +
+                                                    "            _rowEditColumn = null;\n" +
+                                                    "            string? error = item.GetErrors(nameof(DataGridSampleItem.Name)).Cast<string>()\n" +
+                                                    "                .Concat(item.GetErrors(nameof(DataGridSampleItem.Quantity)).Cast<string>()).FirstOrDefault();\n" +
+                                                    "            EditResultText.Text = error is null\n" +
+                                                    "                ? \"Edited \" + column + \" on \" + item.Name + \".\"\n" +
+                                                    "                : \"Validation error: \" + error;\n" +
+                                                    "        }\n" +
+                                                    "\n" +
+                                                    "        private void ClearRows_Click(object sender, System.Windows.RoutedEventArgs e) => ClearRows();\n" +
+                                                    "\n" +
+                                                    "        private void RestoreRows_Click(object sender, System.Windows.RoutedEventArgs e)\n" +
+                                                    "        {\n" +
+                                                    "            foreach (DataGridSampleItem row in _rows) row.PropertyChanged -= Row_PropertyChanged;\n" +
+                                                    "            _rows.Clear();\n" +
+                                                    "            foreach (DataGridSampleItem row in DataGridSampleItem.CreateCatalog(8))\n" +
+                                                    "            {\n" +
+                                                    "                row.PropertyChanged += Row_PropertyChanged;\n" +
+                                                    "                _rows.Add(row);\n" +
+                                                    "            }\n" +
                                                     "        }\n" +
                                                     "\n" +
                                                     "        // EmptyContent shows when the rows are cleared.\n" +
                                                     "        public void ClearRows()\n" +
                                                     "        {\n" +
+                                                    "            foreach (DataGridSampleItem row in _rows) row.PropertyChanged -= Row_PropertyChanged;\n" +
                                                     "            _rows.Clear();\n" +
                                                     "        }\n" +
+                                                    SampleRowSource +
                                                     "    }\n" +
                                                     "}\n";
+
+        private const string SampleModelUsings = "using System;\n" +
+                                                 "using System.Collections;\n" +
+                                                 "using System.Collections.ObjectModel;\n" +
+                                                 "using System.ComponentModel;\n" +
+                                                 "using System.Globalization;\n" +
+                                                 "using System.Windows.Controls;\n";
+
+        // The row is nested within each displayed UserControl so every copied pair stands alone.
+        private const string SampleRowSource = "\n" +
+                                               "        public sealed class DataGridSampleItem : INotifyDataErrorInfo, INotifyPropertyChanged\n" +
+                                               "        {\n" +
+                                               "            private static readonly string[] Categories = { \"Hardware\", \"Software\", \"Services\", \"Accessories\" };\n" +
+                                               "            private static readonly string[] Suppliers = { \"Contoso\", \"Fabrikam\", \"Northwind\", \"Tailspin\", \"Wingtip\" };\n" +
+                                               "            private string _name = string.Empty;\n" +
+                                               "            private int _quantity;\n" +
+                                               "            private double _rating;\n" +
+                                               "\n" +
+                                               "            public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;\n" +
+                                               "            public event PropertyChangedEventHandler? PropertyChanged;\n" +
+                                               "\n" +
+                                               "            public string Name\n" +
+                                               "            {\n" +
+                                               "                get => _name;\n" +
+                                               "                set\n" +
+                                               "                {\n" +
+                                               "                    _name = value;\n" +
+                                               "                    ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(nameof(Name)));\n" +
+                                               "                }\n" +
+                                               "            }\n" +
+                                               "\n" +
+                                               "            public int Quantity\n" +
+                                               "            {\n" +
+                                               "                get => _quantity;\n" +
+                                               "                set\n" +
+                                               "                {\n" +
+                                               "                    _quantity = value;\n" +
+                                               "                    ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(nameof(Quantity)));\n" +
+                                               "                }\n" +
+                                               "            }\n" +
+                                               "\n" +
+                                               "            public string Category { get; set; } = string.Empty;\n" +
+                                               "            public string Supplier { get; set; } = string.Empty;\n" +
+                                               "            public bool InStock { get; set; }\n" +
+                                               "            public double Rating\n" +
+                                               "            {\n" +
+                                               "                get => _rating;\n" +
+                                               "                set\n" +
+                                               "                {\n" +
+                                               "                    if (_rating == value) return;\n" +
+                                               "                    _rating = value;\n" +
+                                               "                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Rating)));\n" +
+                                               "                }\n" +
+                                               "            }\n" +
+                                               "            public double Progress { get; set; }\n" +
+                                               "            public bool HasErrors => string.IsNullOrWhiteSpace(Name) || Quantity < 0;\n" +
+                                               "\n" +
+                                               "            public IEnumerable GetErrors(string? propertyName)\n" +
+                                               "            {\n" +
+                                               "                if (propertyName == nameof(Name) && string.IsNullOrWhiteSpace(Name))\n" +
+                                               "                {\n" +
+                                               "                    yield return \"Enter a product name.\";\n" +
+                                               "                }\n" +
+                                               "\n" +
+                                               "                if (propertyName == nameof(Quantity) && Quantity < 0)\n" +
+                                               "                {\n" +
+                                               "                    yield return \"Quantity cannot be negative.\";\n" +
+                                               "                }\n" +
+                                               "            }\n" +
+                                               "\n" +
+                                               "            public static ObservableCollection<DataGridSampleItem> CreateCatalog(int count)\n" +
+                                               "            {\n" +
+                                               "                ObservableCollection<DataGridSampleItem> items = new();\n" +
+                                               "                for (int i = 0; i < count; i++)\n" +
+                                               "                {\n" +
+                                               "                    items.Add(new DataGridSampleItem\n" +
+                                               "                    {\n" +
+                                               "                        Name = \"Product \" + (i + 1).ToString(CultureInfo.InvariantCulture),\n" +
+                                               "                        Category = Categories[i % Categories.Length],\n" +
+                                               "                        Supplier = Suppliers[i % Suppliers.Length],\n" +
+                                               "                        Quantity = i * 7 % 120,\n" +
+                                               "                        InStock = i % 3 != 0,\n" +
+                                               "                        Rating = i % 5 + 1,\n" +
+                                               "                        Progress = i * 13 % 101,\n" +
+                                               "                    });\n" +
+                                               "                }\n" +
+                                               "\n" +
+                                               "                return items;\n" +
+                                               "            }\n" +
+                                               "        }\n";
 
         private readonly ListCollectionView _groupedView;
         private readonly ObservableCollection<DataGridSampleItem> _editableRows = [];
@@ -296,6 +467,11 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void ClearRows_Click(object sender, RoutedEventArgs e)
         {
+            foreach (DataGridSampleItem item in _editableRows)
+            {
+                item.PropertyChanged -= EditableRow_PropertyChanged;
+            }
+
             _editableRows.Clear();
         }
 
@@ -306,10 +482,24 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void RestoreEditableRows()
         {
+            foreach (DataGridSampleItem existing in _editableRows)
+            {
+                existing.PropertyChanged -= EditableRow_PropertyChanged;
+            }
+
             _editableRows.Clear();
             foreach (DataGridSampleItem item in DataGridSampleItem.CreateCatalog(8))
             {
+                item.PropertyChanged += EditableRow_PropertyChanged;
                 _editableRows.Add(item);
+            }
+        }
+
+        private void EditableRow_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (string.Equals(e.PropertyName, nameof(DataGridSampleItem.Rating), StringComparison.Ordinal) && sender is DataGridSampleItem item)
+            {
+                EditResultText.Text = item.Name + " rating: " + item.Rating.ToString(CultureInfo.CurrentCulture);
             }
         }
     }

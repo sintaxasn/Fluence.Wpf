@@ -33,9 +33,11 @@ namespace Fluence.Wpf.Demo
 {
     internal sealed class DemoNavigationShellState
     {
+        private const double ExpandedPaneThreshold = 960;
         private readonly NavigationView _navigationView;
         private readonly TitleBar? _titleBar;
         private bool _lastAppliedExtendedTitleBar;
+        private NavigationViewPaneDisplayMode? _lastAutomaticMode;
 
         internal DemoNavigationShellState(NavigationView navigationView, TitleBar? titleBar)
         {
@@ -50,6 +52,7 @@ namespace Fluence.Wpf.Demo
         internal NavigationViewPaneDisplayMode PaneDisplayMode => _navigationView.PaneDisplayMode;
 
         internal bool IsPaneOpen => _navigationView.IsPaneOpen;
+        internal bool UsesAutomaticPaneLayout { get; private set; } = true;
 
         private bool IsApplyingChrome { get; set; }
 
@@ -66,6 +69,36 @@ namespace Fluence.Wpf.Demo
         }
 
         internal void SetPaneDisplayMode(NavigationViewPaneDisplayMode mode)
+        {
+            UsesAutomaticPaneLayout = false;
+            ApplyPaneDisplayMode(mode);
+        }
+
+        internal void UseAutomaticPaneLayout(double width)
+        {
+            UsesAutomaticPaneLayout = true;
+            _lastAutomaticMode = null;
+            UpdateAutomaticPaneLayout(width);
+        }
+
+        internal void UpdateAutomaticPaneLayout(double width)
+        {
+            if (!UsesAutomaticPaneLayout)
+            {
+                return;
+            }
+
+            NavigationViewPaneDisplayMode mode = width < ExpandedPaneThreshold
+                ? NavigationViewPaneDisplayMode.LeftCompact
+                : NavigationViewPaneDisplayMode.Left;
+            if (_lastAutomaticMode != mode)
+            {
+                _lastAutomaticMode = mode;
+                ApplyPaneDisplayMode(mode);
+            }
+        }
+
+        private void ApplyPaneDisplayMode(NavigationViewPaneDisplayMode mode)
         {
             if (mode is NavigationViewPaneDisplayMode.Top)
             {
@@ -100,7 +133,7 @@ namespace Fluence.Wpf.Demo
                 return;
             }
 
-            SetPaneDisplayMode(NavigationViewPaneDisplayMode.Left);
+            ApplyPaneDisplayMode(NavigationViewPaneDisplayMode.Left);
         }
 
         internal void CaptureNavigationStateFromControl(bool extendsContentIntoTitleBar)

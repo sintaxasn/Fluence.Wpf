@@ -20,6 +20,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!--  WinUI PageHeader row 0: TitleTextBlockStyle, no trailing controls.  -->
@@ -57,6 +58,19 @@
                                 HorizontalAlignment="Stretch"
                                 HorizontalContentAlignment="Left" />
                         </StackPanel>
+                    </fluence:DropDownButton.Flyout>
+                </fluence:DropDownButton>
+                <fluence:DropDownButton
+                    x:Name="PageSamplesButton"
+                    Height="{DynamicResource DemoPageHeaderButtonHeight}"
+                    AutomationProperties.Name="On this page"
+                    Content="On this page"
+                    ToolTip="Browse samples on this page">
+                    <fluence:DropDownButton.Flyout>
+                        <StackPanel
+                            x:Name="PageSamplesPanel"
+                            MinWidth="{DynamicResource DemoPageHeaderFlyoutMinWidth}"
+                            Margin="{DynamicResource DemoSampleInnerCardPadding}" />
                     </fluence:DropDownButton.Flyout>
                 </fluence:DropDownButton>
                 <fluence:DropDownButton
@@ -162,5 +176,15 @@
                 </fluence:ToggleButton>
             </fluence:StackPanel>
         </Grid>
+        <WrapPanel
+            x:Name="RelatedSamplesPanel"
+            Grid.Row="2"
+            Margin="{DynamicResource DemoPageHeaderActionRowMargin}">
+            <TextBlock
+                VerticalAlignment="Center"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="Related samples: " />
+        </WrapPanel>
     </Grid>
 </UserControl>

@@ -38,50 +38,61 @@ namespace Fluence.Wpf.Demo.Pages
     {
         private static readonly string TabControlBasicsXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Tabs.TabControlBasics",
-                                                          "    <TabControl Height=\"210\">\n" +
-                                                          "        <TabItem Header=\"Overview\">\n" +
-                                                          "            <StackPanel Margin=\"20\">\n" +
-                                                          "                <TextBlock\n" +
-                                                          "                    FontSize=\"18\"\n" +
-                                                          "                    FontWeight=\"SemiBold\"\n" +
-                                                          "                    Foreground=\"{DynamicResource TextFillColorPrimaryBrush}\"\n" +
-                                                          "                    Text=\"Overview\" />\n" +
-                                                          "                <TextBlock\n" +
-                                                          "                    Margin=\"0,6,0,0\"\n" +
-                                                          "                    Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
-                                                          "                    Text=\"A concise summary of the current workspace.\"\n" +
-                                                          "                    TextWrapping=\"Wrap\" />\n" +
-                                                          "            </StackPanel>\n" +
-                                                          "        </TabItem>\n" +
-                                                          "        <TabItem Header=\"Activity\">\n" +
-                                                          "            <StackPanel Margin=\"20\">\n" +
-                                                          "                <TextBlock\n" +
-                                                          "                    FontSize=\"18\"\n" +
-                                                          "                    FontWeight=\"SemiBold\"\n" +
-                                                          "                    Foreground=\"{DynamicResource TextFillColorPrimaryBrush}\"\n" +
-                                                          "                    Text=\"Activity\" />\n" +
-                                                          "                <TextBlock\n" +
-                                                          "                    Margin=\"0,6,0,0\"\n" +
-                                                          "                    Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
-                                                          "                    Text=\"Recent changes and follow-up work stay grouped in one panel.\"\n" +
-                                                          "                    TextWrapping=\"Wrap\" />\n" +
-                                                          "            </StackPanel>\n" +
-                                                          "        </TabItem>\n" +
-                                                          "        <TabItem Header=\"Settings\">\n" +
-                                                          "            <StackPanel Margin=\"20\">\n" +
-                                                          "                <TextBlock\n" +
-                                                          "                    FontSize=\"18\"\n" +
-                                                          "                    FontWeight=\"SemiBold\"\n" +
-                                                          "                    Foreground=\"{DynamicResource TextFillColorPrimaryBrush}\"\n" +
-                                                          "                    Text=\"Settings\" />\n" +
-                                                          "                <TextBlock\n" +
-                                                          "                    Margin=\"0,6,0,0\"\n" +
-                                                          "                    Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
-                                                          "                    Text=\"Preferences and configuration can live beside the main content.\"\n" +
-                                                          "                    TextWrapping=\"Wrap\" />\n" +
-                                                          "            </StackPanel>\n" +
-                                                          "        </TabItem>\n" +
-                                                          "    </TabControl>\n");
+                                                          "    <fluence:StackPanel Spacing=\"12\">\n" +
+                                                          "        <TabControl x:Name=\"StandardTabs\" Height=\"210\">\n" +
+                                                          "            <TabItem Header=\"Overview\">\n" +
+                                                          "                <StackPanel Margin=\"20\">\n" +
+                                                          "                    <TextBlock\n" +
+                                                          "                        FontSize=\"18\"\n" +
+                                                          "                        FontWeight=\"SemiBold\"\n" +
+                                                          "                        Foreground=\"{DynamicResource TextFillColorPrimaryBrush}\"\n" +
+                                                          "                        Text=\"Overview\" />\n" +
+                                                          "                    <TextBlock\n" +
+                                                          "                        Margin=\"0,6,0,0\"\n" +
+                                                          "                        Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
+                                                          "                        Text=\"A concise summary of the current workspace.\"\n" +
+                                                          "                        TextWrapping=\"Wrap\" />\n" +
+                                                          "                </StackPanel>\n" +
+                                                          "            </TabItem>\n" +
+                                                          "            <TabItem Header=\"Activity\">\n" +
+                                                          "                <StackPanel Margin=\"20\">\n" +
+                                                          "                    <TextBlock\n" +
+                                                          "                        FontSize=\"18\"\n" +
+                                                          "                        FontWeight=\"SemiBold\"\n" +
+                                                          "                        Foreground=\"{DynamicResource TextFillColorPrimaryBrush}\"\n" +
+                                                          "                        Text=\"Activity\" />\n" +
+                                                          "                    <TextBlock\n" +
+                                                          "                        Margin=\"0,6,0,0\"\n" +
+                                                          "                        Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
+                                                          "                        Text=\"Recent changes and follow-up work stay grouped in one panel.\"\n" +
+                                                          "                        TextWrapping=\"Wrap\" />\n" +
+                                                          "                </StackPanel>\n" +
+                                                          "            </TabItem>\n" +
+                                                          "            <TabItem Header=\"Settings\">\n" +
+                                                          "                <StackPanel Margin=\"20\">\n" +
+                                                          "                    <TextBlock\n" +
+                                                          "                        FontSize=\"18\"\n" +
+                                                          "                        FontWeight=\"SemiBold\"\n" +
+                                                          "                        Foreground=\"{DynamicResource TextFillColorPrimaryBrush}\"\n" +
+                                                          "                        Text=\"Settings\" />\n" +
+                                                          "                    <TextBlock\n" +
+                                                          "                        Margin=\"0,6,0,0\"\n" +
+                                                          "                        Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
+                                                          "                        Text=\"Preferences and configuration can live beside the main content.\"\n" +
+                                                          "                        TextWrapping=\"Wrap\" />\n" +
+                                                          "                </StackPanel>\n" +
+                                                          "            </TabItem>\n" +
+                                                          "        </TabControl>\n" +
+                                                          "        <fluence:StackPanel Spacing=\"4\">\n" +
+                                                          "            <TextBlock Text=\"Tab placement\" />\n" +
+                                                          "            <fluence:ComboBox AutomationProperties.Name=\"Tab placement\" SelectedIndex=\"0\" SelectionChanged=\"TabPlacementPicker_SelectionChanged\">\n" +
+                                                          "                <ComboBoxItem Content=\"Top\" Tag=\"{x:Static Dock.Top}\" />\n" +
+                                                          "                <ComboBoxItem Content=\"Left\" Tag=\"{x:Static Dock.Left}\" />\n" +
+                                                          "                <ComboBoxItem Content=\"Bottom\" Tag=\"{x:Static Dock.Bottom}\" />\n" +
+                                                          "                <ComboBoxItem Content=\"Right\" Tag=\"{x:Static Dock.Right}\" />\n" +
+                                                          "            </fluence:ComboBox>\n" +
+                                                          "        </fluence:StackPanel>\n" +
+                                                          "    </fluence:StackPanel>\n");
 
         private const string TabControlBasicsCSharpSource = "using System.Windows.Controls;\n" +
                                                             "\n" +
@@ -93,42 +104,17 @@ namespace Fluence.Wpf.Demo.Pages
                                                             "        {\n" +
                                                             "            InitializeComponent();\n" +
                                                             "        }\n" +
+                                                            "\n" +
+                                                            "        private void TabPlacementPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)\n" +
+                                                            "        {\n" +
+                                                            "            if (StandardTabs is not null && e.AddedItems.Count > 0 && e.AddedItems[0] is ComboBoxItem { Tag: Dock placement })\n" +
+                                                            "            {\n" +
+                                                            "                StandardTabs.TabStripPlacement = placement;\n" +
+                                                            "            }\n" +
+                                                            "        }\n" +
                                                             "    }\n" +
                                                             "}\n";
-        private static readonly string TabControlPlacementXamlSource = DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Tabs.TabControlPlacement",
-                                                             "    <TabControl\n" +
-                                                             "        x:Name=\"LeftPlacementTabs\"\n" +
-                                                             "        Height=\"220\"\n" +
-                                                             "        TabStripPlacement=\"Left\">\n" +
-                                                             "        <TabItem Header=\"Inbox\" Width=\"{DynamicResource DemoPlacementTabHeaderWidth}\">\n" +
-                                                             "            <TextBlock\n" +
-                                                             "                Margin=\"20\"\n" +
-                                                             "                Foreground=\"{DynamicResource TextFillColorPrimaryBrush}\"\n" +
-                                                             "                Text=\"Left tabs keep vertical categories visible.\"\n" +
-                                                             "                TextWrapping=\"Wrap\" />\n" +
-                                                             "        </TabItem>\n" +
-                                                             "        <TabItem Header=\"Archive\" Width=\"{DynamicResource DemoPlacementTabHeaderWidth}\">\n" +
-                                                             "            <TextBlock\n" +
-                                                             "                Margin=\"20\"\n" +
-                                                             "                Foreground=\"{DynamicResource TextFillColorPrimaryBrush}\"\n" +
-                                                             "                Text=\"Archived conversations and completed items.\"\n" +
-                                                             "                TextWrapping=\"Wrap\" />\n" +
-                                                             "        </TabItem>\n" +
-                                                             "    </TabControl>\n");
 
-        private const string TabControlPlacementCSharpSource = "using System.Windows.Controls;\n" +
-                                                               "\n" +
-                                                               "namespace Fluence.Wpf.Demo.Pages.Tabs\n" +
-                                                               "{\n" +
-                                                               "    public partial class TabControlPlacement : UserControl\n" +
-                                                               "    {\n" +
-                                                               "        public TabControlPlacement()\n" +
-                                                               "        {\n" +
-                                                               "            InitializeComponent();\n" +
-                                                               "        }\n" +
-                                                               "    }\n" +
-                                                               "}\n";
         private static readonly string TabViewDocumentsXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Tabs.TabViewDocuments",
                                                           "    <StackPanel>\n" +
@@ -136,6 +122,7 @@ namespace Fluence.Wpf.Demo.Pages
                                                           "            x:Name=\"DemoTabView\"\n" +
                                                           "            Height=\"260\"\n" +
                                                           "            AddTabButtonClick=\"DemoTabView_AddTabButtonClick\"\n" +
+                                                          "            CanReorderTabs=\"True\"\n" +
                                                           "            CloseButtonOverlayMode=\"Auto\"\n" +
                                                           "            TabCloseRequested=\"DemoTabView_TabCloseRequested\">\n" +
                                                           "            <fluence:TabViewItem\n" +
@@ -278,8 +265,15 @@ namespace Fluence.Wpf.Demo.Pages
             DemoSamplePageWiring.Apply(
                 (DependencyObject)Content,
                 new DemoSampleSource(1, TabControlBasicsXamlSource, TabControlBasicsCSharpSource),
-                new DemoSampleSource(2, TabControlPlacementXamlSource, TabControlPlacementCSharpSource),
-                new DemoSampleSource(3, TabViewDocumentsXamlSource, TabViewDocumentsCSharpSource));
+                new DemoSampleSource(2, TabViewDocumentsXamlSource, TabViewDocumentsCSharpSource));
+        }
+
+        private void TabPlacementPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (StandardTabs is not null && e.AddedItems.Count > 0 && e.AddedItems[0] is System.Windows.Controls.ComboBoxItem { Tag: Dock placement })
+            {
+                StandardTabs.TabStripPlacement = placement;
+            }
         }
 
         private void DemoTabView_AddTabButtonClick(object sender, RoutedEventArgs e)

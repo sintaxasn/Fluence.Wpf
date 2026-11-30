@@ -81,6 +81,10 @@ namespace Fluence.Wpf.Demo.Pages
                                                  "                    Header=\"Word wrap\"\n" +
                                                  "                    IsCheckable=\"True\"\n" +
                                                  "                    Tag=\"View - Word wrap\" />\n" +
+                                                 "                <fluence:MenuItem Header=\"Reading layout\">\n" +
+                                                 "                    <fluence:RadioMenuFlyoutItem Click=\"MenuBar_Click\" GroupName=\"ReadingLayout\" Header=\"Compact\" Tag=\"View - Compact layout\" />\n" +
+                                                 "                    <fluence:RadioMenuFlyoutItem Click=\"MenuBar_Click\" GroupName=\"ReadingLayout\" Header=\"Comfortable\" IsChecked=\"True\" Tag=\"View - Comfortable layout\" />\n" +
+                                                 "                </fluence:MenuItem>\n" +
                                                  "                <Separator />\n" +
                                                  "                <fluence:MenuItem\n" +
                                                  "                    Click=\"MenuBar_Click\"\n" +
@@ -379,7 +383,23 @@ namespace Fluence.Wpf.Demo.Pages
                 new DemoSampleSource(4, FlyoutXamlSource, FlyoutCSharpSource),
                 new DemoSampleSource(5, ContentDialogXamlSource, ContentDialogCSharpSource),
                 new DemoSampleSource(6, TeachingTipXamlSource, TeachingTipCSharpSource),
-                new DemoSampleSource(7, CommandBarFlyoutXamlSource, CommandBarFlyoutCSharpSource));
+                new DemoSampleSource(7, CommandBarFlyoutXamlSource, CommandBarFlyoutCSharpSource),
+                DemoSampleXaml.DeclarativeSource(8, "Fluence.Wpf.Samples.CommandBarExample",
+                    "<fluence:CommandBar Width=\"132\" HorizontalAlignment=\"Left\">\n" +
+                    "    <fluence:CommandBar.PrimaryItemsSource>\n" +
+                    "        <fluence:CommandBarItemCollection>\n" +
+                    "            <fluence:CommandBarItem Label=\"Pin\" Glyph=\"&#xE718;\" IsToggle=\"True\" OverflowPriority=\"10\" />\n" +
+                    "            <fluence:CommandBarItem IsSeparator=\"True\" />\n" +
+                    "            <fluence:CommandBarItem Label=\"Favorite\" Glyph=\"&#xE734;\" IsToggle=\"True\" />\n" +
+                    "            <fluence:CommandBarItem Label=\"Protect\" Glyph=\"&#xEA18;\" IsToggle=\"True\" />\n" +
+                    "        </fluence:CommandBarItemCollection>\n" +
+                    "    </fluence:CommandBar.PrimaryItemsSource>\n" +
+                    "    <fluence:CommandBar.SecondaryItemsSource>\n" +
+                    "        <fluence:CommandBarItemCollection>\n" +
+                    "            <fluence:CommandBarItem Label=\"Mark as reviewed\" IsToggle=\"True\" />\n" +
+                    "        </fluence:CommandBarItemCollection>\n" +
+                    "    </fluence:CommandBar.SecondaryItemsSource>\n" +
+                    "</fluence:CommandBar>"));
         }
 
         private void MenuBar_Click(object sender, RoutedEventArgs e)

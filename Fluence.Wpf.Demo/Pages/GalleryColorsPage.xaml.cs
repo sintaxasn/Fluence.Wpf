@@ -34,6 +34,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Fluence.Wpf.Demo.Helpers;
 
 namespace Fluence.Wpf.Demo.Pages
 {
@@ -44,8 +45,9 @@ namespace Fluence.Wpf.Demo.Pages
     /// The six sections below are transcribed from
     /// <c language="text">WinUIGallery/Controls/DesignGuidance/ColorSections/*Section.xaml</c>: every group is one
     /// <see cref="ColorPageExample"/> card followed by rows of <see cref="ColorTile"/> swatches, in the
-    /// Gallery's order and with the Gallery's column counts. Brush tiles use the brush they name;
-    /// Mica material-reference tiles use documented solid fallback brushes and copy window settings.
+    /// Gallery's order and with the Gallery's column counts. Most tiles paint the brush they name.
+    /// In-app acrylic tiles paint the corresponding recipe over a local image and copy the solid
+    /// fallback brush key. Mica material references use solid previews and copy window settings.
     /// Each tile takes its text brush from the Gallery's per-tile pairing. Every brush, size, margin
     /// and radius is a resource reference, so the whole page follows theme, accent and high contrast changes.
     /// </remarks>
@@ -72,11 +74,16 @@ namespace Fluence.Wpf.Demo.Pages
         private const string OverlayRadius = "OverlayCornerRadius";
         private const string SurfaceWidth = "DemoColorExampleSurfaceWidth";
         private const string SurfaceHeight = "DemoColorExampleSurfaceHeight";
+        private const string AcrylicBaseRecipe = "AcrylicInAppBaseRecipe";
+        private const string AcrylicDefaultRecipe = "AcrylicInAppDefaultRecipe";
+        private const string AcrylicAccentBaseRecipe = "AcrylicInAppAccentBaseRecipe";
+        private const string AcrylicAccentDefaultRecipe = "AcrylicInAppAccentDefaultRecipe";
 
         // A generated abstract image standing in for photography the Control On Image Fill
         // example floats a control over; see CreateControlOnImageExample and FrozenBitmap.
         private static readonly BitmapImage ControlOnImageSample =
             FrozenBitmap("Resources/SampleMedia/ControlOnImageSample.png");
+        private static readonly ImageBrush AcrylicBackdrop = CreateAcrylicBackdrop();
 
         private static readonly ColorSectionData[] Sections =
         [
@@ -327,7 +334,7 @@ namespace Fluence.Wpf.Demo.Pages
                         "Used for strokes on background surfaces, ie: flyouts, windows, dialogs.",
                         QuarternarySurface,
                         foregroundKey: null,
-                        static () => CreateSurface("AcrylicBackgroundFillColorBaseBrush", "SurfaceStrokeColorDefaultBrush", OverlayRadius, SurfaceWidth, SurfaceHeight),
+                        static () => CreateAcrylicExample(CreateSurface(backgroundKey: null, "SurfaceStrokeColorDefaultBrush", OverlayRadius, SurfaceWidth, SurfaceHeight)),
                         [
                             new(rows: 1,
                             [
@@ -396,7 +403,7 @@ namespace Fluence.Wpf.Demo.Pages
                         "Used on background colors of any material to create layering.",
                         QuarternarySurface,
                         foregroundKey: null,
-                        static () => CreateLayerExample("AcrylicBackgroundFillColorBaseBrush", "LayerFillColorDefaultBrush"),
+                        static () => CreateAcrylicExample(CreateLayerExample(backgroundKey: null, "LayerFillColorDefaultBrush")),
                         [
                             new(rows: 1,
                             [
@@ -406,7 +413,7 @@ namespace Fluence.Wpf.Demo.Pages
                         ]),
                     new(
                         "Layer on Acrylic",
-                        "Used on background colors of any material to create layering.",
+                        "WinUI shows this layer over desktop acrylic. This inline preview uses the solid fallback.",
                         QuarternarySurface,
                         foregroundKey: null,
                         static () => CreateLayerExample("AcrylicBackgroundFillColorBaseBrush", "LayerOnAcrylicFillColorDefaultBrush"),
@@ -467,30 +474,28 @@ namespace Fluence.Wpf.Demo.Pages
                         ]),
                     new(
                         "Acrylic Background",
-                        "Choose a live acrylic recipe over the image. The swatches show the solid paint tokens.",
+                        "The two tiles show acrylic over an image when supported. Copy a tile's brush key to use its solid fallback.",
                         QuarternarySurface,
                         foregroundKey: null,
-                        static () => CreateAcrylicBackgroundExample(
-                            "Acrylic recipe", "AcrylicInAppDefaultRecipe", "AcrylicInAppBaseRecipe"),
+                        example: null,
                         [
                             new(rows: 1,
                             [
-                                new("Acrylic Background / Base", "Used for the bottom most layer of an acrylic surface only when the surface will use layers", "AcrylicBackgroundFillColorBaseBrush", PrimaryText),
-                                new("Acrylic Background / Default", "Default acrylic recipe used for control flyouts and surfaces that live with in the context of an app", "AcrylicBackgroundFillColorDefaultBrush", PrimaryText),
+                                new("Acrylic Background / Base", "Base layer for acrylic surfaces that will carry additional layers.", "AcrylicBackgroundFillColorBaseBrush", PrimaryText, acrylicRecipeKey: AcrylicBaseRecipe),
+                                new("Acrylic Background / Default", "Default acrylic recipe for surfaces within an app.", "AcrylicBackgroundFillColorDefaultBrush", PrimaryText, acrylicRecipeKey: AcrylicDefaultRecipe),
                             ]),
                         ]),
                     new(
                         "Accent Acrylic Background",
-                        "Choose a live acrylic recipe tinted by the current accent. The swatches show the solid paint tokens.",
+                        "Both recipes follow the current accent. High Contrast uses the system window color. Copy a tile's brush key to use its solid fallback.",
                         QuarternarySurface,
                         foregroundKey: null,
-                        static () => CreateAcrylicBackgroundExample(
-                            "Accent acrylic recipe", "AcrylicInAppAccentDefaultRecipe", "AcrylicInAppAccentBaseRecipe"),
+                        example: null,
                         [
                             new(rows: 1,
                             [
-                                new("Accent Acrylic Background / Base", "Used for the bottom most layer of an acrylic surface only when the surface will use layers", "AccentAcrylicBackgroundFillColorBaseBrush", foregroundKey: null),
-                                new("Accent Acrylic Background / Default", "Default acrylic recipe used for control flyouts and surfaces that live with in the context of an app", "AccentAcrylicBackgroundFillColorDefaultBrush", foregroundKey: null),
+                                new("Accent Acrylic Background / Base", "Accent-tinted base layer for acrylic surfaces that will carry additional layers.", "AccentAcrylicBackgroundFillColorBaseBrush", foregroundKey: null, acrylicRecipeKey: AcrylicAccentBaseRecipe),
+                                new("Accent Acrylic Background / Default", "Default accent-tinted acrylic recipe for surfaces within an app.", "AccentAcrylicBackgroundFillColorDefaultBrush", foregroundKey: null, acrylicRecipeKey: AcrylicAccentDefaultRecipe),
                             ]),
                         ]),
                 ]),
@@ -680,7 +685,7 @@ namespace Fluence.Wpf.Demo.Pages
         {
             Controls.StackPanel panel = new();
             panel.SetResourceReference(Controls.StackPanel.SpacingProperty, "DemoColorSectionSpacing");
-            panel.SetResourceReference(MarginProperty, "DemoColorSectionContentMargin");
+            panel.SetResourceReference(MarginProperty, "DemoPageScrollContentMargin");
 
             if (section.Intro is not null)
             {
@@ -728,7 +733,6 @@ namespace Fluence.Wpf.Demo.Pages
                 Focusable = true,
             };
             scroll.SetResourceReference(StyleProperty, "GalleryPageScrollViewerStyle");
-            scroll.SetResourceReference(MarginProperty, "DemoPageScrollHostMargin");
             return scroll;
         }
 
@@ -830,6 +834,11 @@ namespace Fluence.Wpf.Demo.Pages
                     }
                 }
                 tile.SetResourceReference(ColorTile.TileCornerRadiusProperty, GetTileCornerRadiusKey(rowIndex, columnIndex, row.Rows, columns));
+                if (data.AcrylicRecipeKey is string recipeKey)
+                {
+                    tile.SetAcrylicSurface(AcrylicBackdrop, recipeKey);
+                }
+
                 _ = grid.Children.Add(tile);
             }
 
@@ -920,45 +929,23 @@ namespace Fluence.Wpf.Demo.Pages
             return panel;
         }
 
-        private static StackPanel CreateAcrylicBackgroundExample(string selectorName, string defaultRecipeKey, string baseRecipeKey)
+        private static ImageBrush CreateAcrylicBackdrop()
         {
-            Grid source = new() { ClipToBounds = true, IsHitTestVisible = false };
-            _ = source.Children.Add(new Image { Source = ControlOnImageSample, Stretch = Stretch.UniformToFill });
+            ImageBrush backdrop = new(ControlOnImageSample) { Stretch = Stretch.UniformToFill };
+            backdrop.Freeze();
+            return backdrop;
+        }
 
-            Controls.AcrylicElement material = new()
-            {
-                BackdropSource = source,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                IsHitTestVisible = false,
-            };
-            material.SetResourceReference(WidthProperty, SurfaceWidth);
-            material.SetResourceReference(MarginProperty, "DemoColorExampleOnImageBadgeMargin");
+        private static Grid CreateAcrylicExample(Controls.Border surface)
+        {
+            Controls.Border source = new() { Background = AcrylicBackdrop, IsHitTestVisible = false };
+            source.SetResourceReference(Border.CornerRadiusProperty, OverlayRadius);
 
-            Grid preview = new();
-            preview.SetResourceReference(WidthProperty, "DemoColorExampleImageWidth");
-            preview.SetResourceReference(HeightProperty, "DemoColorExampleImageHeight");
-            _ = preview.Children.Add(source);
-            _ = preview.Children.Add(material);
-
-            Controls.ComboBox selector = new();
-            AutomationProperties.SetName(selector, selectorName);
-            selector.SetResourceReference(MarginProperty, "DemoTextTopGapMargin");
-            _ = selector.Items.Add(new ComboBoxItem { Content = "Default", Tag = defaultRecipeKey });
-            _ = selector.Items.Add(new ComboBoxItem { Content = "Base", Tag = baseRecipeKey });
-            selector.SelectedIndex = 0;
-            material.SetResourceReference(Controls.AcrylicElement.RecipeProperty, defaultRecipeKey);
-            selector.SelectionChanged += (_, _) =>
-            {
-                if (selector.SelectedItem is ComboBoxItem { Tag: string recipeKey })
-                {
-                    material.SetResourceReference(Controls.AcrylicElement.RecipeProperty, recipeKey);
-                }
-            };
-
-            StackPanel panel = new();
-            _ = panel.Children.Add(preview);
-            _ = panel.Children.Add(selector);
-            return panel;
+            Grid example = new();
+            _ = example.Children.Add(source);
+            _ = example.Children.Add(surface);
+            _ = GalleryAcrylicSurface.Set(surface, BackgroundProperty, source, AcrylicBaseRecipe);
+            return example;
         }
 
         // The Gallery places a control over a photo. This repo is BSD 3-Clause and cannot ship
@@ -1004,15 +991,15 @@ namespace Fluence.Wpf.Demo.Pages
             return bitmap;
         }
 
-        private static Controls.Border CreateDividerExample()
+        private static Grid CreateDividerExample()
         {
             Controls.Border divider = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Stretch };
             divider.SetResourceReference(Border.BorderBrushProperty, "DividerStrokeColorDefaultBrush");
             divider.SetResourceReference(Border.BorderThicknessProperty, "DemoColorTileSeparatorThickness");
 
-            Controls.Border surface = CreateSurface("AcrylicBackgroundFillColorBaseBrush", "SurfaceStrokeColorDefaultBrush", OverlayRadius, SurfaceWidth, SurfaceHeight);
+            Controls.Border surface = CreateSurface(backgroundKey: null, "SurfaceStrokeColorDefaultBrush", OverlayRadius, SurfaceWidth, SurfaceHeight);
             surface.Child = divider;
-            return surface;
+            return CreateAcrylicExample(surface);
         }
 
         private static Controls.Border CreateFocusExample()
@@ -1122,7 +1109,7 @@ namespace Fluence.Wpf.Demo.Pages
             public string SurfaceKey { get; } = surfaceKey;
         }
 
-        private sealed class ColorTileData(string name, string explanation, string brushKey, string? foregroundKey, string? literalBackground = null, string? literalForeground = null, bool backdropReference = false, string? copyPayload = null)
+        private sealed class ColorTileData(string name, string explanation, string brushKey, string? foregroundKey, string? literalBackground = null, string? literalForeground = null, bool backdropReference = false, string? copyPayload = null, string? acrylicRecipeKey = null)
         {
             public string Name { get; } = name;
 
@@ -1154,6 +1141,8 @@ namespace Fluence.Wpf.Demo.Pages
             /// The WPF window setting copied for a material tile; ordinary tiles copy <see cref="BrushKey"/>.
             /// </summary>
             public string? CopyPayload { get; } = copyPayload;
+
+            public string? AcrylicRecipeKey { get; } = acrylicRecipeKey;
         }
     }
 }

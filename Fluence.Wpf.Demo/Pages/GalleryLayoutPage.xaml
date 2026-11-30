@@ -18,8 +18,8 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <local:GalleryPageHeader DocsAnchor="status-and-layout" Title="Layout" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Layout primitives arrange content, group related surfaces, and separate regions without adding page-specific infrastructure." />
+            <local:GalleryPageHeader DocsAnchor="status-and-layout" Title="Layout" RelatedSamples="upstream|settings-expander;toolkit-extensions|image-cropper;data|card" />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Resize, expand, and scroll the live surfaces to see how panels organize content. Drag GridSplitter and PropertySizer to compare two ways to adjust pane width." />
 
             <fluence:SmoothScrollViewer
                 Grid.Row="2"
@@ -30,95 +30,227 @@
 
                     <ContentControl x:Name="DemoSampleSlot01DemoContentHost" Visibility="Collapsed">
                         <fluence:Border
-                            Padding="{DynamicResource DemoSampleInnerCardPadding}"
+                            MaxWidth="720"
+                            Padding="{DynamicResource DemoFeatureLayoutPanePadding}"
                             Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
                             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="{DynamicResource OverlayCornerRadius}">
-                            <fluence:StackPanel Spacing="10">
-                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Settings group" />
-                                <TextBlock
-                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                    Text="StackPanel spacing keeps rows readable while Border frames the group."
-                                    TextWrapping="Wrap" />
+                            <fluence:StackPanel Spacing="12">
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Workspace preferences" />
+                                <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Keep the project in sync and choose which updates appear in your workspace." TextWrapping="Wrap" />
                                 <fluence:Separator />
-                                <TextBlock Foreground="{DynamicResource TextFillColorPrimaryBrush}" Text="Separator divides related rows." />
+                                <fluence:DockPanel LastChildFill="True" Spacing="12">
+                                    <fluence:ToggleSwitch DockPanel.Dock="Right" IsChecked="True" AutomationProperties.Name="Sync project files" />
+                                    <fluence:StackPanel Spacing="4">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Sync project files" />
+                                        <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Keep changes available across devices." TextWrapping="Wrap" />
+                                    </fluence:StackPanel>
+                                </fluence:DockPanel>
+                                <fluence:Separator />
+                                <fluence:DockPanel LastChildFill="True" Spacing="12">
+                                    <fluence:ToggleSwitch DockPanel.Dock="Right" IsChecked="False" AutomationProperties.Name="Show activity alerts" />
+                                    <fluence:StackPanel Spacing="4">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Activity alerts" />
+                                        <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Notify me when a teammate edits a file." TextWrapping="Wrap" />
+                                    </fluence:StackPanel>
+                                </fluence:DockPanel>
                             </fluence:StackPanel>
                         </fluence:Border>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use Border to frame a region, StackPanel spacing for readable rows, and Separator to divide related content." />
+                    <local:DemoSampleControl SampleId="border-and-stack-panel" SampleDescription="Border frames a workspace settings group, StackPanel spaces its rows, and Separator divides two independent preferences." />
 
                     <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
-                        <fluence:DockPanel LastChildFill="True" Spacing="12">
-                            <fluence:Button
-                                Appearance="Accent"
-                                Content="Apply"
-                                DockPanel.Dock="Right" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                                Text="DockPanel keeps the command aligned to the edge." />
-                        </fluence:DockPanel>
+                        <fluence:StackPanel MaxWidth="720" Spacing="10">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Project files" />
+                            <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Search the files in this workspace. The clear action stays pinned at the right edge." TextWrapping="Wrap" />
+                            <fluence:DockPanel LastChildFill="True" Spacing="12">
+                                <fluence:Button x:Name="ClearProjectSearchButton" DockPanel.Dock="Right" Content="Clear search" Click="ClearProjectSearch_Click" />
+                                <fluence:TextBox x:Name="ProjectSearch" TextChanged="ProjectSearch_TextChanged" AutomationProperties.Name="Search project files" />
+                            </fluence:DockPanel>
+                            <fluence:ListView x:Name="ProjectFiles" Height="150" AutomationProperties.Name="Matching project files" />
+                        </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use DockPanel when one element should pin to an edge while the remaining content fills the available space." />
+                    <local:DemoSampleControl SampleId="dock-panel" SampleDescription="DockPanel keeps Clear search on the right while the search field fills the toolbar. Typing filters the file list below." />
 
                     <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
-                        <fluence:Expander x:Name="AdvancedOptionsExpander" Header="Advanced options">
-                            <TextBlock
-                                Margin="{DynamicResource DemoLargeTopGapMargin}"
-                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                Text="Expander shows secondary settings only when they are useful."
-                                TextWrapping="Wrap" />
+                        <fluence:Expander x:Name="AdvancedOptionsExpander" MaxWidth="720" Header="Advanced report options">
+                            <fluence:StackPanel Margin="{DynamicResource DemoLargeTopGapMargin}" Spacing="12">
+                                <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Choose what the next report includes." TextWrapping="Wrap" />
+                                <fluence:DockPanel LastChildFill="True" Spacing="12">
+                                    <fluence:ToggleSwitch DockPanel.Dock="Right" IsChecked="False" AutomationProperties.Name="Include archived work" />
+                                    <TextBlock VerticalAlignment="Center" Text="Include archived work" TextWrapping="Wrap" />
+                                </fluence:DockPanel>
+                                <fluence:DockPanel LastChildFill="True" Spacing="12">
+                                    <fluence:ToggleSwitch DockPanel.Dock="Right" IsChecked="True" AutomationProperties.Name="Show owner names" />
+                                    <TextBlock VerticalAlignment="Center" Text="Show owner names" TextWrapping="Wrap" />
+                                </fluence:DockPanel>
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Default time range" />
+                                <fluence:ComboBox Width="230" HorizontalAlignment="Left" SelectedIndex="0" AutomationProperties.Name="Default time range">
+                                    <ComboBoxItem Content="Last 30 days" />
+                                    <ComboBoxItem Content="Last 90 days" />
+                                    <ComboBoxItem Content="This year" />
+                                </fluence:ComboBox>
+                            </fluence:StackPanel>
                         </fluence:Expander>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use Expander for secondary settings that should start collapsed until needed." />
+                    <local:DemoSampleControl SampleId="expander" SampleDescription="Expander keeps secondary report preferences collapsed until needed, then reveals two toggles and a time-range choice." />
 
                     <ContentControl x:Name="DemoSampleSlot04DemoContentHost" Visibility="Collapsed">
-                        <fluence:Expander x:Name="DockPanelOptionsExpander">
-                            <fluence:Expander.Header>
-                                <fluence:DockPanel LastChildFill="True" Spacing="8">
-                                    <fluence:Button Content="Edit" DockPanel.Dock="Right" />
-                                    <TextBlock
-                                        VerticalAlignment="Center"
-                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                                        Text="Delivery options" />
-                                </fluence:DockPanel>
-                            </fluence:Expander.Header>
-                            <fluence:DockPanel Margin="0,16,0,0" LastChildFill="True" Spacing="8">
-                                <fluence:ToggleSwitch
-                                    DockPanel.Dock="Right"
-                                    OffContent="Off"
-                                    OnContent="On" />
-                                <TextBlock
-                                    VerticalAlignment="Center"
-                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                    Text="Notify me when the package ships."
-                                    TextWrapping="Wrap" />
-                            </fluence:DockPanel>
-                        </fluence:Expander>
-                    </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use DockPanel inside Expander headers and content when the summary and secondary action need edge alignment." />
-
-                    <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
                         <fluence:SmoothScrollViewer
-                            Height="180"
+                            x:Name="DemoLongList"
+                            Height="220"
                             HorizontalScrollBarVisibility="Disabled"
                             VerticalScrollBarVisibility="Visible">
-                            <fluence:StackPanel Spacing="8">
-                                <TextBlock Text="Scroll this list to see the remaining items." />
-                                <TextBlock Text="Item 1 - Planning" />
-                                <TextBlock Text="Item 2 - Design" />
-                                <TextBlock Text="Item 3 - Build" />
-                                <TextBlock Text="Item 4 - Review" />
-                                <TextBlock Text="Item 5 - Release" />
-                                <TextBlock Text="Item 6 - Follow-up" />
-                                <TextBlock Text="Item 7 - Support" />
-                                <TextBlock Text="Item 8 - Archive" />
-                                <TextBlock Text="End of the list" />
-                            </fluence:StackPanel>
+                            <ItemsControl x:Name="ScrollItems">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Margin="{DynamicResource DemoListItemMargin}" Text="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </fluence:SmoothScrollViewer>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use SmoothScrollViewer for a constrained list; its Fluence scrollbar shows the scroll position." />
+                    <local:DemoSampleControl SampleId="smooth-scroll-viewer" SampleDescription="SmoothScrollViewer holds 60 review items inside a 220-pixel viewport. Scroll to see the full list and position indicator." />
+
+                    <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
+                        <Grid MaxWidth="720" Height="250">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="150" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" MinWidth="150" />
+                            </Grid.ColumnDefinitions>
+                            <Border Padding="{DynamicResource DemoFeatureLayoutPanePadding}" Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{DynamicResource DemoFeatureProjectCornerRadius}">
+                                <fluence:StackPanel Spacing="10">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Files" />
+                                    <TextBlock Text="Quarterly review.docx" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="Launch metrics.xlsx" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="Design notes.md" TextTrimming="CharacterEllipsis" />
+                                </fluence:StackPanel>
+                            </Border>
+                            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Center" VerticalAlignment="Stretch" ResizeDirection="Columns"
+                                ResizeBehavior="PreviousAndNext" ShowsPreview="True" Style="{DynamicResource FluentGridSplitterStyle}" />
+                            <Border Grid.Column="2" Padding="{DynamicResource DemoFeatureLayoutPanePadding}" Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{DynamicResource DemoFeatureProjectCornerRadius}">
+                                <fluence:StackPanel Spacing="10">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Details" />
+                                    <TextBlock Text="Quarterly review" TextWrapping="Wrap" />
+                                    <TextBlock Text="Edited 12 minutes ago" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                                    <fluence:Button HorizontalAlignment="Left" Content="Open file" />
+                                </fluence:StackPanel>
+                            </Border>
+                        </Grid>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="grid-splitter" SampleDescription="GridSplitter. Drag the separator to resize full file and detail panes, or use the arrow keys when focused." />
+
+                    <ContentControl x:Name="DemoSampleSlot06DemoContentHost" Visibility="Collapsed">
+                        <Grid HorizontalAlignment="Left">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <fluence:PropertySizer x:Name="PreviewSizer" Grid.Column="1" Width="12" Orientation="Horizontal" Minimum="110" Maximum="280" Value="170" AutomationProperties.Name="Preview width" />
+                            <fluence:Card Width="{Binding Value, ElementName=PreviewSizer}" Padding="{DynamicResource DemoFeatureSizerPadding}">
+                                <TextBlock Text="{Binding Value, ElementName=PreviewSizer, StringFormat='Width {0:0} DIPs'}" TextWrapping="Wrap" />
+                            </fluence:Card>
+                        </Grid>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="property-sizer" SampleDescription="PropertySizer. Drag or use the arrow keys to change the preview width." />
+
+                    <ContentControl x:Name="DemoSampleSlot07DemoContentHost" Visibility="Collapsed">
+                        <fluence:ListView x:Name="VirtualGridSample" Height="150" MaxWidth="420" ScrollViewer.CanContentScroll="True">
+                            <fluence:ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <fluence:VirtualizingUniformGrid ItemWidth="126" ItemHeight="38" />
+                                </ItemsPanelTemplate>
+                            </fluence:ListView.ItemsPanel>
+                        </fluence:ListView>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="virtualizing-uniform-grid" SampleDescription="VirtualizingUniformGrid. Scroll 10,000 fixed-size items in a bounded viewport." />
+
+                    <ContentControl x:Name="DemoSampleSlot08DemoContentHost" Visibility="Collapsed">
+                        <fluence:StaggeredPanel MaxWidth="620" ColumnSpacing="10" DesiredColumnWidth="150" RowSpacing="10">
+                            <fluence:Card Height="62"><TextBlock Text="Planning" /></fluence:Card>
+                            <fluence:Card Height="110"><TextBlock Text="Research" /></fluence:Card>
+                            <fluence:Card Height="82"><TextBlock Text="Design" /></fluence:Card>
+                            <fluence:Card Height="74"><TextBlock Text="Review" /></fluence:Card>
+                            <fluence:Card Height="96"><TextBlock Text="Build" /></fluence:Card>
+                            <fluence:Card Height="68"><TextBlock Text="Test" /></fluence:Card>
+                            <fluence:Card Height="105"><TextBlock Text="Launch" /></fluence:Card>
+                            <fluence:Card Height="78"><TextBlock Text="Monitor" /></fluence:Card>
+                            <fluence:Card Height="92"><TextBlock Text="Measure" /></fluence:Card>
+                            <fluence:Card Height="70"><TextBlock Text="Support" /></fluence:Card>
+                            <fluence:Card Height="104"><TextBlock Text="Iterate" /></fluence:Card>
+                            <fluence:Card Height="86"><TextBlock Text="Archive" /></fluence:Card>
+                        </fluence:StaggeredPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="staggered-panel" SampleDescription="StaggeredPanel. Twelve cards of different heights flow into the shortest available column; resize the gallery to see reflow." />
+
+                    <ContentControl x:Name="DemoSampleSlot09DemoContentHost" Visibility="Collapsed">
+                        <fluence:SpacedWrapPanel MaxWidth="520" HorizontalAlignment="Left" HorizontalSpacing="10" VerticalSpacing="10" Padding="{DynamicResource DemoFeatureCompactPadding}" StretchMode="Last">
+                            <fluence:Card MinWidth="110" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}">
+                                <TextBlock Text="North" />
+                            </fluence:Card>
+                            <fluence:Card MinWidth="105" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}">
+                                <TextBlock Text="East" />
+                            </fluence:Card>
+                            <fluence:Card MinWidth="90" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}">
+                                <TextBlock Text="South" />
+                            </fluence:Card>
+                            <fluence:Card MinWidth="95" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}">
+                                <TextBlock Text="West" />
+                            </fluence:Card>
+                            <fluence:Card MinWidth="115" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}"><TextBlock Text="Central" /></fluence:Card>
+                            <fluence:Card MinWidth="100" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}"><TextBlock Text="Coastal" /></fluence:Card>
+                            <fluence:Card MinWidth="125" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}"><TextBlock Text="Mountain" /></fluence:Card>
+                            <fluence:Card MinWidth="105" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}"><TextBlock Text="Remote" /></fluence:Card>
+                        </fluence:SpacedWrapPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="spaced-wrap-panel" SampleDescription="SpacedWrapPanel. Eight region cards wrap across several rows; the last card in each row fills the remaining width." />
+
+                    <ContentControl x:Name="DemoSampleSlot10DemoContentHost" Visibility="Collapsed">
+                        <fluence:RelativePanel Height="220" MaxWidth="620">
+                            <fluence:Card x:Name="RelativeAnchor" MinWidth="155" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}" fluence:RelativePanel.AlignLeftWithPanel="True" fluence:RelativePanel.AlignTopWithPanel="True">
+                                <fluence:StackPanel Spacing="4">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Project" />
+                                    <TextBlock Text="Quarterly review" TextTrimming="CharacterEllipsis" />
+                                </fluence:StackPanel>
+                            </fluence:Card>
+                            <fluence:Card x:Name="RelativeDetails" MinWidth="175" Padding="{DynamicResource DemoColorExampleSubtleRestPadding}" Margin="{DynamicResource DemoFeatureRelativeGapMargin}" fluence:RelativePanel.RightOf="{Binding ElementName=RelativeAnchor}" fluence:RelativePanel.AlignTopWith="{Binding ElementName=RelativeAnchor}">
+                                <fluence:StackPanel Spacing="4">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Owner" />
+                                    <TextBlock Text="Morgan Chen" />
+                                </fluence:StackPanel>
+                            </fluence:Card>
+                            <fluence:Card Padding="{DynamicResource DemoColorExampleSubtleRestPadding}" fluence:RelativePanel.Below="{Binding ElementName=RelativeAnchor}" fluence:RelativePanel.AlignLeftWith="{Binding ElementName=RelativeAnchor}">
+                                <fluence:StackPanel Spacing="4">
+                                    <TextBlock Text="Notifications" />
+                                    <fluence:ToggleSwitch IsChecked="True" AutomationProperties.Name="Notifications" />
+                                </fluence:StackPanel>
+                            </fluence:Card>
+                            <fluence:Card Padding="{DynamicResource DemoColorExampleSubtleRestPadding}" fluence:RelativePanel.Below="{Binding ElementName=RelativeDetails}" fluence:RelativePanel.AlignLeftWith="{Binding ElementName=RelativeDetails}">
+                                <fluence:Expander x:Name="RelativeDetailsExpander" Header="Project details">
+                                    <TextBlock Text="Next review: Friday" />
+                                </fluence:Expander>
+                            </fluence:Card>
+                        </fluence:RelativePanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="relative-panel" SampleDescription="RelativePanel. A project workspace anchors owner details, notifications, and a project details expander to neighboring cards in both rows and columns." />
+
+                    <ContentControl x:Name="DemoSampleSlot11DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel HorizontalAlignment="Left" Spacing="8">
+                            <fluence:ComboBox x:Name="ReportView" AutomationProperties.Name="Report view" SelectedIndex="0" SelectedValuePath="Content">
+                                <ComboBoxItem Content="Summary" />
+                                <ComboBoxItem Content="Details" />
+                            </fluence:ComboBox>
+                            <fluence:SwitchPresenter x:Name="ReportPresenter" Value="{Binding SelectedValue, ElementName=ReportView}">
+                                <fluence:SwitchCase Value="Summary" Content="3 reports ready to review" />
+                                <fluence:SwitchCase Value="Details" Content="2 approved reports and 1 draft" />
+                            </fluence:SwitchPresenter>
+                        </fluence:StackPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="switch-presenter" SampleDescription="Choose Details to make SwitchPresenter replace the summary with a breakdown of the reports." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

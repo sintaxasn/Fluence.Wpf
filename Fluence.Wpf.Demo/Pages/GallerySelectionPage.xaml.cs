@@ -137,58 +137,6 @@ namespace Fluence.Wpf.Demo.Pages
                                                           "        }\n" +
                                                           "    }\n" +
                                                           "}\n";
-        private static readonly string RadioButtonGroupsXamlSource = DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Selection.RadioButtonGroups",
-                                                           "    <StackPanel>\n" +
-                                                           "        <TextBlock\n" +
-                                                           "            Margin=\"0,0,0,8\"\n" +
-                                                           "            FontWeight=\"SemiBold\"\n" +
-                                                           "            Text=\"Basic group\" />\n" +
-                                                           "        <StackPanel Margin=\"0,0,0,16\" Orientation=\"Horizontal\">\n" +
-                                                           "            <fluence:RadioButton\n" +
-                                                           "                Margin=\"0,0,16,0\"\n" +
-                                                           "                Content=\"Option A\"\n" +
-                                                           "                GroupName=\"BasicGroup\"\n" +
-                                                           "                IsChecked=\"True\" />\n" +
-                                                           "            <fluence:RadioButton\n" +
-                                                           "                Margin=\"0,0,16,0\"\n" +
-                                                           "                Content=\"Option B\"\n" +
-                                                           "                GroupName=\"BasicGroup\" />\n" +
-                                                           "            <fluence:RadioButton Content=\"Option C\" GroupName=\"BasicGroup\" />\n" +
-                                                           "        </StackPanel>\n" +
-                                                           "        <TextBlock\n" +
-                                                           "            Margin=\"0,0,0,8\"\n" +
-                                                           "            FontWeight=\"SemiBold\"\n" +
-                                                           "            Text=\"With descriptions\" />\n" +
-                                                           "        <fluence:RadioButton\n" +
-                                                           "            Margin=\"0,0,0,8\"\n" +
-                                                           "            Content=\"Standard\"\n" +
-                                                           "            Description=\"Uses default application settings\"\n" +
-                                                           "            GroupName=\"DescGroup\"\n" +
-                                                           "            IsChecked=\"True\" />\n" +
-                                                           "        <fluence:RadioButton\n" +
-                                                           "            Margin=\"0,0,0,8\"\n" +
-                                                           "            Content=\"Custom\"\n" +
-                                                           "            Description=\"Allows manual configuration\"\n" +
-                                                           "            GroupName=\"DescGroup\" />\n" +
-                                                           "        <fluence:RadioButton\n" +
-                                                           "            Content=\"Advanced\"\n" +
-                                                           "            Description=\"Expert-level options\"\n" +
-                                                           "            GroupName=\"DescGroup\" />\n" +
-                                                           "    </StackPanel>\n");
-
-        private const string RadioButtonGroupsCSharpSource = "using System.Windows.Controls;\n" +
-                                                             "\n" +
-                                                             "namespace Fluence.Wpf.Demo.Pages.Selection\n" +
-                                                             "{\n" +
-                                                             "    public partial class RadioButtonGroups : UserControl\n" +
-                                                             "    {\n" +
-                                                             "        public RadioButtonGroups()\n" +
-                                                             "        {\n" +
-                                                             "            InitializeComponent();\n" +
-                                                             "        }\n" +
-                                                             "    }\n" +
-                                                             "}\n";
         private static readonly string ToggleSwitchStatesXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Selection.ToggleSwitchStates",
                                                             "    <fluence:StackPanel Spacing=\"8\">\n" +
@@ -378,7 +326,12 @@ namespace Fluence.Wpf.Demo.Pages
             DemoSamplePageWiring.Apply(
                 (DependencyObject)Content,
                 new DemoSampleSource(1, CheckBoxStatesXamlSource, CheckBoxStatesCSharpSource),
-                new DemoSampleSource(2, RadioButtonGroupsXamlSource, RadioButtonGroupsCSharpSource),
+                DemoSampleXaml.DeclarativeSource(2, "Fluence.Wpf.Samples.RadioButtonGroups",
+                    "<fluence:RadioButtons Header=\"Configuration\" SelectedIndex=\"0\">\n" +
+                    "    <fluence:RadioButton Content=\"Standard\" Description=\"Use the default application settings.\" />\n" +
+                    "    <fluence:RadioButton Content=\"Custom\" Description=\"Configure individual settings.\" />\n" +
+                    "    <fluence:RadioButton Content=\"Advanced\" Description=\"Show expert settings.\" />\n" +
+                    "</fluence:RadioButtons>"),
                 new DemoSampleSource(3, ToggleSwitchStatesXamlSource, ToggleSwitchStatesCSharpSource),
                 new DemoSampleSource(4, RatingControlXamlSource, RatingControlCSharpSource),
                 new DemoSampleSource(5, ComboBoxSelectionXamlSource, ComboBoxSelectionCSharpSource),

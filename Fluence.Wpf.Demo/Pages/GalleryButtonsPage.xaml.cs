@@ -70,11 +70,12 @@ namespace Fluence.Wpf.Demo.Pages
                                                                 "            Padding=\"0\"\n" +
                                                                 "            AutomationProperties.Name=\"Pie\"\n" +
                                                                 "            Click=\"GraphicalButton_Click\">\n" +
+                                                                "            <!-- Add Slices.png beside this UserControl as a WPF Resource. -->\n" +
                                                                 "            <Image\n" +
                                                                 "                Width=\"36\"\n" +
                                                                 "                Height=\"36\"\n" +
                                                                 "                AutomationProperties.Name=\"Slice\"\n" +
-                                                                "                Source=\"pack://application:,,,/Fluence.Wpf.Demo;component/Resources/SampleMedia/Slices.png\" />\n" +
+                                                                "                Source=\"Slices.png\" />\n" +
                                                                 "        </fluence:Button>\n" +
                                                                 "        <TextBlock x:Name=\"GraphicalButtonOutputText\" />\n" +
                                                                 "    </StackPanel>\n");
@@ -554,7 +555,80 @@ namespace Fluence.Wpf.Demo.Pages
                 new DemoSampleSource(7, SplitButtonsXamlSource, SplitButtonsCSharpSource),
                 new DemoSampleSource(8, RepeatButtonsXamlSource, RepeatButtonsCSharpSource),
                 new DemoSampleSource(9, ToggleButtonsXamlSource, ToggleButtonsCSharpSource),
-                new DemoSampleSource(10, ToggleSplitButtonsXamlSource, ToggleSplitButtonsCSharpSource));
+                new DemoSampleSource(10, ToggleSplitButtonsXamlSource, ToggleSplitButtonsCSharpSource),
+                new DemoSampleSource(
+                    11,
+                    DemoSampleXaml.UserControl("Fluence.Wpf.Samples.AnimatedIconExample",
+                        "    <fluence:StackPanel MaxWidth=\"310\" Spacing=\"8\">\n" +
+                        "        <fluence:StackPanel.Resources>\n" +
+                        "            <fluence:PathIconSource\n" +
+                        "                x:Key=\"RadarSweepMark\"\n" +
+                        "                Data=\"F0 M12,1 A11,11 0 1 1 12,23 A11,11 0 1 1 12,1 Z M12,2.5 A9.5,9.5 0 1 1 12,21.5 A9.5,9.5 0 1 1 12,2.5 Z M12,10.5 A1.5,1.5 0 1 1 12,13.5 A1.5,1.5 0 1 1 12,10.5 Z M13.9,10.1 L13.25,3.8 A8.3,8.3 0 0 1 20.2,10.75 Z\" />\n" +
+                        "            <fluence:AnimatedIconSource x:Key=\"SharedAnimatedIcon\" Icon=\"{StaticResource RadarSweepMark}\">\n" +
+                        "                <fluence:AnimatedIconSource.Transitions>\n" +
+                        "                    <fluence:AnimatedIconTransition FromState=\"Idle\" ToState=\"Active\">\n" +
+                        "                        <fluence:AnimatedIconTransition.Storyboard>\n" +
+                        "                            <Storyboard FillBehavior=\"Stop\">\n" +
+                        "                                <DoubleAnimation\n" +
+                        "                                    Storyboard.TargetProperty=\"(UIElement.RenderTransform).(RotateTransform.Angle)\"\n" +
+                        "                                    From=\"0\"\n" +
+                        "                                    To=\"360\"\n" +
+                        "                                    Duration=\"0:0:2\" />\n" +
+                        "                            </Storyboard>\n" +
+                        "                        </fluence:AnimatedIconTransition.Storyboard>\n" +
+                        "                    </fluence:AnimatedIconTransition>\n" +
+                        "                </fluence:AnimatedIconSource.Transitions>\n" +
+                        "            </fluence:AnimatedIconSource>\n" +
+                        "        </fluence:StackPanel.Resources>\n" +
+                        "        <UniformGrid Columns=\"2\">\n" +
+                        "            <fluence:AnimatedIcon x:Name=\"AnimatedSample\" Width=\"40\" Height=\"40\" HorizontalAlignment=\"Center\" VerticalAlignment=\"Bottom\" State=\"Idle\" Source=\"{StaticResource SharedAnimatedIcon}\" />\n" +
+                        "            <fluence:AnimatedIcon x:Name=\"SecondAnimatedSample\" Width=\"40\" Height=\"40\" HorizontalAlignment=\"Center\" VerticalAlignment=\"Bottom\" State=\"Idle\" Source=\"{StaticResource SharedAnimatedIcon}\" />\n" +
+                        "            <fluence:Button HorizontalAlignment=\"Center\" VerticalAlignment=\"Top\" Margin=\"0,12,0,0\" AutomationProperties.Name=\"Play first\" Tag=\"{Binding ElementName=AnimatedSample}\" Click=\"PlayIconTransition_Click\">\n" +
+                        "                <fluence:StackPanel Orientation=\"Horizontal\" Spacing=\"6\">\n" +
+                        "                    <fluence:IconSourceElement Width=\"16\" Height=\"16\" Source=\"{StaticResource RadarSweepMark}\" />\n" +
+                        "                    <TextBlock Text=\"Play first\" />\n" +
+                        "                </fluence:StackPanel>\n" +
+                        "            </fluence:Button>\n" +
+                        "            <fluence:Button HorizontalAlignment=\"Center\" VerticalAlignment=\"Top\" Margin=\"0,12,0,0\" AutomationProperties.Name=\"Play second\" Tag=\"{Binding ElementName=SecondAnimatedSample}\" Click=\"PlayIconTransition_Click\">\n" +
+                        "                <fluence:StackPanel Orientation=\"Horizontal\" Spacing=\"6\">\n" +
+                        "                    <fluence:IconSourceElement Width=\"16\" Height=\"16\" Source=\"{StaticResource RadarSweepMark}\" />\n" +
+                        "                    <TextBlock Text=\"Play second\" />\n" +
+                        "                </fluence:StackPanel>\n" +
+                        "            </fluence:Button>\n" +
+                        "        </UniformGrid>\n" +
+                        "    </fluence:StackPanel>\n"),
+                    "using System.Windows;\n" +
+                    "using System.Windows.Controls;\n" +
+                    "using Fluence.Wpf.Controls;\n" +
+                    "\n" +
+                    "namespace Fluence.Wpf.Samples\n" +
+                    "{\n" +
+                    "    public partial class AnimatedIconExample : UserControl\n" +
+                    "    {\n" +
+                    "        public AnimatedIconExample()\n" +
+                    "        {\n" +
+                    "            InitializeComponent();\n" +
+                    "        }\n" +
+                    "\n" +
+                    "        private void PlayIconTransition_Click(object sender, RoutedEventArgs e)\n" +
+                    "        {\n" +
+                    "            if (sender is FrameworkElement { Tag: AnimatedIcon icon })\n" +
+                    "            {\n" +
+                    "                icon.State = \"Idle\";\n" +
+                    "                icon.State = \"Active\";\n" +
+                    "            }\n" +
+                    "        }\n" +
+                    "    }\n" +
+                    "}"));
+        }
+
+        private void PlayIconTransition_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement { Tag: Controls.AnimatedIcon icon })
+            {
+                icon.State = "Idle";
+                icon.State = "Active";
+            }
         }
 
         // A flyout hosting arbitrary content never dismisses itself (WinUI parity: the app

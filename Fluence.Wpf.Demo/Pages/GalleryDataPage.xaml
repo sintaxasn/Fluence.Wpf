@@ -18,8 +18,8 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <local:GalleryPageHeader DocsAnchor="data-collections-and-people" Title="Data" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Data controls present lists, empty states, and related content groups for scanning and selection." />
+            <local:GalleryPageHeader DocsAnchor="data-collections-and-people" Title="Data" RelatedSamples="navigation|pips-pager;toolkit-extensions|image-cropper;data grid|data-grid-basic" />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Add, remove, and select list items; browse one item at a time in FlipView; then compare cards, metadata, and image presentation for your data." />
 
             <fluence:SmoothScrollViewer
                 Grid.Row="2"
@@ -29,110 +29,14 @@
 
 
                     <ContentControl x:Name="DemoSampleSlot01DemoContentHost" Visibility="Collapsed">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="20" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border x:Name="SimpleListViewBackground" CornerRadius="{DynamicResource ControlCornerRadius}">
-                                <fluence:ListView
-                                    x:Name="SimpleListView"
-                                    Height="230"
-                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1">
-                                    <ListViewItem Content="Ana Bowman" />
-                                    <ListViewItem Content="Shawn Hughes" />
-                                    <ListViewItem Content="Oscar Ward" />
-                                    <ListViewItem Content="Madison Butler" />
-                                    <ListViewItem Content="Graham Barnes" />
-                                </fluence:ListView>
-                            </Border>
-                            <Border
-                                x:Name="RichListViewBackground"
-                                Grid.Column="2"
-                                CornerRadius="{DynamicResource ControlCornerRadius}">
-                                <fluence:ListView
-                                    x:Name="RichListView"
-                                    Height="230"
-                                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1">
-                                    <ListViewItem>
-                                        <Grid Margin="{DynamicResource DemoListItemMargin}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="36" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <fluence:FontIcon
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                                Glyph="&#xE77B;"
-                                                IconFontSize="20" />
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock FontWeight="SemiBold" Text="Ana Bowman" />
-                                                <TextBlock
-                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="Support Engineer" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </ListViewItem>
-                                    <ListViewItem>
-                                        <Grid Margin="{DynamicResource DemoListItemMargin}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="36" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <fluence:FontIcon
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                                Glyph="&#xE77B;"
-                                                IconFontSize="20" />
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock FontWeight="SemiBold" Text="Shawn Hughes" />
-                                                <TextBlock
-                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="Platform Specialist" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </ListViewItem>
-                                    <ListViewItem>
-                                        <Grid Margin="{DynamicResource DemoListItemMargin}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="36" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <fluence:FontIcon
-                                                VerticalAlignment="Center"
-                                                Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
-                                                Glyph="&#xE77B;"
-                                                IconFontSize="20" />
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock FontWeight="SemiBold" Text="Oscar Ward" />
-                                                <TextBlock
-                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="DevOps Lead" />
-                                            </StackPanel>
-                                        </Grid>
-                                    </ListViewItem>
-                                </fluence:ListView>
-                            </Border>
-                        </Grid>
-                    </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use ListView for compact single-column collections and richer item layouts." />
-
-
-                    <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
                         <fluence:ListView
-                            x:Name="EmptyStateListView"
-                            Height="180"
+                            x:Name="BoundListView"
+                            Height="220"
                             Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1">
+                            BorderThickness="1"
+                            SelectionChanged="BoundListView_SelectionChanged"
+                            SelectionMode="Single">
                             <fluence:ListView.EmptyContent>
                                 <TextBlock
                                     HorizontalAlignment="Center"
@@ -140,67 +44,163 @@
                                     Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                     Text="No items. Add one to begin." />
                             </fluence:ListView.EmptyContent>
+                            <fluence:ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <fluence:FontIcon
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
+                                            Glyph="&#xE8A5;"
+                                            IconFontSize="16" />
+                                        <StackPanel
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal">
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                                Style="{StaticResource BodyTextBlockStyle}"
+                                                Text="{Binding Name}" />
+                                            <TextBlock
+                                                Margin="12,0,0,0"
+                                                VerticalAlignment="Center"
+                                                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{Binding AddedAt}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </fluence:ListView.ItemTemplate>
                         </fluence:ListView>
                     </ContentControl>
-                    <ContentControl x:Name="DemoSampleSlot02RightRailContentHost" Visibility="Collapsed">
+                    <ContentControl x:Name="DemoSampleSlot01RightRailContentHost" Visibility="Collapsed">
                         <StackPanel
-                            x:Name="EmptyStateActionsPanel"
-                            HorizontalAlignment="Center"
+                            x:Name="SelectionModeRail"
+                            MinWidth="320"
                             VerticalAlignment="Center">
-                            <fluence:Button
-                                MinWidth="140"
-                                Appearance="Accent"
-                                Click="AddListItem_Click"
-                                Content="Add item" />
-                            <fluence:Button
-                                MinWidth="140"
+                            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="New item name" />
+                            <fluence:TextBox
+                                x:Name="NewItemBox"
+                                HorizontalAlignment="Stretch"
+                                Margin="{DynamicResource DemoControlBottomGapMargin}"
+                                AutomationProperties.Name="New item name"
+                                KeyDown="NewItemBox_KeyDown"
+                                PlaceholderText="New item name" />
+                            <StackPanel>
+                                <fluence:Button
+                                    x:Name="AddItemButton"
+                                    HorizontalAlignment="Stretch"
+                                    Margin="{DynamicResource DemoControlBottomGapMargin}"
+                                    Appearance="Accent"
+                                    Click="AddItem_Click"
+                                    Content="Add" />
+                                <fluence:Button
+                                    x:Name="RemoveSelectedButton"
+                                    HorizontalAlignment="Stretch"
+                                    Click="RemoveItem_Click"
+                                    Content="Remove selected" />
+                            </StackPanel>
+                            <TextBlock
                                 Margin="{DynamicResource DemoTextTopGapMargin}"
-                                Click="RemoveListItem_Click"
-                                Content="Remove item" />
+                                Text="Selection mode" />
+                            <fluence:ComboBox
+                                x:Name="SelectionModeOption"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="Selection mode"
+                                SelectedIndex="0"
+                                SelectionChanged="SelectionModeOption_SelectionChanged">
+                                <ComboBoxItem Content="Single" />
+                                <ComboBoxItem Content="Multiple" />
+                                <ComboBoxItem Content="Extended" />
+                            </fluence:ComboBox>
+                            <TextBlock
+                                Margin="{DynamicResource DemoTextTopGapMargin}"
+                                Text="Layout" />
+                            <fluence:ComboBox
+                                x:Name="ListLayoutOption"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="List layout"
+                                SelectedIndex="0"
+                                SelectionChanged="ListLayoutOption_SelectionChanged">
+                                <ComboBoxItem Content="List" />
+                                <ComboBoxItem Content="Grid" />
+                            </fluence:ComboBox>
+                            <TextBlock
+                                x:Name="SelectionCountLabel"
+                                Margin="{DynamicResource DemoTextTopGapMargin}"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Selected: none" />
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Set EmptyContent for an intentional no-data state and animate removals when items leave the list." />
+                    <local:DemoSampleControl SampleId="list-view" SampleDescription="Bind ListView to a collection and use an item template to show each row. Add and remove items, or switch the layout and selection mode. Remove every item to see the empty state." />
 
-
-                    <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
+                    <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="20" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
                             <fluence:ListBox
-                                x:Name="SingleSelectListBox"
+                                x:Name="SelectionListBox"
                                 Height="180"
                                 Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                                 BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1">
+                                BorderThickness="1"
+                                SelectionChanged="SelectionListBox_SelectionChanged">
                                 <fluence:ListBoxItem Content="Documents" IsSelected="True" />
                                 <fluence:ListBoxItem Content="Pictures" />
                                 <fluence:ListBoxItem Content="Music" />
                                 <fluence:ListBoxItem Content="Videos" />
                                 <fluence:ListBoxItem Content="Downloads" />
                             </fluence:ListBox>
-                            <fluence:ListBox
-                                x:Name="MultiSelectListBox"
-                                Grid.Column="2"
-                                Height="180"
-                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                SelectionMode="Extended">
-                                <fluence:ListBoxItem Content="Critical" IsSelected="True" />
-                                <fluence:ListBoxItem Content="Error" IsSelected="True" />
-                                <fluence:ListBoxItem Content="Warning" />
-                                <fluence:ListBoxItem Content="Information" />
-                                <fluence:ListBoxItem Content="Verbose" />
-                            </fluence:ListBox>
                         </Grid>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use ListBox for compact selection lists; set SelectionMode to Extended to allow selecting multiple items." />
+                    <ContentControl x:Name="DemoSampleSlot02RightRailContentHost" Visibility="Collapsed">
+                        <StackPanel MinWidth="180">
+                            <TextBlock Text="Selection mode" />
+                            <fluence:ComboBox
+                                x:Name="ListBoxSelectionModeOption"
+                                AutomationProperties.Name="ListBox selection mode"
+                                SelectedIndex="0"
+                                SelectionChanged="ListBoxSelectionModeOption_SelectionChanged">
+                                <ComboBoxItem Content="Single" />
+                                <ComboBoxItem Content="Multiple" />
+                                <ComboBoxItem Content="Extended" />
+                            </fluence:ComboBox>
+                            <TextBlock
+                                x:Name="ListBoxSelectionCountLabel"
+                                Margin="{DynamicResource DemoTextTopGapMargin}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Selected: 1 item" />
+                        </StackPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="list-box" SampleDescription="Use ListBox for compact selection lists. Switch between Single, Multiple, and Extended selection, then select items to compare the behavior." />
 
+                    <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
+                        <fluence:ItemContainer Width="245" HorizontalAlignment="Left" IsSelected="True">
+                            <fluence:ToggleButton x:Name="FlagForReviewToggle" Content="Flag for review" />
+                        </fluence:ItemContainer>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="item-container" SampleDescription="ItemContainer. Flag the selected item for review without changing its selection." />
 
                     <ContentControl x:Name="DemoSampleSlot04DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel HorizontalAlignment="Left" Spacing="6">
+                            <fluence:FlipView x:Name="SampleFlipView" Width="310" Height="90" SelectedIndex="0">
+                                <TextBlock Text="Overview" />
+                                <TextBlock Text="Details" />
+                                <TextBlock Text="Summary" />
+                            </fluence:FlipView>
+                            <fluence:PipsPager HorizontalAlignment="Center"
+                                NumberOfPages="{Binding Items.Count, ElementName=SampleFlipView}"
+                                SelectedPageIndex="{Binding SelectedIndex, ElementName=SampleFlipView, Mode=TwoWay}" />
+                        </fluence:StackPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="flip-view" SampleDescription="Browse one item at a time in FlipView. Use its previous and next controls or keyboard, then compare the compact page indicator in PipsPager." />
+
+                    <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
                         <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <fluence:PersonPicture
                                 Width="56"
@@ -235,10 +235,9 @@
                                 ProfilePicture="pack://application:,,,/Fluence.Wpf.Demo;component/Resources/ControlImages/PersonPictureMadisonButler.png" />
                         </WrapPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use PersonPicture to represent people and contact status in data-heavy views." />
+                    <local:DemoSampleControl SampleId="person-picture" SampleDescription="Use PersonPicture to represent people and contact status in data-heavy views." />
 
-
-                    <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
+                    <ContentControl x:Name="DemoSampleSlot06DemoContentHost" Visibility="Collapsed">
                         <UniformGrid Columns="2">
                             <fluence:Card
                                 MinHeight="110"
@@ -274,8 +273,9 @@
                             </fluence:Card>
                         </UniformGrid>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use Card variants to group related data with different levels of visual emphasis." />
-                    <ContentControl x:Name="DemoSampleSlot06DemoContentHost" Visibility="Collapsed">
+                    <local:DemoSampleControl SampleId="card" SampleDescription="Use Card variants to group related data with different levels of visual emphasis." />
+
+                    <ContentControl x:Name="DemoSampleSlot07DemoContentHost" Visibility="Collapsed">
                         <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <fluence:Image
                                 Width="96"
@@ -300,41 +300,22 @@
                                 Stretch="UniformToFill" />
                         </WrapPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use Image to present pictures with a theme-aware stroke; CornerRadius drives the rounded clip from square to circular." />
+                    <local:DemoSampleControl SampleId="image" SampleDescription="Use Image to present pictures with a theme-aware stroke; CornerRadius drives the rounded clip from square to circular." />
 
-                    <ContentControl x:Name="DemoSampleSlot07DemoContentHost" Visibility="Collapsed">
-                        <fluence:ListView
-                            x:Name="GridViewListView"
-                            Height="230"
-                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            ItemsLayout="Grid">
-                            <ListViewItem Content="Ana Bowman" />
-                            <ListViewItem Content="Shawn Hughes" />
-                            <ListViewItem Content="Oscar Ward" />
-                            <ListViewItem Content="Madison Butler" />
-                            <ListViewItem Content="Graham Barnes" />
-                            <ListViewItem Content="Priya Kapoor" />
-                            <ListViewItem Content="Mateo Rivera" />
-                            <ListViewItem Content="Nina Alvarez" />
-                        </fluence:ListView>
+                    <ContentControl x:Name="DemoSampleSlot08DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel HorizontalAlignment="Left" Spacing="8">
+                            <fluence:ComboBox x:Name="MetadataSeparator" AutomationProperties.Name="Metadata separator" SelectedIndex="0" SelectedValuePath="Tag">
+                                <ComboBoxItem Content="Bullet separator" Tag=" • " />
+                                <ComboBoxItem Content="Slash separator" Tag=" / " />
+                            </fluence:ComboBox>
+                            <fluence:MetadataControl x:Name="ReportMetadata" Separator="{Binding SelectedValue, ElementName=MetadataSeparator}">
+                                <fluence:MetadataItem Label="Quarterly report" />
+                                <fluence:MetadataItem Label="PDF" AccessibleLabel="PDF document" />
+                                <fluence:MetadataItem Label="4 min" AccessibleLabel="Four minutes to read" />
+                            </fluence:MetadataControl>
+                        </fluence:StackPanel>
                     </ContentControl>
-                    <ContentControl x:Name="DemoSampleSlot07RightRailContentHost" Visibility="Collapsed">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <fluence:RadioButton
-                                x:Name="GridLayoutOption"
-                                Click="GridLayout_Click"
-                                Content="Grid"
-                                IsChecked="True" />
-                            <fluence:RadioButton
-                                x:Name="ListLayoutOption"
-                                Margin="{DynamicResource DemoTextTopGapMargin}"
-                                Click="ListLayout_Click"
-                                Content="List" />
-                        </StackPanel>
-                    </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Set ItemsLayout to Grid when items read better as tiles that wrap across the list; List keeps one item per row." />
+                    <local:DemoSampleControl SampleId="metadata-control" SampleDescription="Choose a separator to see how MetadataControl presents a document title, format, and reading time on one line." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>
