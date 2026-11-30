@@ -30,6 +30,7 @@ using System;
 using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Fluence.Wpf.Controls;
 using Fluence.Wpf.Tests.Infrastructure;
@@ -187,6 +188,48 @@ namespace Fluence.Wpf.Tests.Control
                 Assert.Equal(40d, menu.MinHeight);
 
                 w.Close();
+            });
+        }
+
+        [Fact]
+        public Task Menu_TopLevelPopupStartsBelowItsHeaderAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                MenuItem header = new() { Header = "File" };
+                _ = header.Items.Add(new MenuItem { Header = "New" });
+                Menu menu = new() { VerticalAlignment = VerticalAlignment.Top };
+                _ = menu.Items.Add(header);
+                Window window = new() { Content = menu, Width = 400, Height = 140 };
+                window.Show();
+                try
+                {
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    System.Windows.Controls.Border headerBorder = Assert.IsType<System.Windows.Controls.Border>(header.Template.FindName("Bd", header));
+                    Popup popup = Assert.IsType<Popup>(header.Template.FindName("PART_Popup", header));
+                    System.Windows.Controls.Grid shadowGutter = Assert.IsType<System.Windows.Controls.Grid>(popup.Child);
+
+                    Assert.Equal(System.Windows.Controls.MenuItemRole.TopLevelHeader, header.Role);
+                    Assert.Same(headerBorder, popup.PlacementTarget);
+                    Assert.Equal(PlacementMode.Bottom, popup.Placement);
+                    Assert.True(popup.VerticalOffset >= 0);
+                    Assert.Equal(0, shadowGutter.Margin.Top);
+
+                    // An inactive desktop cannot give MenuBase the mouse capture it needs to enter menu mode.
+                    // Open the template popup directly so the screen-space placement is still exercised.
+                    popup.IsOpen = true;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.True(popup.IsOpen);
+                    double headerBottom = headerBorder.PointToScreen(new Point(0, headerBorder.ActualHeight)).Y;
+                    double popupTop = shadowGutter.PointToScreen(new Point()).Y;
+                    Assert.True(popupTop >= headerBottom, "The popup window must not cover the menu header.");
+
+                    popup.IsOpen = false;
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(window);
+                }
             });
         }
     }

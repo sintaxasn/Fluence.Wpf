@@ -162,6 +162,48 @@ namespace Fluence.Wpf.Tests.Control
         }
 
         [Fact]
+        public Task DataGrid_GroupedRows_StayVirtualizedByDefaultWhenScrollingAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static async () =>
+            {
+                ListCollectionView view = new(CreateRows(10000));
+                view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SampleRow.Category)));
+                Controls.DataGrid grid = CreateGrid(view);
+                Window window = ShowInWindow(grid);
+
+                try
+                {
+                    Assert.True(VirtualizingPanel.GetIsVirtualizingWhenGrouping(grid));
+                    List<DataGridRow> initialRows = [.. FindVisualChildren<DataGridRow>(grid)];
+                    Assert.InRange(initialRows.Count, 1, 80);
+                    Assert.All(initialRows, static row => Assert.Equal("Tools", Assert.IsType<SampleRow>(row.Item).Category));
+
+                    ScrollViewer scroller = Assert.IsType<ScrollViewer>(FindVisualChildByName<ScrollViewer>(grid, "DG_ScrollViewer"), exactMatch: false);
+                    double initialOffset = scroller.VerticalOffset;
+                    scroller.ScrollToEnd();
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () =>
+                        scroller.VerticalOffset > initialOffset &&
+                        FindVisualChildren<DataGridRow>(grid).Any(static row =>
+                            row.Item is SampleRow item && string.Equals(item.Category, "Parts", StringComparison.Ordinal))).ConfigureAwait(true));
+                    Assert.InRange(FindVisualChildren<DataGridRow>(grid).Count(), 1, 80);
+                    Assert.NotEmpty(FindVisualChildren<GroupItem>(grid));
+
+                    double endOffset = scroller.VerticalOffset;
+                    scroller.ScrollToHome();
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () =>
+                        scroller.VerticalOffset < endOffset &&
+                        FindVisualChildren<DataGridRow>(grid).Any(static row =>
+                            row.Item is SampleRow item && string.Equals(item.Category, "Tools", StringComparison.Ordinal))).ConfigureAwait(true));
+                    Assert.InRange(FindVisualChildren<DataGridRow>(grid).Count(), 1, 80);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        [Fact]
         public Task DataGrid_SortDirection_ShowsMatchingSortGlyphAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
@@ -748,6 +790,31 @@ namespace Fluence.Wpf.Tests.Control
                     grid.ExpandAllGroups();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.All(GroupExpanders(grid), static expander => Assert.True(expander.IsExpanded));
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        [Fact]
+        public Task DataGrid_LateCallerGroupStyleReplacesOnlyFallbackAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                ListCollectionView view = new(CreateRows(6));
+                view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(SampleRow.Category)));
+                Controls.DataGrid grid = CreateGrid(view);
+                Window window = ShowInWindow(grid);
+                try
+                {
+                    _ = Assert.Single(grid.GroupStyle);
+                    GroupStyle caller = new();
+                    grid.GroupStyle.Add(caller);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Same(caller, Assert.Single(grid.GroupStyle));
+                    Assert.True(VirtualizingPanel.GetIsVirtualizingWhenGrouping(grid));
                 }
                 finally
                 {

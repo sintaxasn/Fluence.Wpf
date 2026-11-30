@@ -94,6 +94,13 @@ namespace Fluence.Wpf.Controls
             AutomationProperties.LiveSettingProperty.OverrideMetadata(
                 typeof(ContentDialog),
                 new FrameworkPropertyMetadata(AutomationLiveSetting.Assertive));
+#if NET8_0_OR_GREATER
+            // The dialog marker is available on modern WPF. A metadata default leaves an
+            // application-provided local value or style setter authoritative.
+            AutomationProperties.IsDialogProperty.OverrideMetadata(
+                typeof(ContentDialog),
+                new FrameworkPropertyMetadata(defaultValue: true));
+#endif
         }
 
         /// <summary>
@@ -429,14 +436,18 @@ namespace Fluence.Wpf.Controls
         /// </exception>
         public Task<ContentDialogResult> ShowAsync()
         {
+            return ShowForOwnerAsync(owner: null);
+        }
+
+        internal Task<ContentDialogResult> ShowForOwnerAsync(Window? owner)
+        {
             VerifyAccess();
             if (_showCompletionSource is not null)
             {
                 throw new InvalidOperationException(
                     "This ContentDialog is already open. Wait for the pending ShowAsync task to complete before showing it again.");
             }
-
-            Window owner = ResolveOwnerWindow();
+            owner ??= ResolveOwnerWindow();
             if (owner.GetValue(ActiveDialogProperty) is ContentDialog)
             {
                 throw new InvalidOperationException(

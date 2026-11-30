@@ -129,20 +129,22 @@ namespace Fluence.Wpf.Tests.Control
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = WpfTestSta.EnsureApplication();
-                Window firstOwner = new() { Width = 320, Height = 240, Content = new Grid(), ShowActivated = false };
-                Window secondOwner = new() { Width = 320, Height = 240, Content = new Grid(), ShowActivated = false };
+                _ = WpfTestSta.EnsureApplication();
+                Window firstOwner = new() { Width = 320, Height = 240, ShowActivated = false, Content = new Grid() };
+                Window secondOwner = new() { Width = 320, Height = 240, ShowActivated = false, Content = new Grid() };
                 Controls.ContentDialog first = new();
                 Controls.ContentDialog second = new();
                 try
                 {
                     firstOwner.Show();
-                    secondOwner.Show();
                     WpfTestSta.DrainDispatcher(firstOwner.Dispatcher);
-                    app.MainWindow = firstOwner;
-                    Task<ContentDialogResult> firstTask = first.ShowAsync();
-                    app.MainWindow = secondOwner;
-                    Task<ContentDialogResult> secondTask = second.ShowAsync();
+                    Task<ContentDialogResult> firstTask = first.ShowForOwnerAsync(firstOwner);
+                    _ = Assert.Single(GetContentDialogOverlayAdorners(firstOwner)!);
+                    // Give the second dialog its actual owner without relying on which
+                    // desktop window happens to be active during this test.
+                    secondOwner.Show();
+                    WpfTestSta.DrainDispatcher(secondOwner.Dispatcher);
+                    Task<ContentDialogResult> secondTask = second.ShowForOwnerAsync(secondOwner);
                     _ = Assert.Single(GetContentDialogOverlayAdorners(firstOwner)!);
                     _ = Assert.Single(GetContentDialogOverlayAdorners(secondOwner)!);
                     firstOwner.Close();
@@ -753,6 +755,44 @@ namespace Fluence.Wpf.Tests.Control
         }
 
         [Fact]
+        public Task ContentDialog_TransparentSmokeAndStretchUseOwnerLayoutAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static async () =>
+            {
+                Window owner = new() { Width = 640, Height = 480, Content = new Grid() };
+                owner.Resources["SmokeFillColorDefaultBrush"] = Brushes.Transparent;
+                Controls.ContentDialog dialog = new()
+                {
+                    Title = "Confirm",
+                    Content = "Body",
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    VerticalAlignment = VerticalAlignment.Stretch,
+                    MaxWidth = double.PositiveInfinity,
+                    MaxHeight = double.PositiveInfinity,
+                };
+                try
+                {
+                    owner.Show();
+                    _ = dialog.ShowAsync();
+                    Assert.True(await WaitUntilAsync(owner.Dispatcher, 2000,
+                        () => dialog.IsLoaded && dialog.ActualWidth > 548).ConfigureAwait(true));
+
+                    Grid overlay = Assert.IsType<Grid>(dialog.Parent);
+                    Border smoke = Assert.IsType<Border>(overlay.Children[0]);
+                    Assert.Same(Brushes.Transparent, smoke.Background);
+                    Assert.True(smoke.IsHitTestVisible);
+                    Assert.Equal(overlay.ActualWidth, dialog.ActualWidth, 1);
+                    Assert.Equal(overlay.ActualHeight, dialog.ActualHeight, 1);
+                }
+                finally
+                {
+                    dialog.Hide();
+                    CloseWindowAndDrain(owner);
+                }
+            });
+        }
+
+        [Fact]
         public Task ContentDialog_WhileOpen_BlocksPointerInputOutsideDialogAsync()
         {
             return WpfTestSta.RunOnStaAsync(static async () =>
@@ -989,6 +1029,21 @@ namespace Fluence.Wpf.Tests.Control
                 Assert.Equal(AutomationLiveSetting.Assertive, AutomationProperties.GetLiveSetting(dialog));
             });
         }
+
+#if NET8_0_OR_GREATER
+        [Fact]
+        public Task ContentDialog_UsesModernDialogSemanticWithoutOverridingConsumerValueAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Controls.ContentDialog dialog = new() { Title = "Confirm" };
+                Assert.True(AutomationProperties.GetIsDialog(dialog));
+
+                AutomationProperties.SetIsDialog(dialog, value: false);
+                Assert.False(AutomationProperties.GetIsDialog(dialog));
+            });
+        }
+#endif
 
         [Fact]
         public Task ContentDialog_AutomationPeer_ReportsWindowRoleAndTitleNameAsync()

@@ -70,6 +70,7 @@ namespace Fluence.Wpf.Controls
         private bool _clearSelectionPending;
         private bool _clearingExistingSelection;
         private bool _clearingRejectedSelection;
+        private GroupStyle? _defaultGroupStyle;
         private SolidColorBrush? _horizontalGridLinesBrush;
         private SolidColorBrush? _verticalGridLinesBrush;
 
@@ -113,7 +114,31 @@ namespace Fluence.Wpf.Controls
         public DataGrid()
         {
             Columns.CollectionChanged += OnColumnsCollectionChanged;
+            GroupStyle.CollectionChanged += OnGroupStyleCollectionChanged;
             Loaded += OnDataGridLoaded;
+        }
+
+        private void OnGroupStyleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_defaultGroupStyle is null || e.Action is not NotifyCollectionChangedAction.Add || e.NewItems is null)
+            {
+                return;
+            }
+
+            // The fallback style was inserted only while the collection was empty. A caller style
+            // appended later must become level zero, without shifting every caller level by one.
+            foreach (object item in e.NewItems)
+            {
+                if (!ReferenceEquals(item, _defaultGroupStyle))
+                {
+                    GroupStyle fallback = _defaultGroupStyle;
+                    _defaultGroupStyle = null;
+                    // WPF is also listening to this ObservableCollection. Removing it inside
+                    // CollectionChanged violates its reentrancy guard, so finish this add first.
+                    _ = Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => _ = GroupStyle.Remove(fallback)));
+                    break;
+                }
+            }
         }
 
         /// <summary>
@@ -189,8 +214,8 @@ namespace Fluence.Wpf.Controls
         /// nested in a cell or the row details are left as they are.
         /// </summary>
         /// <remarks>
-        /// Grouping turns off row virtualization unless <see cref="VirtualizingPanel.IsVirtualizingWhenGroupingProperty"/>
-        /// is set, so by default every group is realized.
+        /// The Fluence theme enables <see cref="VirtualizingPanel.IsVirtualizingWhenGroupingProperty"/>.
+        /// Group headers outside the realized range are left as they are.
         /// </remarks>
         public void ExpandAllGroups()
         {
@@ -420,7 +445,8 @@ namespace Fluence.Wpf.Controls
 
             if (TryFindResource(GroupItemStyleKey) is Style style && AppliesTo(style, typeof(GroupItem)))
             {
-                GroupStyle.Add(new GroupStyle { ContainerStyle = style });
+                _defaultGroupStyle = new GroupStyle { ContainerStyle = style };
+                GroupStyle.Add(_defaultGroupStyle);
             }
         }
 

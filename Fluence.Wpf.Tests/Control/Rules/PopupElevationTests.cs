@@ -45,9 +45,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// size, with no margin and no clip. A <see cref="DropShadowEffect"/> on a child that fills the
     /// popup is therefore clipped away entirely and survives only in the rounded-corner notches,
     /// where it reads as a dark square plate behind a rounded card. Every popup presenter reserves a
-    /// 16px transparent margin so the effect has somewhere to render, and every host popup subtracts
-    /// the same 16px from its offset so the plate lands where it did before. These tests pin both
-    /// halves, because it is the layout gutter, not the effect, that was missing.
+    /// 16px transparent margin so the effect has somewhere to render. Noncentered hosts compensate
+    /// with a -16px offset; centered picker hosts keep symmetric gutters and align their selection
+    /// band with the field. These tests pin each host's placement and its layout gutter.
     /// </summary>
     public sealed class PopupElevationTests : IClassFixture<LightThemeFixture>
     {
@@ -348,9 +348,18 @@ namespace Fluence.Wpf.Tests.Control.Rules
                     _ = picker.ApplyTemplate();
 
                     Popup popup = Assert.IsType<Popup>(picker.Template.FindName("PART_Popup", picker));
+                    Grid root = Assert.IsType<Grid>(popup.Child);
+                    System.Windows.Controls.Border caster = Assert.IsType<System.Windows.Controls.Border>(root.Children[0]);
+                    System.Windows.Controls.Border surface = Assert.IsType<System.Windows.Controls.Border>(root.Children[1]);
 
-                    Assert.Equal(-ShadowGutter, popup.HorizontalOffset, 0.01);
-                    Assert.Equal(-ShadowGutter, popup.VerticalOffset, 0.01);
+                    Assert.Equal(PlacementMode.Center, popup.Placement);
+                    Assert.Equal(0.0, popup.HorizontalOffset, 0.01);
+                    Assert.Equal(20.5, popup.VerticalOffset, 0.01);
+                    Assert.Equal(new Thickness(ShadowGutter), root.Margin);
+                    Assert.Equal("ShadowCaster", caster.Name);
+                    _ = Assert.IsType<DropShadowEffect>(caster.Effect);
+                    Assert.Equal("FlyoutSurface", surface.Name);
+                    Assert.Null(surface.Effect);
                 }
                 finally
                 {
@@ -374,9 +383,18 @@ namespace Fluence.Wpf.Tests.Control.Rules
                     _ = picker.ApplyTemplate();
 
                     Popup popup = Assert.IsType<Popup>(picker.Template.FindName("PART_Popup", picker));
+                    Grid root = Assert.IsType<Grid>(popup.Child);
+                    System.Windows.Controls.Border caster = Assert.IsType<System.Windows.Controls.Border>(root.Children[0]);
+                    System.Windows.Controls.Border surface = Assert.IsType<System.Windows.Controls.Border>(root.Children[1]);
 
-                    Assert.Equal(-ShadowGutter, popup.HorizontalOffset, 0.01);
-                    Assert.Equal(-ShadowGutter, popup.VerticalOffset, 0.01);
+                    Assert.Equal(PlacementMode.Center, popup.Placement);
+                    Assert.Equal(0.0, popup.HorizontalOffset, 0.01);
+                    Assert.Equal(20.5, popup.VerticalOffset, 0.01);
+                    Assert.Equal(new Thickness(ShadowGutter), root.Margin);
+                    Assert.Equal("ShadowCaster", caster.Name);
+                    _ = Assert.IsType<DropShadowEffect>(caster.Effect);
+                    Assert.Equal("FlyoutSurface", surface.Name);
+                    Assert.Null(surface.Effect);
                 }
                 finally
                 {

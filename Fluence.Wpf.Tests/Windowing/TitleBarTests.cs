@@ -1509,24 +1509,35 @@ namespace Fluence.Wpf.Tests.Windowing
                         Assert.Equal(1d, slot.Opacity);
                     }
 
-                    companion.Show();
-                    _ = companion.Activate();
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 1000, () => companion.IsActive && !window.IsActive).ConfigureAwait(true));
-
-                    SolidColorBrush inactive = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorTertiaryBrush"));
-                    Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(title.Foreground).Color);
-                    Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(subtitle.Foreground).Color);
-                    Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_BackButton").Foreground).Color);
-                    Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_PaneToggleButton").Foreground).Color);
-                    foreach (string name in slotNames)
+                    companion.Owner = window;
+                    // ShowDialog restores the previously active window on close. Run the
+                    // inactive checks in its dispatcher frame, then return to the owner.
+                    DispatcherOperation inactiveCheck = window.Dispatcher.InvokeAsync(() =>
                     {
-                        System.Windows.Controls.ContentPresenter slot = Assert.IsType<System.Windows.Controls.ContentPresenter>(titleBar.Template.FindName(name, titleBar));
-                        Assert.Equal(0.5d, slot.Opacity);
-                    }
+                        try
+                        {
+                            Assert.True(companion.IsActive);
+                            Assert.False(window.IsActive);
+                            SolidColorBrush inactive = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorTertiaryBrush"));
+                            Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(title.Foreground).Color);
+                            Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(subtitle.Foreground).Color);
+                            Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_BackButton").Foreground).Color);
+                            Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_PaneToggleButton").Foreground).Color);
+                            foreach (string name in slotNames)
+                            {
+                                System.Windows.Controls.ContentPresenter slot = Assert.IsType<System.Windows.Controls.ContentPresenter>(titleBar.Template.FindName(name, titleBar));
+                                Assert.Equal(0.5d, slot.Opacity);
+                            }
 
-                    Assert.Same(Brushes.OrangeRed, custom.Foreground);
-
-                    _ = window.Activate();
+                            Assert.Same(Brushes.OrangeRed, custom.Foreground);
+                        }
+                        finally
+                        {
+                            companion.Close();
+                        }
+                    }, DispatcherPriority.ApplicationIdle, System.Threading.CancellationToken.None);
+                    _ = companion.ShowDialog();
+                    await inactiveCheck.Task.ConfigureAwait(true);
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 1000, () => window.IsActive).ConfigureAwait(true));
                     SolidColorBrush active = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorPrimaryBrush"));
                     Assert.Equal(active.Color, Assert.IsType<SolidColorBrush>(title.Foreground).Color);
@@ -1538,7 +1549,10 @@ namespace Fluence.Wpf.Tests.Windowing
                 }
                 finally
                 {
-                    companion.Close();
+                    if (companion.IsVisible)
+                    {
+                        companion.Close();
+                    }
                     window.Close();
                 }
             });
