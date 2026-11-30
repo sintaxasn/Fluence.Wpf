@@ -862,6 +862,10 @@ dotnet_diagnostic.MA0204.severity = none
 [Fluence.Wpf/Controls/BitmapIconOpacityMaskConverter.cs]
 dotnet_diagnostic.MA0182.severity = none
 
+# GridSplitter.xaml instantiates the native splitter grip converter through compiled XAML.
+[Fluence.Wpf/Controls/GridSplitterGripDirectionConverter.cs]
+dotnet_diagnostic.MA0182.severity = none
+
 # ColorPickerButton.xaml instantiates the swatch brush converter through compiled XAML.
 [Fluence.Wpf/Controls/ColorPickerButtonBrushConverter.cs]
 dotnet_diagnostic.MA0182.severity = none

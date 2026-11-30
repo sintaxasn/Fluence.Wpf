@@ -38,5 +38,6 @@ using System.Windows.Markup;
 [assembly: XmlnsDefinition("http://schemas.fluencewpf.com", "Fluence.Wpf")]
 [assembly: XmlnsDefinition("http://schemas.fluencewpf.com", "Fluence.Wpf.Controls")]
 [assembly: XmlnsDefinition("http://schemas.fluencewpf.com", "Fluence.Wpf.Markup")]
+[assembly: XmlnsDefinition("http://schemas.fluencewpf.com", "Fluence.Wpf.Converters")]
 [assembly: XmlnsDefinition("http://schemas.fluencewpf.com", "Fluence.Wpf.Icons")]
 [assembly: XmlnsPrefix("http://schemas.fluencewpf.com", "fluence")]

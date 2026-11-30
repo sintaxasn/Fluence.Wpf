@@ -94,6 +94,18 @@ override Fluence.Wpf.Controls.FluenceWindow.OnContentRendered(System.EventArgs! 
 override Fluence.Wpf.Controls.TreeView.ClearContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
 override Fluence.Wpf.Controls.TreeViewItem.ClearContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
 override Fluence.Wpf.Controls.TreeViewItem.PrepareContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
+Fluence.Wpf.Collections.IIncrementalPageSource<T>
+Fluence.Wpf.Collections.IIncrementalPageSource<T>.LoadPageAsync(object? continuation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Fluence.Wpf.Collections.IncrementalPage<T>!>!
+Fluence.Wpf.Collections.IncrementalLoadingCollection<T>
+Fluence.Wpf.Collections.IncrementalLoadingCollection<T>.HasMoreItems.get -> bool
+Fluence.Wpf.Collections.IncrementalLoadingCollection<T>.IncrementalLoadingCollection(Fluence.Wpf.Collections.IIncrementalPageSource<T>! source) -> void
+Fluence.Wpf.Collections.IncrementalLoadingCollection<T>.LoadMoreAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Fluence.Wpf.Collections.IncrementalLoadingCollection<T>.Reset() -> void
+Fluence.Wpf.Collections.IncrementalPage<T>
+Fluence.Wpf.Collections.IncrementalPage<T>.Continuation.get -> object?
+Fluence.Wpf.Collections.IncrementalPage<T>.HasMoreItems.get -> bool
+Fluence.Wpf.Collections.IncrementalPage<T>.IncrementalPage(System.Collections.Generic.IEnumerable<T>! items, object? continuation, bool hasMoreItems) -> void
+Fluence.Wpf.Collections.IncrementalPage<T>.Items.get -> System.Collections.ObjectModel.ReadOnlyCollection<T>!
 Fluence.Wpf.Commands.KeyboardAccelerator
 Fluence.Wpf.Commands.KeyboardAccelerator.Command.get -> System.Windows.Input.ICommand!
 Fluence.Wpf.Commands.KeyboardAccelerator.CommandParameter.get -> object?
@@ -197,6 +209,29 @@ Fluence.Wpf.Controls.Shimmer.ShimmerOpacity.set -> void
 Fluence.Wpf.Controls.Shimmer.ShimmerWidth.get -> double
 Fluence.Wpf.Controls.Shimmer.ShimmerWidth.set -> void
 Fluence.Wpf.Controls.Shimmer.Shimmer() -> void
+Fluence.Wpf.Controls.SwitchCase
+Fluence.Wpf.Controls.SwitchCase.Content.get -> object?
+Fluence.Wpf.Controls.SwitchCase.Content.set -> void
+Fluence.Wpf.Controls.SwitchCase.ContentTemplate.get -> System.Windows.DataTemplate?
+Fluence.Wpf.Controls.SwitchCase.ContentTemplate.set -> void
+Fluence.Wpf.Controls.SwitchCase.SwitchCase() -> void
+Fluence.Wpf.Controls.SwitchCase.Value.get -> object?
+Fluence.Wpf.Controls.SwitchCase.Value.set -> void
+Fluence.Wpf.Controls.SwitchPresenter
+Fluence.Wpf.Controls.SwitchPresenter.Cases.get -> System.Windows.FreezableCollection<Fluence.Wpf.Controls.SwitchCase!>!
+Fluence.Wpf.Controls.SwitchPresenter.DefaultContent.get -> object?
+Fluence.Wpf.Controls.SwitchPresenter.DefaultContent.set -> void
+Fluence.Wpf.Controls.SwitchPresenter.DefaultContentTemplate.get -> System.Windows.DataTemplate?
+Fluence.Wpf.Controls.SwitchPresenter.DefaultContentTemplate.set -> void
+Fluence.Wpf.Controls.SwitchPresenter.SwitchPresenter() -> void
+Fluence.Wpf.Controls.SwitchPresenter.Value.get -> object?
+Fluence.Wpf.Controls.SwitchPresenter.Value.set -> void
+Fluence.Wpf.Converters.SwitchConverter
+Fluence.Wpf.Converters.SwitchConverter.Convert(object? value, System.Type! targetType, object? parameter, System.Globalization.CultureInfo! culture) -> object?
+Fluence.Wpf.Converters.SwitchConverter.ConvertBack(object? value, System.Type! targetType, object? parameter, System.Globalization.CultureInfo! culture) -> object!
+Fluence.Wpf.Converters.SwitchConverter.DefaultValue.get -> object?
+Fluence.Wpf.Converters.SwitchConverter.DefaultValue.set -> void
+Fluence.Wpf.Converters.SwitchConverter.SwitchConverter() -> void
 override Fluence.Wpf.Controls.ColorPickerButton.OnClick() -> void
 override Fluence.Wpf.Controls.ColorPickerButton.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
 override Fluence.Wpf.Controls.CommandBar.MeasureOverride(System.Windows.Size constraint) -> System.Windows.Size
@@ -256,6 +291,14 @@ static readonly Fluence.Wpf.Controls.Shimmer.IsActiveProperty -> System.Windows.
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerDurationProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerOpacityProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerWidthProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SwitchCase.ContentProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SwitchCase.ContentTemplateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SwitchCase.ValueProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SwitchPresenter.CasesProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SwitchPresenter.DefaultContentProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SwitchPresenter.DefaultContentTemplateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SwitchPresenter.ValueProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.Converters.SwitchConverter.Cases.get -> System.Collections.Generic.IList<Fluence.Wpf.Controls.SwitchCase!>!
 Fluence.Wpf.Controls.RangeSelector
 Fluence.Wpf.Controls.RangeSelector.LowerValue.get -> double
 Fluence.Wpf.Controls.RangeSelector.LowerValue.set -> void
@@ -307,8 +350,30 @@ Fluence.Wpf.Controls.RichTextEditor.IsReadOnly.set -> void
 Fluence.Wpf.Controls.RichTextEditor.IsUnderlined.get -> bool?
 Fluence.Wpf.Controls.RichTextEditor.RichTextEditor() -> void
 Fluence.Wpf.Controls.TextBoxExtensions
+Fluence.Wpf.Converters.BooleanToVisibilityConverter
+Fluence.Wpf.Converters.BooleanToVisibilityConverter.BooleanToVisibilityConverter() -> void
+Fluence.Wpf.Converters.BooleanToVisibilityConverter.Convert(object? value, System.Type! targetType, object? parameter, System.Globalization.CultureInfo! culture) -> object!
+Fluence.Wpf.Converters.BooleanToVisibilityConverter.ConvertBack(object? value, System.Type! targetType, object? parameter, System.Globalization.CultureInfo! culture) -> object!
+Fluence.Wpf.Converters.BooleanToVisibilityConverter.FalseVisibility.get -> System.Windows.Visibility
+Fluence.Wpf.Converters.BooleanToVisibilityConverter.FalseVisibility.set -> void
+Fluence.Wpf.Converters.BooleanToVisibilityConverter.Invert.get -> bool
+Fluence.Wpf.Converters.BooleanToVisibilityConverter.Invert.set -> void
+Fluence.Wpf.Converters.ThresholdToVisibilityConverter
+Fluence.Wpf.Converters.ThresholdToVisibilityConverter.Convert(object? value, System.Type! targetType, object? parameter, System.Globalization.CultureInfo! culture) -> object!
+Fluence.Wpf.Converters.ThresholdToVisibilityConverter.ConvertBack(object? value, System.Type! targetType, object? parameter, System.Globalization.CultureInfo! culture) -> object!
+Fluence.Wpf.Converters.ThresholdToVisibilityConverter.Invert.get -> bool
+Fluence.Wpf.Converters.ThresholdToVisibilityConverter.Invert.set -> void
+Fluence.Wpf.Converters.ThresholdToVisibilityConverter.Threshold.get -> double
+Fluence.Wpf.Converters.ThresholdToVisibilityConverter.Threshold.set -> void
+Fluence.Wpf.Converters.ThresholdToVisibilityConverter.ThresholdToVisibilityConverter() -> void
+Fluence.Wpf.Markup.EnumValuesExtension
+Fluence.Wpf.Markup.EnumValuesExtension.EnumType.get -> System.Type?
+Fluence.Wpf.Markup.EnumValuesExtension.EnumType.set -> void
+Fluence.Wpf.Markup.EnumValuesExtension.EnumValuesExtension() -> void
+Fluence.Wpf.Markup.EnumValuesExtension.EnumValuesExtension(System.Type! enumType) -> void
 override Fluence.Wpf.Controls.MetadataControl.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.RichTextEditor.OnApplyTemplate() -> void
+override Fluence.Wpf.Markup.EnumValuesExtension.ProvideValue(System.IServiceProvider! serviceProvider) -> object!
 static readonly Fluence.Wpf.Controls.MetadataControl.AccessibleSeparatorProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.MetadataControl.SeparatorProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.MetadataItem.AccessibleLabelProperty -> System.Windows.DependencyProperty!
@@ -328,6 +393,7 @@ Fluence.Wpf.Controls.AnimatedIcon.Source.get -> Fluence.Wpf.Icons.AnimatedIconSo
 Fluence.Wpf.Controls.AnimatedIcon.Source.set -> void
 Fluence.Wpf.Controls.AnimatedIcon.State.get -> string?
 Fluence.Wpf.Controls.AnimatedIcon.State.set -> void
+Fluence.Wpf.Controls.ControlSizeTrigger
 Fluence.Wpf.Controls.IconSourceElement
 Fluence.Wpf.Controls.IconSourceElement.IconSourceElement() -> void
 Fluence.Wpf.Controls.IconSourceElement.Source.get -> Fluence.Wpf.Icons.IconSource?
@@ -344,6 +410,32 @@ Fluence.Wpf.Controls.ImageCropper.Source.get -> System.Windows.Media.Imaging.Bit
 Fluence.Wpf.Controls.ImageCropper.Source.set -> void
 Fluence.Wpf.Controls.ImageCropper.Stretch.get -> System.Windows.Media.Stretch
 Fluence.Wpf.Controls.ImageCropper.Stretch.set -> void
+Fluence.Wpf.Controls.PropertySizer
+Fluence.Wpf.Controls.PropertySizer.IsDirectionReversed.get -> bool
+Fluence.Wpf.Controls.PropertySizer.IsDirectionReversed.set -> void
+Fluence.Wpf.Controls.PropertySizer.Orientation.get -> System.Windows.Controls.Orientation
+Fluence.Wpf.Controls.PropertySizer.Orientation.set -> void
+Fluence.Wpf.Controls.PropertySizer.PropertySizer() -> void
+Fluence.Wpf.Controls.SpacedWrapPanel
+Fluence.Wpf.Controls.SpacedWrapPanel.HorizontalSpacing.get -> double
+Fluence.Wpf.Controls.SpacedWrapPanel.HorizontalSpacing.set -> void
+Fluence.Wpf.Controls.SpacedWrapPanel.Orientation.get -> System.Windows.Controls.Orientation
+Fluence.Wpf.Controls.SpacedWrapPanel.Orientation.set -> void
+Fluence.Wpf.Controls.SpacedWrapPanel.Padding.get -> System.Windows.Thickness
+Fluence.Wpf.Controls.SpacedWrapPanel.Padding.set -> void
+Fluence.Wpf.Controls.SpacedWrapPanel.SpacedWrapPanel() -> void
+Fluence.Wpf.Controls.SpacedWrapPanel.StretchMode.get -> Fluence.Wpf.WrapPanelStretchMode
+Fluence.Wpf.Controls.SpacedWrapPanel.StretchMode.set -> void
+Fluence.Wpf.Controls.SpacedWrapPanel.VerticalSpacing.get -> double
+Fluence.Wpf.Controls.SpacedWrapPanel.VerticalSpacing.set -> void
+Fluence.Wpf.Controls.StaggeredPanel
+Fluence.Wpf.Controls.StaggeredPanel.ColumnSpacing.get -> double
+Fluence.Wpf.Controls.StaggeredPanel.ColumnSpacing.set -> void
+Fluence.Wpf.Controls.StaggeredPanel.DesiredColumnWidth.get -> double
+Fluence.Wpf.Controls.StaggeredPanel.DesiredColumnWidth.set -> void
+Fluence.Wpf.Controls.StaggeredPanel.RowSpacing.get -> double
+Fluence.Wpf.Controls.StaggeredPanel.RowSpacing.set -> void
+Fluence.Wpf.Controls.StaggeredPanel.StaggeredPanel() -> void
 Fluence.Wpf.Controls.TokenizingTextBox
 Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderText.get -> string!
 Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderText.set -> void
@@ -359,6 +451,12 @@ Fluence.Wpf.Controls.TokenizingTextBox.TokenizingTextBox() -> void
 Fluence.Wpf.Controls.TokenizingTextBox.Tokens.get -> System.Collections.Generic.IList<string!>?
 Fluence.Wpf.Controls.TokenizingTextBox.Tokens.set -> void
 Fluence.Wpf.Controls.TokenizingTextBox.TryAddToken(string? text) -> bool
+Fluence.Wpf.Controls.VirtualizingUniformGrid
+Fluence.Wpf.Controls.VirtualizingUniformGrid.ItemHeight.get -> double
+Fluence.Wpf.Controls.VirtualizingUniformGrid.ItemHeight.set -> void
+Fluence.Wpf.Controls.VirtualizingUniformGrid.ItemWidth.get -> double
+Fluence.Wpf.Controls.VirtualizingUniformGrid.ItemWidth.set -> void
+Fluence.Wpf.Controls.VirtualizingUniformGrid.VirtualizingUniformGrid() -> void
 Fluence.Wpf.Helpers.ColorContrast
 Fluence.Wpf.Icons.AnimatedIconSource
 Fluence.Wpf.Icons.AnimatedIconSource.AnimatedIconSource() -> void
@@ -392,12 +490,29 @@ Fluence.Wpf.Icons.PathIconSource
 Fluence.Wpf.Icons.PathIconSource.Data.get -> System.Windows.Media.Geometry?
 Fluence.Wpf.Icons.PathIconSource.Data.set -> void
 Fluence.Wpf.Icons.PathIconSource.PathIconSource() -> void
+Fluence.Wpf.WrapPanelStretchMode
+Fluence.Wpf.WrapPanelStretchMode.Last = 1 -> Fluence.Wpf.WrapPanelStretchMode
+Fluence.Wpf.WrapPanelStretchMode.None = 0 -> Fluence.Wpf.WrapPanelStretchMode
 override Fluence.Wpf.Controls.AnimatedIcon.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.ImageCropper.BeginInit() -> void
 override Fluence.Wpf.Controls.ImageCropper.EndInit() -> void
 override Fluence.Wpf.Controls.ImageCropper.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.PropertySizer.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.PropertySizer.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
+override Fluence.Wpf.Controls.PropertySizer.OnPreviewKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
 override Fluence.Wpf.Controls.TokenizingTextBox.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.TokenizingTextBox.OnPreviewKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
+static Fluence.Wpf.Controls.ControlSizeTrigger.GetIsActive(System.Windows.FrameworkElement! element) -> bool
+static Fluence.Wpf.Controls.ControlSizeTrigger.GetIsEnabled(System.Windows.FrameworkElement! element) -> bool
+static Fluence.Wpf.Controls.ControlSizeTrigger.GetMaxHeight(System.Windows.FrameworkElement! element) -> double
+static Fluence.Wpf.Controls.ControlSizeTrigger.GetMaxWidth(System.Windows.FrameworkElement! element) -> double
+static Fluence.Wpf.Controls.ControlSizeTrigger.GetMinHeight(System.Windows.FrameworkElement! element) -> double
+static Fluence.Wpf.Controls.ControlSizeTrigger.GetMinWidth(System.Windows.FrameworkElement! element) -> double
+static Fluence.Wpf.Controls.ControlSizeTrigger.SetIsEnabled(System.Windows.FrameworkElement! element, bool value) -> void
+static Fluence.Wpf.Controls.ControlSizeTrigger.SetMaxHeight(System.Windows.FrameworkElement! element, double value) -> void
+static Fluence.Wpf.Controls.ControlSizeTrigger.SetMaxWidth(System.Windows.FrameworkElement! element, double value) -> void
+static Fluence.Wpf.Controls.ControlSizeTrigger.SetMinHeight(System.Windows.FrameworkElement! element, double value) -> void
+static Fluence.Wpf.Controls.ControlSizeTrigger.SetMinWidth(System.Windows.FrameworkElement! element, double value) -> void
 static Fluence.Wpf.Controls.TextBoxExtensions.GetAutoSelectOnFocus(this System.Windows.DependencyObject! element) -> bool
 static Fluence.Wpf.Controls.TextBoxExtensions.SetAutoSelectOnFocus(this System.Windows.DependencyObject! element, bool value) -> void
 static Fluence.Wpf.Controls.TokenizingTextBox.RemoveTokenCommand.get -> System.Windows.Input.RoutedUICommand!
@@ -407,17 +522,35 @@ static Fluence.Wpf.Helpers.ColorContrast.GetRatio(System.Windows.Media.Color for
 static Fluence.Wpf.Helpers.ColorContrast.GetRelativeLuminance(System.Windows.Media.Color color) -> double
 static readonly Fluence.Wpf.Controls.AnimatedIcon.SourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.AnimatedIcon.StateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ControlSizeTrigger.IsActiveProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ControlSizeTrigger.IsEnabledProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ControlSizeTrigger.MaxHeightProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ControlSizeTrigger.MaxWidthProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ControlSizeTrigger.MinHeightProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ControlSizeTrigger.MinWidthProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.IconSourceElement.SourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.ImageCropper.AspectRatioProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.ImageCropper.CropRectangleProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.ImageCropper.SourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.ImageCropper.StretchProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.PropertySizer.IsDirectionReversedProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.PropertySizer.OrientationProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SpacedWrapPanel.HorizontalSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SpacedWrapPanel.OrientationProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SpacedWrapPanel.PaddingProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SpacedWrapPanel.StretchModeProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SpacedWrapPanel.VerticalSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.StaggeredPanel.ColumnSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.StaggeredPanel.DesiredColumnWidthProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.StaggeredPanel.RowSpacingProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderTextProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionItemsSourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionTextMemberPathProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TextProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TokenSeparatorsProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TokensProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.VirtualizingUniformGrid.ItemHeightProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.VirtualizingUniformGrid.ItemWidthProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Icons.AnimatedIconSource.IconProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Icons.AnimatedIconSource.TransitionsProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Icons.AnimatedIconTransition.FromStateProperty -> System.Windows.DependencyProperty!
@@ -428,6 +561,56 @@ static readonly Fluence.Wpf.Icons.BitmapIconSource.ShowAsMonochromeProperty -> S
 static readonly Fluence.Wpf.Icons.IconSource.StretchProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Icons.ImageIconSource.ImageSourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Icons.PathIconSource.DataProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.Controls.RelativePanel
+Fluence.Wpf.Controls.RelativePanel.RelativePanel() -> void
+static Fluence.Wpf.Controls.RelativePanel.GetAbove(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetAlignBottomWith(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetAlignBottomWithPanel(System.Windows.UIElement! element) -> bool
+static Fluence.Wpf.Controls.RelativePanel.GetAlignHorizontalCenterWith(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetAlignHorizontalCenterWithPanel(System.Windows.UIElement! element) -> bool
+static Fluence.Wpf.Controls.RelativePanel.GetAlignLeftWith(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetAlignLeftWithPanel(System.Windows.UIElement! element) -> bool
+static Fluence.Wpf.Controls.RelativePanel.GetAlignRightWith(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetAlignRightWithPanel(System.Windows.UIElement! element) -> bool
+static Fluence.Wpf.Controls.RelativePanel.GetAlignTopWith(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetAlignTopWithPanel(System.Windows.UIElement! element) -> bool
+static Fluence.Wpf.Controls.RelativePanel.GetAlignVerticalCenterWith(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetAlignVerticalCenterWithPanel(System.Windows.UIElement! element) -> bool
+static Fluence.Wpf.Controls.RelativePanel.GetBelow(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetLeftOf(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.GetRightOf(System.Windows.UIElement! element) -> System.Windows.UIElement?
+static Fluence.Wpf.Controls.RelativePanel.SetAbove(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignBottomWith(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignBottomWithPanel(System.Windows.UIElement! element, bool value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignHorizontalCenterWith(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignHorizontalCenterWithPanel(System.Windows.UIElement! element, bool value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignLeftWith(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignLeftWithPanel(System.Windows.UIElement! element, bool value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignRightWith(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignRightWithPanel(System.Windows.UIElement! element, bool value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignTopWith(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignTopWithPanel(System.Windows.UIElement! element, bool value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignVerticalCenterWith(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetAlignVerticalCenterWithPanel(System.Windows.UIElement! element, bool value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetBelow(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetLeftOf(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static Fluence.Wpf.Controls.RelativePanel.SetRightOf(System.Windows.UIElement! element, System.Windows.UIElement? value) -> void
+static readonly Fluence.Wpf.Controls.RelativePanel.AboveProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignBottomWithPanelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignBottomWithProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignHorizontalCenterWithPanelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignHorizontalCenterWithProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignLeftWithPanelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignLeftWithProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignRightWithPanelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignRightWithProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignTopWithPanelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignTopWithProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignVerticalCenterWithPanelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.AlignVerticalCenterWithProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.BelowProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.LeftOfProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RelativePanel.RightOfProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.ColorSpectrumAxes.HueSaturation = 2 -> Fluence.Wpf.ColorSpectrumAxes
 Fluence.Wpf.ColorSpectrumAxes.HueValue = 4 -> Fluence.Wpf.ColorSpectrumAxes
 Fluence.Wpf.ColorSpectrumAxes.SaturationHue = 3 -> Fluence.Wpf.ColorSpectrumAxes
