@@ -26,8 +26,8 @@
         BreadcrumbBarChevronLeftToRight glyph (E974) in TextFillColorPrimaryBrush
         (BreadcrumbBarNormalForegroundBrush), hit-test invisible so only the content plate is
         the click target.
-        At constrained widths, a measured overflow button offers the full trail while the
-        scroll viewport keeps the current location in view.
+        At constrained widths, the ellipsis replaces leading crumbs while the current
+        location remains visible. The named scroll viewport is retained for templates.
     -->
 
     <Style TargetType="{x:Type controls:BreadcrumbBarItem}">

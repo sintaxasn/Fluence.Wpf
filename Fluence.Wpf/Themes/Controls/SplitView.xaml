@@ -1,0 +1,59 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Fluence.Wpf.Controls">
+
+    <Style TargetType="{x:Type controls:SplitView}">
+        <Setter Property="PaneBackground" Value="{DynamicResource SolidBackgroundFillColorSecondaryBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:SplitView}">
+                    <Grid Background="{TemplateBinding Background}" ClipToBounds="True">
+                        <ContentPresenter
+                            x:Name="PART_ContentPresenter"
+                            Margin="{TemplateBinding ContentMargin}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            ContentSource="Content" />
+                        <Border x:Name="PART_Dismiss" Background="Transparent" Visibility="Collapsed" />
+                        <Border
+                            x:Name="PART_Pane"
+                            Width="{TemplateBinding PaneWidth}"
+                            HorizontalAlignment="Left"
+                            Background="{TemplateBinding PaneBackground}"
+                            Focusable="True"
+                            KeyboardNavigation.IsTabStop="False"
+                            KeyboardNavigation.TabNavigation="Local"
+                            ClipToBounds="True">
+                            <Border.Clip>
+                                <RectangleGeometry x:Name="PART_PaneRevealClip" />
+                            </Border.Clip>
+                            <Border.RenderTransform>
+                                <TranslateTransform x:Name="PART_PaneOffset" />
+                            </Border.RenderTransform>
+                            <ContentPresenter
+                                Content="{TemplateBinding Pane}"
+                                ContentTemplate="{TemplateBinding PaneTemplate}" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDismissOverlayVisible" Value="True">
+                            <Setter TargetName="PART_Dismiss" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_Pane" Property="KeyboardNavigation.TabNavigation" Value="Cycle" />
+                            <Setter TargetName="PART_Pane" Property="KeyboardNavigation.ControlTabNavigation" Value="Cycle" />
+                            <Setter TargetName="PART_Pane" Property="KeyboardNavigation.DirectionalNavigation" Value="Contained" />
+                        </Trigger>
+                        <Trigger Property="PanePlacement" Value="Right">
+                            <Setter TargetName="PART_Pane" Property="HorizontalAlignment" Value="Right" />
+                        </Trigger>
+                        <Trigger Property="PaneWidth" Value="0">
+                            <Setter TargetName="PART_Pane" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

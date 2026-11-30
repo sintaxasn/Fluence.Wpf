@@ -96,6 +96,41 @@ namespace Fluence.Wpf.Controls
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(BreadcrumbBarItem),
                 new FrameworkPropertyMetadata(typeof(BreadcrumbBarItem)));
+            VisibilityProperty.OverrideMetadata(typeof(BreadcrumbBarItem),
+                new FrameworkPropertyMetadata(Visibility.Visible,
+                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsParentMeasure,
+                    propertyChangedCallback: null, CoerceOverflowVisibility));
+        }
+
+        private static readonly DependencyProperty IsOverflowHiddenProperty = DependencyProperty.Register(
+            nameof(IsOverflowHidden), typeof(bool), typeof(BreadcrumbBarItem),
+            new PropertyMetadata(defaultValue: false, propertyChangedCallback: OnOverflowHiddenChanged));
+
+        internal bool IsOverflowHidden
+        {
+            get => (bool)GetValue(IsOverflowHiddenProperty);
+            set => SetValue(IsOverflowHiddenProperty, value);
+        }
+
+        internal Visibility ConsumerVisibility { get; private set; } = Visibility.Visible;
+
+        internal event EventHandler? ConsumerVisibilityChanged;
+
+        private static object CoerceOverflowVisibility(DependencyObject element, object value)
+        {
+            BreadcrumbBarItem crumb = (BreadcrumbBarItem)element;
+            Visibility requested = (Visibility)value;
+            if (crumb.ConsumerVisibility != requested)
+            {
+                crumb.ConsumerVisibility = requested;
+                crumb.ConsumerVisibilityChanged?.Invoke(crumb, EventArgs.Empty);
+            }
+            return crumb.IsOverflowHidden ? Visibility.Collapsed : requested;
+        }
+
+        private static void OnOverflowHiddenChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)
+        {
+            element.CoerceValue(VisibilityProperty);
         }
 
         private static readonly DependencyPropertyKey IsLastItemPropertyKey =

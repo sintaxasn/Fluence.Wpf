@@ -2120,12 +2120,16 @@ namespace Fluence.Wpf.Tests.Control
                     _ = await WaitUntilAsync(window.Dispatcher, 2000, () => Math.Abs(nav.GetPaneColumnWidthForTesting() - 320.0) <= 0.5).ConfigureAwait(true);
                     window.UpdateLayout();
                     Assert.Equal(320.0, nav.GetPaneColumnWidthForTesting(), 0.5);
+                    ColumnDefinition initialColumn = Assert.IsType<ColumnDefinition>(nav.Template.FindName("PaneColumn", nav));
 
-                    // Left -> LeftCompact: the control coerces IsPaneOpen=false; the pane width must
-                    // animate down rather than snap straight to 48 (the bug the mode-change handler had).
+                    // Apply the new template and inspect the width clock before the dispatcher
+                    // can finish the short transition.
                     nav.PaneDisplayMode = NavigationViewPaneDisplayMode.LeftCompact;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.True(nav.GetPaneColumnWidthForTesting() > 48.0, "Switching Left -> LeftCompact should animate the pane width, not snap immediately to 48.");
+                    _ = nav.ApplyTemplate();
+                    ColumnDefinition compactColumn = Assert.IsType<ColumnDefinition>(nav.Template.FindName("PaneColumn", nav));
+                    Assert.NotSame(initialColumn, compactColumn);
+                    Assert.True(compactColumn.HasAnimatedProperties);
+                    Assert.Equal(320.0, ((GridLength)compactColumn.GetAnimationBaseValue(ColumnDefinition.WidthProperty)).Value, 0.5);
                     _ = await WaitUntilAsync(window.Dispatcher, 600, () => nav.GetPaneColumnWidthForTesting() <= 48.5).ConfigureAwait(true);
                     Assert.Equal(48.0, nav.GetPaneColumnWidthForTesting(), 0.5);
 
@@ -2133,8 +2137,11 @@ namespace Fluence.Wpf.Tests.Control
                     // mode): the pane width must animate back up rather than snap to 320.
                     nav.IsPaneOpen = true;
                     nav.PaneDisplayMode = NavigationViewPaneDisplayMode.Left;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.True(nav.GetPaneColumnWidthForTesting() < 320.0, "Switching LeftCompact -> Left (reopened) should animate the pane width, not snap immediately to 320.");
+                    _ = nav.ApplyTemplate();
+                    ColumnDefinition expandedColumn = Assert.IsType<ColumnDefinition>(nav.Template.FindName("PaneColumn", nav));
+                    Assert.NotSame(compactColumn, expandedColumn);
+                    Assert.True(expandedColumn.HasAnimatedProperties);
+                    Assert.Equal(48.0, ((GridLength)expandedColumn.GetAnimationBaseValue(ColumnDefinition.WidthProperty)).Value, 0.5);
                     _ = await WaitUntilAsync(window.Dispatcher, 600, () => nav.GetPaneColumnWidthForTesting() >= 319.5).ConfigureAwait(true);
                     Assert.Equal(320.0, nav.GetPaneColumnWidthForTesting(), 0.5);
                 }
@@ -3268,11 +3275,8 @@ namespace Fluence.Wpf.Tests.Control
         [InlineData(NavigationViewPaneDisplayMode.LeftCompact)]
         public Task NavigationViewItem_ClosedPane_GivesTheIconItsFullColumnAsync(NavigationViewPaneDisplayMode mode)
         {
-            // Regression: the open pane's 14 dip content inset (WinUI's ContentGrid margin) was
-            // applying on a closed pane too, so the 40 dip icon column was arranged into roughly 26
-            // and every glyph on the rail was clipped. WinUI zeroes the same margin in its
-            // ClosedCompactAndTopLevelItem state (NavigationView_themeresources.xaml:589).
-            return WpfTestSta.RunOnStaAsync(() =>
+            // The icon must keep its space at compact rest and during the first layout after reopening.
+            return WpfTestSta.RunOnStaAsync(async () =>
             {
                 Window window = new();
 
@@ -3283,7 +3287,7 @@ namespace Fluence.Wpf.Tests.Control
                         Width = 320,
                         Height = 240,
                         PaneDisplayMode = mode,
-                        IsPaneOpen = false,
+                        IsPaneOpen = true,
                     };
                     NavigationViewItem item = new()
                     {
@@ -3295,6 +3299,11 @@ namespace Fluence.Wpf.Tests.Control
                     window.Content = nav;
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+
+                    nav.IsPaneOpen = false;
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
+                        () => Math.Abs(nav.GetPaneColumnWidthForTesting() - 48d) <= 0.5).ConfigureAwait(true));
                     window.UpdateLayout();
 
                     Grid contentGrid = Assert.IsType<Grid>(FindVisualChildByName<Grid>(item, "ContentGrid"), exactMatch: false);
@@ -3316,6 +3325,21 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(
                         iconRight.X <= item.ActualWidth + 0.5,
                         "The icon must fit inside the item on a closed pane.");
+
+                    nav.IsPaneOpen = true;
+                    window.UpdateLayout();
+
+                    Assert.Equal(new Thickness(0), contentGrid.Margin);
+                    Assert.Equal(40.0, contentGrid.ColumnDefinitions[0].ActualWidth, 0.5);
+                    Rect iconBounds = iconPresenter.TransformToAncestor(contentGrid).TransformBounds(new Rect(iconPresenter.RenderSize));
+                    Rect visibleBounds = new(contentGrid.RenderSize);
+                    if (VisualTreeHelper.GetClip(contentGrid) is Geometry clip)
+                    {
+                        visibleBounds.Intersect(clip.Bounds);
+                    }
+
+                    visibleBounds.Inflate(0.5, 0.5);
+                    Assert.True(visibleBounds.Contains(iconBounds), "Opening from compact must keep the whole glyph visible.");
                 }
                 finally
                 {

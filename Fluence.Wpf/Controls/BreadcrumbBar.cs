@@ -28,6 +28,8 @@
 
 using System;
 using System.Collections.Specialized;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -35,6 +37,8 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Fluence.Wpf.Controls
 {
@@ -66,6 +70,15 @@ namespace Fluence.Wpf.Controls
         private System.Windows.Controls.Button? _overflowButton;
         private ScrollViewer? _itemsScrollViewer;
         private ContextMenu? _overflowMenu;
+        private int _hiddenCount;
+        private bool _layoutQueued;
+        private bool _updatingLayout;
+        private readonly List<BreadcrumbBarItem> _observedHiddenCrumbs = [];
+        private readonly List<System.Windows.Controls.TextBlock> _observedHiddenLabels = [];
+        private static readonly DependencyPropertyDescriptor ContentDescriptor =
+            DependencyPropertyDescriptor.FromProperty(ContentControl.ContentProperty, typeof(BreadcrumbBarItem));
+        private static readonly DependencyPropertyDescriptor TextDescriptor =
+            DependencyPropertyDescriptor.FromProperty(System.Windows.Controls.TextBlock.TextProperty, typeof(System.Windows.Controls.TextBlock));
 
         /// <summary>
         /// Initializes static members of the BreadcrumbBar class and overrides the default
@@ -86,6 +99,8 @@ namespace Fluence.Wpf.Controls
         public BreadcrumbBar()
         {
             AddHandler(BreadcrumbBarItem.ClickEvent, new RoutedEventHandler(OnBreadcrumbItemClick));
+            Loaded += OnBarLoaded;
+            Unloaded += OnBarUnloaded;
         }
 
         /// <summary>
@@ -98,6 +113,7 @@ namespace Fluence.Wpf.Controls
         /// <inheritdoc />
         public override void OnApplyTemplate()
         {
+            DetachHiddenLabels();
             if (_overflowButton is { } previousButton)
             {
                 previousButton.Click -= OnOverflowButtonClick;
@@ -111,6 +127,7 @@ namespace Fluence.Wpf.Controls
             {
                 previousViewer.ScrollChanged -= OnItemsScrollChanged;
             }
+            SizeChanged -= OnBarSizeChanged;
 
             if (_overflowMenu is not null)
             {
@@ -123,6 +140,7 @@ namespace Fluence.Wpf.Controls
             _overflowButton = null;
             _itemsScrollViewer = null;
             _overflowMenu = null;
+            _hiddenCount = 0;
 
             base.OnApplyTemplate();
 
@@ -144,6 +162,8 @@ namespace Fluence.Wpf.Controls
             {
                 itemsScrollViewer.ScrollChanged += OnItemsScrollChanged;
             }
+            SizeChanged += OnBarSizeChanged;
+            QueueOverflowLayout();
         }
 
         /// <inheritdoc />
@@ -168,10 +188,27 @@ namespace Fluence.Wpf.Controls
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             base.PrepareContainerForItemOverride(element, item);
+            if (element is BreadcrumbBarItem crumb)
+            {
+                crumb.ConsumerVisibilityChanged -= OnConsumerVisibilityChanged;
+                crumb.ConsumerVisibilityChanged += OnConsumerVisibilityChanged;
+            }
 
             // Containers are generated lazily during layout, after OnItemsChanged has run, so
             // the freshly prepared container must trigger its own last-item refresh.
             UpdateLastItemState();
+            QueueOverflowLayout();
+        }
+
+        /// <inheritdoc />
+        protected override void ClearContainerForItemOverride(DependencyObject element, object item)
+        {
+            if (element is BreadcrumbBarItem crumb)
+            {
+                crumb.ConsumerVisibilityChanged -= OnConsumerVisibilityChanged;
+                crumb.IsOverflowHidden = false;
+            }
+            base.ClearContainerForItemOverride(element, item);
         }
 
         /// <inheritdoc />
@@ -182,6 +219,7 @@ namespace Fluence.Wpf.Controls
             // Adds, removes, moves, and resets can all change which crumb is last; refresh the
             // realized containers immediately (new containers refresh again when prepared).
             UpdateLastItemState();
+            QueueOverflowLayout();
             if (_overflowMenu?.IsOpen is true)
             {
                 RebuildOverflowMenu();
@@ -190,35 +228,175 @@ namespace Fluence.Wpf.Controls
 
         private void OnItemsScrollChanged(object sender, ScrollChangedEventArgs e)
         {
-            if (_overflowButton is null || _itemsScrollViewer is null)
+            if (e.ExtentWidthChange is not 0 || e.ViewportWidthChange is not 0)
+            {
+                QueueOverflowLayout();
+            }
+        }
+
+        private void OnBarSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (e.WidthChanged)
+            {
+                QueueOverflowLayout();
+            }
+        }
+
+        private void OnBarUnloaded(object sender, RoutedEventArgs e)
+        {
+            DetachHiddenLabels();
+        }
+
+        private void OnBarLoaded(object sender, RoutedEventArgs e)
+        {
+            QueueOverflowLayout();
+        }
+
+        private void OnHiddenLabelChanged(object? sender, EventArgs e)
+        {
+            QueueOverflowLayout();
+        }
+
+        private void OnConsumerVisibilityChanged(object? sender, EventArgs e)
+        {
+            QueueOverflowLayout();
+        }
+
+        private void DetachHiddenLabels()
+        {
+            foreach (BreadcrumbBarItem crumb in _observedHiddenCrumbs)
+            {
+                ContentDescriptor.RemoveValueChanged(crumb, OnHiddenLabelChanged);
+            }
+            _observedHiddenCrumbs.Clear();
+
+            foreach (System.Windows.Controls.TextBlock label in _observedHiddenLabels)
+            {
+                TextDescriptor.RemoveValueChanged(label, OnHiddenLabelChanged);
+            }
+            _observedHiddenLabels.Clear();
+        }
+
+        private void ObserveHiddenLabels(DependencyObject element)
+        {
+            if (element is System.Windows.Controls.TextBlock label)
+            {
+                TextDescriptor.AddValueChanged(label, OnHiddenLabelChanged);
+                _observedHiddenLabels.Add(label);
+            }
+
+            for (int index = 0; index < VisualTreeHelper.GetChildrenCount(element); index++)
+            {
+                ObserveHiddenLabels(VisualTreeHelper.GetChild(element, index));
+            }
+        }
+
+        private void QueueOverflowLayout()
+        {
+            if (_layoutQueued || _updatingLayout || _itemsScrollViewer is null || _overflowButton is null)
             {
                 return;
             }
 
-            double availableWidth = _itemsScrollViewer.ViewportWidth;
-            if (_overflowButton.Visibility is Visibility.Visible)
+            _layoutQueued = true;
+            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {
-                availableWidth += _overflowButton.ActualWidth + _overflowButton.Margin.Left + _overflowButton.Margin.Right;
+                _layoutQueued = false;
+                UpdateOverflowLayout();
+            }));
+        }
+
+        private void UpdateOverflowLayout()
+        {
+            if (_updatingLayout || _itemsScrollViewer is null || _overflowButton is null || !IsLoaded)
+            {
+                return;
             }
 
-            bool hasOverflow = _itemsScrollViewer.ExtentWidth > availableWidth + 0.5;
-            _overflowButton.Visibility = hasOverflow ? Visibility.Visible : Visibility.Collapsed;
-
-            if (e.ExtentWidthChange is not 0 || e.ViewportWidthChange is not 0)
+            _updatingLayout = true;
+            try
             {
+                bool wasMenuOpen = _overflowMenu?.IsOpen is true;
+                DetachHiddenLabels();
+                // Measure the original trail after restoring its containers. This also picks up
+                // changed labels, item templates, and collection changes while a crumb was hidden.
                 for (int index = 0; index < Items.Count; index++)
                 {
-                    if (ItemContainerGenerator.ContainerFromIndex(index) is BreadcrumbBarItem { IsKeyboardFocusWithin: true } focused)
+                    if (ItemContainerGenerator.ContainerFromIndex(index) is BreadcrumbBarItem crumb)
                     {
-                        focused.BringIntoView();
-                        return;
+                        crumb.IsOverflowHidden = false;
+                    }
+                }
+                _overflowButton.Visibility = Visibility.Collapsed;
+                UpdateLayout();
+
+                double available = _itemsScrollViewer.ActualWidth;
+                double total = 0;
+                for (int index = 0; index < Items.Count; index++)
+                {
+                    if (ItemContainerGenerator.ContainerFromIndex(index) is BreadcrumbBarItem { Visibility: not Visibility.Collapsed } crumb)
+                    {
+                        total += crumb.ActualWidth + crumb.Margin.Left + crumb.Margin.Right;
                     }
                 }
 
-                if (ItemContainerGenerator.ContainerFromIndex(Items.Count - 1) is BreadcrumbBarItem current)
+                int hidden = 0;
+                if (total > available + 0.5 && Items.Count > 1)
                 {
-                    current.BringIntoView();
+                    _overflowButton.Visibility = Visibility.Visible;
+                    UpdateLayout();
+                    double remaining = total;
+                    double viewport = _itemsScrollViewer.ActualWidth;
+                    while (hidden < Items.Count - 1 && remaining > viewport + 0.5)
+                    {
+                        if (ItemContainerGenerator.ContainerFromIndex(hidden) is BreadcrumbBarItem { Visibility: not Visibility.Collapsed } crumb)
+                        {
+                            remaining -= crumb.ActualWidth + crumb.Margin.Left + crumb.Margin.Right;
+                        }
+                        hidden++;
+                    }
                 }
+
+                if (hidden > 0 && IsKeyboardFocusWithin)
+                {
+                    for (int index = 0; index < hidden; index++)
+                    {
+                        if (ItemContainerGenerator.ContainerFromIndex(index) is BreadcrumbBarItem { IsKeyboardFocusWithin: true })
+                        {
+                            _ = _overflowButton.Focus();
+                            break;
+                        }
+                    }
+                }
+
+                _hiddenCount = hidden;
+                for (int index = 0; index < hidden; index++)
+                {
+                    if (ItemContainerGenerator.ContainerFromIndex(index) is BreadcrumbBarItem { Visibility: not Visibility.Collapsed } crumb)
+                    {
+                        crumb.IsOverflowHidden = true;
+                        ContentDescriptor.AddValueChanged(crumb, OnHiddenLabelChanged);
+                        _observedHiddenCrumbs.Add(crumb);
+                        ObserveHiddenLabels(crumb);
+                    }
+                }
+                _itemsScrollViewer.ScrollToHorizontalOffset(0);
+                if (!_observedHiddenCrumbs.Exists(static crumb => crumb.ConsumerVisibility is Visibility.Visible))
+                {
+                    _overflowButton.Visibility = Visibility.Collapsed;
+                }
+                UpdateLayout();
+                if (wasMenuOpen && _overflowMenu is { } overflowMenu)
+                {
+                    RebuildOverflowMenu();
+                    // Measuring the full trail temporarily collapses the placement target.
+                    // Restore an already open menu after the ellipsis is arranged again.
+                    overflowMenu.IsOpen = overflowMenu.Items.Count > 0;
+                }
+            }
+            finally
+            {
+                _updatingLayout = false;
             }
         }
 
@@ -243,8 +421,17 @@ namespace Fluence.Wpf.Controls
             }
 
             _overflowMenu.Items.Clear();
-            for (int index = 0; index < Items.Count; index++)
+            for (int index = 0; index < Math.Min(_hiddenCount, Items.Count); index++)
             {
+                if (ItemContainerGenerator.ContainerFromIndex(index) is not BreadcrumbBarItem
+                    {
+                        IsOverflowHidden: true,
+                        ConsumerVisibility: Visibility.Visible,
+                    })
+                {
+                    continue;
+                }
+
                 int itemIndex = index;
                 object item = Items[index];
                 object displayItem = item is BreadcrumbBarItem crumb ? crumb.Content : item;

@@ -419,13 +419,31 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal("Current page", clickedItem);
                     Assert.Equal(4, clickedIndex);
                     Assert.True(handlerObservedInvokeReturn, "UIA Invoke must return before the navigation handler runs.");
+                    int hiddenCount = 0;
+                    while (hiddenCount < bar.Items.Count &&
+                        bar.ItemContainerGenerator.ContainerFromIndex(hiddenCount) is Controls.BreadcrumbBarItem { Visibility: Visibility.Collapsed })
+                    {
+                        hiddenCount++;
+                    }
+                    Assert.InRange(hiddenCount, 1, bar.Items.Count - 1);
+                    for (int index = hiddenCount; index < bar.Items.Count; index++)
+                    {
+                        Assert.Equal(Visibility.Visible,
+                            Assert.IsType<Controls.BreadcrumbBarItem>(bar.ItemContainerGenerator.ContainerFromIndex(index)).Visibility);
+                    }
                     ContextMenu menu = Assert.IsType<ContextMenu>(overflow.ContextMenu, exactMatch: false);
                     menu.IsOpen = true;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    MenuItem documents = Assert.Single(menu.Items.OfType<MenuItem>(), static item => Equals(item.Header, "Documents"));
-                    documents.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, documents));
-                    Assert.Equal("Documents", clickedItem);
-                    Assert.Equal(1, clickedIndex);
+                    Assert.Equal(hiddenCount, menu.Items.Count);
+                    for (int index = 0; index < hiddenCount; index++)
+                    {
+                        MenuItem entry = Assert.IsType<MenuItem>(menu.Items[index], exactMatch: false);
+                        Assert.Equal(bar.Items[index], entry.Header);
+                    }
+                    MenuItem first = Assert.IsType<MenuItem>(menu.Items[0], exactMatch: false);
+                    first.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, first));
+                    Assert.Equal("Root", clickedItem);
+                    Assert.Equal(0, clickedIndex);
                     menu.IsOpen = false;
 
                     bar.Width = 500;
@@ -439,6 +457,8 @@ namespace Fluence.Wpf.Tests.Control
                         Assert.True(bounds.Width > 0 && bounds.Left >= 0 && bounds.Right <= bar.ActualWidth + 1,
                             string.Format(CultureInfo.InvariantCulture, "Crumb {0} must return to the visible trail when the width is restored.", index));
                     }
+                    Controls.BreadcrumbBarItem root = Assert.IsType<Controls.BreadcrumbBarItem>(bar.ItemContainerGenerator.ContainerFromIndex(0));
+                    Assert.True(root.Focus());
 
                     bar.Width = 150;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -448,18 +468,41 @@ namespace Fluence.Wpf.Tests.Control
                     viewportBounds = viewer.TransformToAncestor(bar).TransformBounds(new Rect(viewer.RenderSize));
                     Assert.True(currentBounds.Left >= viewportBounds.Left && currentBounds.Right <= viewportBounds.Right + 1,
                         "The current location must remain reachable after shrinking the bar again.");
+                    Assert.True(overflow.IsKeyboardFocused,
+                        "Focus on an ancestor that becomes hidden must move to the ellipsis.");
 
-                    Controls.BreadcrumbBarItem root = Assert.IsType<Controls.BreadcrumbBarItem>(bar.ItemContainerGenerator.ContainerFromIndex(0));
-                    Assert.True(root.Focus());
-                    root.BringIntoView();
+                    Assert.Equal(Visibility.Collapsed, root.Visibility);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     bar.Width = 140;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
-                    Rect rootBounds = root.TransformToAncestor(bar).TransformBounds(new Rect(root.RenderSize));
-                    viewportBounds = viewer.TransformToAncestor(bar).TransformBounds(new Rect(viewer.RenderSize));
-                    Assert.True(rootBounds.Width > 0 && rootBounds.Left >= viewportBounds.Left && rootBounds.Right <= viewportBounds.Right + 1,
-                        "Resizing must keep a focused ancestor within the viewport.");
+                    Assert.Equal(Visibility.Collapsed, root.Visibility);
+                    Assert.True(overflow.Focus(), "The ellipsis must remain keyboard reachable.");
+
+                    Button visibilitySource = new() { Visibility = Visibility.Visible };
+                    _ = root.SetBinding(UIElement.VisibilityProperty,
+                        new Binding(nameof(UIElement.Visibility)) { Source = visibilitySource, Mode = BindingMode.OneWay });
+                    Assert.Equal(Visibility.Collapsed, root.Visibility);
+                    Assert.Equal(Visibility.Visible, visibilitySource.Visibility);
+                    bar.Width = 500;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.Equal(Visibility.Visible, root.Visibility);
+                    Assert.NotNull(BindingOperations.GetBindingExpression(root, UIElement.VisibilityProperty));
+                    visibilitySource.Visibility = Visibility.Collapsed;
+                    Assert.Equal(Visibility.Collapsed, root.Visibility);
+                    bar.Width = 100;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.Equal(Visibility.Visible, overflow.Visibility);
+                    menu.IsOpen = true;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.DoesNotContain(menu.Items.Cast<MenuItem>(), static entry => Equals(entry.Header, "Root"));
+                    menu.IsOpen = false;
+                    visibilitySource.Visibility = Visibility.Visible;
+                    bar.Width = 500;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(Visibility.Visible, root.Visibility);
                 }
                 finally
                 {
@@ -608,6 +651,78 @@ namespace Fluence.Wpf.Tests.Control
                     AutomationProperties.SetName(reports, string.Empty);
                     AutomationProperties.SetLabeledBy(reports, new UIElement());
                     Assert.Equal("Reports", reports.GetAccessibleText(), StringComparer.Ordinal);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        [Fact]
+        public Task BreadcrumbBar_OverflowTracksCollectionAndKeepsUiElementParentAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                TextBlock label = new() { Text = "Projects" };
+                ObservableCollection<object> items = ["Root", label, "Current page"];
+                Controls.BreadcrumbBar bar = new() { Width = 120, ItemsSource = items };
+                Window window = new() { Width = 500, Height = 200, Content = bar };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Button overflow = Assert.IsType<Button>(bar.Template.FindName("PART_OverflowButton", bar));
+                    ContextMenu menu = Assert.IsType<ContextMenu>(overflow.ContextMenu, exactMatch: false);
+                    menu.IsOpen = true;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(2, menu.Items.Count);
+                    Assert.Equal("Projects", Assert.IsType<MenuItem>(menu.Items[1], exactMatch: false).Header);
+                    Assert.Same(label, Assert.IsType<Controls.BreadcrumbBarItem>(bar.ItemContainerGenerator.ContainerFromIndex(1)).Content);
+
+                    label.Text = "Renamed Projects";
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.True(menu.IsOpen);
+                    Assert.Equal("Renamed Projects", Assert.IsType<MenuItem>(menu.Items[1], exactMatch: false).Header);
+                    bar.Width = 100;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Controls.BreadcrumbBarItem boundCrumb = Assert.IsType<Controls.BreadcrumbBarItem>(bar.ItemContainerGenerator.ContainerFromIndex(1));
+                    Button visibilitySource = new() { Visibility = Visibility.Visible };
+                    _ = boundCrumb.SetBinding(UIElement.VisibilityProperty,
+                        new Binding(nameof(UIElement.Visibility)) { Source = visibilitySource, Mode = BindingMode.OneWay });
+                    visibilitySource.Visibility = Visibility.Collapsed;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.DoesNotContain(menu.Items.Cast<MenuItem>(), static entry => Equals(entry.Header, "Renamed Projects"));
+                    Assert.NotNull(BindingOperations.GetBindingExpression(boundCrumb, UIElement.VisibilityProperty));
+                    visibilitySource.Visibility = Visibility.Visible;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.Contains(menu.Items.Cast<MenuItem>(), static entry => Equals(entry.Header, "Renamed Projects"));
+
+                    items.RemoveAt(0);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    _ = Assert.Single(menu.Items);
+                    Assert.Equal("Renamed Projects", Assert.IsType<MenuItem>(menu.Items[0], exactMatch: false).Header);
+                    menu.IsOpen = false;
+
+                    bar.Width = 500;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.Equal(Visibility.Collapsed, overflow.Visibility);
+                    Assert.Equal(Visibility.Visible,
+                        Assert.IsType<Controls.BreadcrumbBarItem>(bar.ItemContainerGenerator.ContainerFromIndex(0)).Visibility);
+                    Controls.BreadcrumbBarItem collapsed = Assert.IsType<Controls.BreadcrumbBarItem>(bar.ItemContainerGenerator.ContainerFromIndex(0));
+                    collapsed.Visibility = Visibility.Collapsed;
+                    collapsed.Margin = new Thickness(200, 0, 200, 0);
+                    bar.Width = 180;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.Equal(Visibility.Collapsed, collapsed.Visibility);
+                    Assert.Equal(Visibility.Collapsed, overflow.Visibility);
                 }
                 finally
                 {

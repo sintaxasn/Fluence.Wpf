@@ -71,6 +71,7 @@ static Fluence.Wpf.ApplicationAccentColorManager.ApplyCustomAccent(System.Window
 override Fluence.Wpf.Controls.RadioButton.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.RadioButton.OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) -> void
 override Fluence.Wpf.Controls.BreadcrumbBar.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.BreadcrumbBar.ClearContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
 override Fluence.Wpf.Controls.BreadcrumbBarItem.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
 override Fluence.Wpf.Controls.CheckBox.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.CheckBox.OnPropertyChanged(System.Windows.DependencyPropertyChangedEventArgs e) -> void
@@ -209,6 +210,27 @@ Fluence.Wpf.Controls.Shimmer.ShimmerOpacity.set -> void
 Fluence.Wpf.Controls.Shimmer.ShimmerWidth.get -> double
 Fluence.Wpf.Controls.Shimmer.ShimmerWidth.set -> void
 Fluence.Wpf.Controls.Shimmer.Shimmer() -> void
+Fluence.Wpf.Controls.SplitView
+Fluence.Wpf.Controls.SplitView.CompactPaneLength.get -> double
+Fluence.Wpf.Controls.SplitView.CompactPaneLength.set -> void
+Fluence.Wpf.Controls.SplitView.ContentMargin.get -> System.Windows.Thickness
+Fluence.Wpf.Controls.SplitView.DisplayMode.get -> Fluence.Wpf.SplitViewDisplayMode
+Fluence.Wpf.Controls.SplitView.DisplayMode.set -> void
+Fluence.Wpf.Controls.SplitView.IsDismissOverlayVisible.get -> bool
+Fluence.Wpf.Controls.SplitView.IsPaneOpen.get -> bool
+Fluence.Wpf.Controls.SplitView.IsPaneOpen.set -> void
+Fluence.Wpf.Controls.SplitView.OpenPaneLength.get -> double
+Fluence.Wpf.Controls.SplitView.OpenPaneLength.set -> void
+Fluence.Wpf.Controls.SplitView.Pane.get -> object?
+Fluence.Wpf.Controls.SplitView.Pane.set -> void
+Fluence.Wpf.Controls.SplitView.PaneBackground.get -> System.Windows.Media.Brush?
+Fluence.Wpf.Controls.SplitView.PaneBackground.set -> void
+Fluence.Wpf.Controls.SplitView.PanePlacement.get -> Fluence.Wpf.SplitViewPanePlacement
+Fluence.Wpf.Controls.SplitView.PanePlacement.set -> void
+Fluence.Wpf.Controls.SplitView.PaneTemplate.get -> System.Windows.DataTemplate?
+Fluence.Wpf.Controls.SplitView.PaneTemplate.set -> void
+Fluence.Wpf.Controls.SplitView.PaneWidth.get -> double
+Fluence.Wpf.Controls.SplitView.SplitView() -> void
 Fluence.Wpf.Controls.SwitchCase
 Fluence.Wpf.Controls.SwitchCase.Content.get -> object?
 Fluence.Wpf.Controls.SwitchCase.Content.set -> void
@@ -232,6 +254,16 @@ Fluence.Wpf.Converters.SwitchConverter.ConvertBack(object? value, System.Type! t
 Fluence.Wpf.Converters.SwitchConverter.DefaultValue.get -> object?
 Fluence.Wpf.Converters.SwitchConverter.DefaultValue.set -> void
 Fluence.Wpf.Converters.SwitchConverter.SwitchConverter() -> void
+Fluence.Wpf.SlideNavigationTransitionEffect.Fade = 3 -> Fluence.Wpf.SlideNavigationTransitionEffect
+Fluence.Wpf.SlideNavigationTransitionEffect.None = 4 -> Fluence.Wpf.SlideNavigationTransitionEffect
+Fluence.Wpf.SplitViewDisplayMode
+Fluence.Wpf.SplitViewDisplayMode.CompactInline = 3 -> Fluence.Wpf.SplitViewDisplayMode
+Fluence.Wpf.SplitViewDisplayMode.CompactOverlay = 2 -> Fluence.Wpf.SplitViewDisplayMode
+Fluence.Wpf.SplitViewDisplayMode.Inline = 1 -> Fluence.Wpf.SplitViewDisplayMode
+Fluence.Wpf.SplitViewDisplayMode.Overlay = 0 -> Fluence.Wpf.SplitViewDisplayMode
+Fluence.Wpf.SplitViewPanePlacement
+Fluence.Wpf.SplitViewPanePlacement.Left = 0 -> Fluence.Wpf.SplitViewPanePlacement
+Fluence.Wpf.SplitViewPanePlacement.Right = 1 -> Fluence.Wpf.SplitViewPanePlacement
 override Fluence.Wpf.Controls.ColorPickerButton.OnClick() -> void
 override Fluence.Wpf.Controls.ColorPickerButton.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
 override Fluence.Wpf.Controls.CommandBar.MeasureOverride(System.Windows.Size constraint) -> System.Windows.Size
@@ -252,6 +284,10 @@ override Fluence.Wpf.Controls.RadioMenuFlyoutItem.OnClick() -> void
 override Fluence.Wpf.Controls.SettingsExpander.OnCollapsed() -> void
 override Fluence.Wpf.Controls.Shimmer.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.Shimmer.OnRenderSizeChanged(System.Windows.SizeChangedInfo! sizeInfo) -> void
+override Fluence.Wpf.Controls.SplitView.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.SplitView.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
+override Fluence.Wpf.Controls.SplitView.OnKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
+override Fluence.Wpf.Controls.SplitView.OnRenderSizeChanged(System.Windows.SizeChangedInfo! sizeInfo) -> void
 static Fluence.Wpf.Commands.KeyboardAccelerators.Add(System.Windows.FrameworkElement! scope, Fluence.Wpf.Commands.KeyboardAccelerator! accelerator) -> System.IDisposable!
 static readonly Fluence.Wpf.Controls.AppBarToggleButton.IconProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.AppBarToggleButton.LabelProperty -> System.Windows.DependencyProperty!
@@ -291,6 +327,17 @@ static readonly Fluence.Wpf.Controls.Shimmer.IsActiveProperty -> System.Windows.
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerDurationProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerOpacityProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerWidthProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.CompactPaneLengthProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.ContentMarginProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.DisplayModeProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.IsDismissOverlayVisibleProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.IsPaneOpenProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.OpenPaneLengthProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.PaneBackgroundProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.PanePlacementProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.PaneProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.PaneTemplateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SplitView.PaneWidthProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SwitchCase.ContentProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SwitchCase.ContentTemplateProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SwitchCase.ValueProperty -> System.Windows.DependencyProperty!

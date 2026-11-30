@@ -32,6 +32,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Fluence.Wpf.Controls;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
@@ -199,8 +200,9 @@ namespace Fluence.Wpf.Tests.Control
 
                     // Selecting the footer item should fade/scale the indicator in (animate), not snap.
                     nav.SelectFooterMenuItem(footer);
-                    WpfTestSta.DrainDispatcher(window.Dispatcher); // runs the queued RefreshIndicators that starts the animation
-                    Assert.True(footerIndicator.HasAnimatedProperties,
+                    // Inspect the clock immediately after the queued indicator update. Waiting
+                    // for dispatcher idle can let the entire short animation finish first.
+                    Assert.True(await IsFooterAnimatingAsync().ConfigureAwait(true),
                         "Selecting a footer item in Top mode should animate the indicator in, not snap it to full opacity.");
 
                     bool shown = await WaitUntilAsync(window.Dispatcher, 600, () => footerIndicator.Opacity >= 0.9).ConfigureAwait(true);
@@ -208,12 +210,17 @@ namespace Fluence.Wpf.Tests.Control
 
                     // Navigating away (exiting Settings) should animate the indicator back out.
                     nav.SelectedIndex = 1;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.True(footerIndicator.HasAnimatedProperties,
+                    Assert.True(await IsFooterAnimatingAsync().ConfigureAwait(true),
                         "Leaving the footer item should animate the indicator out, not hide it instantly.");
 
                     bool hidden = await WaitUntilAsync(window.Dispatcher, 600, () => footerIndicator.Opacity <= 0.1).ConfigureAwait(true);
                     Assert.True(hidden, "The footer indicator should fade to hidden after the footer item is deselected.");
+
+                    Task<bool> IsFooterAnimatingAsync()
+                    {
+                        return window.Dispatcher.InvokeAsync(
+                            () => footerIndicator.HasAnimatedProperties, DispatcherPriority.Loaded, TestContext.Current.CancellationToken).Task;
+                    }
                 }
                 finally
                 {
@@ -746,6 +753,41 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(Visibility.Visible, last.Visibility);
                     Controls.Button overflowButton = Assert.IsType<Controls.Button>(FindVisualChildByName<Controls.Button>(nav, NavigationView.PART_TopOverflowButton), exactMatch: false);
                     Assert.Equal(Visibility.Collapsed, overflowButton.Visibility);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        [Fact]
+        public Task NavigationView_TopMode_NestedHiddenTextRecoversItemAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Window window = new();
+                try
+                {
+                    NavigationView nav = new() { Width = 360, Height = 240, PaneDisplayMode = NavigationViewPaneDisplayMode.Top };
+                    _ = nav.Items.Add(new NavigationViewItem { Content = "One", Width = 80 });
+                    _ = nav.Items.Add(new NavigationViewItem { Content = "Two", Width = 80 });
+                    System.Windows.Controls.TextBlock label = new() { Text = "A very long navigation destination that cannot fit in the top strip" };
+                    System.Windows.Controls.StackPanel content = new();
+                    _ = content.Children.Add(label);
+                    NavigationViewItem last = new() { Content = content };
+                    _ = nav.Items.Add(last);
+                    window.Content = nav;
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(Visibility.Collapsed, last.Visibility);
+                    label.Text = "X";
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(Visibility.Visible, last.Visibility);
                 }
                 finally
                 {

@@ -58,6 +58,7 @@ namespace Fluence.Wpf.Controls
         /// <summary>
         /// Gets or sets the duration of the smooth scroll animation.
         /// </summary>
+        /// <remarks>A duration of <see cref="Duration.Forever"/> applies wheel offsets immediately.</remarks>
         public Duration ScrollDuration
         {
             get => (Duration)GetValue(ScrollDurationProperty);
@@ -88,10 +89,21 @@ namespace Fluence.Wpf.Controls
         /// <inheritdoc />
         protected override void OnMouseWheel(MouseWheelEventArgs e)
         {
+            if (e.Handled || e.Delta is 0 || ScrollInfo is not { } scrollInfo)
+            {
+                return;
+            }
+
+            bool isHorizontal = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+            if (!UsesPixelOffsets(scrollInfo, isHorizontal))
+            {
+                ScrollWithProvider(e, scrollInfo, isHorizontal);
+                return;
+            }
+
             // Animate an internal DP rather than repeatedly calling ScrollTo* from the
             // wheel handler. The DP callback performs the actual scroll, while the target
             // offset lets quick wheel input coalesce into a single eased destination.
-            bool isHorizontal = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
             double delta = e.Delta * 0.6;
             if (isHorizontal)
             {
@@ -117,6 +129,49 @@ namespace Fluence.Wpf.Controls
                 _targetVerticalOffset = newTarget;
                 AnimateTo(CurrentVerticalOffsetProperty, _targetVerticalOffset);
             }
+            e.Handled = true;
+        }
+
+        private static bool UsesPixelOffsets(IScrollInfo scrollInfo, bool isHorizontal)
+        {
+            return scrollInfo is ScrollContentPresenter
+                || (scrollInfo is VirtualizingStackPanel panel
+                    && (isHorizontal != (panel.Orientation is Orientation.Horizontal)
+                        || (ItemsControl.GetItemsOwner(panel) is { } owner && VirtualizingPanel.GetScrollUnit(owner) is ScrollUnit.Pixel)));
+        }
+
+        private void ScrollWithProvider(MouseWheelEventArgs e, IScrollInfo scrollInfo, bool isHorizontal)
+        {
+            bool backward = e.Delta > 0;
+            double offset = isHorizontal ? HorizontalOffset : VerticalOffset;
+            double limit = isHorizontal ? ScrollableWidth : ScrollableHeight;
+            bool canScroll = isHorizontal ? scrollInfo.CanHorizontallyScroll : scrollInfo.CanVerticallyScroll;
+            if (!canScroll || (backward ? offset <= 0 : offset >= limit))
+            {
+                // Leave the wheel unhandled at the edge so a containing viewer can scroll.
+                return;
+            }
+
+            if (isHorizontal)
+            {
+                if (backward)
+                {
+                    scrollInfo.MouseWheelLeft();
+                }
+                else
+                {
+                    scrollInfo.MouseWheelRight();
+                }
+            }
+            else if (backward)
+            {
+                scrollInfo.MouseWheelUp();
+            }
+            else
+            {
+                scrollInfo.MouseWheelDown();
+            }
+
             e.Handled = true;
         }
 
@@ -230,9 +285,10 @@ namespace Fluence.Wpf.Controls
 
         private void AnimateTo(DependencyProperty property, double to)
         {
-            // Motion disabled (OS "Show animations" off): release any in-flight tween and jump
-            // straight to the target offset; the DP change callback performs the actual scroll.
-            if (!MotionHelper.IsMotionEnabled)
+            Duration duration = ScrollDuration;
+            // Release any running tween and apply the target immediately when the duration
+            // is unbounded or motion is disabled.
+            if (!MotionHelper.IsMotionEnabled || duration == Duration.Forever)
             {
                 SynchronizeOffset(property, to);
                 ApplyOffset(property, to);
@@ -243,7 +299,7 @@ namespace Fluence.Wpf.Controls
             {
                 From = property == CurrentVerticalOffsetProperty ? VerticalOffset : HorizontalOffset,
                 To = to,
-                Duration = ScrollDuration,
+                Duration = duration,
                 EasingFunction = SharedEase,
             };
             animation.Freeze();

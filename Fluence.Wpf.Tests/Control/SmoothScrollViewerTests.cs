@@ -28,6 +28,8 @@
 
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
@@ -54,11 +56,12 @@ namespace Fluence.Wpf.Tests.Control
         }
 
         [Theory]
-        [InlineData(false, false)]
-        [InlineData(false, true)]
-        [InlineData(true, false)]
-        [InlineData(true, true)]
-        public Task WheelAfterExternalScrollContinuesFromLiveOffsetAsync(bool motion, bool wheelFirst)
+        [InlineData(false, false, false)]
+        [InlineData(false, true, false)]
+        [InlineData(true, false, false)]
+        [InlineData(true, true, false)]
+        [InlineData(true, true, true)]
+        public Task WheelAfterExternalScrollContinuesFromLiveOffsetAsync(bool motion, bool wheelFirst, bool infiniteDuration)
         {
             return WpfTestSta.RunOnStaAsync(async () =>
             {
@@ -66,7 +69,7 @@ namespace Fluence.Wpf.Tests.Control
                 ScrollProbe viewer = new()
                 {
                     Content = new System.Windows.Controls.Border { Height = 3000 },
-                    ScrollDuration = new Duration(System.TimeSpan.Zero),
+                    ScrollDuration = infiniteDuration ? Duration.Forever : new Duration(System.TimeSpan.Zero),
                 };
                 Window window = new() { Content = viewer, Width = 300, Height = 240 };
                 try
@@ -86,6 +89,66 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
                         () => System.Math.Abs(viewer.VerticalOffset - 1072) < 0.01).ConfigureAwait(true));
                     Assert.Equal(1072, viewer.VerticalOffset);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        [Theory]
+        [InlineData(ScrollUnit.Item)]
+        [InlineData(ScrollUnit.Pixel)]
+        public Task ListBoxWheelRespectsScrollUnitAndHandsOffAtBoundaryAsync(ScrollUnit unit)
+        {
+            return WpfTestSta.RunOnStaAsync(() =>
+            {
+                Controls.ListBox list = new() { Height = 130 };
+                VirtualizingPanel.SetScrollUnit(list, unit);
+                for (int index = 0; index < 128; index++)
+                {
+                    _ = list.Items.Add(index);
+                }
+
+                StackPanel content = new() { Children = { list, new Border { Height = 1000 } } };
+                Controls.SmoothScrollViewer outer = new()
+                {
+                    Content = content,
+                    ScrollDuration = Duration.Forever,
+                };
+                Window window = new() { Content = outer, Width = 240, Height = 210, ShowActivated = false };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Controls.SmoothScrollViewer viewer = Assert.IsType<Controls.SmoothScrollViewer>(
+                        FindVisualChild<Controls.SmoothScrollViewer>(list));
+                    viewer.ScrollDuration = Duration.Forever;
+                    IScrollInfo panel = Assert.IsType<VirtualizingStackPanel>(FindVisualChild<VirtualizingStackPanel>(list));
+
+                    double expected = 72.0;
+                    if (unit is ScrollUnit.Item)
+                    {
+                        panel.MouseWheelDown();
+                        WpfTestSta.DrainDispatcher(window.Dispatcher);
+                        expected = viewer.VerticalOffset;
+                        Assert.True(expected > 0);
+                        viewer.ScrollToTop();
+                        WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    }
+
+                    viewer.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120) { RoutedEvent = UIElement.MouseWheelEvent });
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(expected, viewer.VerticalOffset);
+                    Assert.Equal(0, outer.VerticalOffset);
+
+                    viewer.ScrollToBottom();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    viewer.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120) { RoutedEvent = UIElement.MouseWheelEvent });
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(viewer.ScrollableHeight, viewer.VerticalOffset);
+                    Assert.Equal(72.0, outer.VerticalOffset);
                 }
                 finally
                 {
@@ -143,11 +206,14 @@ namespace Fluence.Wpf.Tests.Control
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     viewer.Wheel(-120);
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
-                        () => viewer.VerticalOffset is > 1 and < 71).ConfigureAwait(true));
+                    // The clock starts synchronously, but a busy render loop can skip every
+                    // sampled offset between zero and 72. Check the active clock before the
+                    // external request instead of requiring a particular rendered frame.
+                    Assert.True(viewer.HasAnimatedProperties);
                     viewer.ScrollToVerticalOffset(1000);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.Equal(1000, viewer.VerticalOffset);
+                    Assert.False(viewer.HasAnimatedProperties);
                     double minimumOffset = viewer.VerticalOffset;
                     viewer.ScrollChanged += (_, _) => minimumOffset = System.Math.Min(minimumOffset, viewer.VerticalOffset);
                     viewer.Wheel(-120);

@@ -1300,7 +1300,7 @@ defaultValue: null,
                 Duration = new Duration(TimeSpan.FromMilliseconds(
                     opening ? PaneOpenAnimationMilliseconds : PaneCloseAnimationMilliseconds)),
                 EasingFunction = new KeySplineEase(0.1, 0.9, 0.2, 1.0),
-                FillBehavior = FillBehavior.Stop,
+                FillBehavior = FillBehavior.HoldEnd,
             };
 
             animation.Completed += delegate
@@ -1310,8 +1310,8 @@ defaultValue: null,
                     return;
                 }
 
-                paneColumn.BeginAnimation(ColumnDefinition.WidthProperty, animation: null);
                 paneColumn.Width = new GridLength(targetWidth);
+                paneColumn.BeginAnimation(ColumnDefinition.WidthProperty, animation: null);
             };
 
             paneColumn.BeginAnimation(ColumnDefinition.WidthProperty, animation, HandoffBehavior.SnapshotAndReplace);
