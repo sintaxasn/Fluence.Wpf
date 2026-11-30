@@ -93,6 +93,7 @@ namespace Fluence.Wpf.Controls
         /// allowing custom styling and theming through XAML resources.</remarks>
         static TabViewItem()
         {
+            ItemPressState.Register<TabViewItem>();
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(TabViewItem),
                 new FrameworkPropertyMetadata(typeof(TabViewItem)));

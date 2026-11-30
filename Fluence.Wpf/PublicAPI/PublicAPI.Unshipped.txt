@@ -483,6 +483,10 @@ Fluence.Wpf.Controls.StaggeredPanel.DesiredColumnWidth.set -> void
 Fluence.Wpf.Controls.StaggeredPanel.RowSpacing.get -> double
 Fluence.Wpf.Controls.StaggeredPanel.RowSpacing.set -> void
 Fluence.Wpf.Controls.StaggeredPanel.StaggeredPanel() -> void
+Fluence.Wpf.Controls.TabView.CanReorderTabs.get -> bool
+Fluence.Wpf.Controls.TabView.CanReorderTabs.set -> void
+Fluence.Wpf.Controls.TabView.TabReorderRequested -> System.EventHandler<Fluence.Wpf.TabViewTabReorderRequestedEventArgs!>!
+Fluence.Wpf.Controls.TabView.TryReorderTab(int oldIndex, int newIndex) -> bool
 Fluence.Wpf.Controls.TokenizingTextBox
 Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderText.get -> string!
 Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderText.set -> void
@@ -537,6 +541,13 @@ Fluence.Wpf.Icons.PathIconSource
 Fluence.Wpf.Icons.PathIconSource.Data.get -> System.Windows.Media.Geometry?
 Fluence.Wpf.Icons.PathIconSource.Data.set -> void
 Fluence.Wpf.Icons.PathIconSource.PathIconSource() -> void
+Fluence.Wpf.TabViewTabReorderRequestedEventArgs
+Fluence.Wpf.TabViewTabReorderRequestedEventArgs.Cancel.get -> bool
+Fluence.Wpf.TabViewTabReorderRequestedEventArgs.Cancel.set -> void
+Fluence.Wpf.TabViewTabReorderRequestedEventArgs.Item.get -> object?
+Fluence.Wpf.TabViewTabReorderRequestedEventArgs.NewIndex.get -> int
+Fluence.Wpf.TabViewTabReorderRequestedEventArgs.OldIndex.get -> int
+Fluence.Wpf.TabViewTabReorderRequestedEventArgs.TabViewTabReorderRequestedEventArgs(Fluence.Wpf.Controls.TabView! source, object? item, int oldIndex, int newIndex) -> void
 Fluence.Wpf.WrapPanelStretchMode
 Fluence.Wpf.WrapPanelStretchMode.Last = 1 -> Fluence.Wpf.WrapPanelStretchMode
 Fluence.Wpf.WrapPanelStretchMode.None = 0 -> Fluence.Wpf.WrapPanelStretchMode
@@ -547,6 +558,10 @@ override Fluence.Wpf.Controls.ImageCropper.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.PropertySizer.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.PropertySizer.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
 override Fluence.Wpf.Controls.PropertySizer.OnPreviewKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
+override Fluence.Wpf.Controls.TabView.OnLostMouseCapture(System.Windows.Input.MouseEventArgs! e) -> void
+override Fluence.Wpf.Controls.TabView.OnPreviewMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs! e) -> void
+override Fluence.Wpf.Controls.TabView.OnPreviewMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs! e) -> void
+override Fluence.Wpf.Controls.TabView.OnPreviewMouseMove(System.Windows.Input.MouseEventArgs! e) -> void
 override Fluence.Wpf.Controls.TokenizingTextBox.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.TokenizingTextBox.OnPreviewKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
 static Fluence.Wpf.Controls.ControlSizeTrigger.GetIsActive(System.Windows.FrameworkElement! element) -> bool
@@ -590,6 +605,8 @@ static readonly Fluence.Wpf.Controls.SpacedWrapPanel.VerticalSpacingProperty -> 
 static readonly Fluence.Wpf.Controls.StaggeredPanel.ColumnSpacingProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.StaggeredPanel.DesiredColumnWidthProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.StaggeredPanel.RowSpacingProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TabView.CanReorderTabsProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TabView.TabReorderRequestedEvent -> System.Windows.RoutedEvent!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderTextProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionItemsSourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionTextMemberPathProperty -> System.Windows.DependencyProperty!
@@ -667,5 +684,22 @@ Fluence.Wpf.ColorSpectrumShape.Box = 0 -> Fluence.Wpf.ColorSpectrumShape
 Fluence.Wpf.ColorSpectrumShape.Ring = 1 -> Fluence.Wpf.ColorSpectrumShape
 Fluence.Wpf.Controls.ColorPicker.SpectrumShape.get -> Fluence.Wpf.ColorSpectrumShape
 Fluence.Wpf.Controls.ColorPicker.SpectrumShape.set -> void
+Fluence.Wpf.Controls.TabView.CanTransferTabs.get -> bool
+Fluence.Wpf.Controls.TabView.CanTransferTabs.set -> void
+Fluence.Wpf.Controls.TabView.TabTearOutRequested -> System.EventHandler<Fluence.Wpf.TabViewTabTransferRequestedEventArgs!>?
+Fluence.Wpf.Controls.TabView.TabTransferRequested -> System.EventHandler<Fluence.Wpf.TabViewTabTransferRequestedEventArgs!>?
+Fluence.Wpf.Controls.TabView.TryTransferTabTo(int oldIndex, Fluence.Wpf.Controls.TabView! destination, int newIndex) -> bool
+Fluence.Wpf.TabViewTabTransferRequestedEventArgs
+Fluence.Wpf.TabViewTabTransferRequestedEventArgs.Cancel.get -> bool
+Fluence.Wpf.TabViewTabTransferRequestedEventArgs.Cancel.set -> void
+Fluence.Wpf.TabViewTabTransferRequestedEventArgs.Destination.get -> Fluence.Wpf.Controls.TabView?
+Fluence.Wpf.TabViewTabTransferRequestedEventArgs.Item.get -> object!
+Fluence.Wpf.TabViewTabTransferRequestedEventArgs.NewIndex.get -> int
+Fluence.Wpf.TabViewTabTransferRequestedEventArgs.OldIndex.get -> int
+Fluence.Wpf.TabViewTabTransferRequestedEventArgs.Source.get -> Fluence.Wpf.Controls.TabView!
+override Fluence.Wpf.Controls.TabView.OnDragLeave(System.Windows.DragEventArgs! e) -> void
 override Fluence.Wpf.Controls.SettingsExpander.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.TabView.OnDragOver(System.Windows.DragEventArgs! e) -> void
+override Fluence.Wpf.Controls.TabView.OnDrop(System.Windows.DragEventArgs! e) -> void
 static readonly Fluence.Wpf.Controls.ColorPicker.SpectrumShapeProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TabView.CanTransferTabsProperty -> System.Windows.DependencyProperty!
