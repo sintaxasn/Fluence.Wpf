@@ -1,4 +1,8 @@
 ﻿#nullable enable
+Fluence.Wpf.Controls.AutoSuggestBox.LookupDelay.get -> System.TimeSpan
+Fluence.Wpf.Controls.AutoSuggestBox.LookupDelay.set -> void
+Fluence.Wpf.Controls.AutoSuggestBox.LookupRequested -> System.EventHandler<Fluence.Wpf.AutoSuggestBoxTextChangedEventArgs!>?
+static readonly Fluence.Wpf.Controls.AutoSuggestBox.LookupDelayProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.AcrylicBrushExtension
 Fluence.Wpf.AcrylicBrushExtension.AcrylicBrushExtension() -> void
 Fluence.Wpf.AcrylicBrushExtension.AcrylicBrushExtension(string! backdropSourceName) -> void
@@ -239,4 +243,49 @@ static readonly Fluence.Wpf.Controls.RangeSelector.StepFrequencyProperty -> Syst
 static readonly Fluence.Wpf.Controls.RangeSelector.UpperValueProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.Controls.CommandBarItemCollection
 Fluence.Wpf.Controls.CommandBarItemCollection.CommandBarItemCollection() -> void
+Fluence.Wpf.Controls.RichTextEditor
+Fluence.Wpf.Controls.RichTextEditor.Document.get -> System.Windows.Documents.FlowDocument?
+Fluence.Wpf.Controls.RichTextEditor.Document.set -> void
+Fluence.Wpf.Controls.RichTextEditor.IsBold.get -> bool?
+Fluence.Wpf.Controls.RichTextEditor.IsCentered.get -> bool?
+Fluence.Wpf.Controls.RichTextEditor.IsItalic.get -> bool?
+Fluence.Wpf.Controls.RichTextEditor.IsReadOnly.get -> bool
+Fluence.Wpf.Controls.RichTextEditor.IsReadOnly.set -> void
+Fluence.Wpf.Controls.RichTextEditor.IsUnderlined.get -> bool?
+Fluence.Wpf.Controls.RichTextEditor.RichTextEditor() -> void
+Fluence.Wpf.Controls.TextBoxExtensions
+override Fluence.Wpf.Controls.RichTextEditor.OnApplyTemplate() -> void
+static readonly Fluence.Wpf.Controls.RichTextEditor.DocumentProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RichTextEditor.IsBoldProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RichTextEditor.IsCenteredProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RichTextEditor.IsItalicProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RichTextEditor.IsReadOnlyProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RichTextEditor.IsUnderlinedProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TextBoxExtensions.AutoSelectOnFocusProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.Controls.TokenizingTextBox
+Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderText.get -> string!
+Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderText.set -> void
+Fluence.Wpf.Controls.TokenizingTextBox.SuggestionItemsSource.get -> System.Collections.IEnumerable?
+Fluence.Wpf.Controls.TokenizingTextBox.SuggestionItemsSource.set -> void
+Fluence.Wpf.Controls.TokenizingTextBox.SuggestionTextMemberPath.get -> string!
+Fluence.Wpf.Controls.TokenizingTextBox.SuggestionTextMemberPath.set -> void
+Fluence.Wpf.Controls.TokenizingTextBox.Text.get -> string!
+Fluence.Wpf.Controls.TokenizingTextBox.Text.set -> void
+Fluence.Wpf.Controls.TokenizingTextBox.TokenSeparators.get -> string!
+Fluence.Wpf.Controls.TokenizingTextBox.TokenSeparators.set -> void
+Fluence.Wpf.Controls.TokenizingTextBox.TokenizingTextBox() -> void
+Fluence.Wpf.Controls.TokenizingTextBox.Tokens.get -> System.Collections.Generic.IList<string!>?
+Fluence.Wpf.Controls.TokenizingTextBox.Tokens.set -> void
+Fluence.Wpf.Controls.TokenizingTextBox.TryAddToken(string? text) -> bool
+override Fluence.Wpf.Controls.TokenizingTextBox.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.TokenizingTextBox.OnPreviewKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
+static Fluence.Wpf.Controls.TextBoxExtensions.GetAutoSelectOnFocus(this System.Windows.DependencyObject! element) -> bool
+static Fluence.Wpf.Controls.TextBoxExtensions.SetAutoSelectOnFocus(this System.Windows.DependencyObject! element, bool value) -> void
+static Fluence.Wpf.Controls.TokenizingTextBox.RemoveTokenCommand.get -> System.Windows.Input.RoutedUICommand!
+static readonly Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderTextProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionItemsSourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionTextMemberPathProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TokenizingTextBox.TextProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TokenizingTextBox.TokenSeparatorsProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.TokenizingTextBox.TokensProperty -> System.Windows.DependencyProperty!
 override Fluence.Wpf.Controls.SettingsExpander.OnApplyTemplate() -> void

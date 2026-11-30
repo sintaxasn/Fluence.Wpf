@@ -31,6 +31,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -60,6 +61,44 @@ namespace Fluence.Wpf.Tests.Control
         // ---------------------------------------------------------------------------
         // WI-3 C19  TextBox + PasswordBox PlaceholderText brush fix
         // ---------------------------------------------------------------------------
+
+        [Fact]
+        public Task Editors_SelectionForegroundTracksFillAndAllowsConsumerOverrideAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Controls.TextBox textBox = new() { Text = "Example" };
+                PasswordBox passwordBox = new() { Password = "sample" };
+                Controls.NumberBox numberBox = new() { Value = 12 };
+                StackPanel panel = new() { Children = { textBox, passwordBox, numberBox } };
+                Window window = new() { Content = panel, Width = 360, Height = 200, ShowActivated = false };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    TextBox numberEditor = Assert.IsType<TextBox>(numberBox.Template.FindName("PART_TextBox", numberBox));
+                    if (typeof(TextBoxBase).GetField("SelectionTextBrushProperty")?.GetValue(null) is not DependencyProperty foreground)
+                    {
+                        return;
+                    }
+
+                    foreach (System.Windows.Controls.Control editor in (System.Windows.Controls.Control[])[textBox, passwordBox, numberEditor])
+                    {
+                        editor.SetValue(TextBoxBase.SelectionBrushProperty, Brushes.White);
+                        Assert.Equal(Colors.Black, BrushAssert.SolidColor((Brush)editor.GetValue(foreground)));
+                        editor.SetValue(TextBoxBase.SelectionBrushProperty, Brushes.Black);
+                        Assert.Equal(Colors.White, BrushAssert.SolidColor((Brush)editor.GetValue(foreground)));
+                        editor.SetValue(foreground, Brushes.Orange);
+                        editor.SetValue(TextBoxBase.SelectionBrushProperty, Brushes.White);
+                        Assert.Same(Brushes.Orange, editor.GetValue(foreground));
+                    }
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
 
         [Fact]
         public Task TextBox_PlaceholderTextBlock_UsesSecondaryBrushAsync()

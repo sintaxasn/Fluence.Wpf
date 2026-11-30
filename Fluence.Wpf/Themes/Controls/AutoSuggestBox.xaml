@@ -102,6 +102,8 @@
                             <controls:TextBox
                                 x:Name="PART_TextBox"
                                 MinHeight="{TemplateBinding MinHeight}"
+                                AutomationProperties.LabeledBy="{TemplateBinding AutomationProperties.LabeledBy}"
+                                AutomationProperties.Name="{TemplateBinding AutomationProperties.Name}"
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"

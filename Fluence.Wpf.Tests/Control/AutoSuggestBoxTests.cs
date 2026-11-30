@@ -342,10 +342,56 @@ namespace Fluence.Wpf.Tests.Control
 
                     Controls.TextBox textBox = Assert.IsType<Controls.TextBox>(box.Template?.FindName("PART_TextBox", box));
                     Assert.Equal("fluent", textBox.Text, StringComparer.Ordinal);
+                    AutoSuggestBoxTextChangedEventArgs firstChange = captured;
+                    box.Text = "different";
+                    box.Text = "fluent";
+                    Assert.False(firstChange.CheckCurrent());
                 }
                 finally
                 {
                     window.Close();
+                }
+            });
+        }
+
+        [Fact]
+        public Task AutoSuggestBox_LookupDelay_CoalescesUserEditsWithoutDelayingTextChangedAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static async () =>
+            {
+                Window window = new() { Width = 400, Height = 300 };
+                Controls.AutoSuggestBox box = new() { LookupDelay = TimeSpan.FromMilliseconds(50) };
+                try
+                {
+                    window.Content = box;
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Controls.TextBox textBox = Assert.IsType<Controls.TextBox>(box.Template?.FindName("PART_TextBox", box));
+                    int synchronous = 0;
+                    List<string> lookups = [];
+                    AutoSuggestBoxTextChangedEventArgs? latestLookup = null;
+                    box.TextChanged += (_, _) => synchronous++;
+                    box.LookupRequested += (_, args) =>
+                    {
+                        Assert.True(args.CheckCurrent());
+                        latestLookup = args;
+                        lookups.Add(box.Text);
+                    };
+                    textBox.Text = "a";
+                    textBox.Text = "ab";
+                    Assert.Equal(2, synchronous);
+                    Assert.Empty(lookups);
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => lookups.Count is 1).ConfigureAwait(true));
+                    Assert.Equal("ab", Assert.Single(lookups));
+                    box.Text = "committed";
+                    Assert.Equal(3, synchronous);
+                    _ = Assert.Single(lookups);
+                    Assert.NotNull(latestLookup);
+                    Assert.False(latestLookup.CheckCurrent());
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
                 }
             });
         }
