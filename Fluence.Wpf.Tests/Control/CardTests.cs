@@ -205,6 +205,18 @@ namespace Fluence.Wpf.Tests.Control
 
                     // The style routes the radius through OverlayCornerRadius so a consumer can retheme it.
                     Assert.Equal(app.TryFindResource("OverlayCornerRadius"), card.CornerRadius);
+
+                    card.BorderBrush = Brushes.Magenta;
+                    Assert.Same(Brushes.Magenta, outerBorder.BorderBrush);
+
+                    card.Variant = CardVariant.Outlined;
+                    Assert.Equal(app.TryFindResource("ControlStrokeColorDefaultBrush"), outerBorder.BorderBrush);
+
+                    card.Variant = CardVariant.Default;
+                    Assert.Same(Brushes.Magenta, outerBorder.BorderBrush);
+
+                    card.IsEnabled = false;
+                    Assert.Equal(expectedStroke, outerBorder.BorderBrush);
                 }
                 finally
                 {

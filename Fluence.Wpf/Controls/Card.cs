@@ -57,6 +57,8 @@ namespace Fluence.Wpf.Controls
             FocusableProperty.OverrideMetadata(typeof(Card), new FrameworkPropertyMetadata(defaultValue: false));
         }
 
+        internal System.Windows.Controls.Border? SurfaceBorder => GetTemplateChild("OuterBorder") as System.Windows.Controls.Border;
+
         /// <summary>
         /// Identifies the <see cref="Variant"/> dependency property.
         /// </summary>

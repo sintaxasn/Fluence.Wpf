@@ -98,25 +98,30 @@ namespace Fluence.Wpf.Tests.Control
         }
 
         [Fact]
-        public void TwoSmallSurfacesFillTheCountBudgetAcrossOwners()
+        public void FourSmallSurfacesFillTheCountBudgetAcrossOwners()
         {
-            BudgetParticipant firstWindow = new();
-            BudgetParticipant secondWindow = new();
-            BudgetParticipant thirdWindow = new();
+            BudgetParticipant[] active = [new(), new(), new(), new()];
+            BudgetParticipant waiting = new();
             try
             {
-                Assert.True(AcrylicMaterialBudget.TryReserve(firstWindow, Map(10, 10)));
-                Assert.True(AcrylicMaterialBudget.TryReserve(secondWindow, Map(10, 10)));
-                Assert.False(AcrylicMaterialBudget.TryReserve(thirdWindow, Map(10, 10)));
-                AcrylicMaterialBudget.Release(firstWindow);
-                Assert.Equal(1, thirdWindow.RefreshRequests);
-                Assert.True(AcrylicMaterialBudget.TryReserve(thirdWindow, Map(10, 10)));
+                foreach (BudgetParticipant participant in active)
+                {
+                    Assert.True(AcrylicMaterialBudget.TryReserve(participant, Map(10, 10)));
+                }
+
+                Assert.False(AcrylicMaterialBudget.TryReserve(waiting, Map(10, 10)));
+                AcrylicMaterialBudget.Release(active[0]);
+                Assert.Equal(1, waiting.RefreshRequests);
+                Assert.True(AcrylicMaterialBudget.TryReserve(waiting, Map(10, 10)));
             }
             finally
             {
-                AcrylicMaterialBudget.Release(firstWindow);
-                AcrylicMaterialBudget.Release(secondWindow);
-                AcrylicMaterialBudget.Release(thirdWindow);
+                foreach (BudgetParticipant participant in active)
+                {
+                    AcrylicMaterialBudget.Release(participant);
+                }
+
+                AcrylicMaterialBudget.Release(waiting);
             }
         }
 
@@ -222,7 +227,8 @@ namespace Fluence.Wpf.Tests.Control
                 (Window secondWindow, Grid secondRoot, Canvas secondSource) = NewWindow();
                 Controls.AcrylicElement first = AddHost(firstRoot, firstSource);
                 Controls.AcrylicElement second = AddHost(secondRoot, secondSource);
-                Controls.AcrylicElement waiting = AddHost(secondRoot, secondSource);
+                Controls.AcrylicElement third = AddHost(secondRoot, secondSource);
+                Controls.AcrylicElement fourth = AddHost(secondRoot, secondSource);
                 bool firstClosed = false;
                 try
                 {
@@ -237,6 +243,11 @@ namespace Fluence.Wpf.Tests.Control
 
                     Assert.Equal(AcrylicFallbackReason.None, first.FallbackReason);
                     Assert.Equal(AcrylicFallbackReason.None, second.FallbackReason);
+                    Assert.Equal(AcrylicFallbackReason.None, third.FallbackReason);
+                    Assert.Equal(AcrylicFallbackReason.None, fourth.FallbackReason);
+
+                    Controls.AcrylicElement waiting = AddHost(secondRoot, secondSource);
+                    Drain();
                     AssertBudgetFallback(waiting);
 
                     VisualTree.CloseWindowAndDrain(firstWindow);
@@ -333,14 +344,16 @@ namespace Fluence.Wpf.Tests.Control
             return WpfTestSta.RunOnStaAsync(static async () =>
             {
                 _ = WpfTestSta.EnsureApplication();
-                BudgetParticipant firstWindow = new();
-                BudgetParticipant secondWindow = new();
-                Assert.True(AcrylicMaterialBudget.TryReserve(firstWindow, Map(10, 10)));
-                Assert.True(AcrylicMaterialBudget.TryReserve(secondWindow, Map(10, 10)));
+                BudgetParticipant[] active = [new(), new(), new(), new()];
                 (Window window, Grid root, Canvas source) = NewWindow();
                 Controls.AcrylicElement waiting = AddHost(root, source);
                 try
                 {
+                    foreach (BudgetParticipant participant in active)
+                    {
+                        Assert.True(AcrylicMaterialBudget.TryReserve(participant, Map(10, 10)));
+                    }
+
                     window.Show();
                     Drain();
                     if (IsEnvironmentGate(waiting.FallbackReason))
@@ -350,7 +363,7 @@ namespace Fluence.Wpf.Tests.Control
                     }
 
                     AssertBudgetFallback(waiting);
-                    await Task.Run(() => AcrylicMaterialBudget.Release(firstWindow),
+                    await Task.Run(() => AcrylicMaterialBudget.Release(active[0]),
                         TestContext.Current.CancellationToken).ConfigureAwait(true);
                     Drain();
                     Assert.Equal(AcrylicFallbackReason.None, waiting.FallbackReason);
@@ -358,8 +371,10 @@ namespace Fluence.Wpf.Tests.Control
                 finally
                 {
                     VisualTree.CloseWindowAndDrain(window);
-                    AcrylicMaterialBudget.Release(firstWindow);
-                    AcrylicMaterialBudget.Release(secondWindow);
+                    foreach (BudgetParticipant participant in active)
+                    {
+                        AcrylicMaterialBudget.Release(participant);
+                    }
                 }
             });
         }

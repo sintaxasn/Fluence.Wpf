@@ -36,7 +36,7 @@ namespace Fluence.Wpf.Helpers
     {
         internal const long MaxSurfacePaddedPixels = 2_146_176;
         internal const long MaxAggregatePaddedPixels = 2_172_672;
-        internal const int MaxActiveSurfaces = 2;
+        internal const int MaxActiveSurfaces = 4;
 
         private static readonly Lock Gate = new();
         private static readonly List<Entry> Entries = [];

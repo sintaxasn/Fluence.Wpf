@@ -43,7 +43,7 @@ namespace Fluence.Wpf.Tests.Windowing
         public void MalformedPowerPayloads_AreRejectedWithoutReadingVariableData()
         {
             Guid right = AcrylicEnvironmentMonitor.PowerSavingStatusGuid;
-            Assert.False(AcrylicEnvironmentMonitor.TryParsePowerSetting(IntPtr.Zero, out _));
+            Assert.False(AcrylicEnvironmentMonitor.TryParsePowerSetting(IntPtr.Zero, right, out _));
             Assert.False(AcrylicEnvironmentMonitor.TryDecodePowerSetting(Guid.Empty, 4, 1, out _));
             Assert.False(AcrylicEnvironmentMonitor.TryDecodePowerSetting(right, 0, 1, out _));
             Assert.False(AcrylicEnvironmentMonitor.TryDecodePowerSetting(right, 3, 1, out _));
@@ -56,17 +56,70 @@ namespace Fluence.Wpf.Tests.Windowing
             IntPtr buffer = CreatePayload(right, 4, 1);
             try
             {
-                Assert.True(AcrylicEnvironmentMonitor.TryParsePowerSetting(buffer, out bool parsed));
+                Assert.True(AcrylicEnvironmentMonitor.TryParsePowerSetting(buffer, right, out bool parsed));
                 Assert.True(parsed);
                 Marshal.WriteInt32(buffer, 16, 5);
-                Assert.False(AcrylicEnvironmentMonitor.TryParsePowerSetting(buffer, out _));
+                Assert.False(AcrylicEnvironmentMonitor.TryParsePowerSetting(buffer, right, out _));
                 Marshal.StructureToPtr(Guid.Empty, buffer, fDeleteOld: false);
-                Assert.False(AcrylicEnvironmentMonitor.TryParsePowerSetting(buffer, out _));
+                Assert.False(AcrylicEnvironmentMonitor.TryParsePowerSetting(buffer, right, out _));
             }
             finally
             {
                 Marshal.FreeHGlobal(buffer);
             }
+        }
+
+        [Fact]
+        public Task EnergySaver_UsesItsOwnNotificationsAndRefreshesAfterResumeAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                _ = WpfTestSta.EnsureApplication();
+                using HwndSource source = CreateSource();
+                FakePowerNative native = new() { UsesEnergySaver = true, ThrowOnQuery = true };
+                using AcrylicEnvironmentMonitor.Subscription first =
+                    AcrylicEnvironmentMonitor.Subscribe(source, static () => { }, native);
+                using AcrylicEnvironmentMonitor.Subscription second =
+                    AcrylicEnvironmentMonitor.Subscribe(source, static () => { }, native);
+                Guid energy = AcrylicEnvironmentMonitor.EnergySaverStatusGuid;
+
+                Assert.Equal(energy, native.LastSetting);
+                Assert.Equal(1, native.RegisterCount);
+                Assert.Null(first.CreateSnapshot().PowerSaving);
+
+                Dispatch(AcrylicEnvironmentMonitor.PowerSavingStatusGuid, 0);
+                Dispatch(energy, 3);
+                Assert.Null(first.CreateSnapshot().PowerSaving);
+                Dispatch(energy, 1);
+                Assert.True(first.CreateSnapshot().PowerSaving);
+                Dispatch(energy, 2);
+                Assert.True(second.CreateSnapshot().PowerSaving);
+
+                AcrylicEnvironmentMonitor.DispatchMessageForTesting(source, 0x218, EventCode(0x12), IntPtr.Zero);
+                Assert.Null(first.CreateSnapshot().PowerSaving);
+                Assert.Equal(2, native.RegisterCount);
+                Assert.Equal(1, native.UnregisterCount);
+                Assert.Equal(0, native.QueryCount);
+                Dispatch(energy, 0);
+                Assert.False(first.CreateSnapshot().PowerSaving);
+
+                first.Dispose();
+                second.Dispose();
+                Assert.Equal(2, native.UnregisterCount);
+
+                void Dispatch(Guid guid, int value)
+                {
+                    IntPtr payload = CreatePayload(guid, 4, value);
+                    try
+                    {
+                        AcrylicEnvironmentMonitor.DispatchMessageForTesting(source, 0x218, EventCode(0x8013), payload);
+                    }
+                    finally
+                    {
+                        Marshal.FreeHGlobal(payload);
+                    }
+                }
+            });
         }
 
         [Fact]
@@ -319,12 +372,14 @@ namespace Fluence.Wpf.Tests.Windowing
 
         private sealed class FakePowerNative : IAcrylicPowerNative
         {
+            public bool UsesEnergySaver { get; set; }
             internal bool? Next { get; set; }
             internal bool RegistrationFails { get; set; }
             internal bool ThrowOnQuery { get; set; }
             internal int RegisterCount { get; private set; }
             internal int QueryCount { get; private set; }
             internal int UnregisterCount { get; private set; }
+            internal Guid LastSetting { get; private set; }
 
             public bool TryGetPowerSaving(out bool enabled)
             {
@@ -338,9 +393,10 @@ namespace Fluence.Wpf.Tests.Windowing
                 return next is not null;
             }
 
-            public IDisposable? RegisterPowerSaving(IntPtr hwnd)
+            public IDisposable? RegisterPowerSaving(IntPtr hwnd, Guid setting)
             {
                 Assert.NotEqual(IntPtr.Zero, hwnd);
+                LastSetting = setting;
                 RegisterCount++;
                 return RegistrationFails ? null : new FakeRegistration(this);
             }
