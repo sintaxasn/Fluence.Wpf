@@ -1,0 +1,15 @@
+# Maintainer-only resource regeneration.
+Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.RegenerateDesignTimeResourcesAsync
+# The test host lacks the system accent sample or the expected high-contrast colors.
+Fluence.Wpf.Tests.Theming.AccentTests.CurrentSystemSeed_CustomIntentUsesCapturedPaletteAsync
+Fluence.Wpf.Tests.Theming.AccentTests.TryGetAccentPalette_WhenPresent_ReturnsSevenOpaqueColors
+Fluence.Wpf.Tests.Theming.ThemeParityTests.Rebuilt_MatchesGoldenResolvedValuesAsync(theme: HighContrast)
+# The host cannot enable Mica or is a 32-bit process.
+Fluence.Wpf.Tests.Windowing.FluenceWindowTests.ContentLayerPreBlend_Bpc10AdvancedColorOff_Mica_SetsWindowResourceAsync
+Fluence.Wpf.Tests.Windowing.FluenceWindowTests.ContentLayerPreBlend_Bpc8_Mica_LeavesWindowResourceAbsentAsync
+Fluence.Wpf.Tests.Windowing.FluenceWindowTests.ContentLayerPreBlend_OverrideDroppedTo8ThenReapplied_RemovesWindowResourceAsync
+Fluence.Wpf.Tests.Windowing.FluenceWindowTests.ContentLayerPreBlend_ConsumerOwnedResource_NeverOverwrittenOrRemovedAsync
+Fluence.Wpf.Tests.Windowing.FluenceWindowTests.ContentLayerPreBlend_BoundBorder_TracksLightDarkLightThenDisplayDepthAsync
+Fluence.Wpf.Tests.Windowing.FluenceWindowTests.FluenceWindow_MaxButtonRelease_DecodesAnyWParamWithoutThrowing
+# The host lacks an optional Gregorian calendar for ar-SA.
+Fluence.Wpf.Tests.Control.DatePickerTests.DatePicker_NonGregorianDefaultCulture_UsesGregorianMonthNamesAsync
