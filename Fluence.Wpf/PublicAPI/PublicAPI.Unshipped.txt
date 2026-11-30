@@ -63,6 +63,45 @@ override Fluence.Wpf.Controls.FluenceWindow.OnContentRendered(System.EventArgs! 
 override Fluence.Wpf.Controls.TreeView.ClearContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
 override Fluence.Wpf.Controls.TreeViewItem.ClearContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
 override Fluence.Wpf.Controls.TreeViewItem.PrepareContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
+Fluence.Wpf.Commands.KeyboardAccelerator
+Fluence.Wpf.Commands.KeyboardAccelerator.Command.get -> System.Windows.Input.ICommand!
+Fluence.Wpf.Commands.KeyboardAccelerator.CommandParameter.get -> object?
+Fluence.Wpf.Commands.KeyboardAccelerator.DisplayText.get -> string!
+Fluence.Wpf.Commands.KeyboardAccelerator.Gesture.get -> System.Windows.Input.KeyGesture!
+Fluence.Wpf.Commands.KeyboardAccelerator.KeyboardAccelerator(System.Windows.Input.KeyGesture! gesture, System.Windows.Input.ICommand! command, object? commandParameter = null) -> void
+Fluence.Wpf.Commands.KeyboardAccelerators
+Fluence.Wpf.Controls.AppBarToggleButton
+Fluence.Wpf.Controls.AppBarToggleButton.AppBarToggleButton() -> void
+Fluence.Wpf.Controls.AppBarToggleButton.Icon.get -> object?
+Fluence.Wpf.Controls.AppBarToggleButton.Icon.set -> void
+Fluence.Wpf.Controls.AppBarToggleButton.Label.get -> string!
+Fluence.Wpf.Controls.AppBarToggleButton.Label.set -> void
+Fluence.Wpf.Controls.CommandBar
+Fluence.Wpf.Controls.CommandBar.CommandBar() -> void
+Fluence.Wpf.Controls.CommandBar.PrimaryItemsSource.get -> System.Collections.Generic.IEnumerable<Fluence.Wpf.Controls.CommandBarItem!>?
+Fluence.Wpf.Controls.CommandBar.PrimaryItemsSource.set -> void
+Fluence.Wpf.Controls.CommandBar.SecondaryItemsSource.get -> System.Collections.Generic.IEnumerable<Fluence.Wpf.Controls.CommandBarItem!>?
+Fluence.Wpf.Controls.CommandBar.SecondaryItemsSource.set -> void
+Fluence.Wpf.Controls.CommandBarItem
+Fluence.Wpf.Controls.CommandBarItem.Command.get -> System.Windows.Input.ICommand?
+Fluence.Wpf.Controls.CommandBarItem.Command.set -> void
+Fluence.Wpf.Controls.CommandBarItem.CommandBarItem() -> void
+Fluence.Wpf.Controls.CommandBarItem.CommandParameter.get -> object?
+Fluence.Wpf.Controls.CommandBarItem.CommandParameter.set -> void
+Fluence.Wpf.Controls.CommandBarItem.Glyph.get -> string!
+Fluence.Wpf.Controls.CommandBarItem.Glyph.set -> void
+Fluence.Wpf.Controls.CommandBarItem.IsChecked.get -> bool
+Fluence.Wpf.Controls.CommandBarItem.IsChecked.set -> void
+Fluence.Wpf.Controls.CommandBarItem.IsEnabled.get -> bool
+Fluence.Wpf.Controls.CommandBarItem.IsEnabled.set -> void
+Fluence.Wpf.Controls.CommandBarItem.IsSeparator.get -> bool
+Fluence.Wpf.Controls.CommandBarItem.IsSeparator.set -> void
+Fluence.Wpf.Controls.CommandBarItem.IsToggle.get -> bool
+Fluence.Wpf.Controls.CommandBarItem.IsToggle.set -> void
+Fluence.Wpf.Controls.CommandBarItem.Label.get -> string!
+Fluence.Wpf.Controls.CommandBarItem.Label.set -> void
+Fluence.Wpf.Controls.CommandBarItem.OverflowPriority.get -> int
+Fluence.Wpf.Controls.CommandBarItem.OverflowPriority.set -> void
 Fluence.Wpf.Controls.SettingsCard
 Fluence.Wpf.Controls.SettingsCard.Command.get -> System.Windows.Input.ICommand?
 Fluence.Wpf.Controls.SettingsCard.Command.set -> void
@@ -97,9 +136,25 @@ Fluence.Wpf.Controls.Shimmer.ShimmerOpacity.set -> void
 Fluence.Wpf.Controls.Shimmer.ShimmerWidth.get -> double
 Fluence.Wpf.Controls.Shimmer.ShimmerWidth.set -> void
 Fluence.Wpf.Controls.Shimmer.Shimmer() -> void
+override Fluence.Wpf.Controls.CommandBar.MeasureOverride(System.Windows.Size constraint) -> System.Windows.Size
+override Fluence.Wpf.Controls.CommandBar.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.SettingsExpander.OnCollapsed() -> void
 override Fluence.Wpf.Controls.Shimmer.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.Shimmer.OnRenderSizeChanged(System.Windows.SizeChangedInfo! sizeInfo) -> void
+static Fluence.Wpf.Commands.KeyboardAccelerators.Add(System.Windows.FrameworkElement! scope, Fluence.Wpf.Commands.KeyboardAccelerator! accelerator) -> System.IDisposable!
+static readonly Fluence.Wpf.Controls.AppBarToggleButton.IconProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.AppBarToggleButton.LabelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBar.PrimaryItemsSourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBar.SecondaryItemsSourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.CommandParameterProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.CommandProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.GlyphProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.IsCheckedProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.IsEnabledProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.IsSeparatorProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.IsToggleProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.LabelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.CommandBarItem.OverflowPriorityProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandParameterProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandTargetProperty -> System.Windows.DependencyProperty!
@@ -114,4 +169,6 @@ static readonly Fluence.Wpf.Controls.Shimmer.IsActiveProperty -> System.Windows.
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerDurationProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerOpacityProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerWidthProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.Controls.CommandBarItemCollection
+Fluence.Wpf.Controls.CommandBarItemCollection.CommandBarItemCollection() -> void
 override Fluence.Wpf.Controls.SettingsExpander.OnApplyTemplate() -> void
