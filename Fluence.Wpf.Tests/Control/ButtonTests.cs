@@ -33,6 +33,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
 using static Fluence.Wpf.Tests.Infrastructure.FluentButtonQueries;
@@ -198,6 +199,8 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(new Thickness(1), standardFill.BorderThickness);
                     Assert.Null(standardFill.BorderBrush);
 
+                    AssertStretchContentFillsAvailableSpace(window, standard);
+
                     Border accentFill = Assert.IsType<Border>(accent.Template.FindName("RestFill", accent));
                     Assert.Equal(new Thickness(0), accentFill.BorderThickness);
                 }
@@ -285,13 +288,25 @@ namespace Fluence.Wpf.Tests.Control
             {
                 ApplicationAccentColorManager.ApplyCustomAccent(Color.FromRgb(0x00, 0x78, 0xD4));
 
-                Controls.Button standard = new() { Content = "Standard" };
-                Controls.Button accent = new() { Appearance = ControlAppearance.Accent, Content = "Accent" };
+                Controls.Button standard = new() { Content = "Standard", Height = 50 };
+                Controls.Button accent = new() { Appearance = ControlAppearance.Accent, Content = "Accent", Height = 50 };
                 Controls.Button subtle = new() { Appearance = ControlAppearance.Subtle, Content = "Subtle" };
+                LinearGradientBrush customResource = new()
+                {
+                    MappingMode = BrushMappingMode.Absolute,
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(0, 3),
+                    RelativeTransform = new ScaleTransform(1, -1, 0, 0.5),
+                };
+                customResource.GradientStops.Add(new GradientStop(Colors.Red, 0.33));
+                customResource.GradientStops.Add(new GradientStop(Colors.Blue, 1));
+                Controls.Button customResourceButton = new() { Content = "Override", Height = 50 };
+                customResourceButton.Resources["ControlElevationBorderBrush"] = customResource;
                 StackPanel panel = new();
                 _ = panel.Children.Add(standard);
                 _ = panel.Children.Add(accent);
                 _ = panel.Children.Add(subtle);
+                _ = panel.Children.Add(customResourceButton);
 
                 Window window = new()
                 {
@@ -319,12 +334,69 @@ namespace Fluence.Wpf.Tests.Control
                         "SubtleFillColorTransparentBrush",
                         "TextFillColorPrimaryBrush",
                         "SubtleFillColorTransparentBrush");
+
+                    AssertBottomAlignedElevation(standard, "ControlElevationBorderBrush");
+                    AssertBottomAlignedElevation(accent, "AccentControlElevationBorderBrush");
+                    AssertBottomStrokeStartsAtPhysicalEdge(standard);
+                    Assert.Same(customResource, Assert.IsType<Border>(customResourceButton.Template.FindName("OuterBorder", customResourceButton)).BorderBrush);
+
+                    standard.Height = 72;
+                    window.UpdateLayout();
+                    AssertBottomAlignedElevation(standard, "ControlElevationBorderBrush");
+
+                    SolidColorBrush customBorder = new(Colors.Crimson);
+                    standard.BorderBrush = customBorder;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Same(customBorder, Assert.IsType<Border>(standard.Template.FindName("OuterBorder", standard)).BorderBrush);
                 }
                 finally
                 {
                     window.Close();
                 }
             });
+        }
+
+        private static void AssertBottomAlignedElevation(Controls.Button button, string resourceKey)
+        {
+            Border border = Assert.IsType<Border>(button.Template.FindName("OuterBorder", button));
+            Brush source = Assert.IsType<Brush>(button.TryFindResource(resourceKey), exactMatch: false);
+            LinearGradientBrush adjusted = Assert.IsType<LinearGradientBrush>(border.BorderBrush);
+            LinearGradientBrush original = Assert.IsType<LinearGradientBrush>(source);
+
+            Assert.NotSame(original, adjusted);
+            Assert.Equal(BrushMappingMode.Absolute, adjusted.MappingMode);
+            Assert.Equal(Transform.Identity.Value, adjusted.RelativeTransform.Value);
+            Assert.Equal(border.ActualHeight, adjusted.StartPoint.Y);
+            Assert.Equal(border.ActualHeight - 3, adjusted.EndPoint.Y);
+            Assert.Equal(original.GradientStops.Count, adjusted.GradientStops.Count);
+            for (int index = 0; index < original.GradientStops.Count; index++)
+            {
+                Assert.Equal(original.GradientStops[index].Color, adjusted.GradientStops[index].Color);
+                Assert.Equal(original.GradientStops[index].Offset, adjusted.GradientStops[index].Offset);
+            }
+        }
+
+        private static void AssertBottomStrokeStartsAtPhysicalEdge(Controls.Button button)
+        {
+            Border border = Assert.IsType<Border>(button.Template.FindName("OuterBorder", button));
+            const double dpi = 144;
+            int width = (int)Math.Ceiling(border.ActualWidth * dpi / 96);
+            int height = (int)Math.Ceiling(border.ActualHeight * dpi / 96);
+            RenderTargetBitmap image = new(width, height, dpi, dpi, PixelFormats.Pbgra32);
+            image.Render(border);
+
+            static byte AlphaAt(RenderTargetBitmap bitmap, int x, int y)
+            {
+                byte[] pixel = new byte[4];
+                bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
+                return pixel[3];
+            }
+
+            byte upperSide = AlphaAt(image, 0, 12);
+            byte lowerSide = AlphaAt(image, 0, height - 18);
+            byte bottom = AlphaAt(image, width / 2, height - 1);
+            Assert.InRange(Math.Abs(upperSide - lowerSide), 0, 3);
+            Assert.True(bottom > lowerSide + 10, "The stronger elevation stroke must start at the physical bottom edge.");
         }
 
         [Fact]
@@ -452,6 +524,7 @@ namespace Fluence.Wpf.Tests.Control
                     window.UpdateLayout();
 
                     AssertContentGroupIsCentered(window, button, "With Icon", "\uE710");
+                    AssertStretchContentFillsAvailableSpace(window, button);
                 }
                 finally
                 {
@@ -486,6 +559,7 @@ namespace Fluence.Wpf.Tests.Control
                     window.UpdateLayout();
 
                     AssertContentGroupIsCentered(window, button, "Icon Right", "\uE72A");
+                    AssertStretchContentFillsAvailableSpace(window, button);
                 }
                 finally
                 {
@@ -627,6 +701,33 @@ namespace Fluence.Wpf.Tests.Control
             {
                 window.Close();
             }
+        }
+
+        private static void AssertStretchContentFillsAvailableSpace(Window window, Controls.Button button)
+        {
+            Border content = new() { MinWidth = 24, MinHeight = 12 };
+            button.Content = content;
+            button.Height = 72;
+            button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            button.VerticalContentAlignment = VerticalAlignment.Stretch;
+            WpfTestSta.DrainDispatcher(window.Dispatcher);
+            window.UpdateLayout();
+
+            ContentPresenter main = Assert.IsType<ContentPresenter>(button.Template.FindName("MainContentPresenter", button));
+            ContentPresenter icon = Assert.IsType<ContentPresenter>(button.Template.FindName("IconPresenter", button));
+            Grid contentGrid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(main));
+            double availableWidth = button.ActualWidth - button.Padding.Left - button.Padding.Right;
+            double availableHeight = button.ActualHeight - button.Padding.Top - button.Padding.Bottom;
+            double iconSpace = icon.Visibility is Visibility.Visible
+                ? icon.ActualWidth + icon.Margin.Left + icon.Margin.Right
+                : 0;
+
+            Assert.InRange(Math.Abs(contentGrid.ActualWidth - availableWidth), 0, 1);
+            Assert.InRange(Math.Abs(contentGrid.ActualHeight - availableHeight), 0, 1);
+            Assert.InRange(Math.Abs(main.ActualWidth - (availableWidth - iconSpace)), 0, 1);
+            Assert.InRange(Math.Abs(main.ActualHeight - availableHeight), 0, 1);
+            Assert.InRange(Math.Abs(content.ActualWidth - main.ActualWidth), 0, 1);
+            Assert.InRange(Math.Abs(content.ActualHeight - main.ActualHeight), 0, 1);
         }
 
         private static void AssertButtonChromeMatchesResources(

@@ -234,25 +234,41 @@ namespace Fluence.Wpf.Tests.Control.Rules
                     _ = checkBox.ApplyTemplate();
                     Path checkGlyph = Assert.IsType<Path>(FindVisualChildByName<Path>(checkBox, "PART_CheckGlyph"), exactMatch: false);
                     Assert.Equal(0.0, checkGlyph.Opacity, 0.001);
-
-                    checkBox.IsChecked = true;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 1000,
-                        () => checkGlyph.Opacity > 0 && checkGlyph.StrokeDashOffset > 0.1
-                            && checkGlyph.StrokeDashOffset < 10.7).ConfigureAwait(true),
-                        "Check-in must reveal a partial path by arc length rather than fading or scaling the whole tick.");
-                    Assert.Equal(1.0, checkGlyph.Opacity, 0.001);
-                    Assert.True(checkGlyph.RenderTransform?.Value.IsIdentity ?? true);
                     FieldInfo segmentActiveField = Assert.IsType<FieldInfo>(typeof(Controls.CheckBox).GetField(
                         "_segmentActive", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
-                        () => System.Math.Abs(checkGlyph.StrokeDashOffset) < 0.01
-                            && !Assert.IsType<bool>(segmentActiveField.GetValue(checkBox))).ConfigureAwait(true));
-
                     FieldInfo segmentKindField = Assert.IsType<FieldInfo>(typeof(Controls.CheckBox).GetField(
                         "_segmentKind", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
                     MethodInfo applyProgress = Assert.IsType<MethodInfo>(typeof(Controls.CheckBox).GetMethod(
                         "ApplySegmentProgress", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
+                    FieldInfo segmentProgressField = Assert.IsType<FieldInfo>(typeof(Controls.CheckBox).GetField(
+                        "SegmentProgressProperty", BindingFlags.Static | BindingFlags.NonPublic), exactMatch: false);
+                    DependencyProperty segmentProgressProperty = Assert.IsType<DependencyProperty>(segmentProgressField.GetValue(null));
+                    PropertyChangedCallback progressChanged = Assert.IsType<PropertyChangedCallback>(
+                        segmentProgressProperty.GetMetadata(typeof(Controls.CheckBox)).PropertyChangedCallback);
+
+                    checkBox.IsChecked = true;
+                    await window.Dispatcher.InvokeAsync(static () => { },
+                        System.Windows.Threading.DispatcherPriority.Loaded,
+                        TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    Assert.True(Assert.IsType<bool>(segmentActiveField.GetValue(checkBox)),
+                        "Check-in must start an active segment.");
+                    Assert.Equal("Draw", segmentKindField.GetValue(checkBox)?.ToString());
+                    Assert.True(DependencyPropertyHelper.GetValueSource(checkBox, segmentProgressProperty).IsAnimated,
+                        "Check-in must animate the registered progress property.");
+
+                    // A loaded dispatcher can still miss every frame of the short draw under
+                    // suite load. Drive the registered progress callback at a controlled midpoint
+                    // to check its glyph mapping, then let the actual animation clock complete.
+                    progressChanged(checkBox, new DependencyPropertyChangedEventArgs(segmentProgressProperty, 0.0, 0.5));
+                    Assert.True(checkGlyph.Opacity > 0 && checkGlyph.StrokeDashOffset > 0.1
+                        && checkGlyph.StrokeDashOffset < 10.7,
+                        "Check-in must reveal a partial path by arc length rather than fading or scaling the whole tick.");
+                    Assert.Equal(1.0, checkGlyph.Opacity, 0.001);
+                    Assert.True(checkGlyph.RenderTransform?.Value.IsIdentity ?? true);
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
+                        () => System.Math.Abs(checkGlyph.StrokeDashOffset) < 0.01
+                            && !Assert.IsType<bool>(segmentActiveField.GetValue(checkBox))).ConfigureAwait(true));
+
                     checkBox.IsChecked = false;
                     await window.Dispatcher.InvokeAsync(static () => { },
                         System.Windows.Threading.DispatcherPriority.Loaded,

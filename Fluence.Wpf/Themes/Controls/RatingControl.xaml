@@ -3,50 +3,38 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Fluence.Wpf.Controls">
 
-    <!--
-        Fluent RatingControl style.
-        Authority: WinUI 3 RatingControl_themeresources.xaml + RatingControl.xaml.
-        Star glyphs: Segoe Fluent Icons U+E734 (StarEmpty) / U+E735 (StarFilled).
-        Brushes chosen in RatingControl.RefreshStars(), not in this template:
-        Set stars:            AccentFillColorDefaultBrush (RatingControlSelectedForeground /
-                               RatingControlPointerOverSelectedForeground - the same brush,
-                               so an already-set star does not change while hovering).
-        Unset stars:           TextFillColorSecondaryBrush (RatingControlUnselectedForeground).
-        Hover preview (stars
-        above the current
-        value, within the
-        hover index):          ControlAltFillColorTertiaryBrush (RatingControlPointerOverUnselectedForeground).
-        Disabled set stars:    TextFillColorDisabledBrush (RatingControlDisabledSelectedForeground).
-        Disabled unset stars:  TextFillColorSecondaryBrush (unchanged from rest - WinUI has no
-                               disabled-unselected token distinct from the ordinary one).
-        PART_StarsPanel: code-generated star TextBlocks, updated by RefreshStars().
-        PART_Caption: optional caption TextBlock, Collapsed when Caption is empty.
-    -->
+    <!-- WinUI 3 1.8 RatingControl uses a pointer-transparent fill layer over the star outlines. -->
     <Style TargetType="{x:Type controls:RatingControl}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Cursor" Value="Arrow" />
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="FontFamily" Value="{DynamicResource FluentFontFamily}" />
-        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:RatingControl}">
-                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                        <!--  Stars are generated in code via BuildAndRefreshStars() in OnApplyTemplate.  -->
+                    <Grid Background="{TemplateBinding Background}">
                         <StackPanel
-                            x:Name="PART_StarsPanel"
+                            HorizontalAlignment="Left"
                             VerticalAlignment="Center"
-                            Orientation="Horizontal" />
-                        <!--  Caption text - Collapsed when Caption is empty.  -->
-                        <TextBlock
-                            x:Name="PART_Caption"
-                            Margin="8,0,0,0"
-                            VerticalAlignment="Center"
-                            FontSize="12"
-                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                            Visibility="Collapsed" />
-                    </StackPanel>
+                            Orientation="Horizontal">
+                            <StackPanel
+                                x:Name="PART_StarsPanel"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                Orientation="Horizontal" />
+                            <TextBlock
+                                x:Name="PART_Caption"
+                                Margin="12,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Foreground="{TemplateBinding Foreground}"
+                                IsHitTestVisible="False"
+                                Style="{DynamicResource CaptionTextBlockStyle}"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -866,6 +866,10 @@ dotnet_diagnostic.MA0182.severity = none
 [Fluence.Wpf/Controls/GridSplitterGripDirectionConverter.cs]
 dotnet_diagnostic.MA0182.severity = none
 
+# Button.xaml instantiates the height-aware border brush converter through compiled XAML.
+[Fluence.Wpf/Controls/ButtonBorderBrushConverter.cs]
+dotnet_diagnostic.MA0182.severity = none
+
 # ColorPickerButton.xaml instantiates the swatch brush converter through compiled XAML.
 [Fluence.Wpf/Controls/ColorPickerButtonBrushConverter.cs]
 dotnet_diagnostic.MA0182.severity = none

@@ -107,6 +107,8 @@ namespace Fluence.Wpf.Theming
             // CommonStyles AccentFillColor* family becomes a neutral window surface.
             dict["SystemControlHighlightAccentBrush"] = Solid(colors["AccentFillColorDefault"]);
             dict["SystemControlDisabledAccentBrush"] = Solid(colors["AccentFillColorDisabled"]);
+            dict["RatingControlUnselectedForeground"] = dict["TextFillColorSecondaryBrush"];
+            dict["RatingControlPointerOverUnselectedForeground"] = dict["ControlAltFillColorTertiaryBrush"];
             dict["TextControlSelectionHighlightBrush"] = Solid(colors["AccentFillColorSelectedTextBackground"]);
             dict["PersonPictureBadgeForegroundBrush"] = Solid(colors["TextOnAccentFillColorPrimary"]);
             dict["PickerSelectedForegroundBrush"] = Solid(colors["TextOnAccentFillColorPrimary"]);
@@ -433,6 +435,10 @@ namespace Fluence.Wpf.Theming
             dict["TextOnAccentFillColorDisabledBrush"] = Solid(grayText);
             dict["SystemControlHighlightAccentBrush"] = Solid(highlight);
             dict["SystemControlDisabledAccentBrush"] = Solid(grayText);
+            // WinUI's BaseLow and BaseMedium foreground roles both use button text in contrast themes.
+            SolidColorBrush ratingOutlineBrush = Solid(controlText);
+            dict["RatingControlUnselectedForeground"] = ratingOutlineBrush;
+            dict["RatingControlPointerOverUnselectedForeground"] = ratingOutlineBrush;
             dict["TextControlSelectionHighlightBrush"] = Solid(highlight);
             dict["PersonPictureBadgeForegroundBrush"] = Solid(highlightText);
             dict["PickerSelectedForegroundBrush"] = Solid(highlightText);

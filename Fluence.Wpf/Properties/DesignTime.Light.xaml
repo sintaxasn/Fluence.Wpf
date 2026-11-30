@@ -313,6 +313,8 @@
     <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokeDisabledBrush" Color="#37000000" />
     <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOverBrush" Color="#E60062AD" />
     <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressedBrush" Color="#CC0062AD" />
+    <SolidColorBrush x:Key="RatingControlPointerOverUnselectedForeground" Color="#0F000000" />
+    <SolidColorBrush x:Key="RatingControlUnselectedForeground" Color="#9E000000" />
     <SolidColorBrush x:Key="ScrollBarTrackFillBrush" Color="#FFF9F9F9" />
     <SolidColorBrush x:Key="ShimmerHighlightColorBrush" Color="#B3FFFFFF" />
     <SolidColorBrush x:Key="SliderThumbBackgroundBrush" Color="#FF0062AD" />

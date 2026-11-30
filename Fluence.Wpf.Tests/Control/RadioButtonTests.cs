@@ -38,6 +38,7 @@ using Fluence.Wpf.Controls;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
+using static Fluence.Wpf.Tests.Infrastructure.InputSimulation;
 using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
@@ -336,20 +337,6 @@ namespace Fluence.Wpf.Tests.Control
             AnimationClock clock = Assert.IsType<AnimationClock>(item.GetValue(clocks, [0]));
             _ = Assert.IsType<DoubleAnimationUsingKeyFrames>(clock.Timeline);
             return clock;
-        }
-
-        private static void SetHoverStateForTest(UIElement element, bool value)
-        {
-            // WPF's IsMouseOver getter reads an internal cache as well as its read-only DP.
-            // Update both for a bounded programmatic state test; this does not simulate a physical pointer.
-            FieldInfo keyField = Assert.IsType<FieldInfo>(typeof(UIElement).GetField(
-                "IsMouseOverPropertyKey", BindingFlags.Static | BindingFlags.NonPublic), exactMatch: false);
-            DependencyPropertyKey key = Assert.IsType<DependencyPropertyKey>(keyField.GetValue(null));
-            Type flagsType = Assert.IsType<Type>(typeof(UIElement).Assembly.GetType("System.Windows.CoreFlags"), exactMatch: false);
-            MethodInfo writeFlag = Assert.IsType<MethodInfo>(typeof(UIElement).GetMethod(
-                "WriteFlag", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
-            _ = writeFlag.Invoke(element, [Enum.Parse(flagsType, "IsMouseOverCache"), value]);
-            element.SetValue(key, value);
         }
 
         [Fact]

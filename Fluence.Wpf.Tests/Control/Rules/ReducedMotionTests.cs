@@ -351,11 +351,15 @@ namespace Fluence.Wpf.Tests.Control.Rules
                     expander.IsExpanded = true;
 
                     // No drain: the steady state must apply synchronously (no deferred slide).
-                    ContentPresenter expandSite = Assert.IsType<ContentPresenter>(expander.Template.FindName("ExpandSite", expander));
-                    TranslateTransform translate = Assert.IsType<TranslateTransform>(expandSite.RenderTransform);
+                    Border contentBorder = Assert.IsType<Border>(expander.Template.FindName("PART_ContentBorder", expander));
+                    Border clip = Assert.IsType<Border>(expander.Template.FindName("PART_ContentClip", expander));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
                     Assert.False(translate.HasAnimatedProperties,
                         "With motion disabled the expand slide must not run.");
                     Assert.Equal(0.0, translate.Y, 0.001);
+                    Assert.Same(contentBorder, clip.Child);
+                    Assert.True(clip.ClipToBounds);
+                    Assert.Equal(Visibility.Visible, clip.Visibility);
 
                     RowDefinition contentRow = Assert.IsType<RowDefinition>(expander.Template.FindName("Row1Def", expander));
                     Assert.True(contentRow.Height.IsStar,
@@ -363,6 +367,7 @@ namespace Fluence.Wpf.Tests.Control.Rules
 
                     WpfTestSta.DrainDispatcher(w.Dispatcher);
                     Assert.Equal(0.0, translate.Y, 0.001);
+                    Assert.True(clip.IsVisible);
                 }
                 finally
                 {

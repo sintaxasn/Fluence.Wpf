@@ -95,6 +95,28 @@
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="ChevronPlate" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
                         </Trigger>
+                        <!--  The toggle's template owner decides which surface receives feedback.  -->
+                        <Trigger Property="controls:SettingsExpanderHeaderState.IsActive" Value="True">
+                            <Setter TargetName="ChevronPlate" Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:SettingsExpanderHeaderState.IsActive" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                            <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:SettingsExpanderHeaderState.IsActive" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="HeaderBorder" Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
+                            <Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                        </MultiTrigger>
                         <!--  WI-3 B13: WinUI canonical chevron easing - ControlFastOutSlowIn (0,0,0,1), 167ms  -->
                         <Trigger Property="IsChecked" Value="True">
                             <Trigger.EnterActions>
@@ -202,20 +224,24 @@
                                 as a single seam rather than a doubled line.
                             -->
                             <Border
-                                x:Name="PART_ContentBorder"
+                                x:Name="PART_ContentClip"
                                 Grid.Row="1"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness, Converter={x:Static controls:Expander.BottomCornerRadiusFilter}}"
                                 ClipToBounds="True"
-                                CornerRadius="{TemplateBinding CornerRadius, Converter={x:Static controls:Expander.BottomCornerRadiusFilter}}"
-                                MinHeight="{TemplateBinding MinHeight}"
-                                Padding="{TemplateBinding Padding}">
-                                <ContentPresenter
-                                    x:Name="ExpandSite"
-                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                    Focusable="False" />
+                                Visibility="Collapsed">
+                                <Border
+                                    x:Name="PART_ContentBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness, Converter={x:Static controls:Expander.BottomCornerRadiusFilter}}"
+                                    CornerRadius="{TemplateBinding CornerRadius, Converter={x:Static controls:Expander.BottomCornerRadiusFilter}}"
+                                    MinHeight="{TemplateBinding MinHeight}"
+                                    Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter
+                                        x:Name="ExpandSite"
+                                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                        Focusable="False" />
+                                </Border>
                             </Border>
                         </Grid>
                     </Border>
@@ -229,7 +255,7 @@
                         -->
                         <Trigger Property="ExpandDirection" Value="Up">
                             <Setter TargetName="PART_ToggleButton" Property="Grid.Row" Value="1" />
-                            <Setter TargetName="PART_ContentBorder" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="PART_ContentClip" Property="Grid.Row" Value="0" />
                             <Setter TargetName="PART_ContentBorder" Property="BorderThickness" Value="{Binding BorderThickness, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:Expander.TopCornerRadiusFilter}}" />
                             <Setter TargetName="PART_ContentBorder" Property="CornerRadius" Value="{Binding CornerRadius, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static controls:Expander.TopCornerRadiusFilter}}" />
                             <Setter TargetName="PART_ToggleButton" Property="Tag" Value="Up" />

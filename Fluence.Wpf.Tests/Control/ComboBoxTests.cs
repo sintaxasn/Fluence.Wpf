@@ -1039,6 +1039,9 @@ namespace Fluence.Wpf.Tests.Control
                     TranslateTransform translate =
                         Assert.IsType<TranslateTransform>(border.RenderTransform);
                     Panel dropdownRoot = Assert.IsType<Panel>(combo.Template.FindName("PART_DropdownRoot", combo), exactMatch: false);
+                    Popup popup = Assert.IsType<Popup>(combo.Template.FindName("PART_Popup", combo));
+                    int closeCount = 0;
+                    combo.DropDownClosed += (_, _) => closeCount++;
 
                     // The fade runs on the dropdown root, not on the surface border alone, so
                     // the opaque elevation caster behind the surface fades with it instead of
@@ -1059,14 +1062,14 @@ namespace Fluence.Wpf.Tests.Control
                                 open));
 
                         combo.IsDropDownOpen = false;
-                        WpfTestSta.DrainDispatcher(window.Dispatcher);
-
-                        // Closing re-hides the root so the next open cannot composite a frame at
-                        // rest before the reveal seeds its start pose.
-                        Assert.True(dropdownRoot.Opacity < 0.001,
+                        // WPF raises DropDownClosed from Popup.Closed after IsDropDownOpen becomes
+                        // false. Wait for that event and the hidden, clock-free root before reopening.
+                        Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
+                                () => closeCount > open && !combo.IsDropDownOpen && !popup.IsOpen &&
+                                    dropdownRoot.Opacity < 0.001 && !dropdownRoot.HasAnimatedProperties).ConfigureAwait(true),
                             string.Format(
                                 System.Globalization.CultureInfo.InvariantCulture,
-                                "Open {0}: closing the dropdown must return the root to hidden.",
+                                "Open {0}: closing the dropdown must notify and return the root to hidden.",
                                 open));
                     }
                 }

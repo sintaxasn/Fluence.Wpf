@@ -179,14 +179,16 @@ namespace Fluence.Wpf.Tests.Control
                     WpfTestSta.DrainDispatcher(w.Dispatcher);
 
                     Border contentBorder = Assert.IsType<Border>(FindVisualChildByName<Border>(expander, "PART_ContentBorder"), exactMatch: false);
-                    Assert.True(contentBorder.ClipToBounds,
-                        "PART_ContentBorder must clip its bounds so the content slides behind the clip.");
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Assert.True(clip.ClipToBounds,
+                        "The stationary viewport must clip the moving border and its contents.");
 
-                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
                     Assert.Equal(2, grid.RowDefinitions.Count);
 
                     ContentPresenter site = Assert.IsType<ContentPresenter>(FindVisualChildByName<ContentPresenter>(expander, "ExpandSite"), exactMatch: false);
-                    _ = Assert.IsType<TranslateTransform>(site.RenderTransform, exactMatch: false);
+                    Assert.True(site.RenderTransform.Value.IsIdentity);
+                    _ = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
                 }
                 finally
                 {
@@ -209,12 +211,12 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border contentBorder = FindVisualChildByName<Border>(expander, "PART_ContentBorder")
                         ?? throw new Xunit.Sdk.XunitException("PART_ContentBorder must exist.");
-                    Grid grid = (Grid)VisualTreeHelper.GetParent(contentBorder);
-                    ContentPresenter site = FindVisualChildByName<ContentPresenter>(expander, "ExpandSite")
-                        ?? throw new Xunit.Sdk.XunitException("ExpandSite must exist.");
-                    TranslateTransform translate = (TranslateTransform)site.RenderTransform;
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
 
                     Assert.Equal(0.0, grid.RowDefinitions[1].Height.Value, 0.001);
+                    Assert.Equal(Visibility.Collapsed, clip.Visibility);
 
                     expander.IsExpanded = true;
                     Assert.True(await WaitUntilAsync(w.Dispatcher, 2000, () => translate.Y < 0).ConfigureAwait(true),
@@ -245,21 +247,23 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border contentBorder = FindVisualChildByName<Border>(expander, "PART_ContentBorder")
                         ?? throw new Xunit.Sdk.XunitException("PART_ContentBorder must exist.");
-                    Grid grid = (Grid)VisualTreeHelper.GetParent(contentBorder);
-                    ContentPresenter site = FindVisualChildByName<ContentPresenter>(expander, "ExpandSite")
-                        ?? throw new Xunit.Sdk.XunitException("ExpandSite must exist.");
-                    TranslateTransform translate = (TranslateTransform)site.RenderTransform;
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
 
                     Assert.True(grid.RowDefinitions[1].Height.IsStar,
                         "Initial IsExpanded=true must open the content row without animation.");
 
                     expander.IsExpanded = false;
+                    Assert.True(translate.HasAnimatedProperties);
+                    Assert.Equal(Visibility.Visible, clip.Visibility);
                     Assert.True(
                         await WaitUntilAsync(w.Dispatcher, 4000,
                             () => !grid.RowDefinitions[1].Height.IsStar
                                 && grid.RowDefinitions[1].Height.Value < 0.001
                                 && Math.Abs(translate.Y) < 0.001).ConfigureAwait(true),
                         "Collapse must close the content row at slide completion and reset the translate.");
+                    Assert.Equal(Visibility.Collapsed, clip.Visibility);
                 }
                 finally
                 {
@@ -282,10 +286,9 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border contentBorder = FindVisualChildByName<Border>(expander, "PART_ContentBorder")
                         ?? throw new Xunit.Sdk.XunitException("PART_ContentBorder must exist.");
-                    Grid grid = (Grid)VisualTreeHelper.GetParent(contentBorder);
-                    ContentPresenter site = FindVisualChildByName<ContentPresenter>(expander, "ExpandSite")
-                        ?? throw new Xunit.Sdk.XunitException("ExpandSite must exist.");
-                    TranslateTransform translate = (TranslateTransform)site.RenderTransform;
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
 
                     // Interrupt the 333 ms expand slide mid-flight with a collapse.
                     expander.IsExpanded = true;
@@ -327,12 +330,11 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border contentBorder = FindVisualChildByName<Border>(expander, "PART_ContentBorder")
                         ?? throw new Xunit.Sdk.XunitException("PART_ContentBorder must exist.");
-                    Grid grid = (Grid)VisualTreeHelper.GetParent(contentBorder);
-                    ContentPresenter site = FindVisualChildByName<ContentPresenter>(expander, "ExpandSite")
-                        ?? throw new Xunit.Sdk.XunitException("ExpandSite must exist.");
-                    TranslateTransform translate = (TranslateTransform)site.RenderTransform;
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
 
-                    Assert.Equal(0, Grid.GetRow(contentBorder));
+                    Assert.Equal(0, Grid.GetRow(clip));
                     Assert.Equal(0.0, grid.RowDefinitions[0].Height.Value, 0.001);
 
                     expander.IsExpanded = true;
