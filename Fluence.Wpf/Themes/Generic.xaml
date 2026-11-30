@@ -65,6 +65,7 @@
         <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/AcrylicElement.xaml" />
         <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/SettingsCard.xaml" />
         <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/SettingsExpander.xaml" />
+        <ResourceDictionary Source="/Fluence.Wpf;component/Themes/Controls/Shimmer.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
 </ResourceDictionary>

@@ -85,7 +85,21 @@ Fluence.Wpf.Controls.SettingsExpander.ItemTemplate.set -> void
 Fluence.Wpf.Controls.SettingsExpander.ItemsSource.get -> System.Collections.IEnumerable?
 Fluence.Wpf.Controls.SettingsExpander.ItemsSource.set -> void
 Fluence.Wpf.Controls.SettingsExpander.SettingsExpander() -> void
+Fluence.Wpf.Controls.Shimmer
+Fluence.Wpf.Controls.Shimmer.CornerRadius.get -> System.Windows.CornerRadius
+Fluence.Wpf.Controls.Shimmer.CornerRadius.set -> void
+Fluence.Wpf.Controls.Shimmer.IsActive.get -> bool
+Fluence.Wpf.Controls.Shimmer.IsActive.set -> void
+Fluence.Wpf.Controls.Shimmer.ShimmerDuration.get -> System.TimeSpan
+Fluence.Wpf.Controls.Shimmer.ShimmerDuration.set -> void
+Fluence.Wpf.Controls.Shimmer.ShimmerOpacity.get -> double
+Fluence.Wpf.Controls.Shimmer.ShimmerOpacity.set -> void
+Fluence.Wpf.Controls.Shimmer.ShimmerWidth.get -> double
+Fluence.Wpf.Controls.Shimmer.ShimmerWidth.set -> void
+Fluence.Wpf.Controls.Shimmer.Shimmer() -> void
 override Fluence.Wpf.Controls.SettingsExpander.OnCollapsed() -> void
+override Fluence.Wpf.Controls.Shimmer.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.Shimmer.OnRenderSizeChanged(System.Windows.SizeChangedInfo! sizeInfo) -> void
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandParameterProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandTargetProperty -> System.Windows.DependencyProperty!
@@ -95,4 +109,9 @@ static readonly Fluence.Wpf.Controls.SettingsCard.IconProperty -> System.Windows
 static readonly Fluence.Wpf.Controls.SettingsExpander.DescriptionProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsExpander.ItemTemplateProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsExpander.ItemsSourceProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.Shimmer.CornerRadiusProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.Shimmer.IsActiveProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.Shimmer.ShimmerDurationProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.Shimmer.ShimmerOpacityProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.Shimmer.ShimmerWidthProperty -> System.Windows.DependencyProperty!
 override Fluence.Wpf.Controls.SettingsExpander.OnApplyTemplate() -> void

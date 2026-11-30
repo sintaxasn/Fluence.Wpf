@@ -214,6 +214,8 @@ RadioButtonOuterEllipseCheckedStrokePointerOverBrush|#00000000|#E60062AD
 RadioButtonOuterEllipseCheckedStrokePressed|#CC0062AD|#00000000
 RadioButtonOuterEllipseCheckedStrokePressedBrush|#00000000|#CC0062AD
 ScrollBarTrackFillBrush|#00000000|#FFF9F9F9
+ShimmerHighlightColor|#B3FFFFFF|#00000000
+ShimmerHighlightColorBrush|#00000000|#B3FFFFFF
 SliderThumbBackground|#FF0062AD|#00000000
 SliderThumbBackgroundBrush|#00000000|#FF0062AD
 SliderThumbBackgroundDisabled|#37000000|#00000000
