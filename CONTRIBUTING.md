@@ -4,7 +4,7 @@ Fluence.Wpf welcomes bug fixes and focused control work. Read the [developer han
 
 ## Build
 
-Build on Windows with the .NET 10 SDK. The repository selects the newest installed stable .NET 10 SDK through `global.json`. Run these commands from the repository root.
+Build on Windows with the exact .NET 10 SDK version pinned in `global.json`. Run these commands from the repository root.
 
 ```powershell
 dotnet restore Fluence.Wpf.sln
@@ -23,6 +23,21 @@ Fluence.Wpf.Tests/bin/Debug/net10.0-windows10.0.26100.0/Fluence.Wpf.Tests.exe --
 
 The .NET 8 smoke suite is a separate project. Run tests relevant to a change across each affected target framework. UI tests need Windows and an interactive desktop.
 
+CI uses `tools/Test-XunitLanes.ps1` for complementary lanes on both full test targets. The same commands work locally after a Debug build:
+
+```powershell
+$net472 = 'Fluence.Wpf.Tests/bin/Debug/net472/Fluence.Wpf.Tests.exe'
+$net10 = 'Fluence.Wpf.Tests/bin/Debug/net10.0-windows10.0.26100.0/Fluence.Wpf.Tests.exe'
+pwsh -NoProfile -File tools/Test-XunitLanes.ps1 -Framework net472 -Lane A -Executable $net472 -ResultsDirectory artifacts/test-lanes/net472
+pwsh -NoProfile -File tools/Test-XunitLanes.ps1 -Framework net472 -Lane B -Executable $net472 -ResultsDirectory artifacts/test-lanes/net472
+pwsh -NoProfile -File tools/Test-XunitLanes.ps1 -Framework net472 -ResultsDirectory artifacts/test-lanes/net472
+pwsh -NoProfile -File tools/Test-XunitLanes.ps1 -Framework net10 -Lane A -Executable $net10 -ResultsDirectory artifacts/test-lanes/net10
+pwsh -NoProfile -File tools/Test-XunitLanes.ps1 -Framework net10 -Lane B -Executable $net10 -ResultsDirectory artifacts/test-lanes/net10
+pwsh -NoProfile -File tools/Test-XunitLanes.ps1 -Framework net10 -ResultsDirectory artifacts/test-lanes/net10
+```
+
+The verifier checks case identities and outcomes against the reviewed runtime inventory and explicit skip allowlist. After intentionally adding, removing, or renaming a case, run both lanes for each full target and review the inventory diff before committing an update. Pass `-RecordInventory` to the verification command with two fresh TRX files to write a proposed inventory; review it before staging.
+
 ## Verify the PowerShell module
 
 Build and stage the library assemblies before testing the module:
@@ -35,6 +50,8 @@ powershell.exe -NoProfile -STA -File Fluence.Wpf.PowerShell.Module/build/Test-Mo
 ```
 
 The [module README](Fluence.Wpf.PowerShell.Module/README.md) documents prerequisites, PowerShell 7 MTA, and render lanes. Run the lanes applicable to a module change.
+
+For release desktop qualification, run `pwsh -NoProfile -File tools/Test-PowerShellDesktop.ps1` from an unlocked desktop after staging the release assemblies. It runs the window transport and progress lifetime regressions under PowerShell 7.6 STA and MTA and Windows PowerShell 5.1 STA. Each lane records its host, apartment, results, and process exit under `artifacts/powershell-desktop/`. Use a fresh `-ResultsDirectory` for a repeat run.
 
 ## Verify generated documentation
 
@@ -69,10 +86,10 @@ Generated pages, coverage, and capture candidates under `artifacts/docs/` are lo
 - Public website authoring and publishing are maintained in the separate [website repository](https://github.com/sintaxasn/Fluence.Wpf.Website). Use this repository for library source, generators, the public changelog, and authored product guides. The website owns tracked published generated pages and images.
 - Preserve public change facts in [CHANGELOG.md](CHANGELOG.md) and document breaking changes there. The workflow in [.github/workflows/build.yml](.github/workflows/build.yml) is the source of truth for CI packaging and publication behavior.
 
-Check the text policy before opening a pull request:
+Check the text policy before opening a pull request. The local command includes nonignored untracked files; CI uses tracked-only `-CheckAll` after files are committed:
 
 ```powershell
-pwsh .claude/hooks/post-tool-util.ps1 -CheckAll
+pwsh .claude/hooks/post-tool-util.ps1 -CheckAll -IncludeUntracked
 git diff --check
 ```
 

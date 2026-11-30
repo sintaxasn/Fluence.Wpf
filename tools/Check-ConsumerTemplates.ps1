@@ -3,7 +3,9 @@
     [string[]]$Template = @('fluence-window', 'fluence-nav-mvvm', 'fluence-settings'),
     [switch]$KeepArtifacts,
     [string]$ReportPath,
-    [string]$InspectGeneratedPath
+    [string]$InspectGeneratedPath,
+    [string]$LibraryPackagePath,
+    [string]$GalleryTestExecutable
 )
 
 $ErrorActionPreference = 'Stop'
@@ -41,7 +43,9 @@ $result = [ordered]@{
     logs = $logs
     nugetConfig = $nugetConfig
     packageFiles = @()
+    librarySha256 = $null
     checkedTemplates = @()
+    runtimeChecks = @()
     commandResults = @()
     error = $null
     retained = $true
@@ -52,23 +56,47 @@ $success = $false
 function Invoke-Dotnet {
     param([string]$Name, [string[]]$Arguments)
 
+    Invoke-CheckedProcess $Name 'dotnet' $Arguments
+}
+
+function Invoke-CheckedProcess {
+    param([string]$Name, [string]$FilePath, [string[]]$Arguments, [hashtable]$Environment = @{})
+
     $stdout = Join-Path $logs ($Name + '.stdout.log')
     $stderr = Join-Path $logs ($Name + '.stderr.log')
-    $quoted = foreach ($argument in $Arguments) {
-        '"' + $argument.Replace('"', '\"') + '"'
+    $start = [System.Diagnostics.ProcessStartInfo]::new($FilePath)
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    foreach ($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+    foreach ($entry in $Environment.GetEnumerator()) { $start.Environment[$entry.Key] = $entry.Value }
+    $process = [System.Diagnostics.Process]::Start($start)
+    try {
+        $output = $process.StandardOutput.ReadToEndAsync()
+        $errors = $process.StandardError.ReadToEndAsync()
+        $finished = $process.WaitForExit(300000)
+        if (-not $finished -and -not $process.HasExited) { $process.Kill($true) }
+        [System.IO.File]::WriteAllText($stdout, $output.GetAwaiter().GetResult())
+        [System.IO.File]::WriteAllText($stderr, $errors.GetAwaiter().GetResult())
+        $result.commandResults += [ordered]@{
+            name = $Name
+            exitCode = $process.ExitCode
+            stdout = $stdout
+            stderr = $stderr
+        }
+        if (-not $finished) { throw "$Name timed out after 5 minutes. See $stdout and $stderr" }
+        if ($process.ExitCode -ne 0) {
+            $details = @(
+                Get-Content -LiteralPath $stdout -Tail 25
+                Get-Content -LiteralPath $stderr -TotalCount 16
+            ) -join "`n"
+            throw "$Name failed with exit code $($process.ExitCode). See $stdout and $stderr`n$details"
+        }
+        return (Get-Content -Raw -LiteralPath $stdout)
+    } finally {
+        $process.Dispose()
     }
-    $process = Start-Process -FilePath 'dotnet' -ArgumentList ($quoted -join ' ') -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-    $process.WaitForExit()
-    $result.commandResults += [ordered]@{
-        name = $Name
-        exitCode = $process.ExitCode
-        stdout = $stdout
-        stderr = $stderr
-    }
-    if ($process.ExitCode -ne 0) {
-        throw "$Name failed with exit code $($process.ExitCode). See $stdout and $stderr"
-    }
-    return (Get-Content -Raw $stdout)
 }
 
 function Assert-TextContains {
@@ -513,7 +541,7 @@ function Assert-GeneratedStructure {
 }
 
 function Assert-Package {
-    param([string]$Path, [string]$Id, [bool]$IsTemplate)
+    param([string]$Path, [string]$Id, [bool]$IsTemplate, [switch]$UsePackageVersion)
 
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         throw "Missing packed package: $Path"
@@ -527,8 +555,11 @@ function Assert-Package {
         $reader = [System.IO.StreamReader]::new($nuspecEntry.Open())
         try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
         $metadata = $nuspec.package.metadata
-        if ($metadata.id -ne $Id -or $metadata.version -ne $version) {
+        if ($metadata.id -ne $Id -or (-not $UsePackageVersion -and $metadata.version -ne $version)) {
             throw "Package ID/version mismatch in ${Path}: $($metadata.id) $($metadata.version)"
+        }
+        if ($UsePackageVersion -and $metadata.version -notmatch '^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$') {
+            throw "Invalid release package version in ${Path}: $($metadata.version)"
         }
         if (@($nuspec.SelectNodes('//*[local-name()="dependency"]') | Where-Object { $_.GetAttribute('id') -match '(?i)WindowsAppSDK|WindowsAppRuntime' }).Count -gt 0) {
             throw "Windows App SDK package dependency is forbidden: $Path"
@@ -588,6 +619,115 @@ function Assert-Package {
                 }
             }
         }
+        if ($UsePackageVersion) { return [string]$metadata.version }
+    } finally {
+        $zip.Dispose()
+    }
+}
+
+function Export-GallerySamples {
+    param([string]$Destination)
+
+    $export = Join-Path $run 'gallery-sources.xml'
+    $testExe = (Resolve-Path -LiteralPath $GalleryTestExecutable).Path
+    [void](Invoke-CheckedProcess 'export-gallery-sources' $testExe @(
+        '--filter-method', 'Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.GallerySamplePages_SourceContractsMatchDisplayedClassesAsync',
+        '--no-ansi', '--progress', 'off'
+    ) @{ FLUENCE_GALLERY_SOURCE_EXPORT = $export })
+    [xml]$document = Get-Content -Raw -LiteralPath $export
+    $samples = @($document.SelectNodes('/samples/sample'))
+    if ($samples.Count -eq 0) { throw 'The Gallery runner did not export any complete samples.' }
+
+    $resourceDirectory = Join-Path $repo 'Fluence.Wpf.Demo/Resources'
+    $assets = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $classes = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($sample in $samples) {
+        $className = $sample.GetAttribute('class')
+        if ($className -notmatch '^[A-Za-z0-9_.]+$' -or -not $classes.Add($className)) {
+            throw "Invalid or duplicate copied Gallery class: $className"
+        }
+        [System.IO.File]::WriteAllText((Join-Path $Destination "$className.xaml"), $sample.xaml)
+        [System.IO.File]::WriteAllText((Join-Path $Destination "$className.xaml.cs"), $sample.csharp)
+        [xml]$xaml = $sample.xaml
+        foreach ($uri in $xaml.SelectNodes('//@Source | //@UriSource | //@ProfilePicture')) {
+            if ($uri.Value -notmatch '(?i)\.(png|jpe?g|gif|bmp|ico)$') { continue }
+            if ($uri.Value -match '(?i)/Fluence\.Wpf;component/') { continue }
+            if ($uri.Value -notmatch '^[a-zA-Z0-9_.-]+$') {
+                throw "Copied Gallery class $className must use an app-local file for image '$($uri.Value)'."
+            }
+            if ($assets.Add($uri.Value)) {
+                $name = if ($uri.Value -eq 'Sample.png') { 'Slices.png' } else { $uri.Value }
+                $candidates = @(foreach ($folder in 'ControlImages', 'SampleMedia') {
+                    $path = Join-Path $resourceDirectory "$folder/$name"
+                    if (Test-Path -LiteralPath $path -PathType Leaf) { $path }
+                })
+                if ($candidates.Count -ne 1) {
+                    throw "Copied Gallery class $className cannot resolve one bundled image for '$($uri.Value)'."
+                }
+                Copy-Item -LiteralPath $candidates[0] -Destination (Join-Path $Destination $uri.Value)
+            }
+        }
+    }
+    return @{ Count = $samples.Count; Assets = @($assets) }
+}
+
+function Test-PackageConsumer {
+    $probe = Join-Path $generated 'package-probe'
+    New-Item -ItemType Directory -Path $probe | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PackageConsumerProbe.cs') -Destination (Join-Path $probe 'Program.cs')
+    $sampleData = @{ Count = 0; Assets = @() }
+    if ($GalleryTestExecutable) { $sampleData = Export-GallerySamples $probe }
+    $frameworks = @('net472', 'net8.0-windows10.0.26100.0', 'net10.0-windows10.0.26100.0')
+    $project = Join-Path $probe 'PackageConsumer.csproj'
+    $projectContents = @"
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$($frameworks -join ';')</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <WarningsAsErrors>NU1701;nullable</WarningsAsErrors>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Fluence.Wpf" Version="[$libraryVersion]" />
+    <Resource Include="*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.ico" />
+  </ItemGroup>
+</Project>
+"@
+    [System.IO.File]::WriteAllText($project, $projectContents)
+    [void](Invoke-Dotnet 'restore-package-probe' @('restore', $project, '--packages', $packages, '--configfile', $nugetConfig))
+    [void](Invoke-Dotnet 'build-package-probe' @('build', $project, '--no-restore', '-c', 'Release', '-m:1'))
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($libraryPackage)
+    try {
+        foreach ($framework in $frameworks) {
+            $assetFramework = if ($framework -eq 'net472') { 'net472' } else { $framework.Substring(0, $framework.Length - 2) }
+            $pattern = '^lib/' + [regex]::Escape($assetFramework) + '(?:\.0)?/Fluence\.Wpf\.dll$'
+            $packageEntries = @($zip.Entries | Where-Object { $_.FullName -match $pattern })
+            if ($packageEntries.Count -ne 1) { throw "The release candidate does not contain exactly one $framework library." }
+            $stream = $packageEntries[0].Open()
+            try { $expectedHash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($stream)) }
+            finally { $stream.Dispose() }
+            $outputDir = Join-Path $probe "bin/Release/$framework"
+            $resolvedAssembly = Join-Path $outputDir 'Fluence.Wpf.dll'
+            if ((Get-FileHash -LiteralPath $resolvedAssembly -Algorithm SHA256).Hash -cne $expectedHash) {
+                throw "Package consumer selected a different asset for $framework."
+            }
+            Assert-NoAppSdkComponents $outputDir
+            $executable = Join-Path $outputDir 'PackageConsumer.exe'
+            $probeArgs = @([string]$sampleData.Count) + @($sampleData.Assets)
+            [void](Invoke-CheckedProcess "run-package-$framework" $executable $probeArgs)
+            $result.runtimeChecks += [ordered]@{
+                framework = $framework
+                packageAsset = $packageEntries[0].FullName
+                sha256 = $expectedHash
+                copiedSamples = $sampleData.Count
+                appLocalAssets = $sampleData.Assets
+            }
+        }
     } finally {
         $zip.Dispose()
     }
@@ -609,12 +749,39 @@ try {
         return
     }
     $escapedFeed = [System.Security.SecurityElement]::Escape($feed)
-    $config = '<configuration><packageSources><clear /><add key="local" value="' + $escapedFeed + '" /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources></configuration>'
+    $config = @"
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="$escapedFeed" />
+    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="local"><package pattern="Fluence.Wpf" /></packageSource>
+    <packageSource key="nuget.org"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
+</configuration>
+"@
     [System.IO.File]::WriteAllText($nugetConfig, $config, [System.Text.UTF8Encoding]::new($false))
-    $fix = (& git -C $repo rev-parse b3879f16d9e560b106313e7263871e5f949b70a0).Trim()
-    if ($LASTEXITCODE -ne 0 -or $fix -ne 'b3879f16d9e560b106313e7263871e5f949b70a0') { throw 'Phase 1 fix commit is unavailable.' }
-    if ($version -ne "0.9.4-starters-dev.g$($fix.Substring(0, 8)).r8") { throw 'Candidate version does not match the three-title-bar local stamp.' }
-    if ($version -eq '0.9.4') { throw 'The pre-fix 0.9.4 package is ineligible.' }
+    if ($LibraryPackagePath) {
+        $LibraryPackagePath = (Resolve-Path -LiteralPath $LibraryPackagePath).Path
+        $libraryVersion = Assert-Package $LibraryPackagePath 'Fluence.Wpf' $false -UsePackageVersion
+        $libraryPackage = Join-Path $feed "Fluence.Wpf.$libraryVersion.nupkg"
+        Copy-Item -LiteralPath $LibraryPackagePath -Destination $libraryPackage
+        $result.librarySha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $LibraryPackagePath).Hash
+        $result.version = $libraryVersion
+    } else {
+        if ($GalleryTestExecutable) { throw 'Gallery snippet validation requires -LibraryPackagePath.' }
+        $fix = (& git -C $repo rev-parse b3879f16d9e560b106313e7263871e5f949b70a0).Trim()
+        if ($LASTEXITCODE -ne 0 -or $fix -ne 'b3879f16d9e560b106313e7263871e5f949b70a0') { throw 'Phase 1 fix commit is unavailable.' }
+        if ($version -ne "0.9.4-starters-dev.g$($fix.Substring(0, 8)).r8") { throw 'Candidate version does not match the three-title-bar local stamp.' }
+        if ($version -eq '0.9.4') { throw 'The pre-fix 0.9.4 package is ineligible.' }
+        $libraryVersion = $version
+        $libraryProject = Join-Path $repo 'Fluence.Wpf/Fluence.Wpf.csproj'
+        [void](Invoke-Dotnet 'pack-library' @('pack', $libraryProject, '-c', 'Release', '-o', $feed, "-p:PackageVersion=$version"))
+        $libraryPackage = Join-Path $feed "Fluence.Wpf.$version.nupkg"
+        Assert-Package $libraryPackage 'Fluence.Wpf' $false
+    }
     Assert-WorkflowContract
     foreach ($shortName in $selectedTemplates) {
         $content = Join-Path $repo ("templates/Fluence.Wpf.Templates/content/" + $names[$shortName])
@@ -640,12 +807,8 @@ try {
     $templateProject = Join-Path $repo 'templates/Fluence.Wpf.Templates/Fluence.Wpf.Templates.csproj'
     if (-not (Test-Path -LiteralPath $templateProject)) { throw "Missing template package project: $templateProject" }
 
-    $libraryProject = Join-Path $repo 'Fluence.Wpf/Fluence.Wpf.csproj'
-    [void](Invoke-Dotnet 'pack-library' @('pack', $libraryProject, '-c', 'Release', '-o', $feed, "-p:PackageVersion=$version"))
     [void](Invoke-Dotnet 'pack-templates' @('pack', $templateProject, '-c', 'Release', '-o', $feed, "-p:PackageVersion=$version", '-p:RestorePackagesWithLockFile=false'))
-    $libraryPackage = Join-Path $feed "Fluence.Wpf.$version.nupkg"
     $templatePackage = Join-Path $feed "Fluence.Wpf.Templates.$version.nupkg"
-    Assert-Package $libraryPackage 'Fluence.Wpf' $false
     Assert-Package $templatePackage 'Fluence.Wpf.Templates' $true
     $result.packageFiles = @($libraryPackage, $templatePackage)
 
@@ -674,6 +837,10 @@ try {
         [xml]$generatedXml = Get-Content -Raw $project
         $reference = @($generatedXml.Project.ItemGroup.PackageReference | Where-Object { $_.Include -eq 'Fluence.Wpf' })
         if ($reference.Count -ne 1 -or $reference[0].Version -ne $version) { throw "Generated package version mismatch: $project" }
+        if ($LibraryPackagePath) {
+            $reference[0].SetAttribute('Version', "[$libraryVersion]")
+            $generatedXml.Save($project)
+        }
         [void](Invoke-Dotnet "restore-$shortName" @('restore', $project, '--packages', $packages, '--configfile', $nugetConfig))
         [void](Invoke-Dotnet "build-$shortName" @('build', $project, '--no-restore', '-c', 'Release'))
         if ($shortName -eq 'fluence-settings') { Assert-SettingsAssets $output -CheckBuildOutput }
@@ -690,6 +857,13 @@ try {
     $expectedNames = @($selectedTemplates | Sort-Object)
     if ($actualNames.Count -ne $expectedNames.Count -or ($actualNames -join '|') -ne ($expectedNames -join '|')) {
         throw "Generated build coverage mismatch: expected $($expectedNames -join ', '); got $($actualNames -join ', ')"
+    }
+    if ($LibraryPackagePath) {
+        $restoredPackage = Join-Path $packages "fluence.wpf/$libraryVersion/fluence.wpf.$libraryVersion.nupkg"
+        if ((Get-FileHash -Algorithm SHA256 -LiteralPath $restoredPackage).Hash -cne $result.librarySha256) {
+            throw 'Restored Fluence.Wpf package bytes differ from the release candidate.'
+        }
+        Test-PackageConsumer
     }
     $success = $true
     $result.status = 'PASS'
