@@ -1,6 +1,6 @@
 ﻿# Documentation guidance
 
-Read this file when changing repository documentation.
+Read this file when changing repository documentation. For a requested documentation update or drift caused by a public change, follow [documentation-updater](../.claude/skills/documentation-updater/SKILL.md).
 
 ## Ownership and source
 

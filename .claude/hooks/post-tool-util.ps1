@@ -28,9 +28,52 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #>
 
 
-param([switch]$CheckAll)
+param([switch]$CheckAll, [switch]$IncludeUntracked)
 
 $ErrorActionPreference = "Stop"
+
+if ($IncludeUntracked -and -not $CheckAll) {
+    [Console]::Error.WriteLine("-IncludeUntracked requires -CheckAll.")
+    exit 2
+}
+
+function Get-GitFilePaths {
+    param([string]$ProjectRoot, [switch]$IncludeOthers)
+
+    # Git's NUL format preserves whitespace, newlines, and names that Git would quote.
+    $start = [System.Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = "git"
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    # WorkingDirectory avoids native argument quoting and remains available in Windows PowerShell.
+    $start.WorkingDirectory = $ProjectRoot
+    $start.Arguments = "ls-files -z --cached"
+    if ($IncludeOthers) {
+        $start.Arguments += " --others --exclude-standard"
+    }
+
+    $process = [System.Diagnostics.Process]::Start($start)
+    try {
+        $output = [System.IO.MemoryStream]::new()
+        try {
+            $process.StandardOutput.BaseStream.CopyTo($output)
+            $errorText = $process.StandardError.ReadToEnd()
+            $process.WaitForExit()
+            if ($process.ExitCode -ne 0) {
+                throw "git ls-files failed with exit $($process.ExitCode): $errorText"
+            }
+            $result = [System.Text.Encoding]::UTF8.GetString($output.ToArray())
+            return @($result.Split([char]0) | Where-Object { $_.Length -gt 0 })
+        }
+        finally {
+            $output.Dispose()
+        }
+    }
+    finally {
+        $process.Dispose()
+    }
+}
 
 function Get-ProjectRoot {
     if (-not [string]::IsNullOrWhiteSpace($env:CLAUDE_PROJECT_DIR)) {
@@ -235,9 +278,11 @@ if ($CheckAll) {
     # Repo-wide gate (CI). Sweep every tracked file of a checked type and apply the same
     # text-policy checks the edit hook applies per file. Generated XAML is emitted byte-for-byte
     # by DesignTimeResourceWriter and is not hand-authored, so it is excluded.
-    $tracked = & git -C $projectRoot ls-files
-    foreach ($rel in $tracked) {
+    $files = Get-GitFilePaths -ProjectRoot $projectRoot -IncludeOthers:$IncludeUntracked
+    $seenFiles = New-Object "System.Collections.Generic.HashSet[string]" ([System.StringComparer]::Ordinal)
+    foreach ($rel in $files) {
         if ([string]::IsNullOrWhiteSpace($rel)) { continue }
+        if (-not $seenFiles.Add($rel)) { continue }
 
         $extension = [System.IO.Path]::GetExtension($rel)
         if (-not $extensions.Contains($extension)) { continue }
@@ -432,5 +477,6 @@ if ($violations.Count -gt 0) {
 }
 
 if ($CheckAll) {
-    [Console]::Out.WriteLine("Text-policy check passed: $($fullPaths.Count) tracked file(s) checked.")
+    $scope = if ($IncludeUntracked) { "tracked and nonignored untracked" } else { "tracked" }
+    [Console]::Out.WriteLine("Text-policy check passed: $($fullPaths.Count) $scope file(s) checked.")
 }

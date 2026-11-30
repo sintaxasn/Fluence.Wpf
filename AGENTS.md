@@ -11,6 +11,8 @@ This file sets repository-wide rules and routes work to the smallest relevant gu
 - Use Directory.Build.props, Directory.Packages.props, .editorconfig, project files, and scripts as the source of truth for build settings, analyzers, package versions, and commands. Do not duplicate their full configuration in guidance.
 - New C# files need the existing BSD 3-Clause header. Public API changes need XML documentation. Follow the configured nullable and analyzer policies.
 - The root CONTRIBUTING.md is the canonical source for the build and validation command set. Run focused checks for the change; use the full affected build and test matrix for release preparation.
+- For every new control, follow [.claude/skills/new-control/SKILL.md](.claude/skills/new-control/SKILL.md). For every new or changed gallery sample page, follow [.claude/skills/demo-sample-page/SKILL.md](.claude/skills/demo-sample-page/SKILL.md), regardless of the agent host. Record evidence for each completion step or an explicit reason it was skipped. Keep authoring and independent review as separate passes.
+- Keep guidance changes narrowly scoped and explain them separately from implementation changes. Do not remove or weaken a requirement to make an implementation appear compliant.
 - For visual decisions, prefer in-tree precedent, then the domain authority named in Fluence.Wpf/AGENTS.md, then Microsoft guidance. Do not invent undocumented WinUI behavior.
 
 ## Task routing

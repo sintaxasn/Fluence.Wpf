@@ -75,7 +75,7 @@ Named live controls must not be declared directly inside `DemoSampleControl` pro
 
 ## Catalog surfaces
 
-Icons and Accessibility are part of this standard for discrete demonstrations. Icons renders its catalog directly without a trailing source expander. Typography hosts its type ramp table in a `DemoSampleControl` with the ramp XAML as source, as the WinUI Gallery does.
+Icons renders its catalog directly without a trailing source expander. Accessibility renders guidance that points to existing control demonstrations. Typography hosts its type ramp table in a `DemoSampleControl` with the ramp XAML as source, as the WinUI Gallery does.
 
 Colors renders directly without `DemoSampleControl`, like Icons, because the WinUI Gallery Color page has no source expander. Its one-line brush snippet is a `DemoCodePresenter` (the Gallery `SampleCodePresenter` inline state: highlighted code, no card, optional copy button) and its section switcher is a `SelectorBar` whose sections are swapped through a `SlideNavigationPresenter`, as the Gallery switches its own Color sections, and the page is a Grid whose header, intro, snippet and switcher rows stay locked while only the section row scrolls. Its sections are `ColorPageExample` cards (`SolidBackgroundFillColorQuarternaryBrush` inside a 1 px `CardStrokeColorDefaultBrush` outline at `OverlayCornerRadius`, with the accent group on `AccentFillColorDefaultBrush` and the smoke group on `SmokeFillColorDefaultBrush`) followed by `ColorTile` rows on the Gallery `GalleryTileGridStyle` surface: `SolidBackgroundFillColorBaseBrush` with the same outline, each tile painted in the brush it names. Both controls live in `Fluence.Wpf.Demo/Pages` and are driven from the page code-behind data table; their sizes come from the `DemoColor*` tokens in `DemoSharedStyles.xaml`.
 
@@ -89,7 +89,7 @@ Colors renders directly without `DemoSampleControl`, like Icons, because the Win
 | `Fluence.Wpf.Tests/Gallery/GalleryPageCatalog.cs` | Only for a page that renders directly instead of through `DemoSampleControl`: its type in `DirectRenderPageTypes`, with the reason in the comment. |
 | `Fluence.Wpf.Tests/Gallery/Pages/Gallery<Name>PageTests.cs` | A focused page test, such as `GalleryDataGridPageTests`. |
 
-`MainWindow` creates each page through its catalog entry's factory, so it has no route switch to update. The gallery tests read their page lists from the catalog through `GalleryPageCatalog`. `DemoShellTests` navigates to every catalog route and checks the page type, and checks the shared page layout on every catalog page and Settings. `DemoShellTests` and `DemoSampleContractTests` check the `DemoSampleControl` source contract on every catalog page except the direct-render pages: Home, Icons, and Colors. An exclusion that names a page no longer in the catalog fails those tests.
+`MainWindow` creates each page through its catalog entry's factory, so it has no route switch to update. The gallery tests read their page lists from the catalog through `GalleryPageCatalog`. `DemoShellTests` navigates to every catalog route and checks the page type, and checks the shared page layout on every catalog page and Settings. `DemoShellTests` and `DemoSampleContractTests` check the `DemoSampleControl` source contract on every catalog page except Home, Icons, Colors, and Accessibility, which render directly. An exclusion that names a page no longer in the catalog fails those tests.
 
 `GalleryPageHeaderTests` finds every page by reflection and fails when a `DocsAnchor` matches no heading slug in the linked document, so the header needs no list entry. The Settings page is a footer item, so its entry is `DemoNavigationCatalog.SettingsItem` rather than a `CatalogItems` entry.
 
@@ -101,6 +101,7 @@ A new or updated sample page is done only when:
 - All five surface-token brushes (the brush rows in the Color layering table) resolve in Light, Dark, and High Contrast after runtime theme changes.
 - Card and source expander corners follow the `8,8,0,0` plus `0,0,8,8` pattern with no visible seam artifact.
 - The source expander shows copy-enabled XAML and C# tabs that match the visible sample.
+- Every new or updated sample has complete, copyable XAML and C# for the visible behavior. The existing test allowance for legacy partial-source markers does not waive this requirement.
 - Page heading, description, sample description, card, and source spacing use centralized demo resources. No inline `Margin`, `Padding`, `CornerRadius`, hex color, or font-size literals in sample page XAML.
 - Right-rail options mutate the demo control through binding where the target property allows it. Code-behind is acceptable for command-style results such as click counters.
 - The page renders without binding errors or resource-resolution warnings in Light and Dark.
