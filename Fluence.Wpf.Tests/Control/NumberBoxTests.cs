@@ -267,7 +267,7 @@ namespace Fluence.Wpf.Tests.Control
         }
 
         [Fact]
-        public Task NumberBox_CompactSpinPanel_ReservesLayoutWhenHiddenAsync()
+        public Task NumberBox_CompactMode_ShowsIdleIndicatorAndFocusPopupAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
@@ -290,14 +290,37 @@ namespace Fluence.Wpf.Tests.Control
                     _ = numberBox.ApplyTemplate();
                     StackPanel spinPanel = Assert.IsType<StackPanel>(numberBox.Template.FindName("SpinPanel", numberBox));
                     TextBox textBox = Assert.IsType<TextBox>(numberBox.Template.FindName("PART_TextBox", numberBox));
-                    Assert.Equal(Visibility.Visible, spinPanel.Visibility);
-                    Assert.Equal(0.0, spinPanel.Opacity);
-                    Assert.False(spinPanel.IsHitTestVisible,
-                        "Invisible compact spin buttons should not receive pointer input.");
+                    Popup popup = Assert.IsType<Popup>(numberBox.Template.FindName("PART_CompactPopup", numberBox));
+                    TextBlock indicator = Assert.IsType<TextBlock>(numberBox.Template.FindName("PopupIndicator", numberBox));
+                    Border field = Assert.IsType<Border>(numberBox.Template.FindName("MainBorder", numberBox));
+                    Assert.Equal(Visibility.Collapsed, spinPanel.Visibility);
+                    Assert.Equal(Visibility.Visible, indicator.Visibility);
+                    Assert.False(indicator.IsHitTestVisible);
+                    Assert.Equal("\uEC8F", indicator.Text);
+                    AutomationPeer indicatorPeer = UIElementAutomationPeer.CreatePeerForElement(indicator);
+                    Assert.False(indicatorPeer.IsControlElement());
+                    Assert.False(indicatorPeer.IsContentElement());
+                    Assert.Equal(12, indicator.FontSize);
+                    Assert.Equal(new Thickness(0, 0, 8, 0), indicator.Margin);
+                    Assert.False(popup.IsOpen);
+                    Assert.Equal(PlacementMode.Custom, popup.Placement);
+                    Assert.Same(field, popup.PlacementTarget);
+                    double indicatorX = indicator.TranslatePoint(new Point(indicator.ActualWidth / 2, 0), field).X;
+                    Assert.InRange(indicatorX, field.ActualWidth - 32, field.ActualWidth - 8);
+                    Point indicatorCenter = indicator.TranslatePoint(new Point(indicator.ActualWidth / 2, indicator.ActualHeight / 2), numberBox);
+                    Assert.Same(field, numberBox.InputHitTest(indicatorCenter));
+
+                    numberBox.FlowDirection = FlowDirection.RightToLeft;
+                    window.UpdateLayout();
+                    Point rtlIndicator = indicator.TranslatePoint(new Point(indicator.ActualWidth / 2, 0), window);
+                    Point rtlFieldStart = field.TranslatePoint(default, window);
+                    Point rtlFieldEnd = field.TranslatePoint(new Point(field.ActualWidth, 0), window);
+                    Assert.InRange(rtlIndicator.X - Math.Min(rtlFieldStart.X, rtlFieldEnd.X), 8, 32);
+                    numberBox.FlowDirection = FlowDirection.LeftToRight;
+                    window.UpdateLayout();
 
                     double heightBeforeFocus = numberBox.ActualHeight;
-                    Assert.True(spinPanel.ActualWidth > 0.0,
-                        "Compact mode should reserve the spin-button width to avoid layout shifts.");
+                    Assert.Equal(0.0, spinPanel.ActualWidth);
 
                     _ = textBox.Focus();
                     _ = Keyboard.Focus(textBox);
@@ -305,15 +328,258 @@ namespace Fluence.Wpf.Tests.Control
                     window.UpdateLayout();
 
                     Assert.Equal(heightBeforeFocus, numberBox.ActualHeight, 0.1);
-                    Assert.Equal(1.0, spinPanel.Opacity);
-                    Assert.True(spinPanel.IsHitTestVisible,
-                        "Visible compact spin buttons should receive pointer input.");
+                    Assert.True(popup.IsOpen);
+                    Assert.Equal(Visibility.Collapsed, spinPanel.Visibility);
+                    Assert.Equal(Visibility.Visible, indicator.Visibility);
+                    Border popupSurface = Assert.IsType<Border>(popup.Child);
+                    StackPanel popupButtons = Assert.IsType<StackPanel>(popupSurface.Child);
+                    Assert.Equal(Orientation.Vertical, popupButtons.Orientation);
+                    RepeatButton upButton = Assert.IsType<RepeatButton>(numberBox.Template.FindName("PART_CompactUpButton", numberBox));
+                    RepeatButton downButton = Assert.IsType<RepeatButton>(numberBox.Template.FindName("PART_CompactDownButton", numberBox));
+                    Assert.Equal(upButton.TranslatePoint(default, popupButtons).X, downButton.TranslatePoint(default, popupButtons).X);
+                    Assert.True(upButton.TranslatePoint(default, popupButtons).Y < downButton.TranslatePoint(default, popupButtons).Y);
+                    Assert.True(upButton.IsEnabled);
+                    upButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    Assert.Equal(1.0, numberBox.Value);
+
+                    numberBox.SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Hidden;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.False(popup.IsOpen);
+                    Assert.Equal(Visibility.Collapsed, spinPanel.Visibility);
+                    Assert.Equal(Visibility.Collapsed, indicator.Visibility);
+
+                    numberBox.SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Inline;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.False(popup.IsOpen);
+                    Assert.Equal(Visibility.Visible, spinPanel.Visibility);
+                    Assert.Equal(Visibility.Collapsed, indicator.Visibility);
                 }
                 finally
                 {
                     CloseWindowAndDrain(window);
                 }
             });
+        }
+
+        [Fact]
+        public Task NumberBox_CompactPopup_FollowsFieldThroughScrollAndClosesWhenClippedAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Controls.NumberBox numberBox = new()
+                {
+                    SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact,
+                    Width = 180,
+                };
+                StackPanel content = new();
+                _ = content.Children.Add(new Border { Height = 80 });
+                _ = content.Children.Add(numberBox);
+                _ = content.Children.Add(new Border { Height = 400 });
+                ScrollViewer scroller = new()
+                {
+                    Content = content,
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
+                };
+                Window window = new() { Content = scroller, Width = 320, Height = 240 };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+
+                    TextBox editor = Assert.IsType<TextBox>(numberBox.Template.FindName("PART_TextBox", numberBox));
+                    Border field = Assert.IsType<Border>(numberBox.Template.FindName("MainBorder", numberBox));
+                    Popup popup = Assert.IsType<Popup>(numberBox.Template.FindName("PART_CompactPopup", numberBox));
+                    _ = editor.Focus();
+                    _ = Keyboard.Focus(editor);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.True(popup.IsOpen);
+
+                    Point fieldBefore = field.PointToScreen(default);
+                    Point popupBefore = popup.Child.PointToScreen(default);
+                    DpiScale dpi = VisualTreeHelper.GetDpi(field);
+                    Assert.InRange(Math.Abs(popupBefore.X - fieldBefore.X - ((field.ActualWidth - 21) * dpi.DpiScaleX)), 0, 2);
+                    Assert.InRange(Math.Abs(popupBefore.Y - fieldBefore.Y + (27 * dpi.DpiScaleY)), 0, 2);
+                    scroller.ScrollToVerticalOffset(30);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+
+                    Point fieldAfter = field.PointToScreen(default);
+                    Point popupAfter = popup.Child.PointToScreen(default);
+                    Assert.True(fieldAfter.Y < fieldBefore.Y - 10, "The field must have moved in screen coordinates.");
+                    Assert.Equal(fieldAfter.Y - fieldBefore.Y, popupAfter.Y - popupBefore.Y, 2);
+                    Assert.Equal(popupBefore.X - fieldBefore.X, popupAfter.X - fieldAfter.X, 2);
+
+                    window.Left += 40;
+                    window.Top += 20;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Point fieldAfterWindowMove = field.PointToScreen(default);
+                    Point popupAfterWindowMove = popup.Child.PointToScreen(default);
+                    Assert.InRange(Math.Abs(popupAfterWindowMove.X - popupAfter.X - (fieldAfterWindowMove.X - fieldAfter.X)), 0, 2);
+                    Assert.InRange(Math.Abs(popupAfterWindowMove.Y - popupAfter.Y - (fieldAfterWindowMove.Y - fieldAfter.Y)), 0, 2);
+
+                    scroller.ScrollToVerticalOffset(180);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.True(numberBox.TranslatePoint(default, scroller).Y + numberBox.ActualHeight <= 0);
+                    Assert.False(popup.IsOpen);
+
+                    scroller.ScrollToVerticalOffset(30);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.True(popup.IsOpen);
+                    Point returnedField = field.PointToScreen(default);
+                    Point returnedPopup = popup.Child.PointToScreen(default);
+                    Assert.InRange(Math.Abs(returnedPopup.Y - returnedField.Y + (27 * dpi.DpiScaleY)), 0, 2);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        [Fact]
+        public Task NumberBox_CompactPopup_ClosesWhenFocusedControlUnloadsAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Controls.NumberBox numberBox = new() { SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact };
+                StackPanel content = new() { Children = { numberBox } };
+                Window window = new() { Content = content, Width = 320, Height = 160 };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    TextBox editor = Assert.IsType<TextBox>(numberBox.Template.FindName("PART_TextBox", numberBox));
+                    Popup popup = Assert.IsType<Popup>(numberBox.Template.FindName("PART_CompactPopup", numberBox));
+                    _ = editor.Focus();
+                    _ = Keyboard.Focus(editor);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.True(popup.IsOpen);
+
+                    content.Children.Remove(numberBox);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.False(popup.IsOpen);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        [Fact]
+        public Task NumberBox_CustomCompactPopup_WithoutPlacementTargetOpensAndFollowsScrollAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Controls.NumberBox numberBox = new()
+                {
+                    Template = CreateCompactPopupTemplate(),
+                    SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact,
+                    Width = 180,
+                    Height = 40,
+                };
+                StackPanel content = new();
+                _ = content.Children.Add(new Border { Height = 80 });
+                _ = content.Children.Add(numberBox);
+                _ = content.Children.Add(new Border { Height = 400 });
+                ScrollViewer scroller = new() { Content = content };
+                Window window = new() { Content = scroller, Left = 200, Top = 200, Width = 320, Height = 240 };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    TextBox editor = Assert.IsType<TextBox>(numberBox.Template.FindName("PART_TextBox", numberBox));
+                    Popup popup = Assert.IsType<Popup>(numberBox.Template.FindName("PART_CompactPopup", numberBox));
+                    Assert.Null(popup.PlacementTarget);
+
+                    _ = editor.Focus();
+                    _ = Keyboard.Focus(editor);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.True(popup.IsOpen);
+
+                    Point fieldBefore = numberBox.PointToScreen(default);
+                    Point popupBefore = popup.Child.PointToScreen(default);
+                    scroller.ScrollToVerticalOffset(25);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Point fieldAfter = numberBox.PointToScreen(default);
+                    Point popupAfter = popup.Child.PointToScreen(default);
+                    Assert.True(fieldAfter.Y < fieldBefore.Y - 10);
+                    Assert.InRange(Math.Abs(popupAfter.Y - popupBefore.Y - (fieldAfter.Y - fieldBefore.Y)), 0, 2);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        [Fact]
+        public Task NumberBox_CustomCompactPopup_TargetInAnotherWindowOpensAndFollowsTargetAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Border externalTarget = new() { Width = 80, Height = 40, Background = Brushes.Gray };
+                Window targetWindow = new() { Content = externalTarget, Left = 600, Top = 200, Width = 240, Height = 160 };
+                Controls.NumberBox numberBox = new()
+                {
+                    Template = CreateCompactPopupTemplate(),
+                    SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact,
+                    Width = 180,
+                    Height = 40,
+                };
+                Window hostWindow = new() { Content = numberBox, Left = 200, Top = 200, Width = 260, Height = 160 };
+                try
+                {
+                    targetWindow.Show();
+                    hostWindow.Show();
+                    WpfTestSta.DrainDispatcher(hostWindow.Dispatcher);
+                    TextBox editor = Assert.IsType<TextBox>(numberBox.Template.FindName("PART_TextBox", numberBox));
+                    Popup popup = Assert.IsType<Popup>(numberBox.Template.FindName("PART_CompactPopup", numberBox));
+                    popup.PlacementTarget = externalTarget;
+
+                    _ = editor.Focus();
+                    _ = Keyboard.Focus(editor);
+                    WpfTestSta.DrainDispatcher(hostWindow.Dispatcher);
+                    Assert.True(popup.IsOpen);
+
+                    Point targetBefore = externalTarget.PointToScreen(default);
+                    Point popupBefore = popup.Child.PointToScreen(default);
+                    targetWindow.Left += 40;
+                    WpfTestSta.DrainDispatcher(hostWindow.Dispatcher);
+                    Point targetAfter = externalTarget.PointToScreen(default);
+                    Point popupAfter = popup.Child.PointToScreen(default);
+                    Assert.True(targetAfter.X > targetBefore.X + 10);
+                    Assert.InRange(Math.Abs(popupAfter.X - popupBefore.X - (targetAfter.X - targetBefore.X)), 0, 2);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(hostWindow);
+                    CloseWindowAndDrain(targetWindow);
+                }
+            });
+        }
+
+        private static ControlTemplate CreateCompactPopupTemplate()
+        {
+            FrameworkElementFactory root = new(typeof(Grid));
+            FrameworkElementFactory editor = new(typeof(TextBox)) { Name = "PART_TextBox" };
+            root.AppendChild(editor);
+
+            FrameworkElementFactory popup = new(typeof(Popup)) { Name = "PART_CompactPopup" };
+            popup.SetValue(Popup.PlacementProperty, PlacementMode.Custom);
+            popup.SetValue(Popup.StaysOpenProperty, value: true);
+            FrameworkElementFactory surface = new(typeof(Border));
+            surface.SetValue(FrameworkElement.WidthProperty, 48.0);
+            surface.SetValue(FrameworkElement.HeightProperty, 88.0);
+            surface.SetValue(Border.BackgroundProperty, Brushes.Gray);
+            popup.AppendChild(surface);
+            root.AppendChild(popup);
+
+            return new ControlTemplate(typeof(Controls.NumberBox)) { VisualTree = root };
         }
 
         [Fact]
@@ -889,6 +1155,8 @@ namespace Fluence.Wpf.Tests.Control
                     SolidColorBrush primary = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorPrimaryBrush"));
 
                     Assert.Equal(expected.Color, actual.Color);
+                    TextBlock indicator = Assert.IsType<TextBlock>(numberBox.Template.FindName("PopupIndicator", numberBox));
+                    Assert.Equal(expected.Color, Assert.IsType<SolidColorBrush>(indicator.Foreground).Color);
                     Assert.NotEqual(primary.Color, actual.Color);
                 }
                 finally

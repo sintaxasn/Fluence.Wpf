@@ -270,6 +270,30 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(Color.FromArgb(255, 255, 0, 0), changed.OldColor);
                     Assert.Equal(Color.FromArgb(255, 0, 255, 0), changed.NewColor);
                     Assert.Equal("#00FF00", hexTextBox.Text, StringComparer.Ordinal);
+
+                    Border track = GetTemplateElement<Border>(template, picker, "HueGradientBorder");
+                    Brush fullHueTrack = track.Background;
+                    picker.MinimumHue = 90;
+                    picker.MaximumHue = 180;
+                    Assert.Equal(90, hueSlider.Minimum);
+                    Assert.Equal(180, hueSlider.Maximum);
+                    GradientStopCollection stops = Assert.IsType<LinearGradientBrush>(track.Background).GradientStops;
+                    Assert.Equal(3, stops.Count);
+                    Assert.Equal(Color.FromRgb(128, 255, 0), stops[0].Color);
+                    Assert.Equal(Colors.Lime, stops[1].Color);
+                    Assert.Equal(1.0 / 3.0, stops[1].Offset);
+                    Assert.Equal(Colors.Cyan, stops[2].Color);
+                    picker.Color = Colors.Red;
+                    Assert.Equal(Colors.Red, picker.Color);
+                    hueSlider.Value = 180;
+                    Assert.Equal(Colors.Cyan, picker.Color);
+
+                    picker.MinimumHue = 180;
+                    stops = Assert.IsType<LinearGradientBrush>(track.Background).GradientStops;
+                    Assert.All(stops, static stop => Assert.Equal(Colors.Cyan, stop.Color));
+                    picker.MinimumHue = 0;
+                    picker.MaximumHue = 360;
+                    Assert.Same(fullHueTrack, track.Background);
                 }
                 finally
                 {
@@ -1088,6 +1112,162 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(
                         colorAfter.R > colorBefore.R || colorAfter.G > colorBefore.G || colorAfter.B > colorBefore.B,
                         "Pressing Up on the spectrum must increase Value, making channels brighter.");
+                });
+        }
+
+        [Fact]
+        public Task ColorPicker_AlternateSpectrumAxesAndLimits_MapPointerAndKeyboardAsync()
+        {
+            return RunColorPickerOptionTestAsync(
+                static () => new Controls.ColorPicker
+                {
+                    SpectrumAxes = ColorSpectrumAxes.ValueSaturation,
+                    MinimumSaturation = 0.25,
+                    MaximumSaturation = 0.75,
+                    MinimumValue = 0.2,
+                    MaximumValue = 0.8,
+                },
+                static (picker, template, window) =>
+                {
+                    FrameworkElement area = GetTemplateElement<FrameworkElement>(template, picker, "PART_SpectrumArea");
+                    Image image = GetTemplateElement<Image>(template, picker, "PART_SpectrumImage");
+                    picker.ApplySpectrumPoint(new Point(area.ActualWidth, 0));
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    Assert.Equal(0.8, picker.Color.R / 255.0, 2);
+                    Assert.Equal(0.2, picker.Color.G / 255.0, 2);
+                    BitmapSource bitmap = Assert.IsType<BitmapSource>(image.Source, exactMatch: false);
+                    byte[] pixel = new byte[4];
+                    bitmap.CopyPixels(new Int32Rect(255, 0, 1, 1), pixel, 4, 0);
+                    Assert.Equal(picker.Color.R, pixel[2]);
+                    Assert.Equal(picker.Color.G, pixel[1]);
+
+                    Color before = picker.Color;
+                    _ = area.Focus();
+                    PresentationSource source = Assert.IsType<PresentationSource>(PresentationSource.FromVisual(area), exactMatch: false);
+                    area.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Left)
+                    {
+                        RoutedEvent = Keyboard.KeyDownEvent,
+                    });
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.NotEqual(before, picker.Color);
+                    Assert.True(picker.Color.R < before.R);
+
+                    picker.IsAlphaEnabled = true;
+                    picker.Color = Color.FromRgb(255, 0, 0);
+                    RangeBase alphaSlider = GetTemplateElement<RangeBase>(template, picker, "PART_AlphaSlider");
+                    alphaSlider.Value = 128;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(Color.FromArgb(128, 255, 0, 0), picker.Color);
+                });
+        }
+
+        [Fact]
+        public Task ColorPicker_HueSaturationRing_MapsBitmapPointerAndThirdChannelAsync()
+        {
+            return RunColorPickerOptionTestAsync(
+                static () => new Controls.ColorPicker
+                {
+                    SpectrumShape = ColorSpectrumShape.Ring,
+                    SpectrumAxes = ColorSpectrumAxes.HueSaturation,
+                    MaximumHue = 120,
+                    MinimumSaturation = 0.25,
+                    MaximumSaturation = 0.75,
+                    MinimumValue = 0.2,
+                    MaximumValue = 0.8,
+                },
+                static (picker, template, window) =>
+                {
+                    FrameworkElement area = GetTemplateElement<FrameworkElement>(template, picker, "PART_SpectrumArea");
+                    Image image = GetTemplateElement<Image>(template, picker, "PART_SpectrumImage");
+                    RangeBase slider = GetTemplateElement<RangeBase>(template, picker, "PART_HueSlider");
+                    Assert.Equal(0.2, slider.Minimum);
+                    Assert.Equal(0.8, slider.Maximum);
+
+                    BitmapSource bitmap = Assert.IsType<BitmapSource>(image.Source, exactMatch: false);
+                    byte[] pixel = new byte[4];
+                    bitmap.CopyPixels(new Int32Rect(128, 128, 1, 1), pixel, 4, 0);
+                    Assert.Equal(0, pixel[3]);
+
+                    picker.ApplySpectrumPoint(new Point(area.ActualWidth / 2, 0));
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(0.8, picker.Color.R / 255.0, 2);
+                    Assert.Equal(0.2, picker.Color.G / 255.0, 2);
+
+                    slider.Value = 0.4;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(0.4, picker.Color.R / 255.0, 2);
+                    Assert.Equal(0.1, picker.Color.G / 255.0, 2);
+
+                    // The maximum angle shares the ring seam with the minimum angle.
+                    // Keyboard movement at that boundary must retain the maximum hue.
+                    picker.Color = Colors.Lime;
+                    _ = area.Focus();
+                    PresentationSource source = Assert.IsType<PresentationSource>(PresentationSource.FromVisual(area), exactMatch: false);
+                    area.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Right)
+                    {
+                        RoutedEvent = Keyboard.KeyDownEvent,
+                    });
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.True(picker.Color.G > picker.Color.R);
+                });
+        }
+
+        [Fact]
+        public Task ColorPicker_ValueHueBox_MapsPointerAndSaturationSliderAsync()
+        {
+            return RunColorPickerOptionTestAsync(
+                static () => new Controls.ColorPicker
+                {
+                    SpectrumAxes = ColorSpectrumAxes.ValueHue,
+                    MinimumSaturation = 0.25,
+                    MaximumSaturation = 0.75,
+                },
+                static (picker, template, window) =>
+                {
+                    FrameworkElement area = GetTemplateElement<FrameworkElement>(template, picker, "PART_SpectrumArea");
+                    RangeBase slider = GetTemplateElement<RangeBase>(template, picker, "PART_HueSlider");
+                    Assert.Equal(0.25, slider.Minimum);
+                    Assert.Equal(0.75, slider.Maximum);
+
+                    picker.ApplySpectrumPoint(new Point(area.ActualWidth, area.ActualHeight));
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(1, picker.Color.R / 255d, 2);
+                    Assert.Equal(0.25, picker.Color.G / 255d, 2);
+
+                    slider.Value = 0.5;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(0.5, picker.Color.G / 255d, 2);
+                });
+        }
+
+        [Fact]
+        public Task ColorPicker_LiveHex_PublishesOnlyCompleteTextAndPreservesCaretAsync()
+        {
+            return RunColorPickerOptionTestAsync(
+                static () => new Controls.ColorPicker { IsLiveHexInputEnabled = true },
+                static (picker, template, window) =>
+                {
+                    TextBox hex = GetTemplateElement<TextBox>(template, picker, "PART_HexTextBox");
+                    int changes = 0;
+                    picker.ColorChanged += (_, _) => changes++;
+                    _ = Keyboard.Focus(hex);
+                    hex.Text = "#123";
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(0, changes);
+
+                    hex.Text = "#123456";
+                    hex.CaretIndex = 3;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(Color.FromRgb(0x12, 0x34, 0x56), picker.Color);
+                    Assert.Equal("#123456", hex.Text, StringComparer.Ordinal);
+                    Assert.Equal(3, hex.CaretIndex);
+                    Assert.Equal(1, changes);
+
+                    RaiseEnterKey(hex);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal("#123456", hex.Text, StringComparer.Ordinal);
+                    Assert.Equal(1, changes);
                 });
         }
     }

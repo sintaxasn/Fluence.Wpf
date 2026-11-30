@@ -28,6 +28,7 @@
 
 using System;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -57,13 +58,8 @@ namespace Fluence.Wpf.Controls
     /// same approach WinUI uses.
     /// </summary>
     /// <remarks>
-    /// Scope notes: WinUI's <c language="csharp">ColorSpectrumShape</c> (the Ring spectrum), the
-    /// <c language="csharp">ColorSpectrumComponents</c> permutations, <c language="csharp">Orientation</c>, and the Min/Max
-    /// channel range properties are deliberately omitted. The spectrum is fixed to
-    /// saturation on the x axis by value on the y axis at the selected hue, with hue on a
-    /// horizontal slider serving as the third-dimension color slider. Channel and alpha
-    /// text inputs commit live on every valid keystroke like WinUI; the hex input commits
-    /// on Enter or focus loss, a deliberate deviation from WinUI's live hex commit.
+    /// The default spectrum places saturation on the x axis and value on the y axis.
+    /// Alternate axis order and live hex publication are opt-in.
     /// </remarks>
     [TemplatePart(Name = PART_SpectrumImage, Type = typeof(System.Windows.Controls.Image))]
     [TemplatePart(Name = PART_SpectrumArea, Type = typeof(FrameworkElement))]
@@ -127,12 +123,14 @@ namespace Fluence.Wpf.Controls
         // generated in code; asset/pixel math may use literal channel values, unlike
         // template chrome which must go through canonical theme tokens.
         private static readonly Brush CheckerboardBrush = CreateCheckerboardBrush();
-        private static readonly Brush HueRainbowBrush = CreateHueRainbowBrush();
+        private static readonly Brush HueRainbowBrush = CreateHueRainbowBrush(0, 360);
+        private Brush _hueTrackBrush = HueRainbowBrush;
 
         private System.Windows.Controls.Image? _spectrumImage;
         private FrameworkElement? _spectrumArea;
         private FrameworkElement? _spectrumThumb;
         private RangeBase? _hueSlider;
+        private System.Windows.Controls.Border? _channelGradientBorder;
         private RangeBase? _alphaSlider;
         private System.Windows.Controls.TextBox? _hexTextBox;
         private System.Windows.Controls.TextBox? _redTextBox;
@@ -148,7 +146,7 @@ namespace Fluence.Wpf.Controls
         private TranslateTransform? _spectrumThumbTransform;
         private WriteableBitmap? _spectrumBitmap;
         private byte[]? _spectrumPixels;
-        private double _spectrumBitmapHue = -1;
+        private double _spectrumBitmapFixedChannel = double.NaN;
 
         // Internal HSV + alpha model. These fields are the source of truth while the user
         // drags so repeated RGB -> HSV -> RGB conversions do not drift (WinUI does the same).
@@ -170,6 +168,7 @@ namespace Fluence.Wpf.Controls
             Rgb = 1,
             Hsv = 2,
             Alpha = 3,
+            Hex = 4,
         }
 
         /// <summary>
@@ -251,6 +250,152 @@ namespace Fluence.Wpf.Controls
         }
 
         /// <summary>
+        /// Identifies the <see cref="SpectrumAxes"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty SpectrumAxesProperty = DependencyProperty.Register(
+            nameof(SpectrumAxes), typeof(ColorSpectrumAxes), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(ColorSpectrumAxes.SaturationValue, OnSpectrumOptionsChanged),
+            static value => Enum.IsDefined(typeof(ColorSpectrumAxes), value));
+
+        /// <summary>
+        /// Gets or sets the horizontal and vertical spectrum channel order.
+        /// </summary>
+        public ColorSpectrumAxes SpectrumAxes
+        {
+            get => (ColorSpectrumAxes)GetValue(SpectrumAxesProperty);
+            set => SetValue(SpectrumAxesProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="SpectrumShape"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty SpectrumShapeProperty = DependencyProperty.Register(
+            nameof(SpectrumShape), typeof(ColorSpectrumShape), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(ColorSpectrumShape.Box, OnSpectrumOptionsChanged),
+            static value => Enum.IsDefined(typeof(ColorSpectrumShape), value));
+
+        /// <summary>
+        /// Gets or sets the spectrum shape. The default is a rectangle.
+        /// </summary>
+        public ColorSpectrumShape SpectrumShape
+        {
+            get => (ColorSpectrumShape)GetValue(SpectrumShapeProperty);
+            set => SetValue(SpectrumShapeProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="MinimumHue"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty MinimumHueProperty = DependencyProperty.Register(
+            nameof(MinimumHue), typeof(double), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(0d, OnSpectrumOptionsChanged), IsValidHueRange);
+
+        /// <summary>
+        /// Gets or sets the lower hue limit in degrees for spectrum and channel interaction.
+        /// </summary>
+        public double MinimumHue
+        {
+            get => (double)GetValue(MinimumHueProperty);
+            set => SetValue(MinimumHueProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="MaximumHue"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty MaximumHueProperty = DependencyProperty.Register(
+            nameof(MaximumHue), typeof(double), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(360d, OnSpectrumOptionsChanged), IsValidHueRange);
+
+        /// <summary>
+        /// Gets or sets the upper hue limit in degrees for spectrum and channel interaction.
+        /// </summary>
+        public double MaximumHue
+        {
+            get => (double)GetValue(MaximumHueProperty);
+            set => SetValue(MaximumHueProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="MinimumSaturation"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty MinimumSaturationProperty = DependencyProperty.Register(
+            nameof(MinimumSaturation), typeof(double), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(0d, OnSpectrumOptionsChanged), IsValidUnitRange);
+
+        /// <summary>
+        /// Gets or sets the lower saturation limit used for picker interaction.
+        /// </summary>
+        public double MinimumSaturation
+        {
+            get => (double)GetValue(MinimumSaturationProperty);
+            set => SetValue(MinimumSaturationProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="MaximumSaturation"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty MaximumSaturationProperty = DependencyProperty.Register(
+            nameof(MaximumSaturation), typeof(double), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(1d, OnSpectrumOptionsChanged), IsValidUnitRange);
+
+        /// <summary>
+        /// Gets or sets the upper saturation limit used for picker interaction.
+        /// </summary>
+        public double MaximumSaturation
+        {
+            get => (double)GetValue(MaximumSaturationProperty);
+            set => SetValue(MaximumSaturationProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="MinimumValue"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty MinimumValueProperty = DependencyProperty.Register(
+            nameof(MinimumValue), typeof(double), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(0d, OnSpectrumOptionsChanged), IsValidUnitRange);
+
+        /// <summary>
+        /// Gets or sets the lower value limit used for picker interaction.
+        /// </summary>
+        public double MinimumValue
+        {
+            get => (double)GetValue(MinimumValueProperty);
+            set => SetValue(MinimumValueProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="MaximumValue"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty MaximumValueProperty = DependencyProperty.Register(
+            nameof(MaximumValue), typeof(double), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(1d, OnSpectrumOptionsChanged), IsValidUnitRange);
+
+        /// <summary>
+        /// Gets or sets the upper value limit used for picker interaction.
+        /// </summary>
+        public double MaximumValue
+        {
+            get => (double)GetValue(MaximumValueProperty);
+            set => SetValue(MaximumValueProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="IsLiveHexInputEnabled"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty IsLiveHexInputEnabledProperty = DependencyProperty.Register(
+            nameof(IsLiveHexInputEnabled), typeof(bool), typeof(ColorPicker),
+            new FrameworkPropertyMetadata(defaultValue: false));
+
+        /// <summary>
+        /// Gets or sets whether complete valid hex text changes the color before commit.
+        /// </summary>
+        public bool IsLiveHexInputEnabled
+        {
+            get => (bool)GetValue(IsLiveHexInputEnabledProperty);
+            set => SetValue(IsLiveHexInputEnabledProperty, value);
+        }
+
+        /// <summary>
         /// Identifies the <see cref="IsColorSpectrumVisible"/> dependency property.
         /// </summary>
         public static readonly DependencyProperty IsColorSpectrumVisibleProperty =
@@ -258,7 +403,7 @@ namespace Fluence.Wpf.Controls
                 nameof(IsColorSpectrumVisible),
                 typeof(bool),
                 typeof(ColorPicker),
-                new FrameworkPropertyMetadata(defaultValue: true));
+            new FrameworkPropertyMetadata(defaultValue: true));
 
         /// <summary>
         /// Gets or sets a value indicating whether the saturation/value spectrum square is
@@ -367,7 +512,8 @@ namespace Fluence.Wpf.Controls
         /// <summary>
         /// Gets or sets a value indicating whether the hex text input is shown. The input
         /// accepts <c language="text">#RRGGBB</c> and <c language="text">#AARRGGBB</c> (the leading <c language="text">#</c> is optional)
-        /// and commits on Enter or when keyboard focus leaves the box.
+        /// and commits on Enter or when keyboard focus leaves the box. Enable
+        /// <see cref="IsLiveHexInputEnabled"/> to publish complete valid values while typing.
         /// </summary>
         public bool IsHexInputVisible
         {
@@ -468,19 +614,22 @@ namespace Fluence.Wpf.Controls
         }
 
         /// <summary>
-        /// Creates the frozen hue rainbow brush for the hue slider track. The left edge is
-        /// hue 0 and the right edge is hue 360 (which wraps back to red), matching the
-        /// slider's Minimum 0 / Maximum 360 left-to-right orientation. Seven stops, one per
-        /// 60 degree primary/secondary, all derived through
-        /// <see cref="HsvColorHelper.HsvToRgb"/> so no literal colors appear here either.
+        /// Draws the selectable hue interval with a stop at each HSV sector boundary.
         /// </summary>
-        private static Brush CreateHueRainbowBrush()
+        /// <param name="minimum">The lower hue bound in degrees.</param>
+        /// <param name="maximum">The upper hue bound in degrees.</param>
+        private static Brush CreateHueRainbowBrush(double minimum, double maximum)
         {
-            GradientStopCollection stops = [];
-            for (int i = 0; i <= 6; i++)
+            GradientStopCollection stops = [new GradientStop(HsvColorHelper.HsvToRgb(minimum, 1, 1), 0)];
+            for (int hue = 60; hue < maximum; hue += 60)
             {
-                stops.Add(new GradientStop(HsvColorHelper.HsvToRgb(i * 60.0, 1, 1), i / 6.0));
+                if (hue > minimum)
+                {
+                    double offset = (hue - minimum) / (maximum - minimum);
+                    stops.Add(new GradientStop(HsvColorHelper.HsvToRgb(hue, 1, 1), offset));
+                }
             }
+            stops.Add(new GradientStop(HsvColorHelper.HsvToRgb(maximum, 1, 1), 1));
 
             LinearGradientBrush brush = new(stops, new Point(0, 0.5), new Point(1, 0.5));
             brush.Freeze();
@@ -515,6 +664,7 @@ namespace Fluence.Wpf.Controls
             {
                 _hexTextBox.KeyDown -= OnHexTextBoxKeyDown;
                 _hexTextBox.LostKeyboardFocus -= OnHexTextBoxLostKeyboardFocus;
+                _hexTextBox.TextChanged -= OnHexTextBoxTextChanged;
             }
 
             DetachChannelTextBox(_redTextBox, OnRgbTextBoxTextChanged);
@@ -570,6 +720,7 @@ namespace Fluence.Wpf.Controls
             {
                 _hexTextBox.KeyDown += OnHexTextBoxKeyDown;
                 _hexTextBox.LostKeyboardFocus += OnHexTextBoxLostKeyboardFocus;
+                _hexTextBox.TextChanged += OnHexTextBoxTextChanged;
             }
 
             AttachChannelTextBox(_redTextBox, OnRgbTextBoxTextChanged);
@@ -583,13 +734,14 @@ namespace Fluence.Wpf.Controls
             _spectrumThumbTransform = _spectrumThumb is null ? null : new TranslateTransform();
             _spectrumThumb?.SetCurrentValue(RenderTransformProperty, _spectrumThumbTransform);
 
-            hueGradientBorder?.SetCurrentValue(System.Windows.Controls.Border.BackgroundProperty, HueRainbowBrush);
+            _channelGradientBorder = hueGradientBorder;
+            UpdateChannelGradient();
             alphaCheckerboardBorder?.SetCurrentValue(System.Windows.Controls.Border.BackgroundProperty, CheckerboardBrush);
             swatchCheckerboardBorder?.SetCurrentValue(System.Windows.Controls.Border.BackgroundProperty, CheckerboardBrush);
 
             // Force a regeneration so the (possibly new) PART_SpectrumImage receives the
             // bitmap even when the cached hue already matches.
-            _spectrumBitmapHue = -1;
+            _spectrumBitmapFixedChannel = double.NaN;
             UpdateSpectrumBitmap();
             UpdateVisuals();
         }
@@ -605,13 +757,170 @@ namespace Fluence.Wpf.Controls
             ((ColorPicker)d).UpdatePreviousSwatch();
         }
 
+        private static bool IsValidUnitRange(object value)
+        {
+            return value is double number && number is >= 0 and <= 1;
+        }
+
+        private static bool IsValidHueRange(object value)
+        {
+            return value is double number && number is >= 0 and <= 360;
+        }
+
+        private static void OnSpectrumOptionsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            ColorPicker picker = (ColorPicker)d;
+            if (e.Property == MinimumHueProperty || e.Property == MaximumHueProperty)
+            {
+                picker._hueTrackBrush = picker.LowerHue == 0 && picker.UpperHue == 360
+                    ? HueRainbowBrush
+                    : CreateHueRainbowBrush(picker.LowerHue, picker.UpperHue);
+            }
+            picker._spectrumBitmap = null;
+            picker.UpdateSpectrumBitmap();
+            picker.UpdateSpectrumThumb();
+            picker.UpdateChannelSlider();
+        }
+
+        private double LowerHue => Math.Min(MinimumHue, MaximumHue);
+        private double UpperHue => Math.Max(MinimumHue, MaximumHue);
+        private double LowerSaturation => Math.Min(MinimumSaturation, MaximumSaturation);
+        private double UpperSaturation => Math.Max(MinimumSaturation, MaximumSaturation);
+        private double LowerValue => Math.Min(MinimumValue, MaximumValue);
+        private double UpperValue => Math.Max(MinimumValue, MaximumValue);
+
+        private static double Clamp(double value, double lower, double upper)
+        {
+            return Math.Max(lower, Math.Min(upper, value));
+        }
+
+        private int HorizontalChannel => SpectrumAxes switch
+        {
+            ColorSpectrumAxes.SaturationValue or ColorSpectrumAxes.SaturationHue => 1,
+            ColorSpectrumAxes.ValueSaturation or ColorSpectrumAxes.ValueHue => 2,
+            ColorSpectrumAxes.HueSaturation or ColorSpectrumAxes.HueValue => 0,
+            _ => 0,
+        };
+
+        private int VerticalChannel => SpectrumAxes switch
+        {
+            ColorSpectrumAxes.SaturationValue or ColorSpectrumAxes.HueValue => 2,
+            ColorSpectrumAxes.ValueSaturation or ColorSpectrumAxes.HueSaturation => 1,
+            ColorSpectrumAxes.SaturationHue or ColorSpectrumAxes.ValueHue => 0,
+            _ => 0,
+        };
+
+        private int SliderChannel => 3 - HorizontalChannel - VerticalChannel;
+
+        private double ChannelValue(int channel)
+        {
+            return channel switch { 0 => _hue, 1 => _saturation, _ => _value };
+        }
+
+        private double LowerChannel(int channel)
+        {
+            return channel switch { 0 => LowerHue, 1 => LowerSaturation, _ => LowerValue };
+        }
+
+        private double UpperChannel(int channel)
+        {
+            return channel switch { 0 => UpperHue, 1 => UpperSaturation, _ => UpperValue };
+        }
+
+        private double NormalizeChannel(int channel)
+        {
+            double lower = LowerChannel(channel);
+            double upper = UpperChannel(channel);
+            return upper > lower ? Clamp((ChannelValue(channel) - lower) / (upper - lower), 0, 1) : 0;
+        }
+
+        [StructLayout(LayoutKind.Auto)]
+        private readonly struct SpectrumMapping(
+            ColorSpectrumShape shape, int horizontalChannel, int verticalChannel,
+            double horizontalLower, double horizontalUpper, double verticalLower, double verticalUpper,
+            (double Hue, double Saturation, double Value) fixedColor)
+        {
+            public ColorSpectrumShape Shape { get; } = shape;
+            public int HorizontalChannel { get; } = horizontalChannel;
+            public int VerticalChannel { get; } = verticalChannel;
+            public double HorizontalLower { get; } = horizontalLower;
+            public double HorizontalUpper { get; } = horizontalUpper;
+            public double VerticalLower { get; } = verticalLower;
+            public double VerticalUpper { get; } = verticalUpper;
+            public (double Hue, double Saturation, double Value) FixedColor { get; } = fixedColor;
+        }
+
+        private SpectrumMapping GetSpectrumMapping()
+        {
+            int horizontal = HorizontalChannel;
+            int vertical = VerticalChannel;
+            int fixedChannel = 3 - horizontal - vertical;
+            double fixedValue = Clamp(ChannelValue(fixedChannel), LowerChannel(fixedChannel), UpperChannel(fixedChannel));
+            return new SpectrumMapping(SpectrumShape, horizontal, vertical,
+                LowerChannel(horizontal), UpperChannel(horizontal), LowerChannel(vertical), UpperChannel(vertical),
+                WithSpectrumChannel((_hue, _saturation, _value), fixedChannel, fixedValue));
+        }
+
+        private (double Hue, double Saturation, double Value) SpectrumCoordinatesToColor(double x, double y)
+        {
+            return SpectrumCoordinatesToColor(x, y, GetSpectrumMapping());
+        }
+
+        private static (double Hue, double Saturation, double Value) SpectrumCoordinatesToColor(double x, double y, in SpectrumMapping mapping)
+        {
+            double horizontal = Clamp(x, 0, 1);
+            double vertical = 1 - Clamp(y, 0, 1);
+            if (mapping.Shape is ColorSpectrumShape.Ring)
+            {
+                double dx = x - 0.5;
+                double dy = y - 0.5;
+                horizontal = ((Math.Atan2(dx, -dy) / (2 * Math.PI)) + 1) % 1;
+                vertical = Clamp((Math.Sqrt((dx * dx) + (dy * dy)) - 0.30) / 0.20, 0, 1);
+            }
+
+            return SpectrumChannelsToColor(horizontal, vertical, in mapping);
+        }
+
+        private static (double Hue, double Saturation, double Value) SpectrumChannelsToColor(double horizontal, double vertical, in SpectrumMapping mapping)
+        {
+            double firstValue = mapping.HorizontalLower + (horizontal * (mapping.HorizontalUpper - mapping.HorizontalLower));
+            double secondValue = mapping.VerticalLower + (vertical * (mapping.VerticalUpper - mapping.VerticalLower));
+            return WithSpectrumChannel(WithSpectrumChannel(mapping.FixedColor, mapping.HorizontalChannel, firstValue),
+                mapping.VerticalChannel, secondValue);
+        }
+
+        private static (double Hue, double Saturation, double Value) WithSpectrumChannel(
+            (double Hue, double Saturation, double Value) color, int channel, double value)
+        {
+            return channel switch
+            {
+                0 => (value, color.Saturation, color.Value),
+                1 => (color.Hue, value, color.Value),
+                _ => (color.Hue, color.Saturation, value),
+            };
+        }
+
+        private Point ColorToSpectrumCoordinates()
+        {
+            double horizontal = NormalizeChannel(HorizontalChannel);
+            double vertical = NormalizeChannel(VerticalChannel);
+            if (SpectrumShape is ColorSpectrumShape.Ring)
+            {
+                double angle = horizontal * 2 * Math.PI;
+                double radius = 0.30 + (vertical * 0.20);
+                return new Point(0.5 + (Math.Sin(angle) * radius), 0.5 - (Math.Cos(angle) * radius));
+            }
+
+            return new Point(horizontal, 1 - vertical);
+        }
+
         private static void OnIsAlphaEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ColorPicker picker = (ColorPicker)d;
             if (e.NewValue is false && picker._alpha is not 255)
             {
                 // Disabling alpha pins the picker back to fully opaque, like WinUI.
-                picker.SetColorFromHsv(picker._hue, picker._saturation, picker._value, 255);
+                picker.SetColorFromHsv(picker._hue, picker._saturation, picker._value, 255, constrainSpectrum: false);
             }
             else
             {
@@ -644,11 +953,12 @@ namespace Fluence.Wpf.Controls
         /// <param name="saturation">0-1</param>
         /// <param name="value">0-1</param>
         /// <param name="alpha">0-255</param>
-        private void SetColorFromHsv(double hue, double saturation, double value, byte alpha)
+        /// <param name="constrainSpectrum">Whether to apply the configured HSV limits.</param>
+        private void SetColorFromHsv(double hue, double saturation, double value, byte alpha, bool constrainSpectrum = true)
         {
-            _hue = Math.Max(0, Math.Min(360, hue));
-            _saturation = Math.Max(0, Math.Min(1, saturation));
-            _value = Math.Max(0, Math.Min(1, value));
+            _hue = constrainSpectrum ? Clamp(hue, LowerHue, UpperHue) : Clamp(hue, 0, 360);
+            _saturation = constrainSpectrum ? Clamp(saturation, LowerSaturation, UpperSaturation) : Clamp(saturation, 0, 1);
+            _value = constrainSpectrum ? Clamp(value, LowerValue, UpperValue) : Clamp(value, 0, 1);
             _alpha = alpha;
 
             Color newColor = HsvColorHelper.WithAlpha(HsvColorHelper.HsvToRgb(_hue, _saturation, _value), _alpha);
@@ -692,11 +1002,10 @@ namespace Fluence.Wpf.Controls
         }
 
         /// <summary>
-        /// Regenerates the 256 x 256 saturation/value spectrum bitmap for the current hue.
+        /// Regenerates the 256 x 256 spectrum bitmap when its fixed channel changes.
         /// Per pixel this uses the standard HSV expansion
-        /// channel = V * (255 - S * (255 - hueChannel)), so the only full conversion per
-        /// regeneration is the pure hue color from <see cref="HsvColorHelper.HsvToRgb"/>.
-        /// Skipped when the cached bitmap already matches the hue.
+        /// channel = V * (255 - S * (255 - hueChannel)).
+        /// Skipped when the cached bitmap already matches the fixed channel.
         /// </summary>
         private void UpdateSpectrumBitmap()
         {
@@ -705,7 +1014,15 @@ namespace Fluence.Wpf.Controls
                 return;
             }
 
-            if (_spectrumBitmap is not null && Math.Abs(_spectrumBitmapHue - _hue) < 0.001)
+            SpectrumMapping mapping = GetSpectrumMapping();
+            int fixedChannel = 3 - mapping.HorizontalChannel - mapping.VerticalChannel;
+            double fixedValue = fixedChannel switch
+            {
+                0 => mapping.FixedColor.Hue,
+                1 => mapping.FixedColor.Saturation,
+                _ => mapping.FixedColor.Value,
+            };
+            if (_spectrumBitmap is not null && _spectrumBitmapFixedChannel == fixedValue)
             {
                 return;
             }
@@ -713,7 +1030,7 @@ namespace Fluence.Wpf.Controls
             _spectrumBitmap ??= new WriteableBitmap(SpectrumSize, SpectrumSize, 96, 96, PixelFormats.Bgra32, palette: null);
             byte[] pixels = _spectrumPixels ??= new byte[SpectrumSize * SpectrumSize * 4];
 
-            Color hueColor = HsvColorHelper.HsvToRgb(_hue, 1, 1);
+            Color hueColor = HsvColorHelper.HsvToRgb(mapping.FixedColor.Hue, 1, 1);
             double hueRed = hueColor.R;
             double hueGreen = hueColor.G;
             double hueBlue = hueColor.B;
@@ -721,10 +1038,33 @@ namespace Fluence.Wpf.Controls
             int index = 0;
             for (int y = 0; y < SpectrumSize; y++)
             {
-                double value = 1.0 - (y / (double)(SpectrumSize - 1));
                 for (int x = 0; x < SpectrumSize; x++)
                 {
-                    double saturation = x / (double)(SpectrumSize - 1);
+                    double px = x / (double)(SpectrumSize - 1);
+                    double py = y / (double)(SpectrumSize - 1);
+                    if (mapping.Shape is ColorSpectrumShape.Ring)
+                    {
+                        double dx = px - 0.5;
+                        double dy = py - 0.5;
+                        double distanceSquared = (dx * dx) + (dy * dy);
+                        if (distanceSquared is < 0.09 or > 0.25)
+                        {
+                            pixels[index++] = 0;
+                            pixels[index++] = 0;
+                            pixels[index++] = 0;
+                            pixels[index++] = 0;
+                            continue;
+                        }
+                    }
+
+                    (double hue, double saturation, double value) = SpectrumCoordinatesToColor(px, py, in mapping);
+                    if (mapping.HorizontalChannel is 0 || mapping.VerticalChannel is 0)
+                    {
+                        hueColor = HsvColorHelper.HsvToRgb(hue, 1, 1);
+                        hueRed = hueColor.R;
+                        hueGreen = hueColor.G;
+                        hueBlue = hueColor.B;
+                    }
                     pixels[index] = (byte)Math.Round(value * (255.0 - (saturation * (255.0 - hueBlue))), MidpointRounding.ToEven);
                     pixels[index + 1] = (byte)Math.Round(value * (255.0 - (saturation * (255.0 - hueGreen))), MidpointRounding.ToEven);
                     pixels[index + 2] = (byte)Math.Round(value * (255.0 - (saturation * (255.0 - hueRed))), MidpointRounding.ToEven);
@@ -734,7 +1074,7 @@ namespace Fluence.Wpf.Controls
             }
 
             _spectrumBitmap.WritePixels(new Int32Rect(0, 0, SpectrumSize, SpectrumSize), pixels, SpectrumSize * 4, 0);
-            _spectrumBitmapHue = _hue;
+            _spectrumBitmapFixedChannel = fixedValue;
             _spectrumImage.SetCurrentValue(System.Windows.Controls.Image.SourceProperty, _spectrumBitmap);
         }
 
@@ -748,7 +1088,7 @@ namespace Fluence.Wpf.Controls
             _isUpdatingVisuals = true;
             try
             {
-                _hueSlider?.SetCurrentValue(RangeBase.ValueProperty, _hue);
+                UpdateChannelSlider();
                 _alphaSlider?.SetCurrentValue(RangeBase.ValueProperty, (double)_alpha);
                 UpdateSpectrumThumb();
                 UpdateAlphaGradient();
@@ -760,6 +1100,57 @@ namespace Fluence.Wpf.Controls
             {
                 _isUpdatingVisuals = false;
             }
+        }
+
+        private void UpdateChannelSlider()
+        {
+            int channel = SliderChannel;
+            if (_hueSlider is not null)
+            {
+                bool previous = _isUpdatingVisuals;
+                _isUpdatingVisuals = true;
+                try
+                {
+                    _hueSlider.SetCurrentValue(RangeBase.MaximumProperty, UpperChannel(channel));
+                    _hueSlider.SetCurrentValue(RangeBase.MinimumProperty, LowerChannel(channel));
+                    _hueSlider.SetCurrentValue(RangeBase.SmallChangeProperty, channel is 0 ? 1d : 0.01d);
+                    _hueSlider.SetCurrentValue(RangeBase.LargeChangeProperty, channel is 0 ? 30d : 0.1d);
+                    _hueSlider.SetCurrentValue(RangeBase.ValueProperty, ChannelValue(channel));
+                }
+                finally
+                {
+                    _isUpdatingVisuals = previous;
+                }
+            }
+
+            UpdateChannelGradient();
+        }
+
+        private void UpdateChannelGradient()
+        {
+            if (_channelGradientBorder is null)
+            {
+                return;
+            }
+
+            int channel = SliderChannel;
+            if (channel is 0)
+            {
+                _channelGradientBorder.SetCurrentValue(System.Windows.Controls.Border.BackgroundProperty, _hueTrackBrush);
+                return;
+            }
+
+            GradientStopCollection stops = [];
+            for (int index = 0; index <= 10; index++)
+            {
+                double[] channels = [_hue, _saturation, _value];
+                channels[channel] = LowerChannel(channel) + ((UpperChannel(channel) - LowerChannel(channel)) * index / 10);
+                stops.Add(new GradientStop(HsvColorHelper.HsvToRgb(channels[0], channels[1], channels[2]), index / 10d));
+            }
+
+            LinearGradientBrush brush = new(stops, new Point(0, 0), new Point(1, 0));
+            brush.Freeze();
+            _channelGradientBorder.SetCurrentValue(System.Windows.Controls.Border.BackgroundProperty, brush);
         }
 
         /// <summary>
@@ -827,8 +1218,9 @@ namespace Fluence.Wpf.Controls
                 return;
             }
 
-            _spectrumThumbTransform.X = (_saturation * width) - (_spectrumThumb.ActualWidth / 2);
-            _spectrumThumbTransform.Y = ((1 - _value) * height) - (_spectrumThumb.ActualHeight / 2);
+            Point coordinates = ColorToSpectrumCoordinates();
+            _spectrumThumbTransform.X = (coordinates.X * width) - (_spectrumThumb.ActualWidth / 2);
+            _spectrumThumbTransform.Y = (coordinates.Y * height) - (_spectrumThumb.ActualHeight / 2);
         }
 
         /// <summary>
@@ -875,7 +1267,10 @@ namespace Fluence.Wpf.Controls
 
         private void UpdateHexText()
         {
-            _hexTextBox?.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, GetHexDisplayText());
+            if (_activeTextInputGroup is not TextInputGroup.Hex)
+            {
+                _hexTextBox?.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, GetHexDisplayText());
+            }
         }
 
         /// <summary>
@@ -911,9 +1306,8 @@ namespace Fluence.Wpf.Controls
                 return;
             }
 
-            double saturation = Math.Max(0, Math.Min(1, position.X / width));
-            double value = 1 - Math.Max(0, Math.Min(1, position.Y / height));
-            SetColorFromHsv(_hue, saturation, value, _alpha);
+            (double hue, double saturation, double value) = SpectrumCoordinatesToColor(position.X / width, position.Y / height);
+            SetColorFromHsv(hue, saturation, value, _alpha);
         }
 
         private void OnSpectrumMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -978,45 +1372,34 @@ namespace Fluence.Wpf.Controls
                 return;
             }
 
-            double saturationDelta;
-            double valueDelta;
-
+            double horizontal = NormalizeChannel(HorizontalChannel);
+            double vertical = NormalizeChannel(VerticalChannel);
+            double step = e.Key is Key.PageUp or Key.PageDown ? SpectrumLargeStep : SpectrumSmallStep;
             if (e.Key is Key.Right)
             {
-                saturationDelta = SpectrumSmallStep;
-                valueDelta = 0;
+                horizontal += step;
             }
             else if (e.Key is Key.Left)
             {
-                saturationDelta = -SpectrumSmallStep;
-                valueDelta = 0;
+                horizontal -= step;
             }
-            else if (e.Key is Key.Up)
+            else if (e.Key is Key.Up or Key.PageUp)
             {
-                saturationDelta = 0;
-                valueDelta = SpectrumSmallStep;
+                vertical += step;
             }
-            else if (e.Key is Key.Down)
+            else if (e.Key is Key.Down or Key.PageDown)
             {
-                saturationDelta = 0;
-                valueDelta = -SpectrumSmallStep;
-            }
-            else if (e.Key is Key.PageUp)
-            {
-                saturationDelta = 0;
-                valueDelta = SpectrumLargeStep;
-            }
-            else if (e.Key is Key.PageDown)
-            {
-                saturationDelta = 0;
-                valueDelta = -SpectrumLargeStep;
+                vertical -= step;
             }
             else
             {
                 return;
             }
 
-            SetColorFromHsv(_hue, _saturation + saturationDelta, _value + valueDelta, _alpha);
+            horizontal = Clamp(horizontal, 0, 1);
+            vertical = Clamp(vertical, 0, 1);
+            (double hue, double saturation, double value) = SpectrumChannelsToColor(horizontal, vertical, GetSpectrumMapping());
+            SetColorFromHsv(hue, saturation, value, _alpha);
             e.Handled = true;
         }
 
@@ -1032,7 +1415,9 @@ namespace Fluence.Wpf.Controls
                 return;
             }
 
-            SetColorFromHsv(e.NewValue, _saturation, _value, _alpha);
+            double[] channels = [_hue, _saturation, _value];
+            channels[SliderChannel] = e.NewValue;
+            SetColorFromHsv(channels[0], channels[1], channels[2], _alpha, constrainSpectrum: false);
         }
 
         private void OnAlphaSliderValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -1043,7 +1428,7 @@ namespace Fluence.Wpf.Controls
             }
 
             byte alpha = (byte)Math.Round(Math.Max(0, Math.Min(255, e.NewValue)), MidpointRounding.ToEven);
-            SetColorFromHsv(_hue, _saturation, _value, alpha);
+            SetColorFromHsv(_hue, _saturation, _value, alpha, constrainSpectrum: false);
         }
 
         private void OnHexTextBoxKeyDown(object sender, KeyEventArgs e)
@@ -1060,6 +1445,26 @@ namespace Fluence.Wpf.Controls
         private void OnHexTextBoxLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
         {
             CommitHexText();
+        }
+
+        private void OnHexTextBoxTextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!IsLiveHexInputEnabled || _isUpdatingVisuals || _hexTextBox is null
+                || !TryParseHexColor(_hexTextBox.Text, out Color parsed))
+            {
+                return;
+            }
+
+            byte alpha = IsAlphaEnabled ? parsed.A : (byte)255;
+            _activeTextInputGroup = TextInputGroup.Hex;
+            try
+            {
+                SetCurrentValue(ColorProperty, Color.FromArgb(alpha, parsed.R, parsed.G, parsed.B));
+            }
+            finally
+            {
+                _activeTextInputGroup = TextInputGroup.None;
+            }
         }
 
         /// <summary>
@@ -1217,7 +1622,7 @@ namespace Fluence.Wpf.Controls
             _activeTextInputGroup = TextInputGroup.Alpha;
             try
             {
-                SetColorFromHsv(_hue, _saturation, _value, alpha);
+                SetColorFromHsv(_hue, _saturation, _value, alpha, constrainSpectrum: false);
             }
             finally
             {

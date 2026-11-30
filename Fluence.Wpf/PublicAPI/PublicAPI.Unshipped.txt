@@ -3,6 +3,33 @@ Fluence.Wpf.Controls.AutoSuggestBox.LookupDelay.get -> System.TimeSpan
 Fluence.Wpf.Controls.AutoSuggestBox.LookupDelay.set -> void
 Fluence.Wpf.Controls.AutoSuggestBox.LookupRequested -> System.EventHandler<Fluence.Wpf.AutoSuggestBoxTextChangedEventArgs!>?
 static readonly Fluence.Wpf.Controls.AutoSuggestBox.LookupDelayProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.ColorSpectrumAxes
+Fluence.Wpf.ColorSpectrumAxes.SaturationValue = 0 -> Fluence.Wpf.ColorSpectrumAxes
+Fluence.Wpf.ColorSpectrumAxes.ValueSaturation = 1 -> Fluence.Wpf.ColorSpectrumAxes
+Fluence.Wpf.Controls.ColorPicker.IsLiveHexInputEnabled.get -> bool
+Fluence.Wpf.Controls.ColorPicker.IsLiveHexInputEnabled.set -> void
+Fluence.Wpf.Controls.ColorPicker.MaximumHue.get -> double
+Fluence.Wpf.Controls.ColorPicker.MaximumHue.set -> void
+Fluence.Wpf.Controls.ColorPicker.MaximumSaturation.get -> double
+Fluence.Wpf.Controls.ColorPicker.MaximumSaturation.set -> void
+Fluence.Wpf.Controls.ColorPicker.MaximumValue.get -> double
+Fluence.Wpf.Controls.ColorPicker.MaximumValue.set -> void
+Fluence.Wpf.Controls.ColorPicker.MinimumHue.get -> double
+Fluence.Wpf.Controls.ColorPicker.MinimumHue.set -> void
+Fluence.Wpf.Controls.ColorPicker.MinimumSaturation.get -> double
+Fluence.Wpf.Controls.ColorPicker.MinimumSaturation.set -> void
+Fluence.Wpf.Controls.ColorPicker.MinimumValue.get -> double
+Fluence.Wpf.Controls.ColorPicker.MinimumValue.set -> void
+Fluence.Wpf.Controls.ColorPicker.SpectrumAxes.get -> Fluence.Wpf.ColorSpectrumAxes
+Fluence.Wpf.Controls.ColorPicker.SpectrumAxes.set -> void
+static readonly Fluence.Wpf.Controls.ColorPicker.IsLiveHexInputEnabledProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPicker.MaximumHueProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPicker.MaximumSaturationProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPicker.MaximumValueProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPicker.MinimumHueProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPicker.MinimumSaturationProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPicker.MinimumValueProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPicker.SpectrumAxesProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.AcrylicBrushExtension
 Fluence.Wpf.AcrylicBrushExtension.AcrylicBrushExtension() -> void
 Fluence.Wpf.AcrylicBrushExtension.AcrylicBrushExtension(string! backdropSourceName) -> void
@@ -80,6 +107,12 @@ Fluence.Wpf.Controls.AppBarToggleButton.Icon.get -> object?
 Fluence.Wpf.Controls.AppBarToggleButton.Icon.set -> void
 Fluence.Wpf.Controls.AppBarToggleButton.Label.get -> string!
 Fluence.Wpf.Controls.AppBarToggleButton.Label.set -> void
+Fluence.Wpf.Controls.ColorPickerButton
+Fluence.Wpf.Controls.ColorPickerButton.Color.get -> System.Windows.Media.Color
+Fluence.Wpf.Controls.ColorPickerButton.Color.set -> void
+Fluence.Wpf.Controls.ColorPickerButton.ColorPickerButton() -> void
+Fluence.Wpf.Controls.ColorPickerButton.IsAlphaEnabled.get -> bool
+Fluence.Wpf.Controls.ColorPickerButton.IsAlphaEnabled.set -> void
 Fluence.Wpf.Controls.CommandBar
 Fluence.Wpf.Controls.CommandBar.CommandBar() -> void
 Fluence.Wpf.Controls.CommandBar.PrimaryItemsSource.get -> System.Collections.Generic.IEnumerable<Fluence.Wpf.Controls.CommandBarItem!>?
@@ -164,6 +197,8 @@ Fluence.Wpf.Controls.Shimmer.ShimmerOpacity.set -> void
 Fluence.Wpf.Controls.Shimmer.ShimmerWidth.get -> double
 Fluence.Wpf.Controls.Shimmer.ShimmerWidth.set -> void
 Fluence.Wpf.Controls.Shimmer.Shimmer() -> void
+override Fluence.Wpf.Controls.ColorPickerButton.OnClick() -> void
+override Fluence.Wpf.Controls.ColorPickerButton.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
 override Fluence.Wpf.Controls.CommandBar.MeasureOverride(System.Windows.Size constraint) -> System.Windows.Size
 override Fluence.Wpf.Controls.CommandBar.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.FlipView.OnApplyTemplate() -> void
@@ -185,6 +220,8 @@ override Fluence.Wpf.Controls.Shimmer.OnRenderSizeChanged(System.Windows.SizeCha
 static Fluence.Wpf.Commands.KeyboardAccelerators.Add(System.Windows.FrameworkElement! scope, Fluence.Wpf.Commands.KeyboardAccelerator! accelerator) -> System.IDisposable!
 static readonly Fluence.Wpf.Controls.AppBarToggleButton.IconProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.AppBarToggleButton.LabelProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPickerButton.ColorProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ColorPickerButton.IsAlphaEnabledProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.CommandBar.PrimaryItemsSourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.CommandBar.SecondaryItemsSourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.CommandBarItem.CommandParameterProperty -> System.Windows.DependencyProperty!
@@ -277,15 +314,30 @@ Fluence.Wpf.Controls.TokenizingTextBox.TokenizingTextBox() -> void
 Fluence.Wpf.Controls.TokenizingTextBox.Tokens.get -> System.Collections.Generic.IList<string!>?
 Fluence.Wpf.Controls.TokenizingTextBox.Tokens.set -> void
 Fluence.Wpf.Controls.TokenizingTextBox.TryAddToken(string? text) -> bool
+Fluence.Wpf.Helpers.ColorContrast
 override Fluence.Wpf.Controls.TokenizingTextBox.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.TokenizingTextBox.OnPreviewKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
 static Fluence.Wpf.Controls.TextBoxExtensions.GetAutoSelectOnFocus(this System.Windows.DependencyObject! element) -> bool
 static Fluence.Wpf.Controls.TextBoxExtensions.SetAutoSelectOnFocus(this System.Windows.DependencyObject! element, bool value) -> void
 static Fluence.Wpf.Controls.TokenizingTextBox.RemoveTokenCommand.get -> System.Windows.Input.RoutedUICommand!
+static Fluence.Wpf.Helpers.ColorContrast.ChooseForeground(System.Windows.Media.Color background, System.Windows.Media.Color backing, System.Collections.Generic.IEnumerable<System.Windows.Media.Color>! candidates, double minimumRatio) -> System.Windows.Media.Color
+static Fluence.Wpf.Helpers.ColorContrast.GetRatio(System.Windows.Media.Color foreground, System.Windows.Media.Color background) -> double
+static Fluence.Wpf.Helpers.ColorContrast.GetRatio(System.Windows.Media.Color foreground, System.Windows.Media.Color background, System.Windows.Media.Color backing) -> double
+static Fluence.Wpf.Helpers.ColorContrast.GetRelativeLuminance(System.Windows.Media.Color color) -> double
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.PlaceholderTextProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionItemsSourceProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.SuggestionTextMemberPathProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TextProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TokenSeparatorsProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.TokenizingTextBox.TokensProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.ColorSpectrumAxes.HueSaturation = 2 -> Fluence.Wpf.ColorSpectrumAxes
+Fluence.Wpf.ColorSpectrumAxes.HueValue = 4 -> Fluence.Wpf.ColorSpectrumAxes
+Fluence.Wpf.ColorSpectrumAxes.SaturationHue = 3 -> Fluence.Wpf.ColorSpectrumAxes
+Fluence.Wpf.ColorSpectrumAxes.ValueHue = 5 -> Fluence.Wpf.ColorSpectrumAxes
+Fluence.Wpf.ColorSpectrumShape
+Fluence.Wpf.ColorSpectrumShape.Box = 0 -> Fluence.Wpf.ColorSpectrumShape
+Fluence.Wpf.ColorSpectrumShape.Ring = 1 -> Fluence.Wpf.ColorSpectrumShape
+Fluence.Wpf.Controls.ColorPicker.SpectrumShape.get -> Fluence.Wpf.ColorSpectrumShape
+Fluence.Wpf.Controls.ColorPicker.SpectrumShape.set -> void
 override Fluence.Wpf.Controls.SettingsExpander.OnApplyTemplate() -> void
+static readonly Fluence.Wpf.Controls.ColorPicker.SpectrumShapeProperty -> System.Windows.DependencyProperty!

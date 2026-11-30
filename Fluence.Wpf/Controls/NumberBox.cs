@@ -31,8 +31,12 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Fluence.Wpf.Automation;
+using Fluence.Wpf.Helpers;
 
 // IMPORTANT: every reference to RepeatButton / TextBox in this file MUST be
 // fully qualified (System.Windows.Controls.Primitives.RepeatButton,
@@ -53,12 +57,16 @@ namespace Fluence.Wpf.Controls
     [TemplatePart(Name = PART_TextBox, Type = typeof(System.Windows.Controls.TextBox))]
     [TemplatePart(Name = PART_UpButton, Type = typeof(System.Windows.Controls.Primitives.RepeatButton))]
     [TemplatePart(Name = PART_DownButton, Type = typeof(System.Windows.Controls.Primitives.RepeatButton))]
+    [TemplatePart(Name = PART_CompactPopup, Type = typeof(Popup))]
     public class NumberBox : Control
     {
         // Template part names. These must match the names used in the default control template.
         private const string PART_TextBox = "PART_TextBox";
         private const string PART_UpButton = "PART_UpButton";
         private const string PART_DownButton = "PART_DownButton";
+        private const string PART_CompactPopup = "PART_CompactPopup";
+        private const string PART_CompactUpButton = "PART_CompactUpButton";
+        private const string PART_CompactDownButton = "PART_CompactDownButton";
 
         /// <summary>
         /// Initializes static members of the NumberBox class and overrides the default style metadata.
@@ -71,6 +79,19 @@ namespace Fluence.Wpf.Controls
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(NumberBox),
                 new FrameworkPropertyMetadata(typeof(NumberBox)));
+            LanguageProperty.OverrideMetadata(typeof(NumberBox), new FrameworkPropertyMetadata(OnInputCultureChanged));
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="NumberBox"/> class.
+        /// </summary>
+        public NumberBox()
+        {
+            IsEnabledChanged += (sender, args) => UpdateCompactPopup();
+            GotKeyboardFocus += (sender, args) => UpdateCompactPopup();
+            LostKeyboardFocus += (sender, args) => ScheduleCompactPopupClose();
+            Loaded += OnCompactLoaded;
+            Unloaded += OnCompactUnloaded;
         }
 
         /// <summary>
@@ -145,7 +166,7 @@ namespace Fluence.Wpf.Controls
                 nameof(SpinButtonPlacementMode),
                 typeof(NumberBoxSpinButtonPlacementMode),
                 typeof(NumberBox),
-                new FrameworkPropertyMetadata(NumberBoxSpinButtonPlacementMode.Compact));
+                new FrameworkPropertyMetadata(NumberBoxSpinButtonPlacementMode.Compact, OnSpinPlacementChanged));
 
         /// <summary>
         /// Identifies the <see cref="AcceptsExpression"/> dependency property.
@@ -155,7 +176,7 @@ namespace Fluence.Wpf.Controls
                 nameof(AcceptsExpression),
                 typeof(bool),
                 typeof(NumberBox),
-                new FrameworkPropertyMetadata(defaultValue: false));
+                new FrameworkPropertyMetadata(defaultValue: false, OnInputCultureChanged));
 
         /// <summary>
         /// Identifies the <see cref="PlaceholderText"/> dependency property.
@@ -259,8 +280,11 @@ namespace Fluence.Wpf.Controls
         }
 
         /// <summary>
-        /// Gets or sets whether the control may parse simple expressions (reserved).
+        /// Gets or sets whether committing the input evaluates arithmetic expressions.
         /// </summary>
+        /// <remarks>
+        /// Supports addition, subtraction, multiplication, division, exponentiation, and parentheses.
+        /// </remarks>
         public bool AcceptsExpression
         {
             get => (bool)GetValue(AcceptsExpressionProperty);
@@ -301,27 +325,37 @@ namespace Fluence.Wpf.Controls
         /// <returns><see langword="true"/> if a number was parsed and applied; otherwise <see langword="false"/>.</returns>
         public bool TryParseText()
         {
-            string s = Text ?? string.Empty;
-            if (AcceptsExpression)
+            string text = Text ?? string.Empty;
+            bool acceptsExpression = AcceptsExpression;
+            bool isEmpty = string.IsNullOrWhiteSpace(text);
+            double value = double.NaN;
+            if (!isEmpty)
             {
-                s = s.Trim();
+                bool parsed = acceptsExpression
+                    ? NumberBoxExpressionParser.TryParse(text, GetInputCulture(), out value)
+                    : double.TryParse(text, NumberStyles.Any, CultureInfo.CurrentCulture, out value);
+                if (!parsed || double.IsNaN(value))
+                {
+                    return false;
+                }
             }
-            // WinUI commits NaN for empty text and reads NaN as "value not set (cleared)"
-            // (NumberBox.cpp:120, :488), so an emptied field clears rather than keeping the number
-            // it last held and leaving the two out of step. Nothing parsed, so the result is false.
-            if (string.IsNullOrWhiteSpace(s))
+
+            if (!acceptsExpression)
             {
-                Value = double.NaN;
-                return false;
+                // Keep the native coercion base value for existing plain-number consumers.
+                Value = value;
+                return !isEmpty;
             }
-            // NumberStyles.Any accepts the culture's NaN symbol. The cleared state is reached by
-            // emptying the field, not by typing that symbol, so the symbol is text that did not parse.
-            if (!double.TryParse(s, NumberStyles.Any, CultureInfo.CurrentCulture, out double parsed) || double.IsNaN(parsed))
+
+            double previous = Value;
+            SetCurrentValue(ValueProperty, isEmpty ? value : ClampValue(value));
+            if (!isEmpty && previous.Equals(Value))
             {
-                return false;
+                // OnValuePropertyChanged only reformats when the effective value changes.
+                UpdateTextFromValue();
             }
-            Value = parsed;
-            return true;
+
+            return !isEmpty;
         }
 
         /// <summary>
@@ -403,9 +437,25 @@ namespace Fluence.Wpf.Controls
             }
             _partUpButton?.Click -= OnPartUpButtonClick;
             _partDownButton?.Click -= OnPartDownButtonClick;
+            _compactUpButton?.Click -= OnPartUpButtonClick;
+            _compactDownButton?.Click -= OnPartDownButtonClick;
+            if (_compactPopup?.Child is FrameworkElement oldChild)
+            {
+                oldChild.GotKeyboardFocus -= OnCompactPopupGotKeyboardFocus;
+                oldChild.LostKeyboardFocus -= OnCompactPopupLostKeyboardFocus;
+            }
+            _compactPopup?.SetCurrentValue(Popup.IsOpenProperty, value: false);
+            _compactTargetScreenBounds = null;
             _partTextBox = GetTemplateChild(PART_TextBox) as System.Windows.Controls.TextBox;
             _partUpButton = GetTemplateChild(PART_UpButton) as System.Windows.Controls.Primitives.RepeatButton;
             _partDownButton = GetTemplateChild(PART_DownButton) as System.Windows.Controls.Primitives.RepeatButton;
+            _compactPopup = GetTemplateChild(PART_CompactPopup) as Popup;
+            if (_compactPopup is { Placement: PlacementMode.Custom, CustomPopupPlacementCallback: null })
+            {
+                _compactPopup.SetCurrentValue(Popup.CustomPopupPlacementCallbackProperty, new CustomPopupPlacementCallback(GetCompactPopupPlacements));
+            }
+            _compactUpButton = GetTemplateChild(PART_CompactUpButton) as System.Windows.Controls.Primitives.RepeatButton;
+            _compactDownButton = GetTemplateChild(PART_CompactDownButton) as System.Windows.Controls.Primitives.RepeatButton;
             if (_partTextBox is not null)
             {
                 _partTextBox.KeyDown += OnPartTextBoxKeyDown;
@@ -413,8 +463,208 @@ namespace Fluence.Wpf.Controls
             }
             _partUpButton?.Click += OnPartUpButtonClick;
             _partDownButton?.Click += OnPartDownButtonClick;
+            _compactUpButton?.Click += OnPartUpButtonClick;
+            _compactDownButton?.Click += OnPartDownButtonClick;
+            if (_compactPopup?.Child is FrameworkElement child)
+            {
+                child.GotKeyboardFocus += OnCompactPopupGotKeyboardFocus;
+                child.LostKeyboardFocus += OnCompactPopupLostKeyboardFocus;
+            }
             UpdateTextFromValue();
             UpdateSpinButtonsEnabled();
+            UpdateCompactPopup();
+        }
+
+        private static void OnSpinPlacementChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            ((NumberBox)d).UpdateCompactPopup();
+        }
+
+        private CustomPopupPlacement[] GetCompactPopupPlacements(Size popupSize, Size targetSize, Point offset)
+        {
+            UIElement target = _compactPopup?.PlacementTarget ?? this;
+            DpiScale dpi = VisualTreeHelper.GetDpi(target);
+            bool rightToLeft = FlowDirection is FlowDirection.RightToLeft;
+
+            // WinUI's compact panel overlaps the trailing edge by 21 DIPs and starts 27 DIPs
+            // above the field. WPF passes screen-space bounds to a custom placement callback.
+            double overlap = 21 * dpi.DpiScaleX;
+            double top = -27 * dpi.DpiScaleY;
+            double after = rightToLeft ? overlap - popupSize.Width - targetSize.Width : targetSize.Width - overlap;
+            double before = rightToLeft ? -overlap : overlap - popupSize.Width;
+            return
+            [
+                new CustomPopupPlacement(new Point(after, top), PopupPrimaryAxis.Vertical),
+                new CustomPopupPlacement(new Point(before, top), PopupPrimaryAxis.Vertical),
+            ];
+        }
+
+        private void OnCompactLoaded(object sender, RoutedEventArgs e)
+        {
+            LayoutUpdated -= OnCompactLayoutUpdated;
+            LayoutUpdated += OnCompactLayoutUpdated;
+            UpdateCompactPopup();
+        }
+
+        private void OnCompactUnloaded(object sender, RoutedEventArgs e)
+        {
+            LayoutUpdated -= OnCompactLayoutUpdated;
+            if (_compactOwnerWindow is { } ownerWindow)
+            {
+                ownerWindow.LocationChanged -= OnCompactOwnerLocationChanged;
+                _compactOwnerWindow = null;
+            }
+            _compactCloseTimer?.Stop();
+            _compactTargetScreenBounds = null;
+            _compactPopup?.SetCurrentValue(Popup.IsOpenProperty, value: false);
+        }
+
+        private void OnCompactPopupGotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            UpdateCompactPopup();
+        }
+
+        private void OnCompactPopupLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+        {
+            ScheduleCompactPopupClose();
+        }
+
+        private void OnCompactLayoutUpdated(object? sender, EventArgs e)
+        {
+            RefreshCompactPopupPosition();
+        }
+
+        private void OnCompactOwnerLocationChanged(object? sender, EventArgs e)
+        {
+            RefreshCompactPopupPosition();
+        }
+
+        private void RefreshCompactPopupPosition()
+        {
+            if (_compactPopup is null || SpinButtonPlacementMode is not NumberBoxSpinButtonPlacementMode.Compact ||
+                (!_compactPopup.IsOpen && !IsKeyboardFocusWithin && !(_compactPopup.Child?.IsKeyboardFocusWithin ?? false)))
+            {
+                return;
+            }
+
+            UpdateCompactPopup();
+            if (_compactPopup is not { IsOpen: true } popup)
+            {
+                return;
+            }
+
+            UIElement target = popup.PlacementTarget ?? this;
+            Rect bounds = GetCompactTargetScreenBounds(target);
+            if (_compactTargetScreenBounds == bounds)
+            {
+                return;
+            }
+
+            _compactTargetScreenBounds = bounds;
+            // WPF does not follow a moving PlacementTarget while a Popup is open. Changing an
+            // offset invokes Popup.Reposition; restore it immediately so template offsets remain intact.
+            double offset = popup.HorizontalOffset;
+            popup.SetCurrentValue(Popup.HorizontalOffsetProperty, offset + 0.01);
+            popup.SetCurrentValue(Popup.HorizontalOffsetProperty, offset);
+        }
+
+        private static Rect GetCompactTargetScreenBounds(UIElement target)
+        {
+            return new Rect(target.PointToScreen(default), target.PointToScreen(new Point(target.RenderSize.Width, target.RenderSize.Height)));
+        }
+
+        private void UpdateCompactOwnerWindow()
+        {
+            Window? owner = IsLoaded ? Window.GetWindow(_compactPopup?.PlacementTarget ?? this) : null;
+            if (ReferenceEquals(_compactOwnerWindow, owner))
+            {
+                return;
+            }
+
+            if (_compactOwnerWindow is { } oldWindow)
+            {
+                oldWindow.LocationChanged -= OnCompactOwnerLocationChanged;
+            }
+            _compactOwnerWindow = owner;
+            if (owner is { } targetWindow)
+            {
+                targetWindow.LocationChanged += OnCompactOwnerLocationChanged;
+            }
+        }
+
+        private bool IsCompactFieldVisible()
+        {
+            if (!IsLoaded || !IsVisible || _compactPopup is null)
+            {
+                return false;
+            }
+
+            UIElement target = _compactPopup.PlacementTarget ?? this;
+            if (!target.IsVisible || PresentationSource.FromVisual(target) is null)
+            {
+                return false;
+            }
+
+            Rect targetBounds = new(target.RenderSize);
+            DependencyObject? ancestor = VisualTreeHelper.GetParent(target);
+            while (ancestor is not null)
+            {
+                if (ancestor is ScrollContentPresenter viewport &&
+                    !target.TransformToAncestor(viewport).TransformBounds(targetBounds).IntersectsWith(new Rect(viewport.RenderSize)))
+                {
+                    return false;
+                }
+                ancestor = VisualTreeHelper.GetParent(ancestor);
+            }
+
+            Window? owner = Window.GetWindow(target);
+            return owner is null || GetCompactTargetScreenBounds(target).IntersectsWith(GetCompactTargetScreenBounds(owner));
+        }
+
+        private void UpdateCompactPopup()
+        {
+            if (_compactPopup is null)
+            {
+                return;
+            }
+            UpdateCompactOwnerWindow();
+            bool open = IsEnabled && SpinButtonPlacementMode is NumberBoxSpinButtonPlacementMode.Compact &&
+                IsCompactFieldVisible() &&
+                (IsKeyboardFocusWithin || (_compactPopup.Child?.IsKeyboardFocusWithin ?? false));
+            if (open)
+            {
+                _compactCloseTimer?.Stop();
+            }
+            if (_compactPopup.IsOpen != open)
+            {
+                _compactPopup.IsOpen = open;
+                _compactTargetScreenBounds = open ? GetCompactTargetScreenBounds(_compactPopup.PlacementTarget ?? this) : null;
+            }
+        }
+
+        private void ScheduleCompactPopupClose()
+        {
+            if (_compactCloseTimer is null)
+            {
+                _compactCloseTimer = new DispatcherTimer(DispatcherPriority.Normal, Dispatcher) { Interval = TimeSpan.FromMilliseconds(150) };
+                _compactCloseTimer.Tick += (sender, args) =>
+                {
+                    _compactCloseTimer.Stop();
+                    UpdateCompactPopup();
+                };
+            }
+            _compactCloseTimer.Stop();
+            _compactCloseTimer.Start();
+        }
+
+        private static void OnInputCultureChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            NumberBox box = (NumberBox)d;
+            if ((e.Property == AcceptsExpressionProperty || box.AcceptsExpression) &&
+                box._lastFormattedText is not null && string.Equals(box.Text, box._lastFormattedText, StringComparison.Ordinal))
+            {
+                box.UpdateTextFromValue();
+            }
         }
 
         private static object CoerceValueCallback(DependencyObject d, object baseValue)
@@ -486,11 +736,19 @@ namespace Fluence.Wpf.Controls
         private void OnPartUpButtonClick(object sender, RoutedEventArgs e)
         {
             OnUpClick();
+            if (ReferenceEquals(sender, _compactUpButton))
+            {
+                _ = _partTextBox?.Focus();
+            }
         }
 
         private void OnPartDownButtonClick(object sender, RoutedEventArgs e)
         {
             OnDownClick();
+            if (ReferenceEquals(sender, _compactDownButton))
+            {
+                _ = _partTextBox?.Focus();
+            }
         }
 
         private void UpdateSpinButtonsEnabled()
@@ -501,6 +759,8 @@ namespace Fluence.Wpf.Controls
             bool canStep = !double.IsNaN(Value);
             _partUpButton?.SetCurrentValue(IsEnabledProperty, canStep);
             _partDownButton?.SetCurrentValue(IsEnabledProperty, canStep);
+            _compactUpButton?.SetCurrentValue(IsEnabledProperty, canStep);
+            _compactDownButton?.SetCurrentValue(IsEnabledProperty, canStep);
         }
 
         private void UpdateTextFromValue()
@@ -508,7 +768,8 @@ namespace Fluence.Wpf.Controls
             // A cleared value has no number to show, so the field goes empty and the placeholder,
             // if the consumer set one, takes over. WinUI's UpdateTextToValue writes an empty string
             // for the same reason (NumberBox.cpp:640).
-            string formatted = double.IsNaN(Value) ? string.Empty : Value.ToString(CultureInfo.CurrentCulture);
+            string formatted = double.IsNaN(Value) ? string.Empty : Value.ToString(GetInputCulture());
+            _lastFormattedText = formatted;
             _suppressTextSync = true;
             try
             {
@@ -522,6 +783,24 @@ namespace Fluence.Wpf.Controls
             {
                 _suppressTextSync = false;
             }
+        }
+
+        private CultureInfo GetInputCulture()
+        {
+            if (AcceptsExpression &&
+                DependencyPropertyHelper.GetValueSource(this, LanguageProperty).BaseValueSource is not BaseValueSource.Default)
+            {
+                try
+                {
+                    return Language.GetSpecificCulture();
+                }
+                catch (InvalidOperationException)
+                {
+                    // An XML language tag may have no matching .NET culture.
+                }
+            }
+
+            return CultureInfo.CurrentCulture;
         }
 
         private double ClampValue(double value)
@@ -558,6 +837,12 @@ namespace Fluence.Wpf.Controls
         /// if the template part is not present. It is intended for internal use within custom controls that utilize a
         /// RepeatButton for decrementing actions.</remarks>
         private System.Windows.Controls.Primitives.RepeatButton? _partDownButton;
+        private Popup? _compactPopup;
+        private System.Windows.Controls.Primitives.RepeatButton? _compactUpButton;
+        private System.Windows.Controls.Primitives.RepeatButton? _compactDownButton;
+        private DispatcherTimer? _compactCloseTimer;
+        private Window? _compactOwnerWindow;
+        private Rect? _compactTargetScreenBounds;
 
         /// <summary>
         /// Indicates whether text synchronization events should be suppressed.
@@ -565,5 +850,7 @@ namespace Fluence.Wpf.Controls
         /// <remarks>When set to true, changes to the text will not trigger synchronization logic. This is
         /// typically used to prevent recursive or unwanted updates during programmatic changes.</remarks>
         private bool _suppressTextSync;
+
+        private string? _lastFormattedText;
     }
 }

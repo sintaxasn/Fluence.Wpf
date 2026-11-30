@@ -302,7 +302,7 @@ namespace Fluence.Wpf.Helpers
             return y > LabThreshold ? (116 * cubeRoot) - 16 : LabKappa * y;
         }
 
-        private static double LinearizeSrgb(byte channel)
+        internal static double LinearizeSrgb(double channel)
         {
             double value = channel / 255.0;
             return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);

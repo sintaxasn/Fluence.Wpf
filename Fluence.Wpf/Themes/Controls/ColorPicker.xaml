@@ -570,6 +570,9 @@
                             <Setter TargetName="CurrentSwatchBorder" Property="Grid.ColumnSpan" Value="2" />
                             <Setter TargetName="CurrentSwatchBorder" Property="CornerRadius" Value="4" />
                         </Trigger>
+                        <Trigger Property="SpectrumShape" Value="Ring">
+                            <Setter TargetName="SpectrumSection" Property="CornerRadius" Value="128" />
+                        </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

@@ -40,7 +40,7 @@ namespace Fluence.Wpf
         Hidden = 0,
 
         /// <summary>
-        /// Spin buttons appear when the control is hovered or keyboard-focused.
+        /// Stacked chevrons appear in the field. Focusing the field opens the spin buttons.
         /// </summary>
         Compact = 1,
 

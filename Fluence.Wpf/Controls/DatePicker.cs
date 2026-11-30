@@ -51,8 +51,9 @@ namespace Fluence.Wpf.Controls
     /// A control that lets the user pick a calendar date from day, month, and year selector
     /// columns hosted in a light-dismiss flyout, mirroring the WinUI 3 <c language="csharp">DatePicker</c>.
     /// The always-visible field is a button-styled row showing the selected day, month name,
-    /// and year ordered by the current culture's short date pattern; the flyout commits the
-    /// pending column selection through its accept button and discards it through cancel.
+    /// and year ordered by an assigned Language or the current culture's short date
+    /// pattern; the flyout commits the pending column selection through its accept
+    /// button and discards it through cancel.
     /// </summary>
     [TemplatePart(Name = PART_FlyoutButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_Popup, Type = typeof(Popup))]
@@ -91,6 +92,7 @@ namespace Fluence.Wpf.Controls
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(DatePicker),
                 new FrameworkPropertyMetadata(typeof(DatePicker)));
+            LanguageProperty.OverrideMetadata(typeof(DatePicker), new FrameworkPropertyMetadata(OnLanguageChanged));
         }
 
         /// <summary>
@@ -241,8 +243,9 @@ defaultValue: null,
                 new FrameworkPropertyMetadata(string.Empty));
 
         /// <summary>
-        /// Gets or sets the placeholder text shown in the field while
-        /// <see cref="SelectedDate"/> is <see langword="null"/> (for example "Pick a date").
+        /// Gets or sets a prompt to show while <see cref="SelectedDate"/> is
+        /// <see langword="null"/>. The default empty string displays separate labels
+        /// for the visible date fields in the picker's date order.
         /// </summary>
         public string PlaceholderText
         {
@@ -318,6 +321,21 @@ defaultValue: null,
             UpdateFieldText();
         }
 
+        private static void OnLanguageChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)
+        {
+            DatePicker picker = (DatePicker)element;
+            // Language can change while a template remains applied but is detached from
+            // a window. The template parts, rather than IsLoaded, determine whether there
+            // is anything to refresh. An open flyout contains localized month names and
+            // pending selection, so dismiss it without committing before rebuilding.
+            if (picker._segmentTexts is { Length: >= 3 })
+            {
+                picker.ClosePopup();
+                picker.UpdateFieldText();
+                picker.ApplySelectorColumnLayout();
+            }
+        }
+
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "MA0091:Sender should be 'this' for instance events", Justification = "The method is static.")]
         private static void OnSelectedDateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -336,7 +354,7 @@ defaultValue: null,
         }
 
         /// <summary>
-        /// Returns day, month, and year in the order they first occur in the current
+        /// Returns day, month, and year in the order they first occur in the effective
         /// culture's short date pattern, so the field segments and selector columns read
         /// naturally (for example month-day-year for en-US, day-month-year for en-GB).
         /// Quoted literals inside exotic patterns are not skipped; for short date patterns
@@ -380,6 +398,28 @@ defaultValue: null,
             }
 
             return ordered;
+        }
+
+        /// <summary>
+        /// Uses an explicitly supplied or inherited Language for this picker. WPF's
+        /// default Language is en-US even when the user's current culture differs,
+        /// so an unassigned Language must retain the regional-culture behavior.
+        /// </summary>
+        private CultureInfo GetEffectiveCulture()
+        {
+            if (DependencyPropertyHelper.GetValueSource(this, LanguageProperty).BaseValueSource is BaseValueSource.Default)
+            {
+                return CultureInfo.CurrentCulture;
+            }
+
+            try
+            {
+                return Language.GetSpecificCulture();
+            }
+            catch (InvalidOperationException)
+            {
+                return CultureInfo.CurrentCulture;
+            }
         }
 
         /// <summary>
@@ -600,7 +640,7 @@ defaultValue: null,
         /// </summary>
         private void PopulateSelectorColumns()
         {
-            CultureInfo culture = CultureInfo.CurrentCulture;
+            CultureInfo culture = GetEffectiveCulture();
             int minYear = MinYear;
             int maxYear = Math.Max(minYear, MaxYear);
             DateTime baseDate = SelectedDate ?? DateTime.Today;
@@ -752,7 +792,7 @@ defaultValue: null,
         private List<DateField> GetOrderedVisibleFields()
         {
             List<DateField> visible = [];
-            foreach (DateField field in GetCultureOrderedFields(CultureInfo.CurrentCulture.DateTimeFormat))
+            foreach (DateField field in GetCultureOrderedFields(GetEffectiveCulture().DateTimeFormat))
             {
                 bool isVisible = (field is DateField.Day && DayVisible)
                     || (field is DateField.Month && MonthVisible)
@@ -767,9 +807,8 @@ defaultValue: null,
         }
 
         /// <summary>
-        /// Writes the selected date into the field segments in culture order, collapsing
-        /// unused segments and dividers. The placeholder swap for a null
-        /// <see cref="SelectedDate"/> is handled by the template trigger.
+        /// Writes the selected date or the empty field labels into culture-ordered
+        /// segments, collapsing unused segments and dividers.
         /// </summary>
         private void UpdateFieldText()
         {
@@ -778,7 +817,7 @@ defaultValue: null,
                 return;
             }
 
-            CultureInfo culture = CultureInfo.CurrentCulture;
+            CultureInfo culture = GetEffectiveCulture();
             List<DateField> fields = GetOrderedVisibleFields();
             DateTime? selectedDate = SelectedDate;
             for (int position = 0; position < 3; position++)
@@ -793,7 +832,13 @@ defaultValue: null,
                 {
                     segment.Text = selectedDate is not null
                         ? FormatSegment(fields[position], selectedDate.Value, culture)
-                        : string.Empty;
+                        : fields[position] switch
+                        {
+                            DateField.Month => "month",
+                            DateField.Day => "day",
+                            DateField.Year => "year",
+                            _ => string.Empty,
+                        };
                     segment.HorizontalAlignment = fields[position] is DateField.Month
                         ? HorizontalAlignment.Left
                         : HorizontalAlignment.Center;
