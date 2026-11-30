@@ -111,16 +111,33 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 Border editableBorder = Assert.IsType<Border>(editable.Template.FindName("MainBorder", editable));
                 Border boundBorder = Assert.IsType<Border>(bound.Template.FindName("MainBorder", bound));
 
+                // Keep the editable field in the viewport before testing natural Tab order.
+                // Scrolling it into view during MoveFocus can change the eligible target.
+                editable.BringIntoView();
+                WpfTestSta.DrainDispatcher(window.Dispatcher);
+                Controls.SmoothScrollViewer scroller = Assert.IsType<Controls.SmoothScrollViewer>(FindVisualChild<Controls.SmoothScrollViewer>(window));
+                Rect addBounds = add.TransformToAncestor(scroller).TransformBounds(new Rect(add.RenderSize));
+                Rect editorBounds = editor.TransformToAncestor(scroller).TransformBounds(new Rect(editor.RenderSize));
+                Assert.InRange(addBounds.Top, -0.5, scroller.ViewportHeight);
+                Assert.InRange(addBounds.Bottom, 0, scroller.ViewportHeight + 0.5);
+                Assert.InRange(editorBounds.Top, -0.5, scroller.ViewportHeight);
+                Assert.InRange(editorBounds.Bottom, 0, scroller.ViewportHeight + 0.5);
                 Assert.True(bound.Focus());
                 Assert.True(bound.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)));
                 WpfTestSta.DrainDispatcher(window.Dispatcher);
                 Assert.Same(add, Keyboard.FocusedElement);
+                double offsetBeforeTab = scroller.VerticalOffset;
                 Assert.True(add.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)));
+                FrameworkElement? focusAfterMove = Keyboard.FocusedElement as FrameworkElement;
                 WpfTestSta.DrainDispatcher(window.Dispatcher);
+                FrameworkElement? focused = Keyboard.FocusedElement as FrameworkElement;
                 Assert.True(ReferenceEquals(editor, Keyboard.FocusedElement),
-                    $"Tab traversal must focus the editable text box. WindowActive={window.IsActive}; " +
-                    $"KeyboardFocus={Keyboard.FocusedElement?.GetType().Name ?? "null"}; " +
-                    $"LogicalFocus={FocusManager.GetFocusedElement(window)?.GetType().Name ?? "null"}.");
+                    string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                        "Tab traversal must focus the editable text box. WindowActive={0}; FocusAfterMove={1}/{2}; FocusAfterDrain={3}/{4}; FocusTemplateParent={5}; EditorVisible={6}; EditorEnabled={7}; EditorTabStop={8}; EditorFocusable={9}; EditorWidth={10}; EditorHeight={11}; ScrollBefore={12}; ScrollAfter={13}.",
+                        window.IsActive, focusAfterMove?.GetType().Name ?? "null", focusAfterMove?.Name ?? "null",
+                        focused?.GetType().Name ?? "null", focused?.Name ?? "null", focused?.TemplatedParent?.GetType().Name ?? "null",
+                        editor.IsVisible, editor.IsEnabled, editor.IsTabStop, editor.Focusable, editor.ActualWidth, editor.ActualHeight,
+                        offsetBeforeTab, scroller.VerticalOffset));
 
                 WpfTestSta.DrainDispatcher(window.Dispatcher);
                 Assert.False(editable.IsTabStop);

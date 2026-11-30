@@ -203,7 +203,8 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
                 List<DemoSampleControl> samples = [.. DemoTestHost.FindVisualChildren<DemoSampleControl>(page)];
                 DemoSampleControl sample = Assert.Single(samples);
-                Assert.Equal("Type ramp", sample.SampleDescription, StringComparer.Ordinal);
+                Assert.Equal("type-ramp", sample.SampleId, StringComparer.Ordinal);
+                Assert.Contains("text style", sample.SampleDescription, StringComparison.OrdinalIgnoreCase);
                 Assert.Contains("CaptionTextBlockStyle", sample.XamlSource, StringComparison.Ordinal);
                 Assert.Contains("DisplayTextBlockStyle", sample.XamlSource, StringComparison.Ordinal);
 

@@ -29,6 +29,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -214,8 +215,13 @@ namespace Fluence.Wpf.Tests.Gallery
                     {
                         List<DemoSampleControl> samples = [.. DemoTestHost.FindVisualChildren<DemoSampleControl>(page)];
                         Assert.True(samples.Count > 0, "Page should expose DemoSampleControl samples: " + page.GetType().Name);
+                        HashSet<string> sampleIds = new(StringComparer.Ordinal);
                         foreach (DemoSampleControl sample in samples.Where(static sample => sample.Visibility is Visibility.Visible))
                         {
+                            Assert.False(string.IsNullOrWhiteSpace(sample.SampleId),
+                                "Visible DemoSampleControl needs a stable SampleId: " + page.GetType().Name);
+                            Assert.True(sampleIds.Add(sample.SampleId),
+                                "Duplicate SampleId on " + page.GetType().Name + ": " + sample.SampleId);
                             Assert.False(string.IsNullOrWhiteSpace(sample.XamlSource),
                                 "Visible DemoSampleControl should expose XAML source: " + page.GetType().Name);
                         }
@@ -233,6 +239,8 @@ namespace Fluence.Wpf.Tests.Gallery
         {
             return WpfTestSta.RunOnStaAsync(static delegate
             {
+                string exportPath = Environment.GetEnvironmentVariable("FLUENCE_GALLERY_SOURCE_EXPORT") ?? string.Empty;
+                XElement? export = string.IsNullOrWhiteSpace(exportPath) ? null : new XElement("samples");
                 foreach (DemoSampleControl sample in CreateVisibleSamples())
                 {
                     string xamlSource = sample.XamlSource.Trim();
@@ -261,8 +269,79 @@ namespace Fluence.Wpf.Tests.Gallery
                     Assert.Equal(
                         xamlClass,
                         GetDeclaredPartialClassName(csharpSource), StringComparer.Ordinal);
+
+                    export?.Add(new XElement("sample",
+                        new XAttribute("class", xamlClass),
+                        new XElement("xaml", sample.XamlSource),
+                        new XElement("csharp", sample.CSharpSource)));
+                }
+
+                export?.Save(exportPath);
+            });
+        }
+
+        [Fact]
+        public Task NewFeaturePages_ExposeCompleteSourceForEveryLiveSampleAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static delegate
+            {
+                _ = DemoTestHost.EnsureDemoTheme();
+                foreach (UIElement page in new UIElement[] { new GalleryUpstreamPage(), new GalleryToolkitExtensionsPage() })
+                {
+                    Window window = DemoTestHost.CreateHostWindow(page);
+                    try
+                    {
+                        List<DemoSampleControl> samples = [.. DemoTestHost.FindVisualChildren<DemoSampleControl>(page)];
+                        Assert.Equal(page is GalleryUpstreamPage ? 2 : 3, samples.Count);
+                        foreach (DemoSampleControl sample in samples)
+                        {
+                            Assert.DoesNotContain(IntentionalPartialSnippetMarker, sample.XamlSource, StringComparison.Ordinal);
+                            XDocument xaml = ParseXamlSource(sample.XamlSource, sample.SampleDescription);
+                            Assert.Equal("UserControl", xaml.Root?.Name.LocalName, StringComparer.Ordinal);
+                            XElement content = Assert.Single(xaml.Root!.Elements());
+                            FrameworkElement liveContent = Assert.IsType<FrameworkElement>(sample.DemoContent, exactMatch: false);
+                            Assert.Equal(liveContent.GetType().Name,
+                                content.Name.LocalName, StringComparer.Ordinal);
+                            string className = Assert.IsType<string>(xaml.Root.Attribute(XamlNamespace + "Class")?.Value);
+                            Assert.False(string.IsNullOrWhiteSpace(sample.CSharpSource));
+                            Assert.Equal(className, GetDeclaredPartialClassName(sample.CSharpSource), StringComparer.Ordinal);
+                            Assert.Contains("InitializeComponent();", sample.CSharpSource, StringComparison.Ordinal);
+                        }
+                    }
+                    finally
+                    {
+                        DemoTestHost.CloseWindow(window);
+                    }
                 }
             });
+        }
+
+        [Theory]
+        [InlineData("GalleryUpstreamPage.xaml")]
+        [InlineData("GalleryToolkitExtensionsPage.xaml")]
+        public void NewFeaturePages_UseSharedSpacingResources(string pageFileName)
+        {
+            DirectoryInfo? directory = new(AppContext.BaseDirectory);
+            while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "Fluence.Wpf.Demo", "Pages")))
+            {
+                directory = directory.Parent;
+            }
+
+            Assert.NotNull(directory);
+            string path = Path.Combine(directory.FullName, "Fluence.Wpf.Demo", "Pages", pageFileName);
+            XDocument page = XDocument.Load(path, LoadOptions.SetLineInfo);
+            foreach (XAttribute attribute in page.Descendants().Attributes())
+            {
+                if (attribute.Name.LocalName is not ("Margin" or "Padding" or "CornerRadius" or "FontSize"))
+                {
+                    continue;
+                }
+
+                string value = attribute.Value.TrimStart();
+                Assert.False(value.Length > 0 && (char.IsDigit(value[0]) || value[0] == '-'),
+                    pageFileName + " uses inline " + attribute.Name.LocalName + " on line " +
+                    ((IXmlLineInfo)attribute).LineNumber.ToString(CultureInfo.InvariantCulture));
+            }
         }
 
         [Fact]
@@ -470,6 +549,10 @@ namespace Fluence.Wpf.Tests.Gallery
                 {
                     Button copy = Assert.IsType<Button>(DemoTestHost.FindByName<Button>(tab.Tag as DependencyObject, "CopySourceButton"), exactMatch: false);
                     Assert.Equal(expectedSource, copy.Tag as string, StringComparer.Ordinal);
+                    string expectedLabel = string.Equals(expectedHeader, "XAML", StringComparison.Ordinal)
+                        ? "Copy XAML source" : "Copy C# source";
+                    Assert.Equal(expectedLabel, System.Windows.Automation.AutomationProperties.GetName(copy), StringComparer.Ordinal);
+                    Assert.Equal(expectedLabel, copy.ToolTip as string, StringComparer.Ordinal);
                     return;
                 }
             }
@@ -571,7 +654,7 @@ namespace Fluence.Wpf.Tests.Gallery
             const string namespacePrefix = "namespace ";
             return SplitLines(csharpSource).Select(static line => line.Trim()).FirstOrDefault(static line => line.StartsWith(namespacePrefix, StringComparison.Ordinal)) is not string line
                 ? throw new Xunit.Sdk.XunitException("Displayed C# source must declare a namespace.")
-                : line[namespacePrefix.Length..].Trim();
+                : line[namespacePrefix.Length..].TrimEnd(';').Trim();
         }
 
         private static void AssertDoesNotContainVar(string csharpSource, string sampleDescription)

@@ -175,7 +175,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         }
 
         [Fact]
-        public Task GalleryNavigationPage_IconsAreDefaultSizeAndInfoBadgePaneStartsExpandedAsync()
+        public Task GalleryNavigationPage_IconsAreDefaultSizeAndInfoBadgePaneStartsClosedAsync()
         {
             return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryNavigationPage(), static window =>
             {
@@ -186,10 +186,76 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 Assert.True(leftIcons.TrueForAll(static icon => Math.Abs(icon.IconFontSize - 16d) < 0.1),
                     "NavigationView item icons should align with the compact pane glyph size.");
 
-                Controls.NavigationView badgeNavigation = Assert.IsType<Controls.NavigationView>(FindVisualChildren<Controls.NavigationView>(window).FirstOrDefault(static nav => string.Equals(nav.Header as string, "Inbox", StringComparison.Ordinal)), exactMatch: false);
-                Assert.Equal(NavigationViewPaneDisplayMode.Left, badgeNavigation.PaneDisplayMode);
-                Assert.True(badgeNavigation.IsPaneOpen,
-                    "InfoBadge NavigationView sample should keep the pane open.");
+                List<Controls.InfoBadge> badges = [.. leftNavigation.Items.OfType<Controls.NavigationViewItem>().Select(static item => item.InfoBadge).OfType<Controls.InfoBadge>()];
+                Assert.Equal(2, badges.Count);
+                Assert.Equal(NavigationViewPaneDisplayMode.Left, leftNavigation.PaneDisplayMode);
+                Assert.False(leftNavigation.IsPaneOpen,
+                    "InfoBadge NavigationView sample should start with the pane closed.");
+            });
+        }
+
+        [Fact]
+        public Task GalleryNavigationPage_SelectorBarChangesViewsWithEachTransitionAsync()
+        {
+            return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryNavigationPage(), static window =>
+            {
+                Controls.SelectorBar sections = Assert.IsType<Controls.SelectorBar>(FindVisualChildByName<Controls.SelectorBar>(window, "DemoSelectorBar"));
+                Controls.SelectorBar modes = Assert.IsType<Controls.SelectorBar>(FindVisualChildByName<Controls.SelectorBar>(window, "TransitionModeSelector"));
+                Controls.SlideNavigationPresenter presenter = Assert.IsType<Controls.SlideNavigationPresenter>(FindVisualChildByName<Controls.SlideNavigationPresenter>(window, "DemoSelectorBarPresenter"));
+                Assert.Equal(0, sections.SelectedIndex);
+                object initial = Assert.IsType<StackPanel>(presenter.Content);
+
+                sections.SelectedIndex = 1;
+                Assert.Equal(SlideNavigationTransitionEffect.FromRight, presenter.TransitionEffect);
+                object shared = Assert.IsType<StackPanel>(presenter.Content);
+                Assert.NotSame(initial, shared);
+
+                modes.SelectedIndex = 1;
+                sections.SelectedIndex = 2;
+                Assert.Equal(SlideNavigationTransitionEffect.Fade, presenter.TransitionEffect);
+                object favorites = Assert.IsType<StackPanel>(presenter.Content);
+                Assert.NotSame(shared, favorites);
+
+                modes.SelectedIndex = 2;
+                sections.SelectedIndex = 0;
+                Assert.Equal(SlideNavigationTransitionEffect.None, presenter.TransitionEffect);
+                Assert.NotSame(favorites, Assert.IsType<StackPanel>(presenter.Content));
+            });
+        }
+
+        [Fact]
+        public Task GalleryNavigationPage_SplitViewToggleAndCloseButtonStaySynchronizedAsync()
+        {
+            return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryNavigationPage(), static window =>
+            {
+                Controls.SplitView split = Assert.IsType<Controls.SplitView>(FindVisualChildByName<Controls.SplitView>(window, "ProjectSplitView"));
+                Controls.ToggleSwitch toggle = Assert.IsType<Controls.ToggleSwitch>(FindVisualChildByName<Controls.ToggleSwitch>(window, "PaneOpenToggle"));
+                Assert.False(split.IsPaneOpen);
+                Assert.False(toggle.IsChecked.GetValueOrDefault());
+                Assert.Equal("Project pane", toggle.HeaderContent);
+                Assert.Equal("Closed", toggle.OffContent);
+                Assert.Equal("Open", toggle.OnContent);
+                Assert.Equal("Project pane", System.Windows.Automation.AutomationProperties.GetName(toggle));
+                Assert.True(toggle.IsVisible && toggle.IsEnabled && toggle.IsHitTestVisible && toggle.Focusable);
+                Assert.True(toggle.ActualWidth > 0.0 && toggle.ActualHeight > 0.0);
+                Assert.DoesNotContain(toggle, FindVisualChildren<Controls.ToggleButton>(split));
+
+                toggle.IsChecked = true;
+                WpfTestSta.DrainDispatcher(window.Dispatcher);
+                Assert.True(split.IsPaneOpen);
+                Assert.True(toggle.IsVisible && toggle.IsEnabled && toggle.IsHitTestVisible);
+                Assert.DoesNotContain(toggle, FindVisualChildren<Controls.ToggleButton>(split));
+
+                Controls.Button close = Assert.IsType<Controls.Button>(FindVisualChildByName<Controls.Button>(window, "CloseProjectPaneButton"));
+                close.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, close));
+                WpfTestSta.DrainDispatcher(window.Dispatcher);
+                Assert.False(split.IsPaneOpen);
+                Assert.False(toggle.IsChecked.GetValueOrDefault());
+
+                DemoSampleControl source = Assert.Single(FindVisualChildren<DemoSampleControl>(window),
+                    static sample => sample.XamlSource.Contains("SplitViewExample", StringComparison.Ordinal));
+                Assert.Contains("PaneOpenToggle", source.XamlSource, StringComparison.Ordinal);
+                Assert.Contains("CloseProjectPane_Click", source.CSharpSource, StringComparison.Ordinal);
             });
         }
     }

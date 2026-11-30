@@ -113,7 +113,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
                     Controls.ComboBox navigationStyle = Assert.IsType<Controls.ComboBox>(DemoTestHost.FindByName<Controls.ComboBox>(nav.Content as DependencyObject, "NavigationStyleComboBox"), exactMatch: false);
 
-                    nav.PaneDisplayMode = NavigationViewPaneDisplayMode.Left;
+                    window.SetDemoNavigationPaneDisplayMode(NavigationViewPaneDisplayMode.Left);
                     nav.IsPaneOpen = false;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
@@ -240,6 +240,11 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    ScrollViewer scroller = Assert.IsType<ScrollViewer>(
+                        DemoTestHost.FindByName<ScrollViewer>(page, "SettingsScrollViewer"), exactMatch: false);
+                    StackPanel content = Assert.IsType<StackPanel>(scroller.Content);
+                    Assert.Equal(scroller.ActualWidth - content.Margin.Left - content.Margin.Right, content.Width, 0.001);
 
                     ComboBox appTheme = Assert.IsType<ComboBox>(DemoTestHost.FindByName<ComboBox>(page, "AppThemeComboBox"), exactMatch: false);
                     ComboBox minimize = Assert.IsType<ComboBox>(DemoTestHost.FindByName<ComboBox>(page, "MinimizeVisibilityCombo"), exactMatch: false);

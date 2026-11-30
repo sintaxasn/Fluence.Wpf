@@ -46,6 +46,98 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     public sealed class GalleryPageHeaderTests
     {
         [Fact]
+        public Task GalleryPageHeader_OnThisPageListsLiveCardsInVisualOrderAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static delegate
+            {
+                _ = DemoTestHost.EnsureDemoTheme();
+                GalleryButtonsPage page = new();
+                Window window = DemoTestHost.CreateHostWindow(page);
+                try
+                {
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    GalleryPageHeader header = Assert.IsType<GalleryPageHeader>(DemoTestHost.FindVisualChildren<GalleryPageHeader>(page).Single(), exactMatch: false);
+                    Controls.DropDownButton button = Assert.IsType<Controls.DropDownButton>(DemoTestHost.FindByName<Controls.DropDownButton>(header, "PageSamplesButton"), exactMatch: false);
+                    StackPanel panel = Assert.IsType<StackPanel>(header.FindName("PageSamplesPanel"), exactMatch: false);
+                    Assert.Equal(Visibility.Visible, button.Visibility);
+                    Assert.Equal(11, panel.Children.Count);
+                    Assert.Equal("Button Text", Assert.IsType<Controls.HyperlinkButton>(panel.Children[0]).Content as string, StringComparer.Ordinal);
+                    Assert.Equal("Animated Icon", Assert.IsType<Controls.HyperlinkButton>(panel.Children[10]).Content as string, StringComparer.Ordinal);
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(window);
+                }
+
+                MainWindow shell = DemoTestHost.CreateShownMainWindow();
+                try
+                {
+                    shell.NavigateTo("buttons");
+                    WpfTestSta.DrainDispatcher(shell.Dispatcher);
+                    GalleryPageHeader shellHeader = Assert.Single(DemoTestHost.FindVisualChildren<GalleryPageHeader>(shell));
+                    Controls.DropDownButton samplesButton = Assert.IsType<Controls.DropDownButton>(
+                        DemoTestHost.FindByName<Controls.DropDownButton>(shellHeader, "PageSamplesButton"), exactMatch: false);
+                    StackPanel samplesPanel = Assert.IsType<StackPanel>(shellHeader.FindName("PageSamplesPanel"), exactMatch: false);
+                    samplesButton.IsChecked = true;
+                    WpfTestSta.DrainDispatcher(shell.Dispatcher);
+                    Controls.HyperlinkButton sampleLink = Assert.IsType<Controls.HyperlinkButton>(samplesPanel.Children[0], exactMatch: false);
+                    sampleLink.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, sampleLink));
+                    WpfTestSta.DrainDispatcher(shell.Dispatcher);
+                    Assert.False(samplesButton.IsChecked);
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(shell);
+                }
+
+                // Iconography intentionally differs from its catalog label (Icons) and renders
+                // a direct glyph catalog rather than DemoSampleControl cards.
+                GalleryIconsPage iconsPage = new();
+                Window iconsWindow = DemoTestHost.CreateHostWindow(iconsPage);
+                try
+                {
+                    WpfTestSta.DrainDispatcher(iconsWindow.Dispatcher);
+                    GalleryPageHeader iconsHeader = Assert.Single(DemoTestHost.FindVisualChildren<GalleryPageHeader>(iconsPage));
+                    Controls.DropDownButton iconsButton = Assert.IsType<Controls.DropDownButton>(DemoTestHost.FindByName<Controls.DropDownButton>(iconsHeader, "PageSamplesButton"), exactMatch: false);
+                    Assert.Equal("Iconography", iconsHeader.Title, StringComparer.Ordinal);
+                    Assert.Empty(DemoTestHost.FindVisualChildren<DemoSampleControl>(iconsPage));
+                    Assert.Equal(Visibility.Collapsed, iconsButton.Visibility);
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(iconsWindow);
+                }
+            });
+        }
+
+        [Fact]
+        public Task GalleryPageHeader_RelatedSamplesShowDestinationLinksAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static delegate
+            {
+                _ = DemoTestHost.EnsureDemoTheme();
+                GalleryPageHeader header = new() { RelatedSamples = "inputs|slider;navigation|pips-pager" };
+                Window window = DemoTestHost.CreateHostWindow(header);
+                try
+                {
+                    WrapPanel panel = Assert.IsType<WrapPanel>(DemoTestHost.FindByName<WrapPanel>(header, "RelatedSamplesPanel"), exactMatch: false);
+                    Assert.Equal(Visibility.Visible, panel.Visibility);
+                    Assert.Equal(3, panel.Children.Count);
+                    Assert.Equal("Slider", Assert.IsType<Controls.HyperlinkButton>(panel.Children[1]).Content as string, StringComparer.Ordinal);
+                    Assert.Equal("Open Slider \u2014 Inputs", AutomationProperties.GetName(panel.Children[1]), StringComparer.Ordinal);
+
+                    header.RelatedSamples = string.Empty;
+                    Assert.Equal(Visibility.Collapsed, panel.Visibility);
+                    _ = Assert.Single(panel.Children);
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(window);
+                }
+            });
+        }
+
+        [Fact]
         public Task GalleryPageHeader_DocsDropDown_TracksDocsAnchorVisibilityAsync()
         {
             return WpfTestSta.RunOnStaAsync(static delegate
@@ -62,14 +154,17 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     header.DocsAnchor = "actions-and-selection";
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.Equal(Visibility.Visible, docsButton.Visibility);
-                    Assert.Equal("https://github.com/sintaxasn/Fluence.Wpf/blob/main/docs/controls.md#actions-and-selection", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
+                    Assert.Equal("https://fluencewpf.com/docs/controls#actions-and-selection", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
 
                     header.DocsDocument = "theming.md";
                     header.DocsAnchor = "supported-key-families";
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Equal("https://github.com/sintaxasn/Fluence.Wpf/blob/main/docs/theming.md#supported-key-families", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
+                    Assert.Equal("https://fluencewpf.com/docs/theming#supported-key-families", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
+                    header.DocsDocument = "controls.md";
+                    header.DocsAnchor = "upstream-components";
+                    Assert.Equal("https://fluencewpf.com/docs/controls", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
                     Controls.HyperlinkButton docsLink = Assert.IsType<Controls.HyperlinkButton>(header.FindName("DocsLink"), exactMatch: false);
-                    Assert.Equal("Theming guide", docsLink.Content as string, StringComparer.Ordinal);
+                    Assert.Equal("Control reference", docsLink.Content as string, StringComparer.Ordinal);
                     Assert.Equal(header.DocumentationUri, docsLink.NavigateUri);
 
                     header.DocsAnchor = string.Empty;
@@ -83,7 +178,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
-        // The Documentation link opens docs/<DocsDocument>#<DocsAnchor> on GitHub, which derives each
+        // The Documentation link opens the published docs/<DocsDocument>#<DocsAnchor> page, which derives each
         // heading's anchor from the heading text. Renaming a heading silently breaks every link to it,
         // so each gallery page's anchor must match a heading slug in the document it names.
         [Fact]

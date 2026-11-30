@@ -30,7 +30,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Fluence.Wpf.Demo;
 using Fluence.Wpf.Demo.Pages;
@@ -74,6 +77,36 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Assert.Equal(1000, grids[0].Items.Count);
                     Assert.True(grids[1].IsGrouping, "The second sample groups its rows.");
                     Assert.True(grids[2].Items.Count > 0, "The editing sample starts with rows.");
+
+                    Controls.DataGrid editableGrid = grids[2];
+                    DataGridSampleItem row = Assert.IsType<DataGridSampleItem>(editableGrid.Items[0]);
+                    DataGridColumn ratingColumn = Assert.Single(editableGrid.Columns, static column => string.Equals(column.Header as string, "Rating", System.StringComparison.Ordinal));
+                    editableGrid.ScrollIntoView(row, ratingColumn);
+                    editableGrid.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    Controls.RatingControl rating = Assert.Single(DemoTestHost.FindVisualChildren<Controls.RatingControl>(ratingColumn.GetCellContent(row)));
+                    Assert.False(rating.IsReadOnly);
+                    AutomationPeer? peer = UIElementAutomationPeer.CreatePeerForElement(rating);
+                    Assert.NotNull(peer);
+                    IRangeValueProvider editor = Assert.IsAssignableFrom<IRangeValueProvider>(peer.GetPattern(PatternInterface.RangeValue));
+                    double updatedRating = row.Rating > 3.5 ? 3 : 4;
+                    editor.SetValue(updatedRating);
+                    Assert.Equal(updatedRating, row.Rating);
+                    TextBlock output = Assert.IsType<TextBlock>(page.FindName("EditResultText"));
+                    Assert.Equal(row.Name + " rating: " + row.Rating.ToString(System.Globalization.CultureInfo.CurrentCulture), output.Text);
+
+                    // Exercise the star control's own keyboard input path as well as its automation pattern.
+                    _ = rating.Focus();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    PresentationSource source = Assert.IsType<PresentationSource>(PresentationSource.FromVisual(rating), exactMatch: false);
+                    rating.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Right)
+                    {
+                        RoutedEvent = Keyboard.KeyDownEvent,
+                    });
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(updatedRating + 1, row.Rating);
+                    Assert.Equal(row.Name + " rating: " + row.Rating.ToString(System.Globalization.CultureInfo.CurrentCulture), output.Text);
                 }
                 finally
                 {

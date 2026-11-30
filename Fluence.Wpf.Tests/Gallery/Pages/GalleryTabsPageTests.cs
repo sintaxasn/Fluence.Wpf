@@ -27,7 +27,6 @@
  */
 
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -67,6 +66,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 try
                 {
                     Controls.TabView tabView = Assert.IsType<Controls.TabView>(DemoTestHost.FindByName<Controls.TabView>(page, "DemoTabView"), exactMatch: false);
+                    Assert.True(tabView.CanReorderTabs);
 
                     foreach (Controls.TabViewItem item in tabView.Items.OfType<Controls.TabViewItem>())
                     {
@@ -87,6 +87,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                         .FirstOrDefault(static control => control.XamlSource.Contains("TabViewDocuments", StringComparison.Ordinal)), exactMatch: false);
                     Assert.Contains("LayerFillColorDefaultBrush", sample.XamlSource, StringComparison.Ordinal);
                     Assert.Contains("LayerFillColorDefaultBrush", sample.CSharpSource, StringComparison.Ordinal);
+                    Assert.Contains("CanReorderTabs", sample.XamlSource, StringComparison.Ordinal);
                 }
                 finally
                 {
@@ -96,25 +97,25 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         }
 
         [Fact]
-        public Task GalleryTabsPage_PlacementSampleUsesLeftPlacementOnlyAsync()
+        public Task GalleryTabsPage_PrimaryTabControlSupportsAllPlacementsAsync()
         {
             return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryTabsPage(), static window =>
             {
-                Dictionary<string, TabItem> items = FindVisualChildren<TabItem>(window)
-                    .Where(static item => item.Header is string)
-                    .ToDictionary(static item => (string)item.Header, StringComparer.Ordinal);
+                TabControl tabs = Assert.IsType<TabControl>(FindVisualChildByName<TabControl>(window, "StandardTabs"), exactMatch: false);
+                Controls.ComboBox picker = Assert.IsType<Controls.ComboBox>(FindVisualChildByName<Controls.ComboBox>(window, "TabPlacementPicker"), exactMatch: false);
+                Assert.Equal(Dock.Top, tabs.TabStripPlacement);
+                Assert.Equal(4, picker.Items.Count);
 
-                double infoWidth = GetExplicitHeaderWidth(items, "Inbox");
-                double archiveWidth = GetExplicitHeaderWidth(items, "Archive");
+                Dock[] placements = [Dock.Top, Dock.Left, Dock.Bottom, Dock.Right];
+                for (int index = 0; index < placements.Length; index++)
+                {
+                    picker.SelectedIndex = index;
+                    Assert.Equal(placements[index], tabs.TabStripPlacement);
+                }
 
-                Assert.Equal(infoWidth, archiveWidth, 0.1);
-                Assert.True(infoWidth > 0.0, "Placement sample tab headers should use an explicit shared width.");
-
-                TabControl leftTabs = Assert.IsType<TabControl>(FindVisualChildByName<TabControl>(window, "LeftPlacementTabs"), exactMatch: false);
-                Assert.Equal(Dock.Left, leftTabs.TabStripPlacement);
-
-                TabControl? bottomTabs = FindVisualChildByName<TabControl>(window, "BottomPlacementTabs");
-                Assert.Null(bottomTabs);
+                Assert.Collection(DemoTestHost.FindVisualChildren<DemoSampleControl>(window),
+                    sample => Assert.Same(tabs, sample.DemoContent),
+                    static sample => Assert.IsType<Controls.TabView>(sample.DemoContent));
             });
         }
 
@@ -124,10 +125,5 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             BrushAssert.AssertBrushColor(surface.Background, "LayerFillColorDefaultBrush");
         }
 
-        private static double GetExplicitHeaderWidth(IDictionary<string, TabItem> items, string header)
-        {
-            Assert.True(items.TryGetValue(header, out TabItem? item), "TabItem should exist: " + header);
-            return double.IsNaN(item.Width) ? item.MinWidth : item.Width;
-        }
     }
 }

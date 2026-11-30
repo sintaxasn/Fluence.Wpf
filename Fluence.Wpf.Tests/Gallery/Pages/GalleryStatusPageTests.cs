@@ -37,7 +37,7 @@ using System.Windows.Threading;
 using Fluence.Wpf.Demo.Pages;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
-using static Fluence.Wpf.Tests.Infrastructure.DispatcherDelayWaits;
+using static Fluence.Wpf.Tests.Infrastructure.DispatcherWaits;
 using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
@@ -177,22 +177,24 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
                     System.Windows.Controls.Border track = Assert.IsType<System.Windows.Controls.Border>(DemoTestHost.FindByName<System.Windows.Controls.Border>(progressBar, "PART_Track"), exactMatch: false);
                     System.Windows.Controls.Border fill = Assert.IsType<System.Windows.Controls.Border>(DemoTestHost.FindByName<System.Windows.Controls.Border>(progressBar, "PART_Fill"), exactMatch: false);
+                    ScaleTransform fillScale = Assert.IsType<ScaleTransform>(fill.RenderTransform);
 
                     Controls.Button backButton = Assert.IsType<Controls.Button>(FindStepButton(page, "Back"), exactMatch: false);
                     Controls.Button nextButton = Assert.IsType<Controls.Button>(FindStepButton(page, "Next"), exactMatch: false);
 
                     backButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, backButton));
-                    await WaitForAnimationAndDrainByDelayAsync(window.Dispatcher, 340).ConfigureAwait(true);
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 3000,
+                        () => !fillScale.HasAnimatedProperties && Math.Abs(fillScale.ScaleX) < 0.001).ConfigureAwait(true),
+                        "The initial Back click must settle at step zero.");
 
                     await AssertStepClickStartsAwayFromTargetAsync(nextButton, progressBar, fill, track, window.Dispatcher, 1, forward: true).ConfigureAwait(true);
-                    await WaitForAnimationAndDrainByDelayAsync(window.Dispatcher, 340).ConfigureAwait(true);
                     await AssertStepClickStartsAwayFromTargetAsync(nextButton, progressBar, fill, track, window.Dispatcher, 2, forward: true).ConfigureAwait(true);
-                    await WaitForAnimationAndDrainByDelayAsync(window.Dispatcher, 340).ConfigureAwait(true);
 
                     progressBar.CurrentStep = 9;
-                    await WaitForAnimationAndDrainByDelayAsync(window.Dispatcher, 340).ConfigureAwait(true);
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 3000,
+                        () => !fillScale.HasAnimatedProperties && Math.Abs(fillScale.ScaleX - 0.9) < 0.001).ConfigureAwait(true),
+                        "The direct step change must settle at step nine before the edge click.");
                     await AssertStepClickStartsAwayFromTargetAsync(nextButton, progressBar, fill, track, window.Dispatcher, 10, forward: true).ConfigureAwait(true);
-                    await WaitForAnimationAndDrainByDelayAsync(window.Dispatcher, 340).ConfigureAwait(true);
                     await AssertStepClickStartsAwayFromTargetAsync(backButton, progressBar, fill, track, window.Dispatcher, 9, forward: false).ConfigureAwait(true);
                 }
                 finally
@@ -260,15 +262,16 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             bool forward)
         {
             button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, button));
-            await WaitForAnimationAndDrainByDelayAsync(dispatcher, 40).ConfigureAwait(true);
 
             Assert.Equal(expectedStep, progressBar.CurrentStep);
-            double targetWidth = track.ActualWidth * expectedStep / progressBar.Steps;
+            double targetRatio = expectedStep / (double)progressBar.Steps;
+            double targetWidth = track.ActualWidth * targetRatio;
 
             // The determinate fill is laid out at the full track width and animates
             // PART_FillScale.ScaleX in [0,1], so the visually rendered progress width is
             // the track width multiplied by the current (possibly animating) scale.
             ScaleTransform fillScale = Assert.IsType<ScaleTransform>(fill.RenderTransform);
+            Assert.True(fillScale.HasAnimatedProperties, "The routed step click must start a fill animation clock.");
             double animatedWidth = track.ActualWidth * fillScale.ScaleX;
             if (forward)
             {
@@ -288,6 +291,10 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                         targetWidth,
                         expectedStep));
             }
+
+            Assert.True(await WaitUntilAsync(dispatcher, 3000,
+                () => !fillScale.HasAnimatedProperties && Math.Abs(fillScale.ScaleX - targetRatio) < 0.001).ConfigureAwait(true),
+                "The step animation must finish at the clicked step's fill width.");
         }
     }
 }
