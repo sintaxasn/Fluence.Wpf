@@ -85,10 +85,12 @@ $flags = [System.Reflection.BindingFlags]'DeclaredOnly,Public,NonPublic,Instance
 $nullability = [System.Reflection.NullabilityInfoContext]::new()
 $allTypes = @($assembly.GetExportedTypes() | Where-Object { $_.Namespace -like 'Fluence.Wpf*' } | Sort-Object FullName)
 $typePaths = @{}
+$typesByCref = @{}
 foreach ($type in $allTypes) {
     $namespace = $type.Namespace
-    $filename = ($type.FullName.Substring($namespace.Length + 1) -replace '\+', '.') + '.md'
+    $filename = ($type.FullName.Substring($namespace.Length + 1) -replace '\+', '.' -replace '`(\d+)', '-$1') + '.md'
     $typePaths[$type.FullName] = "$namespace/$filename"
+    $typesByCref[$type.FullName.Replace('+', '.')] = $type
 }
 $memberPaths = @{}
 $script:currentPage = ''
@@ -114,8 +116,12 @@ function Get-CrefLink([string]$cref) {
         $entry = $memberPaths[$cref]
         return '[' + $name + '](' + (Get-RelativeDocLink $entry.Path $entry.Anchor) + ')'
     }
-    if ($typePaths.ContainsKey($target)) { return '[' + $name + '](' + (Get-RelativeDocLink $typePaths[$target]) + ')' }
-    return '`' + $name + '`'
+    if ($typesByCref.ContainsKey($target)) {
+        $type = $typesByCref[$target]
+        if ($type.IsGenericType) { $name = Format-MarkdownTypeName (Format-Type $type) }
+        return '[' + $name + '](' + (Get-RelativeDocLink $typePaths[$type.FullName]) + ')'
+    }
+    return '`' + ($name -replace '`\d+$', '') + '`'
 }
 
 function Format-Code([string]$raw, [string]$language) {
@@ -133,6 +139,13 @@ function Get-LearnUrl([type]$type) {
     $definition = if ($type.IsGenericType) { $type.GetGenericTypeDefinition() } else { $type }
     $name = $definition.FullName.Replace('+', '.') -replace '`(\d+)', '-$1'
     return 'https://learn.microsoft.com/dotnet/api/' + $name.ToLowerInvariant()
+}
+
+function Get-DocumentedTypePath([type]$type) {
+    if ($null -eq $type) { return $null }
+    $definition = if ($type.IsGenericType) { $type.GetGenericTypeDefinition() } else { $type }
+    if ($definition.FullName) { return $typePaths[$definition.FullName] }
+    return $null
 }
 
 function Get-TypeId([type]$type) {
@@ -195,7 +208,7 @@ function Format-Type([type]$type, $nullable = $null) {
     $underlying = [System.Nullable]::GetUnderlyingType($type)
     if ($null -ne $underlying) { return (Format-Type $underlying) + '?' }
     if ($type.IsGenericParameter) { return $type.Name }
-    $name = if ($aliases.ContainsKey($type.FullName)) { $aliases[$type.FullName] } else { $type.Name -replace '`\d+$', '' }
+    $name = if ($type.FullName -and $aliases.ContainsKey($type.FullName)) { $aliases[$type.FullName] } else { $type.Name -replace '`\d+$', '' }
     if ($type.IsNested) { $name = (Format-Type $type.DeclaringType) + '.' + $name }
     if ($type.IsGenericType) {
         $args = @($type.GetGenericArguments())
@@ -210,6 +223,10 @@ function Format-Type([type]$type, $nullable = $null) {
     return $name
 }
 
+function Format-MarkdownTypeName([string]$name) {
+    return $name.Replace('<', '&lt;').Replace('>', '&gt;')
+}
+
 function Format-Parameter([System.Reflection.ParameterInfo]$parameter, [bool]$extensionFirst = $false) {
     $prefix = if ($parameter.IsOut) { 'out ' } elseif ($parameter.IsIn) { 'in ' } elseif ($parameter.ParameterType.IsByRef) { 'ref ' } elseif ($extensionFirst) { 'this ' } else { '' }
     if ($parameter.GetCustomAttributes([System.ParamArrayAttribute], $false).Count -gt 0) { $prefix = 'params ' }
@@ -217,7 +234,22 @@ function Format-Parameter([System.Reflection.ParameterInfo]$parameter, [bool]$ex
     $result = $prefix + $typeName + ' ' + $parameter.Name
     if ($parameter.IsOptional) {
         $value = $parameter.DefaultValue
-        $formatted = if ($null -eq $value) { 'null' } elseif ($value -is [string]) { '"' + $value.Replace('"', '\"') + '"' } elseif ($value -is [bool]) { $value.ToString().ToLowerInvariant() } elseif ($value -is [char]) { "'$value'" } elseif ($value -is [System.DBNull] -or $value -is [System.Reflection.Missing]) { 'default' } elseif ($parameter.ParameterType.IsEnum) { (Format-Type $parameter.ParameterType) + '.' + $value } else { [string]$value }
+        $parameterType = $parameter.ParameterType
+        $formatted = if ($null -eq $value) {
+            if ($parameterType.IsValueType -and $null -eq [System.Nullable]::GetUnderlyingType($parameterType)) { 'default' } else { 'null' }
+        } elseif ($value -is [string]) {
+            '"' + $value.Replace('"', '\"') + '"'
+        } elseif ($value -is [bool]) {
+            $value.ToString().ToLowerInvariant()
+        } elseif ($value -is [char]) {
+            "'$value'"
+        } elseif ($value -is [System.DBNull] -or $value -is [System.Reflection.Missing]) {
+            'default'
+        } elseif ($parameterType.IsEnum) {
+            (Format-Type $parameterType) + '.' + $value
+        } else {
+            [string]$value
+        }
         $result += ' = ' + $formatted
     }
     return $result
@@ -349,9 +381,10 @@ function Add-Documentation([System.Collections.Generic.List[string]]$lines, $com
     if ($summary) { $lines.Add($summary); $lines.Add('') }
     if ($comment.Element('inheritdoc') -and -not $summary) {
         $baseType = if ($member -is [type]) { $member.BaseType } else { $member.DeclaringType.BaseType }
-        if ($null -ne $baseType -and $typePaths.ContainsKey($baseType.FullName)) {
-            $link = '../' + $typePaths[$baseType.FullName]
-            $lines.Add('Documentation inherited from the [' + $baseType.Name + ' API](' + $link + ').'); $lines.Add('')
+        $baseFile = Get-DocumentedTypePath $baseType
+        if ($baseFile) {
+            $label = if ($baseType.IsGenericType) { Format-MarkdownTypeName (Format-Type $baseType) } else { $baseType.Name }
+            $lines.Add('Documentation inherited from the [' + $label + ' API](' + (Get-RelativeDocLink $baseFile) + ').'); $lines.Add('')
         } elseif ($null -ne $baseType) {
             $lines.Add('Documentation inherited from the [`' + (Format-Type $baseType) + '` API](' + (Get-LearnUrl $baseType) + ').'); $lines.Add('')
         }
@@ -409,7 +442,8 @@ foreach ($group in $namespaces) {
     $index.Add('## Types'); $index.Add('')
     foreach ($type in $group.Group) {
         $file = $typePaths[$type.FullName].Substring($namespace.Length + 1)
-        $index.Add('- [' + ($type.Name -replace '`\d+$','') + '](' + $file + ')')
+        $label = if ($type.IsGenericType) { Format-MarkdownTypeName (Format-Type $type) } else { $type.Name }
+        $index.Add('- [' + $label + '](' + $file + ')')
     }
     Save-Page "$namespace/index.md" $index
 
@@ -417,8 +451,15 @@ foreach ($group in $namespaces) {
         $coverage.types++
         $script:currentPage = $typePaths[$type.FullName]
         $lines = New-Lines
-        $typeName = $type.FullName.Substring($namespace.Length + 1).Replace('+','.') -replace '`\d+',''
-        $lines.Add('# ' + $typeName); $lines.Add('')
+        $typeName = Format-Type $type
+        $displayName = Format-MarkdownTypeName $typeName
+        if ($displayName -cne $typeName) {
+            $lines.Add('---')
+            $lines.Add('title: ' + (ConvertTo-Json -InputObject $typeName -Compress))
+            $lines.Add('---')
+            $lines.Add('')
+        }
+        $lines.Add('# ' + $displayName); $lines.Add('')
         $lines.Add('[C# API](../index.md) / [' + $namespace + '](index.md)'); $lines.Add('')
         $lines.Add('- **Assembly:** `Fluence.Wpf`')
         $lines.Add('- **Namespace:** `' + $namespace + '`'); $lines.Add('')
@@ -436,10 +477,10 @@ foreach ($group in $namespaces) {
         $typeComment = Get-Comment $typeId
         if ($null -ne $typeComment) { $coverage.documented++ } else { $coverage.missingComments.Add($typeId) }
         Add-Documentation $lines $typeComment $type
-        if ($null -ne $type.BaseType -and $typePaths.ContainsKey($type.BaseType.FullName)) {
-            $baseFile = $typePaths[$type.BaseType.FullName]
-            $baseRelative = if ($baseFile.StartsWith($namespace + '/')) { $baseFile.Substring($namespace.Length + 1) } else { '../' + $baseFile }
-            $lines.Add('**Base type:** [' + $type.BaseType.Name + '](' + $baseRelative + ')'); $lines.Add('')
+        $baseFile = Get-DocumentedTypePath $type.BaseType
+        if ($baseFile) {
+            $label = if ($type.BaseType.IsGenericType) { Format-MarkdownTypeName (Format-Type $type.BaseType) } else { $type.BaseType.Name }
+            $lines.Add('**Base type:** [' + $label + '](' + (Get-RelativeDocLink $baseFile) + ')'); $lines.Add('')
         } elseif ($null -ne $type.BaseType -and $type.BaseType -ne [object] -and -not $type.IsEnum) {
             $baseLabel = if ($type.BaseType.Name -eq $type.Name) { $type.BaseType.FullName.Replace('+', '.') } else { Format-Type $type.BaseType }
             $lines.Add('**Base type:** [`' + $baseLabel + '`](' + (Get-LearnUrl $type.BaseType) + ') (including inherited WPF and .NET members)'); $lines.Add('')
@@ -483,7 +524,7 @@ foreach ($group in $namespaces) {
             $lines.Add('## ' + $heading); $lines.Add('')
             foreach ($member in $members) {
                 $id = Get-MemberId $member
-                $name = if ($member -is [System.Reflection.ConstructorInfo]) { $typeName } else { $member.Name }
+                $name = if ($member -is [System.Reflection.ConstructorInfo]) { $displayName } else { $member.Name }
                 $anchor = Get-Anchor $id
                 $lines.Add('<a id="' + $anchor + '"></a>'); $lines.Add('')
                 $lines.Add('### ' + $name); $lines.Add('')
@@ -510,7 +551,12 @@ foreach ($group in $namespaces) {
             $lines.Add('## Related types'); $lines.Add('')
             foreach ($relatedName in @($related | Sort-Object)) {
                 $path = Get-RelativeDocLink $typePaths[$relatedName]
-                $lines.Add('- [' + $relatedName + '](' + $path + ')')
+                $label = $relatedName
+                if ($relatedName.Contains('`')) {
+                    $relatedType = $assembly.GetType($relatedName)
+                    $label = Format-MarkdownTypeName ($relatedType.Namespace + '.' + (Format-Type $relatedType))
+                }
+                $lines.Add('- [' + $label + '](' + $path + ')')
             }
             $lines.Add('')
         }
