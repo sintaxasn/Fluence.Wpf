@@ -857,3 +857,7 @@ dotnet_diagnostic.S1192.severity = none
 dotnet_diagnostic.S2333.severity = none
 dotnet_diagnostic.MA0038.severity = none
 dotnet_diagnostic.MA0204.severity = none
+
+# RadioButtons.xaml instantiates the option presenter through compiled XAML.
+[Fluence.Wpf/Controls/RadioButtonsOptionPresenter.cs]
+dotnet_diagnostic.MA0182.severity = none

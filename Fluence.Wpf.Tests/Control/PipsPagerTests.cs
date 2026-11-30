@@ -29,11 +29,13 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
+using System.Windows.Media;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
 using static Fluence.Wpf.Tests.Infrastructure.DispatcherWaits;
@@ -136,6 +138,58 @@ namespace Fluence.Wpf.Tests.Control
         }
 
         [Fact]
+        public Task PipsPager_PipPeers_ReportCurrentSetPositionAndSizeAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Window window = new() { Width = 200, Height = 120 };
+                Controls.PipsPager pager = new() { NumberOfPages = 7, MaxVisiblePips = 3 };
+                try
+                {
+                    window.Content = pager;
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    System.Windows.Controls.StackPanel host = Assert.IsType<System.Windows.Controls.StackPanel>(
+                        FindVisualChildByName<System.Windows.Controls.StackPanel>(pager, "PART_PipsHost"), exactMatch: false);
+                    System.Windows.Controls.Primitives.ToggleButton retainedPip =
+                        Assert.IsType<System.Windows.Controls.Primitives.ToggleButton>(GetPipAt(host, 1), exactMatch: false);
+                    AssertPipSet(host, 7);
+                    pager.NumberOfPages = 4;
+                    Assert.Same(retainedPip, GetPipAt(host, 1));
+                    AssertPipSet(host, 4);
+                    pager.NumberOfPages = 8;
+                    Assert.Same(retainedPip, GetPipAt(host, 1));
+                    AssertPipSet(host, 8);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
+        }
+
+        private static void AssertPipSet(System.Windows.Controls.StackPanel host, int count)
+        {
+            // These APIs are available on 4.8 and later, including when the suite targets 4.7.2.
+            MethodInfo? position = typeof(AutomationPeer).GetMethod("GetPositionInSet");
+            MethodInfo? size = typeof(AutomationPeer).GetMethod("GetSizeOfSet");
+            Assert.Equal(count, host.Children.Count);
+            for (int index = 0; index < count; index++)
+            {
+                System.Windows.Controls.Primitives.ToggleButton pip =
+                    Assert.IsType<System.Windows.Controls.Primitives.ToggleButton>(GetPipAt(host, index), exactMatch: false);
+                AutomationPeer peer = Assert.IsType<AutomationPeer>(UIElementAutomationPeer.CreatePeerForElement(pip), exactMatch: false);
+                Assert.Equal(string.Format(CultureInfo.InvariantCulture, "Page {0}", index + 1), peer.GetName(), StringComparer.Ordinal);
+                if (position is not null && size is not null)
+                {
+                    Assert.Equal(index + 1, Assert.IsType<int>(position.Invoke(peer, parameters: null)));
+                    Assert.Equal(count, Assert.IsType<int>(size.Invoke(peer, parameters: null)));
+                }
+            }
+        }
+
+        [Fact]
         public Task PipsPager_PipClick_SelectsPageAndRaisesSelectedIndexChangedAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
@@ -218,6 +272,8 @@ namespace Fluence.Wpf.Tests.Control
                     next.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, next));
                     Assert.Equal(1, pager.SelectedPageIndex);
                     Assert.True(previous.IsEnabled, "The previous button must enable once off the first page.");
+                    AssertNavigationGlyphPress(previous);
+                    AssertNavigationGlyphPress(next);
 
                     next.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, next));
                     Assert.Equal(2, pager.SelectedPageIndex);
@@ -241,6 +297,22 @@ namespace Fluence.Wpf.Tests.Control
                     window.Close();
                 }
             });
+        }
+
+        private static void AssertNavigationGlyphPress(System.Windows.Controls.Button button)
+        {
+            System.Windows.Controls.ContentPresenter glyph = Assert.IsType<System.Windows.Controls.ContentPresenter>(
+                button.Template.FindName("NavigationGlyphPresenter", button), exactMatch: false);
+            PropertyInfo pressed = Assert.IsType<PropertyInfo>(
+                typeof(System.Windows.Controls.Primitives.ButtonBase).GetProperty("IsPressed"), exactMatch: false);
+            Size size = button.RenderSize;
+            pressed.SetValue(button, value: true);
+            ScaleTransform scale = Assert.IsType<ScaleTransform>(glyph.RenderTransform);
+            Assert.Equal(0.875, scale.ScaleX);
+            Assert.Equal(0.875, scale.ScaleY);
+            Assert.Equal(size, button.RenderSize);
+            pressed.SetValue(button, value: false);
+            Assert.True(glyph.RenderTransform.Value.IsIdentity);
         }
 
         [Fact]

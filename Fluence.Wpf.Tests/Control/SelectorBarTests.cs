@@ -80,7 +80,7 @@ namespace Fluence.Wpf.Tests.Control
                 _ = Assert.IsType<Style>(app.TryFindResource(typeof(Controls.SelectorBar)));
                 _ = Assert.IsType<Style>(app.TryFindResource(typeof(Controls.SelectorBarItem)));
 
-                Window window = new() { Width = 500, Height = 200 };
+                Window window = new() { Width = 500, Height = 200, ShowActivated = false };
                 Controls.SelectorBar bar = new() { ItemsSource = SectionLabels };
 
                 try
@@ -343,17 +343,17 @@ namespace Fluence.Wpf.Tests.Control
                     bar.SelectedItem = item;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
 
-                    ThemeTestHelpers.ApplyStandardThemeCycle();
+                    ThemeTestHelpers.ApplyStandardThemeCycle(_ =>
+                    {
+                        WpfTestSta.DrainDispatcher(window.Dispatcher);
+                        Rectangle pill = FindVisualChildByName<Rectangle>(item, "PART_SelectionVisual")
+                            ?? throw new System.InvalidOperationException("The SelectorBarItem template has no PART_SelectionVisual.");
+                        Assert.NotNull(pill.Fill);
 
-                    Rectangle pill = FindVisualChildByName<Rectangle>(item, "PART_SelectionVisual")
-                        ?? throw new System.InvalidOperationException("The SelectorBarItem template has no PART_SelectionVisual.");
-                    Assert.NotNull(pill.Fill);
-
-                    // The key, not a colour that happens to match it: the pill takes the library's
-                    // shared selection accent, which is the key that carries the high contrast
-                    // override. AccentFillColorDefaultBrush has the same value in Light and Dark,
-                    // so asserting that one would pass on coincidence and miss a regression here.
-                    BrushAssert.AssertBrushColor(pill.Fill, "NavigationViewSelectionIndicatorForeground");
+                        // Assert the semantic selection role after each theme, including its
+                        // High Contrast override, rather than checking only the final Light state.
+                        BrushAssert.AssertBrushColor(pill.Fill, "NavigationViewSelectionIndicatorForeground");
+                    });
                 }
                 finally
                 {

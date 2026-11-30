@@ -102,6 +102,30 @@ Fluence.Wpf.Controls.CommandBarItem.Label.get -> string!
 Fluence.Wpf.Controls.CommandBarItem.Label.set -> void
 Fluence.Wpf.Controls.CommandBarItem.OverflowPriority.get -> int
 Fluence.Wpf.Controls.CommandBarItem.OverflowPriority.set -> void
+Fluence.Wpf.Controls.FlipView
+Fluence.Wpf.Controls.FlipView.CanGoNext.get -> bool
+Fluence.Wpf.Controls.FlipView.CanGoPrevious.get -> bool
+Fluence.Wpf.Controls.FlipView.FlipView() -> void
+Fluence.Wpf.Controls.FlipView.IsTransitionEnabled.get -> bool
+Fluence.Wpf.Controls.FlipView.IsTransitionEnabled.set -> void
+Fluence.Wpf.Controls.ItemContainer
+Fluence.Wpf.Controls.ItemContainer.Invoked -> System.EventHandler?
+Fluence.Wpf.Controls.ItemContainer.IsPressed.get -> bool
+Fluence.Wpf.Controls.ItemContainer.IsSelected.get -> bool
+Fluence.Wpf.Controls.ItemContainer.IsSelected.set -> void
+Fluence.Wpf.Controls.ItemContainer.ItemContainer() -> void
+Fluence.Wpf.Controls.RadioButtons
+Fluence.Wpf.Controls.RadioButtons.Header.get -> object?
+Fluence.Wpf.Controls.RadioButtons.Header.set -> void
+Fluence.Wpf.Controls.RadioButtons.HeaderTemplate.get -> System.Windows.DataTemplate?
+Fluence.Wpf.Controls.RadioButtons.HeaderTemplate.set -> void
+Fluence.Wpf.Controls.RadioButtons.Orientation.get -> System.Windows.Controls.Orientation
+Fluence.Wpf.Controls.RadioButtons.Orientation.set -> void
+Fluence.Wpf.Controls.RadioButtons.RadioButtons() -> void
+Fluence.Wpf.Controls.RadioMenuFlyoutItem
+Fluence.Wpf.Controls.RadioMenuFlyoutItem.GroupName.get -> string!
+Fluence.Wpf.Controls.RadioMenuFlyoutItem.GroupName.set -> void
+Fluence.Wpf.Controls.RadioMenuFlyoutItem.RadioMenuFlyoutItem() -> void
 Fluence.Wpf.Controls.SettingsCard
 Fluence.Wpf.Controls.SettingsCard.Command.get -> System.Windows.Input.ICommand?
 Fluence.Wpf.Controls.SettingsCard.Command.set -> void
@@ -138,6 +162,19 @@ Fluence.Wpf.Controls.Shimmer.ShimmerWidth.set -> void
 Fluence.Wpf.Controls.Shimmer.Shimmer() -> void
 override Fluence.Wpf.Controls.CommandBar.MeasureOverride(System.Windows.Size constraint) -> System.Windows.Size
 override Fluence.Wpf.Controls.CommandBar.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.FlipView.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.FlipView.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
+override Fluence.Wpf.Controls.FlipView.OnItemsChanged(System.Collections.Specialized.NotifyCollectionChangedEventArgs! e) -> void
+override Fluence.Wpf.Controls.FlipView.OnKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
+override Fluence.Wpf.Controls.FlipView.OnSelectionChanged(System.Windows.Controls.SelectionChangedEventArgs! e) -> void
+override Fluence.Wpf.Controls.ItemContainer.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
+override Fluence.Wpf.Controls.ItemContainer.OnKeyDown(System.Windows.Input.KeyEventArgs! e) -> void
+override Fluence.Wpf.Controls.ItemContainer.OnLostMouseCapture(System.Windows.Input.MouseEventArgs! e) -> void
+override Fluence.Wpf.Controls.ItemContainer.OnMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs! e) -> void
+override Fluence.Wpf.Controls.ItemContainer.OnMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs! e) -> void
+override Fluence.Wpf.Controls.RadioButtons.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
+override Fluence.Wpf.Controls.RadioMenuFlyoutItem.OnChecked(System.Windows.RoutedEventArgs! e) -> void
+override Fluence.Wpf.Controls.RadioMenuFlyoutItem.OnClick() -> void
 override Fluence.Wpf.Controls.SettingsExpander.OnCollapsed() -> void
 override Fluence.Wpf.Controls.Shimmer.OnApplyTemplate() -> void
 override Fluence.Wpf.Controls.Shimmer.OnRenderSizeChanged(System.Windows.SizeChangedInfo! sizeInfo) -> void
@@ -155,6 +192,15 @@ static readonly Fluence.Wpf.Controls.CommandBarItem.IsSeparatorProperty -> Syste
 static readonly Fluence.Wpf.Controls.CommandBarItem.IsToggleProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.CommandBarItem.LabelProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.CommandBarItem.OverflowPriorityProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.FlipView.CanGoNextProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.FlipView.CanGoPreviousProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.FlipView.IsTransitionEnabledProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ItemContainer.IsPressedProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.ItemContainer.IsSelectedProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RadioButtons.HeaderProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RadioButtons.HeaderTemplateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RadioButtons.OrientationProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RadioMenuFlyoutItem.GroupNameProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandParameterProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.SettingsCard.CommandTargetProperty -> System.Windows.DependencyProperty!
@@ -169,6 +215,28 @@ static readonly Fluence.Wpf.Controls.Shimmer.IsActiveProperty -> System.Windows.
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerDurationProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerOpacityProperty -> System.Windows.DependencyProperty!
 static readonly Fluence.Wpf.Controls.Shimmer.ShimmerWidthProperty -> System.Windows.DependencyProperty!
+Fluence.Wpf.Controls.RangeSelector
+Fluence.Wpf.Controls.RangeSelector.LowerValue.get -> double
+Fluence.Wpf.Controls.RangeSelector.LowerValue.set -> void
+Fluence.Wpf.Controls.RangeSelector.Maximum.get -> double
+Fluence.Wpf.Controls.RangeSelector.Maximum.set -> void
+Fluence.Wpf.Controls.RangeSelector.Minimum.get -> double
+Fluence.Wpf.Controls.RangeSelector.Minimum.set -> void
+Fluence.Wpf.Controls.RangeSelector.Orientation.get -> System.Windows.Controls.Orientation
+Fluence.Wpf.Controls.RangeSelector.Orientation.set -> void
+Fluence.Wpf.Controls.RangeSelector.RangeSelector() -> void
+Fluence.Wpf.Controls.RangeSelector.StepFrequency.get -> double
+Fluence.Wpf.Controls.RangeSelector.StepFrequency.set -> void
+Fluence.Wpf.Controls.RangeSelector.UpperValue.get -> double
+Fluence.Wpf.Controls.RangeSelector.UpperValue.set -> void
+override Fluence.Wpf.Controls.RangeSelector.OnApplyTemplate() -> void
+override Fluence.Wpf.Controls.RangeSelector.OnCreateAutomationPeer() -> System.Windows.Automation.Peers.AutomationPeer!
+static readonly Fluence.Wpf.Controls.RangeSelector.LowerValueProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RangeSelector.MaximumProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RangeSelector.MinimumProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RangeSelector.OrientationProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RangeSelector.StepFrequencyProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.RangeSelector.UpperValueProperty -> System.Windows.DependencyProperty!
 Fluence.Wpf.Controls.CommandBarItemCollection
 Fluence.Wpf.Controls.CommandBarItemCollection.CommandBarItemCollection() -> void
 override Fluence.Wpf.Controls.SettingsExpander.OnApplyTemplate() -> void

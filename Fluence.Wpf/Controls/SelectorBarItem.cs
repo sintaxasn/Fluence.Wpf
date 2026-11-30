@@ -63,6 +63,7 @@ namespace Fluence.Wpf.Controls
     /// </remarks>
     [TemplatePart(Name = PART_SelectionVisual, Type = typeof(FrameworkElement))]
     [TemplatePart(Name = PART_SelectionVisualScale, Type = typeof(ScaleTransform))]
+    [TemplatePart(Name = PART_Segment, Type = typeof(System.Windows.Controls.Border))]
     public class SelectorBarItem : ListBoxItem
     {
         /// <summary>
@@ -74,6 +75,12 @@ namespace Fluence.Wpf.Controls
         /// The name of the pill's horizontal scale transform, the one the reveal grows.
         /// </summary>
         private const string PART_SelectionVisualScale = "PART_SelectionVisualScale";
+
+        private const string PART_Segment = "PART_Segment";
+
+        private System.Windows.Controls.Border? _segment;
+        private CornerRadius _segmentCorners = new(6);
+        private Thickness _segmentDivider;
 
         /// <summary>
         /// The duration of the selection reveal, mirroring the value of WinUI's
@@ -99,6 +106,7 @@ namespace Fluence.Wpf.Controls
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(SelectorBarItem),
                 new FrameworkPropertyMetadata(typeof(SelectorBarItem)));
+            VisibilityProperty.OverrideMetadata(typeof(SelectorBarItem), new FrameworkPropertyMetadata(OnSegmentVisibilityChanged));
         }
 
         /// <summary>
@@ -148,10 +156,46 @@ namespace Fluence.Wpf.Controls
 
             _selectionVisual = GetTemplateChild(PART_SelectionVisual) as FrameworkElement;
             _selectionVisualScale = GetTemplateChild(PART_SelectionVisualScale) as ScaleTransform;
+            _segment = GetTemplateChild(PART_Segment) as System.Windows.Controls.Border;
+            ApplySegmentEdges();
 
             // A container realized into an already-selected state has no transition to play:
             // stamp the pose the reveal would have ended on.
             ApplySelectionVisual(IsSelected, animate: false);
+        }
+
+        internal void SetSegmentEdges(bool first, bool last, bool vertical)
+        {
+            const double outerRadius = 6;
+            double startRadius = first ? outerRadius : 0;
+            double endRadius = last ? outerRadius : 0;
+            double divider = first ? 0 : 1;
+
+            // Horizontal layout uses logical coordinates. WPF mirrors the panel and its
+            // children together when their inherited flow direction is right to left.
+            _segmentCorners = vertical
+                ? new CornerRadius(startRadius, startRadius, endRadius, endRadius)
+                : new CornerRadius(startRadius, endRadius, endRadius, startRadius);
+            _segmentDivider = vertical ? new Thickness(0, divider, 0, 0) : new Thickness(divider, 0, 0, 0);
+            ApplySegmentEdges();
+        }
+
+        private void ApplySegmentEdges()
+        {
+            if (_segment is System.Windows.Controls.Border segment)
+            {
+                segment.SetCurrentValue(System.Windows.Controls.Border.CornerRadiusProperty, _segmentCorners);
+                segment.SetCurrentValue(System.Windows.Controls.Border.BorderThicknessProperty, _segmentDivider);
+            }
+        }
+
+        private static void OnSegmentVisibilityChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)
+        {
+            // Hidden items retain their layout slot but stop joining adjacent segments.
+            if (VisualTreeHelper.GetParent(element) is SegmentedSelectorPanel panel)
+            {
+                panel.InvalidateMeasure();
+            }
         }
 
         /// <inheritdoc />
