@@ -63,3 +63,36 @@ override Fluence.Wpf.Controls.FluenceWindow.OnContentRendered(System.EventArgs! 
 override Fluence.Wpf.Controls.TreeView.ClearContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
 override Fluence.Wpf.Controls.TreeViewItem.ClearContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
 override Fluence.Wpf.Controls.TreeViewItem.PrepareContainerForItemOverride(System.Windows.DependencyObject! element, object! item) -> void
+Fluence.Wpf.Controls.SettingsCard
+Fluence.Wpf.Controls.SettingsCard.Command.get -> System.Windows.Input.ICommand?
+Fluence.Wpf.Controls.SettingsCard.Command.set -> void
+Fluence.Wpf.Controls.SettingsCard.CommandParameter.get -> object?
+Fluence.Wpf.Controls.SettingsCard.CommandParameter.set -> void
+Fluence.Wpf.Controls.SettingsCard.CommandTarget.get -> System.Windows.IInputElement?
+Fluence.Wpf.Controls.SettingsCard.CommandTarget.set -> void
+Fluence.Wpf.Controls.SettingsCard.Description.get -> string?
+Fluence.Wpf.Controls.SettingsCard.Description.set -> void
+Fluence.Wpf.Controls.SettingsCard.Header.get -> string?
+Fluence.Wpf.Controls.SettingsCard.Header.set -> void
+Fluence.Wpf.Controls.SettingsCard.Icon.get -> object?
+Fluence.Wpf.Controls.SettingsCard.Icon.set -> void
+Fluence.Wpf.Controls.SettingsCard.SettingsCard() -> void
+Fluence.Wpf.Controls.SettingsExpander
+Fluence.Wpf.Controls.SettingsExpander.Description.get -> string?
+Fluence.Wpf.Controls.SettingsExpander.Description.set -> void
+Fluence.Wpf.Controls.SettingsExpander.ItemTemplate.get -> System.Windows.DataTemplate?
+Fluence.Wpf.Controls.SettingsExpander.ItemTemplate.set -> void
+Fluence.Wpf.Controls.SettingsExpander.ItemsSource.get -> System.Collections.IEnumerable?
+Fluence.Wpf.Controls.SettingsExpander.ItemsSource.set -> void
+Fluence.Wpf.Controls.SettingsExpander.SettingsExpander() -> void
+override Fluence.Wpf.Controls.SettingsExpander.OnCollapsed() -> void
+static readonly Fluence.Wpf.Controls.SettingsCard.CommandParameterProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SettingsCard.CommandProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SettingsCard.CommandTargetProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SettingsCard.DescriptionProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SettingsCard.HeaderProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SettingsCard.IconProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SettingsExpander.DescriptionProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SettingsExpander.ItemTemplateProperty -> System.Windows.DependencyProperty!
+static readonly Fluence.Wpf.Controls.SettingsExpander.ItemsSourceProperty -> System.Windows.DependencyProperty!
+override Fluence.Wpf.Controls.SettingsExpander.OnApplyTemplate() -> void
