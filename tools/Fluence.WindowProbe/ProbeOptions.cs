@@ -41,6 +41,7 @@ namespace Fluence.WindowProbe
         internal string Size { get; private set; } = "fixed";
         internal string Backdrop { get; set; } = "N/A";
         internal string Output { get; private set; } = "";
+        internal string? CapturePair { get; private set; }
         internal bool Topmost { get; private set; }
         internal bool ExplicitTargetClear { get; private set; } = true;
         internal bool FullGlass { get; private set; } = true;
@@ -56,7 +57,7 @@ namespace Fluence.WindowProbe
         internal int? ProbeCornerSetHResult { get; set; }
         internal string ProbeCornerSetStatus { get; set; } = "not issued";
 
-        internal static string Usage => "Usage: Fluence.WindowProbe --mode plain|chrome-dwm|fluence|wpf-fluent --output ABSOLUTE-PATH [--theme Light|Dark] [--render-mode default|software-only] [--size fixed|content] [--topmost on|off] [--backdrop None|Mica|Acrylic|Tabbed (chrome-dwm/fluence only)] [--explicit-target-clear on|off] [--full-glass on|off] [--dwm-attribute on|off] [--force-target-opaque on|off] (chrome-dwm only) [--auto-close-ms N]";
+        internal static string Usage => "Usage: Fluence.WindowProbe --mode plain|chrome-dwm|fluence|wpf-fluent --output ABSOLUTE-PATH [--capture-pair ABSOLUTE-PREFIX] [--theme Light|Dark] [--render-mode default|software-only] [--size fixed|content] [--topmost on|off] [--backdrop None|Mica|Acrylic|Tabbed (chrome-dwm/fluence only)] [--explicit-target-clear on|off] [--full-glass on|off] [--dwm-attribute on|off] [--force-target-opaque on|off] (chrome-dwm only) [--auto-close-ms N]";
 
         internal static ProbeOptions Parse(string[] args)
         {
@@ -82,6 +83,7 @@ namespace Fluence.WindowProbe
                     case "--size": options.Size = Pick(item.Value, "fixed", "content"); break;
                     case "--backdrop": options.Backdrop = Pick(item.Value, "None", "Mica", "Acrylic", "Tabbed"); break;
                     case "--output": options.Output = item.Value; break;
+                    case "--capture-pair": options.CapturePair = item.Value; break;
                     case "--topmost": options.Topmost = OnOff(item.Value); break;
                     case "--explicit-target-clear": options.ExplicitTargetClear = OnOff(item.Value); break;
                     case "--full-glass": options.FullGlass = OnOff(item.Value); break;
@@ -103,6 +105,11 @@ namespace Fluence.WindowProbe
             if (options.Mode.Length is 0 || options.Output.Length is 0 || !Path.IsPathRooted(options.Output) || root is null || root.Length < 3)
             {
                 throw new ArgumentException("--mode and an absolute --output path are required.", nameof(args));
+            }
+
+            if (options.CapturePair is not null && (!Path.IsPathRooted(options.CapturePair) || (Path.GetPathRoot(options.CapturePair)?.Length ?? 0) < 3))
+            {
+                throw new ArgumentException("--capture-pair requires an absolute output prefix.", nameof(args));
             }
 
             bool materialMode = string.Equals(options.Mode, "chrome-dwm", StringComparison.Ordinal) || string.Equals(options.Mode, "fluence", StringComparison.Ordinal);

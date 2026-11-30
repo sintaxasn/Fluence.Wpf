@@ -230,15 +230,19 @@ foreach ($spec in @($map.Captures)) {
     $specs[$path] = $spec
 }
 $capturePaths = @($specs.Keys)
+$retiredCapturePaths = @(Get-DocsRetiredCapturePaths)
+$retiredCaptures = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($path in $retiredCapturePaths) { [void]$retiredCaptures.Add($path) }
 $prior = $null
 $owned = @{}
+$retiredOwned = [Collections.Generic.List[object]]::new()
 $initialManifestHash = $null
 if (Test-Path -LiteralPath $statePath -PathType Leaf) {
     $stateBytes = [IO.File]::ReadAllBytes($statePath)
     $initialManifestHash = Get-DocsSha256 $stateBytes
     $stateText = [Text.UTF8Encoding]::new($false,$true).GetString($stateBytes).TrimStart([char]0xFEFF)
     $prior = $stateText | ConvertFrom-Json -Depth 40
-    Assert-SourceDocsManifest $prior $capturePaths
+    Assert-SourceDocsManifest $prior $capturePaths $retiredCapturePaths
     if ($hasExpectedManifestHash -and $initialManifestHash -cne $ExpectedWebsiteManifestHash) {
         throw 'Website source docs manifest differs from expected current SHA-256.'
     }
@@ -247,12 +251,41 @@ if (Test-Path -LiteralPath $statePath -PathType Leaf) {
         throw 'Dirty tracked website source docs manifest blocks sync.'
     }
     if ($stateStatus) {
-        $canonicalBytes = ConvertTo-SourceDocsManifestByteArray $prior $capturePaths
+        $canonicalBytes = ConvertTo-SourceDocsManifestByteArray $prior $capturePaths $retiredCapturePaths
         if ((Get-DocsSha256 $canonicalBytes) -cne (Get-DocsSha256 ([IO.File]::ReadAllBytes($statePath)))) {
             throw 'Untracked website source docs manifest is not canonical.'
         }
     }
     foreach ($record in @($prior.files)) { $owned[[string]$record.path] = $record }
+    foreach ($record in @($prior.files)) {
+        if (-not $retiredCaptures.Contains([string]$record.path)) { continue }
+        $path = [string]$record.path
+        $target = Get-DocsContainedPath $siteRoot $path
+        if (-not (Test-Path -LiteralPath $target -PathType Leaf) -or
+            (Get-DocsSha256 ([IO.File]::ReadAllBytes($target))) -cne [string]$record.sha256) {
+            throw "Retired owned capture changed or is missing: $path"
+        }
+        $retiredOwned.Add($record)
+    }
+    if ($retiredOwned.Count -gt 0) {
+        $galleryTarget = Get-DocsContainedPath $siteRoot 'docs/screenshots/gallery/manifest.json'
+        if (-not (Test-Path -LiteralPath $galleryTarget -PathType Leaf)) {
+            throw 'Gallery manifest is missing for retired captures.'
+        }
+        $gallery = Read-DocsJson $galleryTarget
+        foreach ($record in $retiredOwned) {
+            $path = [string]$record.path
+            $name = [IO.Path]::GetFileName($path)
+            $links = @($gallery.entries | Where-Object { $_.file -ceq $name })
+            $linkedHash = if ($links.Count -eq 1 -and
+                $links[0].PSObject.Properties.Name -contains 'outputSha256') {
+                [string]$links[0].outputSha256
+            } else { $null }
+            if ($links.Count -ne 1 -or ($linkedHash -and $linkedHash -cne [string]$record.sha256)) {
+                throw "Retired owned capture lacks a matching Gallery link: $path"
+            }
+        }
+    }
     if ($hasExpectedManifestHash) {
         # An acknowledged draft is a known set of current files, not a new ownership baseline.
         foreach ($record in @($prior.files)) {
@@ -555,6 +588,12 @@ if ($ApprovedCaptureManifest) {
         }
         if ($seen.Count -ne $patches.Count) { throw 'Gallery patch contains unknown identity.' }
         $gallery.entries = @($merged)
+        foreach ($record in $retiredOwned) {
+            $name = [IO.Path]::GetFileName([string]$record.path)
+            if (@($gallery.entries | Where-Object { $_.file -ceq $name }).Count -ne 1) {
+                throw "Gallery patch removes a retired capture link: $($record.path)"
+            }
+        }
         $json = ($gallery | ConvertTo-Json -Depth 40).Replace("`r`n","`n").TrimEnd("`n") + "`n"
         $bytes = [byte[]](@(0xEF,0xBB,0xBF) + [Text.Encoding]::UTF8.GetBytes($json))
         $hash = Get-DocsSha256 $bytes

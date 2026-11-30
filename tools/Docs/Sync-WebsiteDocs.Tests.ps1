@@ -56,6 +56,38 @@ Describe 'Website documentation sync' {
             Write-Fixture (Join-Path $repo 'artifacts/docs/screenshots/gallery/button.png') 'candidate image'
             Write-Fixture (Join-Path $siteDocs 'screenshots/gallery/manifest.json') '{"captureMethod":"WPF RenderTargetBitmap","limitation":"preserve","entries":[{"route":"button","kind":"route","theme":"light","state":"default","file":"button.png","title":"old"},{"route":"other","kind":"route","theme":"light","state":"default","file":"other.png","title":"keep"}]}'
         }
+        function Initialize-RetiredCaptureFixture([string]$repo,[string]$siteDocs) {
+            Write-CaptureFixture $repo $siteDocs
+            & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs | Out-Null
+            $siteRoot = Split-Path -Parent $siteDocs
+            $manifestPath = Join-Path $siteRoot 'source-docs-manifest.json'
+            $state = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+            $galleryPath = Join-Path $siteDocs 'screenshots/gallery/manifest.json'
+            $gallery = Get-Content -LiteralPath $galleryPath -Raw | ConvertFrom-Json
+            foreach ($path in @(Get-DocsRetiredCapturePaths)) {
+                $name = [IO.Path]::GetFileName($path)
+                $theme = if ($name.EndsWith('-dark.png',[StringComparison]::Ordinal)) { 'dark' } else { 'light' }
+                Write-Fixture (Join-Path $siteRoot $path) "published $name"
+                $sha = (Get-FileHash -LiteralPath (Join-Path $siteRoot $path)).Hash.ToLowerInvariant()
+                $state.files += [pscustomobject]@{ path=$path; kind='capture'; sha256=$sha;
+                    provenance='reviewed'; theme=$theme; state='default'; mode='WpfRender';
+                    inputs=@('page.xaml'); checkedVisualInputSha256=$sha; pngSha256=$sha;
+                    decision='material-change' }
+                $entry = [pscustomobject]@{route='retired'; kind='card'; theme=$theme;
+                    state='default'; file=$name; title=$name}
+                if ($name -cne 'accessibility-sample-01-dark.png') {
+                    $entry | Add-Member NoteProperty outputSha256 $sha
+                }
+                $gallery.entries += $entry
+            }
+            [IO.File]::WriteAllText($galleryPath,($gallery | ConvertTo-Json -Depth 12))
+            @($state.files | Where-Object kind -eq 'gallery-manifest')[0].sha256 =
+                (Get-FileHash -LiteralPath $galleryPath).Hash.ToLowerInvariant()
+            [IO.File]::WriteAllBytes($manifestPath,
+                (ConvertTo-SourceDocsManifestByteArray $state @('docs/screenshots/gallery/button.png') @(Get-DocsRetiredCapturePaths)))
+            return [pscustomobject]@{ siteRoot=$siteRoot; manifestPath=$manifestPath;
+                galleryPath=$galleryPath; retiredPaths=@(Get-DocsRetiredCapturePaths) }
+        }
         function Write-Approval([string]$path,[string]$repo,[string]$siteDocs,[string]$decision,[object[]]$galleryEntries=@()) {
             $imageBytes = if ($decision -eq 'material-change') {
                 [IO.File]::ReadAllBytes((Join-Path $repo 'artifacts/docs/screenshots/gallery/button.png'))
@@ -180,6 +212,49 @@ Describe 'Website documentation sync' {
         @(Get-ChildItem -LiteralPath (Join-Path $repo 'artifacts/docs') -Directory -Filter 'sync-recovery-*').Count | Should -Be 0
         $json = Get-Content -Raw (Join-Path (Split-Path -Parent $siteDocs) 'source-docs-manifest.json') | ConvertFrom-Json
         @($json.files).Count | Should -Be 10
+    }
+    It 'releases only the 24 retired linked captures while preserving their bytes and a second sync' {
+        $fixture = Initialize-RetiredCaptureFixture $repo $siteDocs
+        $imageHashes = @{}
+        foreach ($path in $fixture.retiredPaths) {
+            $imageHashes[$path] = (Get-FileHash -LiteralPath (Join-Path $fixture.siteRoot $path)).Hash
+        }
+        & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs | Out-Null
+        $state = Get-Content -LiteralPath $fixture.manifestPath -Raw | ConvertFrom-Json
+        @($state.files | Where-Object { $fixture.retiredPaths -contains $_.path }).Count | Should -Be 0
+        foreach ($path in $fixture.retiredPaths) {
+            (Get-FileHash -LiteralPath (Join-Path $fixture.siteRoot $path)).Hash | Should -BeExactly $imageHashes[$path]
+        }
+        $first = Get-TreeState $fixture.siteRoot
+        & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs | Out-Null
+        (Get-TreeState $fixture.siteRoot) | Should -BeExactly $first
+    }
+    It 'blocks retirement when a published image or its Gallery link has drifted' {
+        $fixture = Initialize-RetiredCaptureFixture $repo $siteDocs
+        $path = $fixture.retiredPaths[0]
+        $image = Join-Path $fixture.siteRoot $path
+        Write-Fixture $image 'changed published image'
+        $before = Get-TreeState $fixture.siteRoot
+        { & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs } | Should -Throw '*Retired owned capture changed*'
+        (Get-TreeState $fixture.siteRoot) | Should -BeExactly $before
+        Write-Fixture $image "published $([IO.Path]::GetFileName($path))"
+        $gallery = Get-Content -LiteralPath $fixture.galleryPath -Raw | ConvertFrom-Json
+        $gallery.entries = @($gallery.entries | Where-Object file -CNE ([IO.Path]::GetFileName($path)))
+        [IO.File]::WriteAllText($fixture.galleryPath,($gallery | ConvertTo-Json -Depth 12))
+        $before = Get-TreeState $fixture.siteRoot
+        { & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs } | Should -Throw '*lacks a matching Gallery link*'
+        (Get-TreeState $fixture.siteRoot) | Should -BeExactly $before
+    }
+    It 'does not treat any other orphaned capture path as a retirement' {
+        $fixture = Initialize-RetiredCaptureFixture $repo $siteDocs
+        $state = Get-Content -LiteralPath $fixture.manifestPath -Raw | ConvertFrom-Json
+        $record = @($state.files | Where-Object path -eq $fixture.retiredPaths[0])[0].PSObject.Copy()
+        $record.path = 'docs/screenshots/gallery/unlisted-sample-01-light.png'
+        $state.files += $record
+        [IO.File]::WriteAllText($fixture.manifestPath,($state | ConvertTo-Json -Depth 20))
+        $before = Get-TreeState $fixture.siteRoot
+        { & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs } | Should -Throw '*Unmanaged source docs manifest path*'
+        (Get-TreeState $fixture.siteRoot) | Should -BeExactly $before
     }
     It 'does not mutate the website when API index is missing' {
         Remove-Item -LiteralPath (Join-Path $repo 'artifacts/docs/api/index.md')

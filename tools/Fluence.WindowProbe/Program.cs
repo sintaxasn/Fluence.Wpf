@@ -110,7 +110,22 @@ namespace Fluence.WindowProbe
                     timer.Start();
                 }
             };
-            window.ContentRendered += (_, _) => Record("ContentRendered");
+            window.ContentRendered += (_, _) =>
+            {
+                Record("ContentRendered");
+                if (options.CapturePair is not null)
+                {
+                    _ = window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+                    {
+                        if (hwnd != IntPtr.Zero)
+                        {
+                            string result = PairedCapture.TryCapture(window, hwnd, options.CapturePair);
+                            Console.WriteLine("Paired capture: " + result);
+                            Record("paired-capture:" + result);
+                        }
+                    }));
+                }
+            };
             window.Activated += (_, _) => Record("Activated");
             void OnFirstRendering(object? sender, EventArgs eventArgs)
             {

@@ -182,16 +182,39 @@ function Assert-DocsGalleryReceiptProvenance {
 function Test-DocsNewCapturePath {
     param([Parameter(Mandatory)][string]$Path)
     return $Path.StartsWith('docs/screenshots/controls/', [StringComparison]::Ordinal) -or
-        $Path -cmatch '^docs/screenshots/powershell-(?:(?:color|selection|commands|data|navigation|status|surfaces|acrylic|layout)-)?(?:light|dark)\.png$' -or
-        $Path -cmatch '^docs/screenshots/gallery/(?:acrylic(?:-sample-0[12])?|data-grid(?:-sample-0[1-3])?|selection-sample-06)-(?:light|dark)\.png$'
+        $Path -cmatch '^docs/screenshots/powershell-(?:(?:color|selection|commands|data|navigation|status|surfaces|acrylic|layout|workflows|editing|panels)-)?(?:light|dark)\.png$' -or
+        $Path -cmatch '^docs/screenshots/gallery/(?:acrylic(?:-sample-0[1-3])?|data-grid(?:-sample-0[1-3])?|buttons-sample-11|forms-sample-0[45]|layout-sample-0[5-9]|menus-sample-08|navigation-sample-07|selection-sample-0[6-9]|status-sample-06|upstream(?:-sample-0[12])?|toolkit-extensions(?:-sample-0[1-4])?)-(?:light|dark)\.png$'
+}
+
+function Get-DocsRetiredCapturePaths {
+    # These published Gallery files remain linked by the website Gallery manifest.
+    # Their source captures were retired; the website now owns their unchanged bytes.
+    $families = @(
+        'accessibility-sample-01','accessibility-sample-02','accessibility-sample-03',
+        'accessibility-sample-04','accessibility-sample-05','accessibility-sample-06',
+        'data-binding','data-binding-sample-01','data-binding-sample-02',
+        'data-binding-sample-03','forms-sample-06','tabs-sample-03'
+    )
+    foreach ($family in $families) {
+        foreach ($theme in @('dark','light')) {
+            "docs/screenshots/gallery/$family-$theme.png"
+        }
+    }
 }
 
 function Assert-SourceDocsManifest {
-    param([Parameter(Mandatory)]$Manifest, [string[]]$CapturePaths = @())
+    param([Parameter(Mandatory)]$Manifest, [string[]]$CapturePaths = @(),
+        [string[]]$RetiredCapturePaths = @())
     if ($Manifest.schemaVersion -ne 1 -or $null -eq $Manifest.files) { throw 'Unsupported source docs manifest schema.' }
     $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     $captures = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($capturePath in $CapturePaths) { [void]$captures.Add((Assert-DocsRelativePath $capturePath)) }
+    $retired = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($retiredPath in $RetiredCapturePaths) {
+        $path = Assert-DocsRelativePath $retiredPath
+        if ($captures.Contains($path)) { throw "Retired capture is still mapped: $path" }
+        [void]$retired.Add($path)
+    }
     foreach ($record in @($Manifest.files)) {
         $path = Assert-DocsRelativePath ([string]$record.path)
         if (-not $seen.Add($path)) { throw "Duplicate source docs manifest path: $path" }
@@ -201,7 +224,7 @@ function Assert-SourceDocsManifest {
             $path -cin @('docs/controls.md','docs/theming.md','docs/winui-parity.md',
                 'docs/powershell/reference/README.md','docs/powershell/reference/input-types.md',
                 'docs/powershell/reference/result-objects.md')
-        $image = $captures.Contains($path)
+        $image = $captures.Contains($path) -or $retired.Contains($path)
         $galleryManifest = $path -ceq 'docs/screenshots/gallery/manifest.json'
         if (-not ($reference -or $image -or $galleryManifest)) { throw "Unmanaged source docs manifest path: $path" }
         if (($reference -and $record.kind -cne 'reference') -or
@@ -210,7 +233,7 @@ function Assert-SourceDocsManifest {
             throw "Source docs manifest kind does not match path: $path"
         }
         if ($record.kind -eq 'capture') {
-            if (-not $image) { throw "Capture is absent from the explicit map: $path" }
+            if (-not $image) { throw "Capture is absent from the explicit map or retirement list: $path" }
             if ($record.decision -eq 'new-capture' -and -not (Test-DocsNewCapturePath $path)) {
                 throw "New capture path is unsupported: $path"
             }
@@ -235,8 +258,9 @@ function Assert-SourceDocsManifest {
 }
 
 function ConvertTo-SourceDocsManifestByteArray {
-    param([Parameter(Mandatory)]$Manifest, [string[]]$CapturePaths = @())
-    Assert-SourceDocsManifest -Manifest $Manifest -CapturePaths $CapturePaths
+    param([Parameter(Mandatory)]$Manifest, [string[]]$CapturePaths = @(),
+        [string[]]$RetiredCapturePaths = @())
+    Assert-SourceDocsManifest -Manifest $Manifest -CapturePaths $CapturePaths -RetiredCapturePaths $RetiredCapturePaths
     $records = [System.Collections.Generic.List[object]]::new()
     $sortedRecords = @($Manifest.files)
     [Array]::Sort($sortedRecords, [System.Comparison[object]] { param($a,$b) [StringComparer]::Ordinal.Compare([string]$a.path,[string]$b.path) })
