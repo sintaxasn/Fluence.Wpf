@@ -884,7 +884,7 @@ namespace Fluence.Wpf.Tests.Tools
             DependencyProperty? openProperty = element switch
             {
                 Controls.SplitView => Controls.SplitView.IsPaneOpenProperty,
-                Controls.SettingsExpander => System.Windows.Controls.Expander.IsExpandedProperty,
+                Controls.SettingsExpander => Expander.IsExpandedProperty,
                 _ => null,
             };
             object? originalOpen = openProperty is null ? null : element.GetValue(openProperty);

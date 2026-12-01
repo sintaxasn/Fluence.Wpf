@@ -89,7 +89,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Assert.False(rating.IsReadOnly);
                     AutomationPeer? peer = UIElementAutomationPeer.CreatePeerForElement(rating);
                     Assert.NotNull(peer);
-                    IRangeValueProvider editor = Assert.IsAssignableFrom<IRangeValueProvider>(peer.GetPattern(PatternInterface.RangeValue));
+                    IRangeValueProvider editor = Assert.IsType<IRangeValueProvider>(peer.GetPattern(PatternInterface.RangeValue), exactMatch: false);
                     double updatedRating = row.Rating > 3.5 ? 3 : 4;
                     editor.SetValue(updatedRating);
                     Assert.Equal(updatedRating, row.Rating);

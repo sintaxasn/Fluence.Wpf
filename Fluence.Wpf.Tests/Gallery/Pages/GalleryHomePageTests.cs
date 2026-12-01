@@ -439,7 +439,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             Assert.NotEmpty(catalog.Children);
             for (int index = 0; index < catalog.Children.Count; index++)
             {
-                FrameworkElement group = Assert.IsAssignableFrom<FrameworkElement>(catalog.Children[index]);
+                FrameworkElement group = Assert.IsType<FrameworkElement>(catalog.Children[index], exactMatch: false);
                 Controls.Card card = Assert.IsType<Controls.Card>(group);
                 string title = (string)card.Tag;
 
@@ -540,7 +540,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
                     // The transition can finish without running layout again.
                     pageRefresh.Y = 0;
-                    Geometry clip = Assert.IsAssignableFrom<Geometry>(VisualTreeHelper.GetClip(artwork));
+                    Geometry clip = Assert.IsType<Geometry>(VisualTreeHelper.GetClip(artwork), exactMatch: false);
                     Assert.False(clip.FillContains(contentBorder.TranslatePoint(new Point(0.5, 0.5), artwork)));
                     Assert.True(clip.FillContains(contentBorder.TranslatePoint(new Point(radius + 1, 0.5), artwork)));
                     Assert.True(clip.FillContains(contentBorder.TranslatePoint(new Point(contentBorder.ActualWidth - 1, 0.5), artwork)));

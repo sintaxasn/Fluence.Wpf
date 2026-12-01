@@ -29,7 +29,6 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -153,7 +152,6 @@ namespace Fluence.Wpf.Demo.Pages
             "using System;\n" +
             "using System.Collections.ObjectModel;\n" +
             "using System.Globalization;\n" +
-            "using System.Linq;\n" +
             "using System.Windows;\n" +
             "using System.Windows.Controls;\n" +
             "using System.Windows.Input;\n" +
@@ -200,7 +198,8 @@ namespace Fluence.Wpf.Demo.Pages
             "\n" +
             "        private void RemoveItem_Click(object sender, RoutedEventArgs e)\n" +
             "        {\n" +
-            "            DemoItem[] selected = [.. BoundListView.SelectedItems.Cast<DemoItem>()];\n" +
+            "            DemoItem[] selected = new DemoItem[BoundListView.SelectedItems.Count];\n" +
+            "            BoundListView.SelectedItems.CopyTo(selected, 0);\n" +
             "            int pendingRemovals = selected.Length;\n" +
             "            if (pendingRemovals is 0)\n" +
             "            {\n" +
@@ -254,11 +253,12 @@ namespace Fluence.Wpf.Demo.Pages
             "                return;\n" +
             "            }\n" +
             "\n" +
-            "            SelectionCountLabel.Text = BoundListView.SelectedItems.Count switch\n" +
+            "            int selectedCount = BoundListView.SelectedItems.Count;\n" +
+            "            SelectionCountLabel.Text = selectedCount switch\n" +
             "            {\n" +
             "                0 => \"Selected: none\",\n" +
             "                1 when BoundListView.SelectedItem is DemoItem item => string.Format(CultureInfo.CurrentCulture, \"Selected: {0}\", item.Name),\n" +
-            "                int count => string.Format(CultureInfo.CurrentCulture, \"Selected: {0} items\", count),\n" +
+            "                _ => string.Format(CultureInfo.CurrentCulture, \"Selected: {0} items\", selectedCount),\n" +
             "            };\n" +
             "        }\n" +
             "\n" +
@@ -549,7 +549,8 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void RemoveItem_Click(object sender, RoutedEventArgs e)
         {
-            DemoItem[] selected = [.. BoundListView.SelectedItems.Cast<DemoItem>()];
+            DemoItem[] selected = new DemoItem[BoundListView.SelectedItems.Count];
+            BoundListView.SelectedItems.CopyTo(selected, 0);
             int pendingRemovals = selected.Length;
             if (pendingRemovals is 0)
             {
@@ -631,11 +632,12 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            SelectionCountLabel.Text = BoundListView.SelectedItems.Count switch
+            int selectedCount = BoundListView.SelectedItems.Count;
+            SelectionCountLabel.Text = selectedCount switch
             {
                 0 => "Selected: none",
                 1 when BoundListView.SelectedItem is DemoItem item => string.Format(CultureInfo.CurrentCulture, "Selected: {0}", item.Name),
-                int count => string.Format(CultureInfo.CurrentCulture, "Selected: {0} items", count),
+                _ => string.Format(CultureInfo.CurrentCulture, "Selected: {0} items", selectedCount),
             };
         }
 

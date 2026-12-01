@@ -56,6 +56,8 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class DatePickerTests : IAsyncLifetime
     {
+        private static readonly string[] ExpectedSegmentOrder = ["month", "day", "year"];
+
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -108,7 +110,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(popup.AllowsTransparency, "The selector flyout must allow transparency for the rounded surface.");
                     Assert.Equal(Visibility.Visible, segmentsHost.Visibility);
                     Assert.Equal(Visibility.Collapsed, placeholder.Visibility);
-                    Assert.Equivalent(new[] { "month", "day", "year" }, new[] { firstSegment.Text, secondSegment.Text, thirdSegment.Text });
+                    Assert.Equivalent(ExpectedSegmentOrder, new[] { firstSegment.Text, secondSegment.Text, thirdSegment.Text });
 
                     window.UpdateLayout();
                     Assert.Equal("month", firstSegment.Text, StringComparer.Ordinal);

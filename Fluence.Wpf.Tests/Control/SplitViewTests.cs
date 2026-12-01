@@ -42,6 +42,8 @@ namespace Fluence.Wpf.Tests.Control
 {
     public sealed class SplitViewTests : IAsyncLifetime
     {
+        private static readonly string[] AppleSuggestions = ["Apple"];
+
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -63,7 +65,7 @@ namespace Fluence.Wpf.Tests.Control
                 {
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    System.Windows.Media.Color light = BrushAssert.SolidColor(control.PaneBackground);
+                    Color light = BrushAssert.SolidColor(control.PaneBackground);
                     ThemeTestHelpers.ApplyStandardThemeCycle(theme =>
                     {
                         WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -198,14 +200,14 @@ namespace Fluence.Wpf.Tests.Control
                     Rect beforeClose = clip.Rect;
                     split.IsPaneOpen = false;
                     Assert.True(clip.HasAnimatedProperties);
-                    Assert.InRange(System.Math.Abs(clip.Rect.Width - beforeClose.Width), 0.0, 2.0);
-                    Assert.InRange(System.Math.Abs(clip.Rect.X - beforeClose.X), 0.0, 2.0);
+                    Assert.InRange(Math.Abs(clip.Rect.Width - beforeClose.Width), 0.0, 2.0);
+                    Assert.InRange(Math.Abs(clip.Rect.X - beforeClose.X), 0.0, 2.0);
                     Assert.True(await WaitForRenderedIntermediateAsync(window.Dispatcher,
                         () => clip.Rect.Width < beforeClose.Width - 4.0 && clip.Rect.Width > 32.0).ConfigureAwait(true));
                     Rect beforeReopen = clip.Rect;
                     split.IsPaneOpen = true;
-                    Assert.InRange(System.Math.Abs(clip.Rect.Width - beforeReopen.Width), 0.0, 2.0);
-                    Assert.InRange(System.Math.Abs(clip.Rect.X - beforeReopen.X), 0.0, 2.0);
+                    Assert.InRange(Math.Abs(clip.Rect.Width - beforeReopen.Width), 0.0, 2.0);
+                    Assert.InRange(Math.Abs(clip.Rect.X - beforeReopen.X), 0.0, 2.0);
 
                     split.Width = 100.0;
                     split.UpdateLayout();
@@ -349,20 +351,20 @@ namespace Fluence.Wpf.Tests.Control
                     TranslateTransform offset = Assert.IsType<TranslateTransform>(pane.RenderTransform);
 
                     split.IsPaneOpen = true;
-                    Assert.InRange(System.Math.Abs(offset.X), 199.0, 201.0);
+                    Assert.InRange(Math.Abs(offset.X), 199.0, 201.0);
                     SeekPaneOffsetClock(split, 60);
-                    Assert.InRange(System.Math.Abs(offset.X), 20.0, 180.0);
+                    Assert.InRange(Math.Abs(offset.X), 20.0, 180.0);
                     double beforeClose = offset.X;
                     split.IsPaneOpen = false;
-                    Assert.InRange(System.Math.Abs(offset.X - beforeClose), 0.0, 2.0);
+                    Assert.InRange(Math.Abs(offset.X - beforeClose), 0.0, 2.0);
 
                     SeekPaneOffsetClock(split, 50);
-                    Assert.InRange(System.Math.Abs(offset.X), System.Math.Abs(beforeClose) + 2.0, 199.0);
+                    Assert.InRange(Math.Abs(offset.X), Math.Abs(beforeClose) + 2.0, 199.0);
                     double beforeReopen = offset.X;
                     split.IsPaneOpen = true;
-                    Assert.InRange(System.Math.Abs(offset.X - beforeReopen), 0.0, 2.0);
+                    Assert.InRange(Math.Abs(offset.X - beforeReopen), 0.0, 2.0);
                     SeekPaneOffsetClock(split, 50);
-                    Assert.InRange(System.Math.Abs(offset.X), 1.0, System.Math.Abs(beforeReopen) - 2.0);
+                    Assert.InRange(Math.Abs(offset.X), 1.0, Math.Abs(beforeReopen) - 2.0);
                 }
                 finally
                 {
@@ -401,13 +403,13 @@ namespace Fluence.Wpf.Tests.Control
                         () => content.Margin.Left > closed + 8.0 && content.Margin.Left < 190.0).ConfigureAwait(true));
                     double beforeClose = content.Margin.Left;
                     split.IsPaneOpen = false;
-                    Assert.InRange(System.Math.Abs(content.Margin.Left - beforeClose), 0.0, 2.0);
+                    Assert.InRange(Math.Abs(content.Margin.Left - beforeClose), 0.0, 2.0);
 
                     Assert.True(await WaitForRenderedIntermediateAsync(window.Dispatcher,
                         () => content.Margin.Left < beforeClose - 2.0 && content.Margin.Left > closed).ConfigureAwait(true));
                     double beforeReopen = content.Margin.Left;
                     split.IsPaneOpen = true;
-                    Assert.InRange(System.Math.Abs(content.Margin.Left - beforeReopen), 0.0, 2.0);
+                    Assert.InRange(Math.Abs(content.Margin.Left - beforeReopen), 0.0, 2.0);
                 }
                 finally
                 {
@@ -521,7 +523,7 @@ namespace Fluence.Wpf.Tests.Control
                     TextBox editor = Assert.IsType<TextBox>(search.Template.FindName("PART_TextBox", search), exactMatch: false);
                     _ = editor.Focus();
                     editor.Text = "ap";
-                    search.ItemsSource = new[] { "Apple" };
+                    search.ItemsSource = AppleSuggestions;
                     search.IsSuggestionListOpen = true;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     InputSimulation.RaiseKeyEvent(editor, Key.Down, Keyboard.PreviewKeyDownEvent);

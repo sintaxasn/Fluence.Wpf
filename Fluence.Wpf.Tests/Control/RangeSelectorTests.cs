@@ -123,13 +123,13 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(2, children.Count);
                     Assert.Equal("Lower value", children[0].GetName());
                     Assert.Equal("Upper value", children[1].GetName());
-                    Thumb lowerThumb = Assert.IsAssignableFrom<Thumb>(selector.LowerThumb);
-                    Thumb upperThumb = Assert.IsAssignableFrom<Thumb>(selector.UpperThumb);
+                    Thumb lowerThumb = Assert.IsType<Thumb>(selector.LowerThumb, exactMatch: false);
+                    Thumb upperThumb = Assert.IsType<Thumb>(selector.UpperThumb, exactMatch: false);
                     Assert.Same(children[0], UIElementAutomationPeer.CreatePeerForElement(lowerThumb));
                     Assert.Same(children[1], UIElementAutomationPeer.CreatePeerForElement(upperThumb));
                     Assert.True(lowerThumb.Focus());
                     Assert.True(children[0].HasKeyboardFocus());
-                    Assert.Same(children[0], UIElementAutomationPeer.FromElement(Assert.IsAssignableFrom<UIElement>(Keyboard.FocusedElement)));
+                    Assert.Same(children[0], UIElementAutomationPeer.FromElement(Assert.IsType<UIElement>(Keyboard.FocusedElement, exactMatch: false)));
                     IRangeValueProvider lower = Assert.IsType<IRangeValueProvider>(children[0].GetPattern(PatternInterface.RangeValue), exactMatch: false);
                     IRangeValueProvider upper = Assert.IsType<IRangeValueProvider>(children[1].GetPattern(PatternInterface.RangeValue), exactMatch: false);
 
@@ -168,7 +168,7 @@ namespace Fluence.Wpf.Tests.Control
                 {
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Thumb lower = Assert.IsAssignableFrom<Thumb>(selector.LowerThumb);
+                    Thumb lower = Assert.IsType<Thumb>(selector.LowerThumb, exactMatch: false);
                     lower.RaiseEvent(new DragDeltaEventArgs(500.0, 0.0) { RoutedEvent = Thumb.DragDeltaEvent });
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.Equal(60.0, selector.LowerValue);
@@ -202,9 +202,9 @@ namespace Fluence.Wpf.Tests.Control
                 {
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Thumb lower = Assert.IsAssignableFrom<Thumb>(selector.LowerThumb);
+                    Thumb lower = Assert.IsType<Thumb>(selector.LowerThumb, exactMatch: false);
                     Assert.True(lower.Focusable);
-                    Assert.True(Assert.IsAssignableFrom<Thumb>(selector.UpperThumb).Focusable);
+                    Assert.True(Assert.IsType<Thumb>(selector.UpperThumb, exactMatch: false).Focusable);
                     KeyEventArgs args = new(Keyboard.PrimaryDevice, PresentationSource.FromVisual(lower), timestamp: 0, key)
                     {
                         RoutedEvent = Keyboard.PreviewKeyDownEvent,

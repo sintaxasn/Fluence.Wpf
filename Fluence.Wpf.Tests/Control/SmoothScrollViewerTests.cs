@@ -68,7 +68,7 @@ namespace Fluence.Wpf.Tests.Control
                 MotionHelper.OverrideIsMotionEnabled = motion;
                 ScrollProbe viewer = new()
                 {
-                    Content = new System.Windows.Controls.Border { Height = 3000 },
+                    Content = new Border { Height = 3000 },
                     ScrollDuration = infiniteDuration ? Duration.Forever : new Duration(System.TimeSpan.Zero),
                 };
                 Window window = new() { Content = viewer, Width = 300, Height = 240 };
@@ -165,7 +165,7 @@ namespace Fluence.Wpf.Tests.Control
                 MotionHelper.OverrideIsMotionEnabled = true;
                 ScrollProbe viewer = new()
                 {
-                    Content = new System.Windows.Controls.Border { Height = 3000 },
+                    Content = new Border { Height = 3000 },
                     ScrollDuration = new Duration(System.TimeSpan.FromMilliseconds(100)),
                 };
                 Window window = new() { Content = viewer, Width = 300, Height = 240 };
@@ -197,7 +197,7 @@ namespace Fluence.Wpf.Tests.Control
                 MotionHelper.OverrideIsMotionEnabled = true;
                 ScrollProbe viewer = new()
                 {
-                    Content = new System.Windows.Controls.Border { Height = 3000 },
+                    Content = new Border { Height = 3000 },
                     ScrollDuration = new Duration(System.TimeSpan.FromMilliseconds(300)),
                 };
                 Window window = new() { Content = viewer, Width = 300, Height = 240 };
@@ -236,7 +236,7 @@ namespace Fluence.Wpf.Tests.Control
                 MotionHelper.OverrideIsMotionEnabled = true;
                 ScrollProbe viewer = new()
                 {
-                    Content = new System.Windows.Controls.Border { Height = 3000 },
+                    Content = new Border { Height = 3000 },
                     ScrollDuration = new Duration(System.TimeSpan.FromMilliseconds(100)),
                 };
                 Window window = new() { Content = viewer, Width = 300, Height = 240 };

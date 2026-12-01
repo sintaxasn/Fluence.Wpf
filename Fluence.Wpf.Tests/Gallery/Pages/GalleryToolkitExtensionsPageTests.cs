@@ -102,7 +102,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                             Assert.False(string.IsNullOrWhiteSpace(sample.XamlSource));
                         });
                         Controls.ImageCropper cropper = Assert.IsType<Controls.ImageCropper>(page.FindName("CropSample"));
-                        BitmapSource source = Assert.IsAssignableFrom<BitmapSource>(cropper.Source);
+                        BitmapSource source = Assert.IsType<BitmapSource>(cropper.Source, exactMatch: false);
                         Assert.True(source.PixelWidth >= 1024);
                         Assert.True(source.PixelHeight >= 768);
                         CroppedBitmap cropped = Assert.IsType<CroppedBitmap>(cropper.GetCroppedBitmap());

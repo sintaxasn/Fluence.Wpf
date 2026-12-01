@@ -243,7 +243,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     static child => Assert.Equal("Favorite", Assert.IsType<Controls.AppBarToggleButton>(child).Label));
 
                 Controls.AppBarToggleButton pin = Assert.IsType<Controls.AppBarToggleButton>(primary.Children[0]);
-                DependencyObject iconContent = Assert.IsAssignableFrom<DependencyObject>(pin.Icon);
+                DependencyObject iconContent = Assert.IsType<DependencyObject>(pin.Icon, exactMatch: false);
                 Assert.Contains(DemoTestHost.FindVisualChildren<Controls.FontIcon>(iconContent),
                     static icon => !string.IsNullOrWhiteSpace(icon.Glyph));
                 pin.IsChecked = true;

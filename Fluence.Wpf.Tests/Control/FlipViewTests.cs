@@ -180,7 +180,7 @@ namespace Fluence.Wpf.Tests.Control
             AutomationPeer page = Assert.Single(peer.GetChildren(), static child => child.GetAutomationControlType() is AutomationControlType.ListItem);
             Assert.Equal(name, page.GetName());
             Assert.True(page.GetBoundingRectangle().Width > 0.0);
-            IRawElementProviderFragment provider = Assert.IsAssignableFrom<IRawElementProviderFragment>(Assert.Single(selection.GetSelection()));
+            IRawElementProviderFragment provider = Assert.IsType<IRawElementProviderFragment>(Assert.Single(selection.GetSelection()), exactMatch: false);
             Assert.Equal(page.GetBoundingRectangle(), provider.BoundingRectangle);
         }
     }

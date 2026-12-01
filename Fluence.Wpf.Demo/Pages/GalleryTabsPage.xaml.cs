@@ -270,7 +270,7 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void TabPlacementPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (StandardTabs is not null && e.AddedItems.Count > 0 && e.AddedItems[0] is System.Windows.Controls.ComboBoxItem { Tag: Dock placement })
+            if (StandardTabs is not null && e.AddedItems.Count > 0 && e.AddedItems[0] is ComboBoxItem { Tag: Dock placement })
             {
                 StandardTabs.TabStripPlacement = placement;
             }

@@ -488,7 +488,7 @@ namespace Fluence.Wpf.Controls
         {
             if (CanAnimatePane() && _contentPresenter is not null && from != ContentMargin)
             {
-                _ = BeginAlignedAnimation(_contentPresenter, FrameworkElement.MarginProperty,
+                _ = BeginAlignedAnimation(_contentPresenter, MarginProperty,
                     new ThicknessAnimation(from, ContentMargin, new Duration(TimeSpan.FromMilliseconds(167)))
                     { FillBehavior = FillBehavior.Stop });
             }
@@ -605,7 +605,7 @@ namespace Fluence.Wpf.Controls
             _paneOffsetClock = null;
             _paneExitOffsetAnimation = null;
             _paneOffset?.BeginAnimation(TranslateTransform.XProperty, animation: null);
-            _contentPresenter?.BeginAnimation(FrameworkElement.MarginProperty, animation: null);
+            _contentPresenter?.BeginAnimation(MarginProperty, animation: null);
             StopPaneReveal();
             _isClosing = false;
         }
