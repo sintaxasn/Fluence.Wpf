@@ -46,7 +46,14 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryDataGridPageTests : IAsyncLifetime
     {
-        private static readonly double[] EditingWindowWidths = [1200, 1024, 960, 880, 800, 700, 560, 1200];
+        private static readonly (double Width, bool Stacked, bool Scrolls)[] EditingPageLayouts =
+        [
+            (880, false, false),
+            (704, true, false),
+            (640, true, false),
+            (512, true, true),
+            (880, false, false),
+        ];
 
         public ValueTask InitializeAsync()
         {
@@ -142,42 +149,33 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     ScrollViewer scroller = Assert.IsType<ScrollViewer>(grid.Template.FindName("DG_ScrollViewer", grid), exactMatch: false);
                     DataGridColumn ratingColumn = Assert.Single(grid.Columns, static column => string.Equals(column.Header as string, "Rating", System.StringComparison.Ordinal));
                     string initialOutput = output.Text;
-                    bool sawScrollableGrid = false;
-                    foreach (double windowWidth in EditingWindowWidths)
+                    // These are the measured page viewports in the Gallery shell. Size the page
+                    // directly so the host monitor and animated navigation pane cannot change them.
+                    foreach ((double pageWidth, bool stacked, bool scrolls) in EditingPageLayouts)
                     {
                         output.Text = initialOutput;
-                        window.Width = windowWidth;
+                        page.Width = pageWidth;
                         window.UpdateLayout();
                         WpfTestSta.DrainDispatcher(window.Dispatcher);
                         window.UpdateLayout();
                         WpfTestSta.DrainDispatcher(window.Dispatcher);
 
                         string dimensions = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                            "window={0}x{1}, requested width={2}, page={3}, sample={4}, grid={5}, rating={6}, viewport={7}, extent={8}",
-                            window.ActualWidth, window.ActualHeight, windowWidth, page.ActualWidth, sample.ActualWidth,
+                            "window={0}x{1}, requested page={2}, page={3}, sample={4}, grid={5}, rating={6}, viewport={7}, extent={8}",
+                            window.ActualWidth, window.ActualHeight, pageWidth, page.ActualWidth, sample.ActualWidth,
                             grid.ActualWidth, ratingColumn.ActualWidth, scroller.ViewportWidth, scroller.ExtentWidth);
+                        Assert.Equal(pageWidth, page.ActualWidth);
+                        Assert.Equal(stacked ? 1 : 0, Grid.GetRow(rail));
                         Assert.True(scroller.ViewportWidth > 0, "The editing grid needs a real viewport. " + dimensions);
                         Assert.True(ratingColumn.ActualWidth >= 136, "The rating stars need a readable column. " + dimensions);
 
-                        double columnFloor = grid.Columns.Sum(static column => column.MinWidth);
-                        if (scroller.ViewportWidth >= columnFloor || windowWidth is 1200d or 1024d)
-                        {
-                            Assert.True(scroller.ComputedHorizontalScrollBarVisibility is Visibility.Collapsed,
-                                "The editing grid must fit without a horizontal scrollbar. " + dimensions);
-                        }
-                        else
+                        Assert.Equal(scrolls ? Visibility.Visible : Visibility.Collapsed, scroller.ComputedHorizontalScrollBarVisibility);
+                        if (scrolls)
                         {
                             Assert.True(scroller.ScrollableWidth > 0, "The readable columns must be scrollable in a narrow viewport. " + dimensions);
                             scroller.ScrollToRightEnd();
                             WpfTestSta.DrainDispatcher(window.Dispatcher);
                             Assert.InRange(scroller.HorizontalOffset, scroller.ScrollableWidth - 1, scroller.ScrollableWidth + 1);
-                            sawScrollableGrid = true;
-                        }
-
-                        if (windowWidth is 1200d or 1024d or 560d)
-                        {
-                            bool expectStacked = windowWidth is 1024d or 560d;
-                            Assert.Equal(expectStacked ? 1 : 0, Grid.GetRow(rail));
                         }
 
                         // A longer result message must wrap instead of widening either rail placement.
@@ -187,8 +185,6 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                         WpfTestSta.DrainDispatcher(window.Dispatcher);
                         Assert.Equal(width, grid.ActualWidth);
                     }
-
-                    Assert.True(sawScrollableGrid, "The smallest shell must exercise horizontal access when the readable columns exceed its viewport.");
                 }
                 finally
                 {
