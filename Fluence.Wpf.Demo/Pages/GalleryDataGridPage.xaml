@@ -145,28 +145,28 @@
                                 <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="No products. Select Restore rows to add them back." />
                             </fluence:DataGrid.EmptyContent>
                             <!--
-                                Star widths share the grid's width between the columns, so the grid fits without horizontal
-                                scrolling at the gallery's minimum window width. Each MinWidth keeps its header readable, and
-                                the Rating column sizes to its stars.
+                                Product takes the remaining width. The other columns reserve space for their
+                                contents, including all five rating stars when the grid scrolls.
                             -->
                             <fluence:DataGrid.Columns>
                                 <DataGridTextColumn
-                                    Width="2*"
+                                    Width="*"
                                     MinWidth="88"
                                     Binding="{Binding Name}"
                                     Header="Product" />
                                 <DataGridTextColumn
-                                    Width="*"
+                                    Width="90"
                                     MinWidth="90"
                                     Binding="{Binding Quantity}"
                                     Header="Quantity" />
                                 <DataGridCheckBoxColumn
-                                    Width="*"
+                                    Width="84"
                                     MinWidth="84"
                                     Binding="{Binding InStock}"
                                     Header="In stock" />
                                 <DataGridTemplateColumn
                                     Width="Auto"
+                                    MinWidth="136"
                                     Header="Rating"
                                     SortMemberPath="Rating">
                                     <DataGridTemplateColumn.CellTemplate>
@@ -179,7 +179,7 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTemplateColumn
-                                    Width="*"
+                                    Width="100"
                                     MinWidth="100"
                                     Header="Fulfilment"
                                     SortMemberPath="Progress">
@@ -198,7 +198,7 @@
                     </ContentControl>
                     <ContentControl x:Name="DemoSampleSlot03RightRailContentHost" Visibility="Collapsed">
                         <StackPanel>
-                            <StackPanel x:Name="EditActionsPanel">
+                            <StackPanel x:Name="EditActionsPanel" HorizontalAlignment="Left">
                                 <fluence:Button
                                     MinWidth="140"
                                     Click="ClearRows_Click"
@@ -218,7 +218,7 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleId="data-grid-editing" SampleDescription="Select stars to update a product's rating. Double-click a Product or Quantity cell, then clear the name or enter a negative quantity to see a validation error. Clear rows to see the empty state." />
+                    <local:DemoSampleControl x:Name="EditingSample" SampleId="data-grid-editing" SampleDescription="Select stars to update a product's rating. Double-click a Product or Quantity cell, then clear the name or enter a negative quantity to see a validation error. Clear rows to see the empty state." SizeChanged="EditingSample_SizeChanged" />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

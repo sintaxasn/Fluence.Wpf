@@ -39,6 +39,9 @@ namespace Fluence.Wpf.Demo.Pages
 {
     public partial class GalleryDataGridPage : Page
     {
+        // Below this card width, the rail leaves less than the editing grid's column floor.
+        private const double EditingRailBreakWidth = 760;
+
         private static readonly string BasicXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.DataGrid.BasicDataGrid",
             "    <fluence:DataGrid\n" +
@@ -144,17 +147,17 @@ namespace Fluence.Wpf.Demo.Pages
             "            <TextBlock Text=\"No products.\" />\n" +
             "        </fluence:DataGrid.EmptyContent>\n" +
             "        <fluence:DataGrid.Columns>\n" +
-            "            <DataGridTextColumn Binding=\"{Binding Name}\" Header=\"Product\" />\n" +
-            "            <DataGridTextColumn Binding=\"{Binding Quantity}\" Header=\"Quantity\" />\n" +
-            "            <DataGridCheckBoxColumn Binding=\"{Binding InStock}\" Header=\"In stock\" />\n" +
-            "            <DataGridTemplateColumn Header=\"Rating\" SortMemberPath=\"Rating\">\n" +
+            "            <DataGridTextColumn Width=\"*\" MinWidth=\"88\" Binding=\"{Binding Name}\" Header=\"Product\" />\n" +
+            "            <DataGridTextColumn Width=\"90\" MinWidth=\"90\" Binding=\"{Binding Quantity}\" Header=\"Quantity\" />\n" +
+            "            <DataGridCheckBoxColumn Width=\"84\" MinWidth=\"84\" Binding=\"{Binding InStock}\" Header=\"In stock\" />\n" +
+            "            <DataGridTemplateColumn Width=\"Auto\" MinWidth=\"136\" Header=\"Rating\" SortMemberPath=\"Rating\">\n" +
             "                <DataGridTemplateColumn.CellTemplate>\n" +
             "                    <DataTemplate>\n" +
             "                        <fluence:RatingControl Value=\"{Binding Rating, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}\" />\n" +
             "                    </DataTemplate>\n" +
             "                </DataGridTemplateColumn.CellTemplate>\n" +
             "            </DataGridTemplateColumn>\n" +
-            "            <DataGridTemplateColumn Header=\"Fulfilment\" SortMemberPath=\"Progress\">\n" +
+            "            <DataGridTemplateColumn Width=\"100\" MinWidth=\"100\" Header=\"Fulfilment\" SortMemberPath=\"Progress\">\n" +
             "                <DataGridTemplateColumn.CellTemplate>\n" +
             "                    <DataTemplate>\n" +
             "                        <fluence:ProgressBar Maximum=\"100\" Value=\"{Binding Progress}\" />\n" +
@@ -380,6 +383,11 @@ namespace Fluence.Wpf.Demo.Pages
                 new DemoSampleSource(1, BasicXamlSource, BasicCSharpSource),
                 new DemoSampleSource(2, GroupedXamlSource, GroupedCSharpSource),
                 new DemoSampleSource(3, EditableXamlSource, EditableCSharpSource));
+        }
+
+        private void EditingSample_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            EditingSample.SetRightRailBelow(e.NewSize.Width < EditingRailBreakWidth);
         }
 
         private void GroupFilterTextBox_TextChanged(object sender, TextChangedEventArgs e)

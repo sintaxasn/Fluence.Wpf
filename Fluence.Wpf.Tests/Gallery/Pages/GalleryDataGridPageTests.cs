@@ -34,7 +34,6 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using Fluence.Wpf.Demo;
 using Fluence.Wpf.Demo.Pages;
 using Fluence.Wpf.Tests.Infrastructure;
@@ -47,6 +46,8 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryDataGridPageTests : IAsyncLifetime
     {
+        private static readonly double[] EditingWindowWidths = [1200, 1024, 960, 880, 800, 700, 560, 1200];
+
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
@@ -120,35 +121,74 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                // The shell opens at its minimum width, which leaves the page the least room the gallery allows.
                 MainWindow window = DemoTestHost.CreateShownMainWindow();
 
                 try
                 {
                     window.NavigateTo("data grid");
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    window.UpdateLayout();
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
 
                     GalleryDataGridPage page = Assert.Single(DemoTestHost.FindVisualChildren<GalleryDataGridPage>(window));
                     DemoSampleControl sample = DemoTestHost.FindVisualChildren<DemoSampleControl>(page).ElementAt(2);
-                    Visual rail = Assert.IsType<Visual>(sample.FindName("RightRailBorder"), exactMatch: false);
+                    Border rail = Assert.IsType<Border>(sample.FindName("RightRailBorder"));
                     TextBlock output = Assert.IsType<TextBlock>(page.FindName("EditResultText"));
 
                     // The edit result sits in the options rail under the row buttons, so the demo area has no output column.
                     Assert.Null(sample.OutputContent);
                     Assert.True(output.IsDescendantOf(rail), "The edit result must sit in the options rail.");
 
-                    // The columns share the grid's width, so the grid needs no horizontal scrolling.
+                    // The rail moves below the grid when the shell leaves too little room beside it.
                     Controls.DataGrid grid = DemoTestHost.FindVisualChildren<Controls.DataGrid>(page).ElementAt(2);
                     ScrollViewer scroller = Assert.IsType<ScrollViewer>(grid.Template.FindName("DG_ScrollViewer", grid), exactMatch: false);
-                    Assert.True(scroller.ExtentWidth <= scroller.ViewportWidth + 1, "The editing grid's columns must fit without horizontal scrolling.");
+                    DataGridColumn ratingColumn = Assert.Single(grid.Columns, static column => string.Equals(column.Header as string, "Rating", System.StringComparison.Ordinal));
+                    string initialOutput = output.Text;
+                    bool sawScrollableGrid = false;
+                    foreach (double windowWidth in EditingWindowWidths)
+                    {
+                        output.Text = initialOutput;
+                        window.Width = windowWidth;
+                        window.UpdateLayout();
+                        WpfTestSta.DrainDispatcher(window.Dispatcher);
+                        window.UpdateLayout();
+                        WpfTestSta.DrainDispatcher(window.Dispatcher);
 
-                    // A longer result message must wrap rather than widen the rail and take width from the grid.
-                    double width = grid.ActualWidth;
-                    output.Text = "Validation error: Quantity cannot be negative.";
-                    window.UpdateLayout();
-                    Assert.Equal(width, grid.ActualWidth);
+                        string dimensions = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                            "window={0}x{1}, requested width={2}, page={3}, sample={4}, grid={5}, rating={6}, viewport={7}, extent={8}",
+                            window.ActualWidth, window.ActualHeight, windowWidth, page.ActualWidth, sample.ActualWidth,
+                            grid.ActualWidth, ratingColumn.ActualWidth, scroller.ViewportWidth, scroller.ExtentWidth);
+                        Assert.True(scroller.ViewportWidth > 0, "The editing grid needs a real viewport. " + dimensions);
+                        Assert.True(ratingColumn.ActualWidth >= 136, "The rating stars need a readable column. " + dimensions);
+
+                        double columnFloor = grid.Columns.Sum(static column => column.MinWidth);
+                        if (scroller.ViewportWidth >= columnFloor || windowWidth is 1200d or 1024d)
+                        {
+                            Assert.True(scroller.ComputedHorizontalScrollBarVisibility is Visibility.Collapsed,
+                                "The editing grid must fit without a horizontal scrollbar. " + dimensions);
+                        }
+                        else
+                        {
+                            Assert.True(scroller.ScrollableWidth > 0, "The readable columns must be scrollable in a narrow viewport. " + dimensions);
+                            scroller.ScrollToRightEnd();
+                            WpfTestSta.DrainDispatcher(window.Dispatcher);
+                            Assert.InRange(scroller.HorizontalOffset, scroller.ScrollableWidth - 1, scroller.ScrollableWidth + 1);
+                            sawScrollableGrid = true;
+                        }
+
+                        if (windowWidth is 1200d or 1024d or 560d)
+                        {
+                            bool expectStacked = windowWidth is 1024d or 560d;
+                            Assert.Equal(expectStacked ? 1 : 0, Grid.GetRow(rail));
+                        }
+
+                        // A longer result message must wrap instead of widening either rail placement.
+                        double width = grid.ActualWidth;
+                        output.Text = "Validation error: Quantity cannot be negative.";
+                        window.UpdateLayout();
+                        WpfTestSta.DrainDispatcher(window.Dispatcher);
+                        Assert.Equal(width, grid.ActualWidth);
+                    }
+
+                    Assert.True(sawScrollableGrid, "The smallest shell must exercise horizontal access when the readable columns exceed its viewport.");
                 }
                 finally
                 {

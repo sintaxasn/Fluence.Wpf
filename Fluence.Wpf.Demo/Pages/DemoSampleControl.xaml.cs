@@ -124,6 +124,7 @@ namespace Fluence.Wpf.Demo.Pages
                 new FrameworkPropertyMetadata(defaultValue: null, OnRightRailContentChanged));
 
         private bool _sourceLoaded;
+        private bool _rightRailBelow;
 
         public DemoSampleControl()
         {
@@ -136,6 +137,33 @@ namespace Fluence.Wpf.Demo.Pages
             UpdateOutputVisibility();
             UpdateRightRailVisibility();
             UpdateSourceVisibility();
+        }
+
+        /// <summary>
+        /// Moves this sample's options below its demo area when the caller needs the full card width.
+        /// </summary>
+        /// <param name="below">True to place the options below the demo, or false to place them beside it.</param>
+        internal void SetRightRailBelow(bool below)
+        {
+            if (_rightRailBelow == below)
+            {
+                return;
+            }
+
+            _rightRailBelow = below;
+            if (SampleContentGrid.RowDefinitions.Count is 0)
+            {
+                SampleContentGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                SampleContentGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
+
+            SampleContentGrid.ColumnDefinitions[1].Width = below ? new GridLength(0) : GridLength.Auto;
+            Grid.SetRow(RightRailBorder, below ? 1 : 0);
+            Grid.SetColumn(RightRailBorder, below ? 0 : 1);
+            Grid.SetColumnSpan(RightRailBorder, below ? 2 : 1);
+            RightRailBorder.BorderThickness = below ? new Thickness(0, 1, 0, 0) : new Thickness(1, 0, 0, 0);
+            RightRailBorder.CornerRadius = below ? new CornerRadius(0) : new CornerRadius(0, 8, 0, 0);
+            DemoRegionGrid.SetResourceReference(MarginProperty, below ? "DemoSampleInnerCardPadding" : "DemoSampleCardPadding");
         }
 
         /// <summary>
