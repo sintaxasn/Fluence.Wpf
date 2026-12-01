@@ -178,9 +178,12 @@ namespace Fluence.Wpf.Tests.Control
                 {
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    // WPF resolves LabeledBy through the label's existing automation peer.
+                    AutomationPeer labelPeer = Assert.IsType<AutomationPeer>(UIElementAutomationPeer.CreatePeerForElement(label), exactMatch: false);
                     AutomationPeer backgroundPeer = UIElementAutomationPeer.CreatePeerForElement(background);
                     AutomationPeer foregroundPeer = UIElementAutomationPeer.CreatePeerForElement(foreground);
                     Assert.Equal("Background", backgroundPeer.GetName());
+                    Assert.Same(labelPeer, foregroundPeer.GetLabeledBy());
                     Assert.Equal("Text color", foregroundPeer.GetName());
                 }
                 finally
