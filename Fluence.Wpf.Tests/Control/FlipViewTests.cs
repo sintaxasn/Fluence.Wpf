@@ -119,7 +119,7 @@ namespace Fluence.Wpf.Tests.Control
         [Fact]
         public Task TemplateShowsOnlySelectionAndDisablesBoundaryActionsAsync()
         {
-            return WpfTestSta.RunOnStaAsync(static () =>
+            return WpfTestSta.RunOnStaAsync(static async () =>
             {
                 ObservableCollection<string> pages = ["One", "Two", "Three"];
                 Controls.FlipView view = new() { ItemsSource = pages };
@@ -129,6 +129,8 @@ namespace Fluence.Wpf.Tests.Control
                 {
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.NotNull(await WpfTestSta.ConnectAutomationRootAsync(window).ConfigureAwait(true));
                     ButtonBase previous = Assert.IsType<ButtonBase>(view.Template.FindName("PART_PreviousButton", view), exactMatch: false);
                     ButtonBase next = Assert.IsType<ButtonBase>(view.Template.FindName("PART_NextButton", view), exactMatch: false);
                     ContentPresenter content = Assert.IsType<ContentPresenter>(view.Template.FindName("PART_ContentPresenter", view));
@@ -180,6 +182,9 @@ namespace Fluence.Wpf.Tests.Control
             AutomationPeer page = Assert.Single(peer.GetChildren(), static child => child.GetAutomationControlType() is AutomationControlType.ListItem);
             Assert.Equal(name, page.GetName());
             Assert.True(page.GetBoundingRectangle().Width > 0.0);
+            ISelectionItemProvider selectedPage = Assert.IsType<ISelectionItemProvider>(page.GetPattern(PatternInterface.SelectionItem), exactMatch: false);
+            Assert.True(selectedPage.IsSelected);
+
             IRawElementProviderFragment provider = Assert.IsType<IRawElementProviderFragment>(Assert.Single(selection.GetSelection()), exactMatch: false);
             Assert.Equal(page.GetBoundingRectangle(), provider.BoundingRectangle);
         }

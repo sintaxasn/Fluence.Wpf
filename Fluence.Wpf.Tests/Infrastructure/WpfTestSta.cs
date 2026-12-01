@@ -33,11 +33,14 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using Fluence.Wpf.Helpers;
+using Xunit;
 
 namespace Fluence.Wpf.Tests.Infrastructure
 {
@@ -121,6 +124,28 @@ namespace Fluence.Wpf.Tests.Infrastructure
         internal static void DrainDispatcher(Dispatcher dispatcher)
         {
             _ = dispatcher?.Invoke(DispatcherPriority.ApplicationIdle, new Action(static delegate { }));
+        }
+
+        /// <summary>
+        /// Connects a shown window's UI Automation root from a dedicated MTA client, while
+        /// pumping the test dispatcher for at most five seconds. ProviderFromPeer requires
+        /// this root connection before it can return providers for child peers.
+        /// </summary>
+        /// <param name="window">The displayed window whose automation tree the client will query.</param>
+        /// <returns>The automation element for the window.</returns>
+        internal static async Task<AutomationElement> ConnectAutomationRootAsync(Window window)
+        {
+            IntPtr windowHandle = new WindowInteropHelper(window).Handle;
+            Task<AutomationElement> rootTask = Task.Factory.StartNew(() =>
+            {
+                Assert.Equal(ApartmentState.MTA, Thread.CurrentThread.GetApartmentState());
+                Assert.False(Thread.CurrentThread.IsThreadPoolThread);
+                return AutomationElement.FromHandle(windowHandle);
+            }, TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            Assert.True(await DispatcherWaits.WaitUntilAsync(window.Dispatcher, 5000,
+                () => rootTask.IsCompleted).ConfigureAwait(true),
+                $"UI Automation did not connect the window root. Client task status: {rootTask.Status}.");
+            return await rootTask.ConfigureAwait(true);
         }
 
         /// <summary>
