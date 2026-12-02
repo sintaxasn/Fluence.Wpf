@@ -6,7 +6,7 @@ These rules apply to library source. The nearest Controls, Themes, or Theming gu
 
 - Copy the 27-line BSD 3-Clause header from an existing source file when adding a C# file. Do not change the copyright year unless requested.
 - Nullable reference types are enabled by default. Keep public APIs nullable-clean and add XML documentation to every public type and member.
-- Directory.Build.props and .editorconfig define language, analyzer, and style policy. BannedSymbols.txt defines prohibited APIs. Fix analyzer findings at their source; add suppressions only through the documented project configuration.
+- Directory.Build.props, Directory.Build.targets, and .editorconfig define language, analyzer, and style policy. BannedSymbols.txt defines prohibited APIs. Fix findings at their source. For an approved exception, record the specific WPF or public API requirement on the affected member, type, or file.
 - Modern C# syntax is available on every target. Check runtime API availability against .NET Framework 4.7.2 before using an API; a newer language version does not add runtime APIs. Prefer a WPF-compatible implementation over TFM-only conditional behavior. Record an accepted framework gap in KNOWN_ISSUES.md.
 - Do not add third-party runtime or build packages without user approval.
 - For changes to build policy, target frameworks, public API, resources, or packaging, verify both the standalone library and the downstream consumer build used for release gating. Keep consumer-specific paths and steps in that consumer's repository.
