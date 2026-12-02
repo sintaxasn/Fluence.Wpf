@@ -38,8 +38,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests page retrieval and state changes during incremental loading.
+    /// </summary>
     public sealed class IncrementalLoadingCollectionTests
     {
+        /// <summary>
+        /// Loads one page at a time and stops requesting pages after the final continuation.
+        /// </summary>
         [Fact]
         public Task LoadMoreAsync_SerializesPagesAndStopsAtEndAsync()
         {
@@ -76,6 +82,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Discards both active and queued pages when the collection is reset.
+        /// </summary>
         [Fact]
         public Task Reset_DiscardsInFlightAndQueuedPagesAsync()
         {
@@ -110,6 +119,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves the continuation after a page load fails or is canceled.
+        /// </summary>
         [Fact]
         public Task LoadMoreAsync_FailureAndCancellationKeepTheContinuationAsync()
         {
@@ -154,6 +166,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Discards a canceled queued load while keeping remaining requests serialized.
+        /// </summary>
         [Fact]
         public Task LoadMoreAsync_CancelledQueuedRequestDoesNotBlockOrBreakSerializationAsync()
         {
@@ -200,6 +215,11 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resumes incremental loading after a collection observer throws.
+        /// </summary>
+        /// <param name="countAtFailure">The collection count at which the observer throws during an addition.</param>
+        /// <param name="retryAppended">The number of items expected to be added on retry.</param>
         [Theory]
         [InlineData(1, 2)]
         [InlineData(3, 1)]
@@ -246,6 +266,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Discards a pending page if an observer resets the collection during publication.
+        /// </summary>
         [Fact]
         public Task LoadMoreAsync_ObserverResetDiscardsThePendingPageAsync()
         {

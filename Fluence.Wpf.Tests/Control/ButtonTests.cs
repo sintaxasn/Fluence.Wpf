@@ -41,6 +41,9 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests button styling, visual states, and template resources.
+    /// </summary>
     public sealed class ButtonTests : IAsyncLifetime
     {
         private sealed class PressableButtonProbe : Controls.Button
@@ -51,16 +54,21 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Propagates the button's font properties to its content text.
+        /// </summary>
         [Fact]
         public Task Button_FontProperties_ReachTheContentTextAsync()
         {
@@ -102,6 +110,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses visible dark-theme accent tokens on a disabled button.
+        /// </summary>
         [Fact]
         public Task Button_AccentDisabled_DarkTheme_UsesVisibleDisabledAccentTokensAsync()
         {
@@ -114,6 +125,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the disabled dark-theme accent visible without an explicit accent refresh.
+        /// </summary>
         [Fact]
         public Task Button_AccentDisabled_DarkThemeWithoutAccentRefresh_UsesVisibleDisabledAccentTokensAsync()
         {
@@ -126,6 +140,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps High Contrast state brushes resolved through theme transitions.
+        /// </summary>
         [Fact]
         public Task Button_HighContrast_ActualStateBrushesSurviveThemeTransitionsAsync()
         {
@@ -172,6 +189,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Insets the resting fill by the stroke width except on accent buttons.
+        /// </summary>
         [Fact]
         public Task Button_RestFill_InsetByStrokeExceptForAccentAsync()
         {
@@ -211,6 +231,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves an explicitly supplied tooltip when truncated text supplies a fallback.
+        /// </summary>
         [Fact]
         public Task Button_ExplicitToolTip_IsNotClearedByTruncationFallbackAsync()
         {
@@ -241,6 +264,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Centers a standalone glyph and restores spacing when text is added.
+        /// </summary>
         [Fact]
         public Task Button_IconOnly_CentersGlyphAndRestoresGapWithContentAsync()
         {
@@ -281,6 +307,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the WinUI resting fill and border for each button appearance.
+        /// </summary>
         [Fact]
         public Task Button_Appearances_ApplyWinUiRestBrushesAndBordersAsync()
         {
@@ -399,6 +428,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.True(bottom > lowerSide + 10, "The stronger elevation stroke must start at the physical bottom edge.");
         }
 
+        /// <summary>
+        /// Maps interaction states to their corresponding WinUI theme resources.
+        /// </summary>
         [Fact]
         public async Task Button_Template_UsesWinUiStateResourceMappingsAsync()
         {
@@ -437,6 +469,9 @@ namespace Fluence.Wpf.Tests.Control
                 "Button template should use theme resources rather than literal transparent brush values.");
         }
 
+        /// <summary>
+        /// Defaults a new button to the standard appearance.
+        /// </summary>
         [Fact]
         public Task Button_DefaultAppearance_IsStandardAsync()
         {
@@ -448,6 +483,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Accepts the accent appearance through the button's appearance property.
+        /// </summary>
         [Fact]
         public Task Button_AccentAppearance_CanBeSetAsync()
         {
@@ -462,6 +500,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the accent fill when the accent appearance is selected.
+        /// </summary>
         [Fact]
         public Task Button_AccentAppearance_UsesAccentBrushAsync()
         {
@@ -499,6 +540,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Centers the left glyph and content as a single group.
+        /// </summary>
         [Fact]
         public Task Button_LeftIconContentGroup_RemainsCenteredAsync()
         {
@@ -533,6 +577,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Centers the right glyph and content as a single group.
+        /// </summary>
         [Fact]
         public Task Button_RightIconContentGroup_RemainsCenteredAsync()
         {
@@ -568,6 +615,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Renders the requested glyph to the left of the content.
+        /// </summary>
         [Fact]
         public Task Button_LeftIcon_RendersGlyphAsync()
         {
@@ -603,6 +653,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses distinct WinUI brushes for each accent button interaction state.
+        /// </summary>
         [Fact]
         public Task Button_AccentAppearance_UsesDistinctWinUiStateBrushesAsync()
         {

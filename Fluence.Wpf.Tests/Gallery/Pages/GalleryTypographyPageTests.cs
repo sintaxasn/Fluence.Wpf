@@ -47,6 +47,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         private Window? _host;
         private GalleryTypographyPage? _page;
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(() =>
@@ -57,6 +58,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(() =>
@@ -71,6 +73,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             }));
         }
 
+        /// <summary>
+        /// The typography table applies compact margins to body cells and shaded rows.
+        /// </summary>
         [Fact]
         public Task GalleryTypographyPage_TableUsesCompactRowSpacingAsync()
         {
@@ -90,6 +95,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The example column aligns its text with the left inset of its heading.
+        /// </summary>
         [Fact]
         public Task GalleryTypographyPage_ExampleCellLeftInsetMatchesHeaderAsync()
         {
@@ -108,6 +116,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The typography table's data cells use the caption text style.
+        /// </summary>
         [Fact]
         public Task GalleryTypographyPage_DataColumnsUseCaptionStyleAsync()
         {
@@ -129,6 +140,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The type ramp table fits its card while keeping the copy column available.
+        /// </summary>
         [Fact]
         public Task GalleryTypographyPage_TableFitsItsCardAsync()
         {
@@ -154,6 +168,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The typography copy button starts with the copy glyph and its style-key tooltip.
+        /// </summary>
         [Fact]
         public Task GalleryTypographyPage_CopyButton_CarriesTheGlyphAndTooltipItsSuccessCueSwapsAsync()
         {
@@ -177,6 +194,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The clipboard helper ignores blank text without reporting a completed copy.
+        /// </summary>
         [Fact]
         public Task DemoClipboard_IgnoresBlankTextWithoutReportingACopyAsync()
         {
@@ -194,6 +214,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The type ramp card exposes the displayed styles as source and provides a copy column.
+        /// </summary>
         [Fact]
         public Task GalleryTypographyPage_TypeRampSampleCarriesSourceAndCopyColumnAsync()
         {

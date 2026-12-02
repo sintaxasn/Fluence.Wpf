@@ -44,16 +44,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class MenuTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Uses a transparent background when the menu style is applied.
+        /// </summary>
         [Fact]
         public Task Menu_StyleApplies_BackgroundIsTransparentAsync()
         {
@@ -74,6 +79,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses a zero-width border when the menu style is applied.
+        /// </summary>
         [Fact]
         public Task Menu_StyleApplies_BorderThicknessIsZeroAsync()
         {
@@ -92,6 +100,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Accepts native menu items in the Fluent menu.
+        /// </summary>
         [Fact]
         public Task Menu_AcceptsMenuItemItemsAsync()
         {
@@ -113,6 +124,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the menu background transparent after cycling the theme.
+        /// </summary>
         [Fact]
         public Task Menu_ThemeCycle_BackgroundRemainsTransparentAsync()
         {
@@ -135,6 +149,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the menu bar dimensions and spacing for top-level items.
+        /// </summary>
         [Fact]
         public Task Menu_TopLevelItem_UsesMenuBarItemMetricsAsync()
         {
@@ -191,6 +208,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Positions the top-level popup below its header.
+        /// </summary>
         [Fact]
         public Task Menu_TopLevelPopupStartsBelowItsHeaderAsync()
         {

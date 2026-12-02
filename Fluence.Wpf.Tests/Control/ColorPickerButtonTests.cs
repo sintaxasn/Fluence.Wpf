@@ -41,18 +41,26 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests synchronization between the swatch, picker, and selected color.
+    /// </summary>
     public sealed class ColorPickerButtonTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Refreshes the color picker button's background when the active theme changes.
+        /// </summary>
         [Fact]
         public Task LiveBackgroundFollowsThemeAsync()
         {
@@ -82,6 +90,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the closed button's swatch when the bound color changes.
+        /// </summary>
         [Fact]
         public Task SwatchReflectsModelChangesWhileClosedAsync()
         {
@@ -112,6 +123,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Writes picker edits through the color binding and restores that color when reopened.
+        /// </summary>
         [Fact]
         public Task PickerEditingUpdatesBindingAndReopeningKeepsColorAsync()
         {
@@ -162,6 +176,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Prefers the visible or associated label over the default automation name.
+        /// </summary>
         [Fact]
         public Task AutomationUsesTheVisibleOrAssociatedLabelBeforeTheDefaultAsync()
         {

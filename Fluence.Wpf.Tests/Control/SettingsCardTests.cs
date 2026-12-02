@@ -38,18 +38,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests settings card content, layout, and interaction.
+    /// </summary>
     public sealed class SettingsCardTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The settings card surface follows changes to the active theme.
+        /// </summary>
         [Fact]
         public Task CardSurfaceFollowsLiveThemeAsync()
         {
@@ -84,6 +92,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The card's command region and embedded controls handle input independently.
+        /// </summary>
         [Fact]
         public Task CommandRegionAndEmbeddedContentAreIndependentAsync()
         {
@@ -135,6 +146,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The settings card's command region routes to its command binding without an explicit target.
+        /// </summary>
         [Fact]
         public Task CommandRegionRoutesToCardBindingWithoutExplicitTargetAsync()
         {

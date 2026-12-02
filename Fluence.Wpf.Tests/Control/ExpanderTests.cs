@@ -46,6 +46,10 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ExpanderTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public ExpanderTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -55,6 +59,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 B13  Expander chevron rotation easing
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Resolves the root border from the applied Fluent expander style.
+        /// </summary>
         [Fact]
         public Task Expander_StyleApplies_RootBorderFoundAsync()
         {
@@ -77,6 +84,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Provides the chevron path with a rotation transform on its parent.
+        /// </summary>
         [Fact]
         public Task Expander_ChevronPath_ExistsWithRotateTransformOnParentAsync()
         {
@@ -104,6 +114,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows the content after the expander opens.
+        /// </summary>
         [Fact]
         public Task Expander_Expanded_ContentVisibilityIsVisibleAsync()
         {
@@ -126,6 +139,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves all header corners until the expander opens.
+        /// </summary>
         [Fact]
         public Task Expander_HeaderBorder_KeepsTheWholeRadiusUntilItOpensAsync()
         {
@@ -166,6 +182,9 @@ namespace Fluence.Wpf.Tests.Control
         // WinUI content slide: expand/collapse translate the content behind the clip
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Clips the sliding content and supplies its local translation transform.
+        /// </summary>
         [Fact]
         public Task Expander_ContentSlideParts_PresentWithClipAndInlineTranslateAsync()
         {
@@ -197,6 +216,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Settles the expanded content at zero translation in a star-sized row.
+        /// </summary>
         [Fact]
         public Task Expander_ExpandSlide_RestsAtZeroWithStarContentRowAsync()
         {
@@ -233,6 +255,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the content row and resets its translation when collapse finishes.
+        /// </summary>
         [Fact]
         public Task Expander_CollapseSlide_ClosesRowAndResetsTranslateAsync()
         {
@@ -272,6 +297,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Settles collapsed with no residual translation after a rapid mid-animation reversal.
+        /// </summary>
         [Fact]
         public Task Expander_RapidToggleMidFlight_SettlesCollapsedWithoutStuckOffsetAsync()
         {
@@ -310,6 +338,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Slides the content up from below into the upper content row.
+        /// </summary>
         [Fact]
         public Task Expander_ExpandUp_SlidesFromBelowIntoTopContentRowAsync()
         {
@@ -357,6 +388,9 @@ namespace Fluence.Wpf.Tests.Control
         // fill and CardStroke border instead of relying on a single outer card border.
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Paints the content with the secondary card fill and applies the seam border thickness.
+        /// </summary>
         [Fact]
         public Task Expander_ContentBorder_CardSecondaryFillAndSeamBorderThicknessAsync()
         {
@@ -393,6 +427,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Limits the header background to the header portion of the expander.
+        /// </summary>
         [Fact]
         public Task Expander_HeaderBackground_PaintsTheHeaderTierOnlyAsync()
         {
@@ -433,6 +470,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Mirrors the seam and corner treatment when expanding upward.
+        /// </summary>
         [Fact]
         public Task Expander_ExpandUp_ContentBorderMirrorsSeamAndCornersAsync()
         {
@@ -475,6 +515,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves the card fill and stroke on a disabled expander header.
+        /// </summary>
         [Fact]
         public Task Expander_Disabled_HeaderKeepsCardFillAndStrokeAsync()
         {
@@ -504,6 +547,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Limits hover and pressed tinting to the chevron plate.
+        /// </summary>
         [Fact]
         public Task Expander_ChevronPlate_HoverAndPressedTintOnlyThePlateAsync()
         {
@@ -533,6 +579,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses a four-unit default corner radius on the expander.
+        /// </summary>
         [Fact]
         public Task Expander_CornerRadius_DefaultAsync()
         {
@@ -543,6 +592,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the expander template to a newly constructed control.
+        /// </summary>
         [Fact]
         public Task Expander_Template_AppliesAsync()
         {

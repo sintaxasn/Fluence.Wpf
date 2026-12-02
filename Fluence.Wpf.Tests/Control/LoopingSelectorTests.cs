@@ -55,11 +55,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class LoopingSelectorTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -82,6 +84,9 @@ namespace Fluence.Wpf.Tests.Control
             return values;
         }
 
+        /// <summary>
+        /// Keeps the accent glyph clipped to the highlight band as the glyph moves.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_AccentGlyphClip_StaysOnBandAsGlyphMovesAsync()
         {
@@ -138,6 +143,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Repeats source values and reports their positions within the looping band.
+        /// </summary>
         [Fact]
         public void LoopingItemsSource_RepeatsSourceValuesAndReportsBandMetadata()
         {
@@ -167,6 +175,9 @@ namespace Fluence.Wpf.Tests.Control
             _ = Assert.Throws<ArgumentOutOfRangeException>(() => looping[looping.Count]);
         }
 
+        /// <summary>
+        /// Rejects attempts to modify the repeating item source.
+        /// </summary>
         [Fact]
         public void LoopingItemsSource_Mutators_ThrowNotSupported()
         {
@@ -180,6 +191,9 @@ namespace Fluence.Wpf.Tests.Control
             _ = Assert.Throws<NotSupportedException>(() => looping[0] = "x");
         }
 
+        /// <summary>
+        /// Provides the required template part and sets the default looping viewport height.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_DefaultStyle_AppliesTemplatePartAndViewportHeightAsync()
         {
@@ -262,6 +276,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the selected item and scroll position synchronized.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_ScrollAndSelection_StayInStepAsync()
         {
@@ -313,6 +330,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the current selection when Home or End is pressed.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_HomeAndEnd_DoNotMoveTheSelectionAsync()
         {
@@ -349,6 +369,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Virtualizes a long looping list so only a small fraction of its containers are realized.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_Virtualizes_RealizesFarFewerContainersThanItemsAsync()
         {
@@ -383,6 +406,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Hides and disables the placeholder rows that pad the column.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_PaddedColumn_HidesAndDisablesPlaceholderRowsAsync()
         {
@@ -425,6 +451,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Wraps the time picker's hour column across the looping band boundary.
+        /// </summary>
         [Fact]
         public Task TimePicker_HourColumn_WrapsAroundTheBandBoundaryAsync()
         {
@@ -474,6 +503,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Recenters the day column on the clamped selection when its items are rebuilt.
+        /// </summary>
         [Fact]
         public Task DatePicker_DayColumn_RebuildRecentresTheClampedDayAsync()
         {
@@ -528,6 +560,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Aligns the time picker's selected row with the highlight band.
+        /// </summary>
         [Fact]
         public Task TimePicker_SelectedRow_AlignsWithTheHighlightBandAsync()
         {
@@ -586,6 +621,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the date and time pickers' highlight band brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task Pickers_HighlightBand_ResolvesBrushesAcrossAThemeCycleAsync()
         {

@@ -34,13 +34,23 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests separator layout and appearance in a command bar.
+    /// </summary>
     public sealed class AppBarSeparatorTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public AppBarSeparatorTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Uses a vertical separator that keyboard tab navigation skips.
+        /// </summary>
         [Fact]
         public Task Style_IsVerticalAndNotAKeyboardStopAsync()
         {

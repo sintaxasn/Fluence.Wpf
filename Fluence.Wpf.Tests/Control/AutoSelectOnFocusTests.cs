@@ -34,8 +34,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests text selection on keyboard and pointer focus.
+    /// </summary>
     public sealed class AutoSelectOnFocusTests
     {
+        /// <summary>
+        /// Selects text on keyboard entry only when automatic selection is enabled.
+        /// </summary>
         [Fact]
         public Task KeyboardEntrySelectsOnlyWhenEnabledAsync()
         {

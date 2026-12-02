@@ -66,6 +66,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // 1. SystemBackdropType DP defaults and round-trip
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// A new window requests automatic backdrop selection by default.
+        /// </summary>
         [Fact]
         public Task SystemBackdropType_Default_IsAutoAsync()
         {
@@ -82,6 +85,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The backdrop dependency property accepts every supported backdrop choice.
+        /// </summary>
         [Fact]
         public Task SystemBackdropType_CanSetAllValuesAsync()
         {
@@ -107,6 +113,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // 2. Full theme cycle Light → Dark → HighContrast → Light; key brushes resolve
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Key window brushes resolve after every step of the Light, Dark, High Contrast and Light theme cycle.
+        /// </summary>
         [Fact]
         public Task ThemeCycle_LightDarkHcLight_KeyBrushesResolveAfterEachStepAsync()
         {
@@ -138,6 +147,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The critical system fill brush resolves after a switch to High Contrast.
+        /// </summary>
         [Fact]
         public Task ThemeCycle_HighContrast_SystemFillColorCriticalBrush_ResolvesAsync()
         {
@@ -158,6 +170,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // 4. Close button resource-token and template-part regression guards.
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The window template uses the close button's dedicated hover and pressed brush resources.
+        /// </summary>
         [Fact]
         public async Task FluenceWindowXaml_CloseButtonHover_UsesCanonicalCloseButtonBrushTokensAsync()
         {
@@ -179,6 +194,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 "Production control templates must not inline close-button hex colors.");
         }
 
+        /// <summary>
+        /// The close button interaction brushes resolve to their canonical colors across themes.
+        /// </summary>
         [Fact]
         public Task FluenceWindowCloseButtonThemeTokens_AreThemeIndependentAndResolveAsync()
         {
@@ -196,6 +214,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The window declares template parts for its caption buttons.
+        /// </summary>
         [Fact]
         public void FluenceWindow_DeclaresCaptionButtonTemplateParts()
         {
@@ -244,6 +265,9 @@ namespace Fluence.Wpf.Tests.Windowing
             return (theme, accent);
         }
 
+        /// <summary>
+        /// Constructing a window leaves the theme and accent managers' subscriber counts unchanged.
+        /// </summary>
         [Fact]
         public Task Constructor_DoesNotSubscribeToManagersAsync()
         {
@@ -264,6 +288,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Closing a shown window returns the theme and accent subscriber counts to their starting values.
+        /// </summary>
         [Fact]
         public Task ShowThenClose_LeavesNoNetManagerSubscriptionsAsync()
         {
@@ -308,6 +335,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // (a cloaked window is permanently invisible - the failure mode of the abandoned cloak).
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// After showing and draining dispatcher work, the native window remains uncloaked.
+        /// </summary>
         [Fact]
         public Task ShowThenDrain_NeverCloaksWindowAsync()
         {
@@ -342,6 +372,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The native redirection surface follows the content background as the window switches backdrops.
+        /// </summary>
         [Fact]
         public Task RedirectionSurface_MatchesContentBackground_AcrossBackdropSwapAsync()
         {
@@ -389,6 +422,10 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Watching before, during or after source initialization attaches the theme watcher to the native window.
+        /// </summary>
+        /// <param name="watchMode">The theme watcher mode.</param>
         [Theory]
         [InlineData(0)]
         [InlineData(1)]
@@ -437,6 +474,9 @@ namespace Fluence.Wpf.Tests.Windowing
             return field.GetValue(null) is System.Collections.IList list ? list.Count : 0;
         }
 
+        /// <summary>
+        /// Closing the window releases its native source hook and its theme watcher registration.
+        /// </summary>
         [Fact]
         public Task ShowThenClose_ReleasesHwndSourceHookAndThemeWatcherRegistrationAsync()
         {
@@ -470,6 +510,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Closing a watched window removes its registration without an explicit unwatch call.
+        /// </summary>
         [Fact]
         public Task SystemThemeWatcher_AutoReleasesWatchedWindow_OnClose_WithoutExplicitUnWatchAsync()
         {
@@ -510,6 +553,10 @@ namespace Fluence.Wpf.Tests.Windowing
         // the Light token must equal the WinUI ApplicationPageBackgroundThemeBrush source.
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Disabling the backdrop gives the window the application background color.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]
@@ -564,6 +611,9 @@ namespace Fluence.Wpf.Tests.Windowing
             return capabilities.SupportsSystemBackdropType || capabilities.SupportsMicaEffect;
         }
 
+        /// <summary>
+        /// Light Mica on a 10-bit display with Advanced Color off publishes the pre-blended brush in the window resources.
+        /// </summary>
         [Fact]
         public Task ContentLayerPreBlend_Bpc10AdvancedColorOff_Mica_SetsWindowResourceAsync()
         {
@@ -605,6 +655,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// An 8-bit Mica window leaves the content background brush to ordinary resource lookup.
+        /// </summary>
         [Fact]
         public Task ContentLayerPreBlend_Bpc8_Mica_LeavesWindowResourceAbsentAsync()
         {
@@ -645,6 +698,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Dropping the simulated display depth to eight bits removes the previously applied pre-blend brush.
+        /// </summary>
         [Fact]
         public Task ContentLayerPreBlend_OverrideDroppedTo8ThenReapplied_RemovesWindowResourceAsync()
         {
@@ -695,6 +751,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A consumer's local content background brush survives pre-blend updates and cleanup.
+        /// </summary>
         [Fact]
         public Task ContentLayerPreBlend_ConsumerOwnedResource_NeverOverwrittenOrRemovedAsync()
         {
@@ -760,6 +819,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A bound border follows the Mica content brush through theme and display-depth changes.
+        /// </summary>
         [Fact]
         public Task ContentLayerPreBlend_BoundBorder_TracksLightDarkLightThenDisplayDepthAsync()
         {
@@ -831,6 +893,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The light theme's application background matches the canonical solid base fill color.
+        /// </summary>
         [Fact]
         public Task ApplicationBackgroundColor_Light_EqualsCanonicalSolidBackgroundFillColorBaseAsync()
         {
@@ -857,6 +922,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // promoted local value.
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The realized window uses the border thickness supported by DWM and an accent or surface brush for its frame.
+        /// </summary>
         [Fact]
         public Task ApplyFrame_RealisedWindow_TemplateBorderMatchesCapability_AndBrushIsNeverCardStrokeAsync()
         {
@@ -904,6 +972,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Applying the window frame preserves a consumer style as the source of the border brush.
+        /// </summary>
         [Fact]
         public Task ApplyFrame_ConsumerStyleSetterOnBorderBrush_BaseValueSourceStaysStyleAsync()
         {
@@ -960,6 +1031,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // WindowCapabilities can resolve a system backdrop at all.
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// High Contrast makes a requested Mica window opaque, and restoring Light brings back its transparent background.
+        /// </summary>
         [Fact]
         public Task HighContrast_SuppressesRequestedMicaBackdrop_ThenLightRestoresTransparentAsync()
         {
@@ -1200,6 +1274,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The native hit code for Maximize is recognized without throwing on unrelated or out-of-range message values.
+        /// </summary>
         [Fact]
         public void FluenceWindow_MaxButtonRelease_DecodesAnyWParamWithoutThrowing()
         {
@@ -1239,6 +1316,9 @@ namespace Fluence.Wpf.Tests.Windowing
             };
         }
 
+        /// <summary>
+        /// A new Fluence window defaults to showing without activation, while a standard WPF window keeps its native default.
+        /// </summary>
         [Fact]
         public Task ShowActivated_DefaultsToFalseOnlyForFluenceWindowAsync()
         {
@@ -1261,6 +1341,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Maximizing coerces the activation setting on, and restoring releases that coercion.
+        /// </summary>
         [Fact]
         public Task ShowActivated_IsCoercedTrueWhileMaximizedAsync()
         {
@@ -1283,6 +1366,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The first render enables activation for subsequent shows.
+        /// </summary>
         [Fact]
         public Task Show_AfterFirstRender_SetsShowActivatedTrueAsync()
         {
@@ -1306,6 +1392,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Showing a window without content still enables activation for subsequent shows.
+        /// </summary>
         [Fact]
         public Task Show_WithoutContent_SetsShowActivatedTrueAsync()
         {
@@ -1331,6 +1420,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// An explicit request to show without activation survives the window's first render.
+        /// </summary>
         [Fact]
         public Task Show_ExplicitShowActivatedFalse_IsKeptAfterFirstRenderAsync()
         {
@@ -1355,6 +1447,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Rendering replacement content does not repeat the initial deferred activation.
+        /// </summary>
         [Fact]
         public Task ContentChange_AfterFirstRender_DoesNotRepeatDeferredActivationAsync()
         {
@@ -1388,6 +1483,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The first ContentRendered handler observes the window after deferred activation has run.
+        /// </summary>
         [Fact]
         public Task ContentRendered_FirstHandler_RunsAfterDeferredActivationAsync()
         {
@@ -1415,6 +1513,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A style can still set the activation behavior after the first render.
+        /// </summary>
         [Fact]
         public Task Style_AfterFirstRender_CanStillSetShowActivatedAsync()
         {
@@ -1444,6 +1545,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Changing the window state retains the activation setting established after the first render.
+        /// </summary>
         [Fact]
         public Task WindowStateChange_KeepsShowActivatedSetAfterFirstRenderAsync()
         {
@@ -1467,6 +1571,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Restoring a maximized window exposes the caller's explicit false activation setting.
+        /// </summary>
         [Fact]
         public Task Restore_FromMaximized_ReadsExplicitShowActivatedFalseAsync()
         {
@@ -1509,6 +1616,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The window retains its requested position at both Loaded and ContentRendered.
+        /// </summary>
         [Fact]
         public Task Show_KeepsRequestedPositionThroughLoadedAndContentRenderedAsync()
         {

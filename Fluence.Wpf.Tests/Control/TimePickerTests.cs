@@ -53,11 +53,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TimePickerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -108,6 +110,9 @@ namespace Fluence.Wpf.Tests.Control
             AssertPickerGlyph(otherHour, inBand: false);
         }
 
+        /// <summary>
+        /// The default time picker style creates its named template parts.
+        /// </summary>
         [Fact]
         public Task TimePicker_DefaultStyle_AppliesTemplatePartsAsync()
         {
@@ -181,6 +186,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing the selected time updates the field segments and placeholder visibility.
+        /// </summary>
         [Fact]
         public Task TimePicker_SelectedTime_UpdatesFieldSegmentsAndPlaceholderAsync()
         {
@@ -250,6 +258,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the time field opens the popup and fills its selector columns.
+        /// </summary>
         [Fact]
         public Task TimePicker_FieldClick_OpensPopupAndPopulatesColumnsAsync()
         {
@@ -348,6 +359,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The 24-hour clock populates its hour column and hides the period selector.
+        /// </summary>
         [Fact]
         public Task TimePicker_TwentyFourHourClock_PopulatesHoursAndHidesPeriodColumnAsync()
         {
@@ -408,6 +422,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Invalid clock identifiers and minute increments are coerced to supported values.
+        /// </summary>
         [Fact]
         public Task TimePicker_ClockIdentifierAndMinuteIncrement_CoerceInvalidValuesAsync()
         {
@@ -438,6 +455,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Accepting a time commits the pending selection and raises SelectedTimeChanged.
+        /// </summary>
         [Fact]
         public Task TimePicker_Accept_CommitsSelectionAndRaisesSelectedTimeChangedAsync()
         {
@@ -515,6 +535,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Canceling the time picker discards the pending selection.
+        /// </summary>
         [Fact]
         public Task TimePicker_Cancel_RevertsPendingSelectionAsync()
         {
@@ -567,6 +590,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The time picker exposes its selected time or placeholder as its accessible name.
+        /// </summary>
         [Fact]
         public Task TimePicker_AutomationPeer_ReportsNameFromTimeOrPlaceholderAsync()
         {
@@ -601,6 +627,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Cultures with blank period designators use the invariant AM and PM labels.
+        /// </summary>
         [Fact]
         public Task TimePicker_BlankCultureDesignators_FallBackToInvariantAmPmAsync()
         {
@@ -657,6 +686,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opening the time flyout moves keyboard focus into the popup and Tab cycles within it.
+        /// </summary>
         [Fact]
         public Task TimePicker_FlyoutOpen_MovesKeyboardFocusIntoPopupAndCyclesTabAsync()
         {
@@ -700,6 +732,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Escape closes the time flyout and discards its pending selection.
+        /// </summary>
         [Fact]
         public Task TimePicker_FlyoutEscape_ClosesWithoutCommittingAsync()
         {
@@ -751,6 +786,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pressing Enter in the time flyout commits the pending selection.
+        /// </summary>
         [Fact]
         public Task TimePicker_FlyoutEnter_CommitsPendingSelectionAsync()
         {
@@ -799,6 +837,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An out-of-range selected time produces normalized text in the field.
+        /// </summary>
         [Fact]
         public Task TimePicker_OutOfRangeSelectedTime_NormalizesFieldTextAsync()
         {
@@ -844,6 +885,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the field immediately after light dismissal keeps the popup closed.
+        /// </summary>
         [Fact]
         public Task TimePicker_FieldClickAfterLightDismiss_DoesNotImmediatelyReopenAsync()
         {
@@ -899,6 +943,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The time picker surface brushes resolve after a theme cycle.
+        /// </summary>
         [Fact]
         public Task TimePicker_SurfaceBrushes_ResolveAfterThemeCycleAsync()
         {

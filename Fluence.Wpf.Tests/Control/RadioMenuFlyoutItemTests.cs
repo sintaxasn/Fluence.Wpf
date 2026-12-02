@@ -36,13 +36,23 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests exclusive selection among radio items in a menu flyout.
+    /// </summary>
     public sealed class RadioMenuFlyoutItemTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public RadioMenuFlyoutItemTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Invoking a radio menu item groups it by its immediate owner and preserves its bindings.
+        /// </summary>
         [Fact]
         public Task RadioMenu_UsesImmediateOwnerAndPreservesBindingsWhileInvokingAsync()
         {

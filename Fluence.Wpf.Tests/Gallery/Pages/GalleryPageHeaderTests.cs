@@ -43,8 +43,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
+    /// <summary>
+    /// Tests gallery page headings, links, and related navigation.
+    /// </summary>
     public sealed class GalleryPageHeaderTests
     {
+        /// <summary>
+        /// The On this page list presents the live sample cards in their visual order.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_OnThisPageListsLiveCardsInVisualOrderAsync()
         {
@@ -110,6 +116,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Related sample entries offer links to their individual destinations.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_RelatedSamplesShowDestinationLinksAsync()
         {
@@ -137,6 +146,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Documentation button appears and resolves its link when the page supplies a documentation anchor.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_DocsDropDown_TracksDocsAnchorVisibilityAsync()
         {
@@ -181,6 +193,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         // The Documentation link opens the published docs/<DocsDocument>#<DocsAnchor> page, which derives each
         // heading's anchor from the heading text. Renaming a heading silently breaks every link to it,
         // so each gallery page's anchor must match a heading slug in the document it names.
+        /// <summary>
+        /// Every gallery documentation link resolves to a heading in its target guide.
+        /// </summary>
         [Fact]
         public async Task GalleryPageHeader_DocsAnchor_MatchesHeadingSlugOnEveryGalleryPageAsync()
         {
@@ -228,6 +243,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             Assert.True(broken.Count is 0, "These gallery Documentation links match no heading:" + Environment.NewLine + string.Join(Environment.NewLine, broken));
         }
 
+        /// <summary>
+        /// The header enables its theme toggle in Light and disables it in High Contrast.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_ThemeToggle_DisabledUnderHighContrastEnabledUnderLightAsync()
         {
@@ -256,6 +274,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Clicking the theme toggle changes the resolved theme from light to dark.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_ThemeToggle_ClickFromLightResolvesToDarkAsync()
         {
@@ -289,6 +310,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Changing theme from a page header preserves the backdrop of its own host window.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_ThemeToggle_PreservesShellBackdropAsync()
         {
@@ -352,6 +376,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The favorite button switches between outlined and filled glyphs as it is checked and cleared.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_FavoriteToggle_FlipsGlyphWhenCheckedAsync()
         {
@@ -383,6 +410,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // WinUI Gallery PageHeader.xaml: the title sits alone on row 0 in TitleTextBlockStyle; row 1 holds the
         // Documentation and Source drop-downs on the left and theme, copy-link and favorite on the right.
+        /// <summary>
+        /// The page header arranges its title, actions and links in the WinUI Gallery row layout.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_Layout_MirrorsWinUiPageHeaderRowsAsync()
         {
@@ -435,6 +465,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         }
 
         // The Source drop-down derives the page XAML and code-behind links from the hosting page type.
+        /// <summary>
+        /// The header resolves the XAML and C# source links from its hosting gallery page.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_SourceLinks_ResolveFromHostingPageAsync()
         {

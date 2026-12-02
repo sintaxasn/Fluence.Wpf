@@ -49,6 +49,7 @@ namespace Fluence.Wpf.Tests.Gallery
         private Window? _host;
         private DemoCodePresenter? _presenter;
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(() =>
@@ -63,6 +64,7 @@ namespace Fluence.Wpf.Tests.Gallery
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(() =>
@@ -77,6 +79,9 @@ namespace Fluence.Wpf.Tests.Gallery
             }));
         }
 
+        /// <summary>
+        /// XAML appears as syntax-colored runs in a read-only viewer with a transparent background.
+        /// </summary>
         [Fact]
         public Task DemoCodePresenter_RendersColorizedXamlWithoutAPlateAsync()
         {
@@ -99,6 +104,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Showing the copy button makes the displayed source available to copy. Hiding it collapses the button host.
+        /// </summary>
         [Fact]
         public Task DemoCodePresenter_CopyButtonFollowsIsCopyButtonVisibleAsync()
         {
@@ -116,6 +124,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Changing the source text or its language refreshes the code displayed by the presenter.
+        /// </summary>
         [Fact]
         public Task DemoCodePresenter_ReRendersWhenCodeOrLanguageChangesAsync()
         {

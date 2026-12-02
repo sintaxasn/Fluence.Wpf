@@ -40,13 +40,23 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests toggle state, commands, and presentation on an app bar.
+    /// </summary>
     public sealed class AppBarToggleButtonTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public AppBarToggleButtonTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Preserves the checked binding and invokes the command once on a native click.
+        /// </summary>
         [Fact]
         public Task AppBarToggle_NativeClickRetainsBindingAndInvokesOnceAsync()
         {

@@ -39,8 +39,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests uniform grid layout and virtualization.
+    /// </summary>
     public sealed class VirtualizingUniformGridTests
     {
+        /// <summary>
+        /// Recycling keeps grid containers associated with the right items during scrolling and collection changes.
+        /// </summary>
         [Fact]
         public Task RecyclingPreservesItemIdentityDuringScrollingAndCollectionChangesAsync()
         {
@@ -94,6 +100,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing the column count keeps the leading visible grid item in view.
+        /// </summary>
         [Fact]
         public Task ChangingColumnCountKeepsTheLeadingVisibleItemInViewAsync()
         {
@@ -130,6 +139,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A container that opts out of virtualization remains realized outside the viewport.
+        /// </summary>
         [Fact]
         public Task ContainersThatOptOutStayRealizedOutsideTheViewportAsync()
         {

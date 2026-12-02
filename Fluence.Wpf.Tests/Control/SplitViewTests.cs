@@ -40,20 +40,28 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests pane layout, light dismissal, and focus restoration.
+    /// </summary>
     public sealed class SplitViewTests : IAsyncLifetime
     {
         private static readonly string[] AppleSuggestions = ["Apple"];
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The pane background follows the active theme.
+        /// </summary>
         [Fact]
         public Task LivePaneBackgroundFollowsThemeAsync()
         {
@@ -83,6 +91,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Each split view mode reserves its corresponding pane space.
+        /// </summary>
         [Fact]
         public Task ModesReserveOnlyTheirOwnSpaceAsync()
         {
@@ -117,6 +128,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The compact overlay reveals from its fixed edge.
+        /// </summary>
+        /// <param name="placement">The position of the split-view pane.</param>
         [Theory]
         [InlineData(SplitViewPanePlacement.Left)]
         [InlineData(SplitViewPanePlacement.Right)]
@@ -170,6 +185,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A compact overlay clears an interrupted reveal and honors reduced motion.
+        /// </summary>
         [Fact]
         public Task CompactOverlayClearsInterruptedRevealAndRespectsReducedMotionAsync()
         {
@@ -247,6 +265,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A template without a reveal clip settles the pane in its requested state immediately.
+        /// </summary>
         [Fact]
         public Task MissingRevealClipTemplateSettlesPaneStateImmediatelyAsync()
         {
@@ -280,6 +301,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closing the pane animates to the closed position in every split view mode.
+        /// </summary>
+        /// <param name="mode">The control mode under test.</param>
         [Theory]
         [InlineData(SplitViewDisplayMode.Overlay)]
         [InlineData(SplitViewDisplayMode.Inline)]
@@ -326,6 +351,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reversing an overlay transition continues from the pane's current translation.
+        /// </summary>
+        /// <param name="placement">The position of the split-view pane.</param>
         [Theory]
         [InlineData(SplitViewPanePlacement.Left)]
         [InlineData(SplitViewPanePlacement.Right)]
@@ -374,6 +403,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reversing an inline transition continues smoothly from the current content spacing.
+        /// </summary>
+        /// <param name="mode">The control mode under test.</param>
         [Theory]
         [InlineData(SplitViewDisplayMode.Inline)]
         [InlineData(SplitViewDisplayMode.CompactInline)]
@@ -501,6 +534,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The suggestions popup can consume Escape before the overlay pane closes.
+        /// </summary>
         [Fact]
         public Task OverlayLetsSuggestionsConsumeEscapeBeforeDismissingThePaneAsync()
         {
@@ -558,6 +594,9 @@ namespace Fluence.Wpf.Tests.Control
             target.RaiseEvent(args);
         }
 
+        /// <summary>
+        /// Attaching an already-open overlay moves focus into the pane.
+        /// </summary>
         [Fact]
         public Task OverlayAlreadyOpenWhenAttachedMovesFocusIntoItsPaneAsync()
         {

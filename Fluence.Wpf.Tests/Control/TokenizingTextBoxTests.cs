@@ -42,20 +42,28 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests token creation, removal, and editing.
+    /// </summary>
     public sealed class TokenizingTextBoxTests : IAsyncLifetime
     {
         private static readonly string[] ParisSuggestions = ["Paris, France"];
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The tokenizing text box background follows the active theme.
+        /// </summary>
         [Fact]
         public Task LiveBackgroundFollowsThemeAsync()
         {
@@ -85,6 +93,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Delimited text is trimmed and deduplicated while the unfinished tail remains editable.
+        /// </summary>
         [Fact]
         public Task DelimitedInputTrimsDeduplicatesAndKeepsPendingTailAsync()
         {
@@ -110,6 +121,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Enter commits a token and unmodified Backspace removes the last token only when the editor is empty.
+        /// </summary>
         [Fact]
         public Task EnterCommitsAndBackspaceRemovesLastTokenOnlyWithEmptyInputAsync()
         {
@@ -143,6 +157,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pasting and selecting a suggestion each commit tokens at their respective input boundaries.
+        /// </summary>
         [Fact]
         public Task PasteAndSuggestionEachUseTheIntendedCommitBoundaryAsync()
         {
@@ -176,6 +193,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The editing peer takes its accessible name from the field name or label.
+        /// </summary>
         [Fact]
         public Task EditingPeerUsesTheFieldNameOrLabelAsync()
         {
@@ -216,6 +236,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Input method candidate keys and committed text reach the token editor.
+        /// </summary>
         [Fact]
         public Task ImeCandidateKeysAndCommitReachTheEditorAsync()
         {
@@ -281,6 +304,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Escape restores the typed text and discards the canceled suggestion.
+        /// </summary>
         [Fact]
         public Task EscapeRestoresTypedTextWithoutTokenizingTheCanceledSuggestionAsync()
         {
@@ -315,6 +341,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Invoking a chip's accessible remove command removes the chosen occurrence of a duplicate token.
+        /// </summary>
         [Fact]
         public Task AccessibleChipCommandRemovesTheExactDuplicateIndexAsync()
         {

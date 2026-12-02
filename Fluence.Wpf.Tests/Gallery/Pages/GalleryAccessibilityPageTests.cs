@@ -42,16 +42,21 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryAccessibilityPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
         }
 
+        /// <summary>
+        /// The Accessibility page presents keyboard, focus and High Contrast guidance without sample cards.
+        /// </summary>
         [Fact]
         public Task GalleryAccessibilityPage_ShowsGuidanceWithoutSampleCardsAsync()
         {
@@ -69,6 +74,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Accessibility header links to the accessibility guidance in the controls documentation.
+        /// </summary>
         [Fact]
         public Task GalleryAccessibilityPage_RetainsDocumentationAsync()
         {

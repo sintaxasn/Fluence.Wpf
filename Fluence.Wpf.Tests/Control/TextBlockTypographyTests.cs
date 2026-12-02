@@ -41,11 +41,20 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TextBlockTypographyTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public TextBlockTypographyTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Named typography determines the effective font size and rendered text height.
+        /// </summary>
+        /// <param name="typography">The requested typography role.</param>
+        /// <param name="expectedSize">The expected size.</param>
         [Theory]
         [InlineData(FluentTypography.Body, 14.0)]
         [InlineData(FluentTypography.Title, 28.0)]
@@ -89,6 +98,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An explicit font size or binding overrides the named type size until the override is cleared.
+        /// </summary>
         [Fact]
         public Task ExplicitFontSizeAndBindingOverrideThenRestoreNamedRampAsync()
         {
@@ -138,6 +150,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A style can override the font size and family supplied by named typography.
+        /// </summary>
         [Fact]
         public Task ExplicitStyleFontSizeAndFontFamilyOverrideNamedDefaultsAsync()
         {
@@ -172,6 +187,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing typography preserves wrapping, trimming, and a dynamically supplied font family.
+        /// </summary>
         [Fact]
         public Task TypographyChangesPreserveTextWrappingTrimmingAndDynamicFamilyAsync()
         {

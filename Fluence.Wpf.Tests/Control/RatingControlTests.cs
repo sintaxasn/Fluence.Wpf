@@ -47,11 +47,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class RatingControlTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -61,6 +63,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-6  RatingControl
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The default rating control style resolves and applies.
+        /// </summary>
         [Fact]
         public Task RatingControl_DefaultStyle_AppliesAsync()
         {
@@ -77,6 +82,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A rating control with its default maximum generates five stars.
+        /// </summary>
         [Fact]
         public Task RatingControl_DefaultMaxRating_GeneratesFiveStarsAsync()
         {
@@ -99,6 +107,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing the rating updates the number of filled stars.
+        /// </summary>
         [Fact]
         public Task RatingControl_Value_UpdatesFilledStarsAsync()
         {
@@ -122,6 +133,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Filled rating stars use the accent brush.
+        /// </summary>
         [Fact]
         public Task RatingControl_FilledStars_UseAccentBrushAsync()
         {
@@ -145,6 +159,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Empty rating stars use the secondary text brush.
+        /// </summary>
         [Fact]
         public Task RatingControl_EmptyStars_UseSecondaryTextBrushAsync()
         {
@@ -167,6 +184,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Assigning a rating caption makes it visible.
+        /// </summary>
         [Fact]
         public Task RatingControl_Caption_ShowsWhenSetAsync()
         {
@@ -184,6 +204,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An empty rating caption takes no layout space.
+        /// </summary>
         [Fact]
         public Task RatingControl_Caption_CollapsedWhenEmptyAsync()
         {
@@ -200,6 +223,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Assigning a rating above the maximum clamps the value.
+        /// </summary>
         [Fact]
         public Task RatingControl_Value_CoercedToMaxRatingAsync()
         {
@@ -219,6 +245,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The rating style remains applied after a theme cycle.
+        /// </summary>
         [Fact]
         public Task RatingControl_ThemeCycle_StyleRemainsAppliedAsync()
         {
@@ -257,6 +286,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The rating peer exposes a range value that can be changed from the keyboard.
+        /// </summary>
         [Fact]
         public Task RatingControl_AutomationPeer_ExposesRangeValueAndIsKeyboardSettableAsync()
         {
@@ -293,6 +325,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The rating provider respects the control's read-only and disabled states when setting a value.
+        /// </summary>
         [Fact]
         public Task RatingControl_Peer_SetValue_RespectsReadOnlyAndDisabledAsync()
         {
@@ -331,6 +366,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Disabling the rating control dims the filled stars only.
+        /// </summary>
         [Fact]
         public Task RatingControl_Disabled_OnlySetStarsDimAsync()
         {
@@ -357,6 +395,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Hovering previews the rating with one fill color and leaving restores the committed value.
+        /// </summary>
         [Fact]
         public Task RatingControl_HoverUsesOneFillColor_AndRestoresCommittedValueAsync()
         {

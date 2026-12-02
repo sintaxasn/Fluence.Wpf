@@ -47,16 +47,21 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class IconForegroundTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// A button's font icon follows its text foreground through state and theme changes.
+        /// </summary>
         [Fact]
         public Task Button_FontIconIcon_MatchesTextForeground_AcrossStatesAndThemesAsync()
         {
@@ -107,6 +112,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A local icon foreground takes precedence over the button's inherited text color.
+        /// </summary>
         [Fact]
         public Task Button_ExplicitIconForeground_LocalValueStillWinsAsync()
         {
@@ -139,6 +147,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A hyperlink button's font icon follows its text foreground at rest and when disabled.
+        /// </summary>
         [Fact]
         public Task HyperlinkButton_FontIconIcon_MatchesTextForeground_AtRestAndDisabledAsync()
         {
@@ -177,6 +188,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A navigation item's font icon follows its text foreground at rest, in selection, and when disabled.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_FontIconIcon_MatchesTextForeground_RestSelectedAndDisabledAsync()
         {
@@ -222,6 +236,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A tab's font icon follows its text foreground as selection changes.
+        /// </summary>
         [Fact]
         public Task TabViewItem_FontIconIcon_MatchesTextForeground_UnselectedAndSelectedAsync()
         {
@@ -270,6 +287,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A menu item's custom font icon follows its text foreground at rest and when disabled.
+        /// </summary>
         [Fact]
         public Task MenuItem_CustomFontIconIcon_MatchesTextForeground_RestAndDisabledAsync()
         {
@@ -311,6 +331,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A custom info bar font icon inherits the text foreground across severity changes.
+        /// </summary>
         [Fact]
         public Task InfoBar_CustomFontIconIcon_FollowsTextForeground_NotSeverityColorAsync()
         {
@@ -371,6 +394,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A card's font icon follows its header foreground at rest and when disabled.
+        /// </summary>
         [Fact]
         public Task Card_FontIconIcon_MatchesHeaderForeground_RestAndDisabledAsync()
         {
@@ -413,6 +439,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A combo box's font icon follows its text foreground at rest and when disabled.
+        /// </summary>
         [Fact]
         public Task ComboBox_FontIconIcon_MatchesTextForeground_RestAndDisabledAsync()
         {
@@ -452,6 +481,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A text box's font icon follows its text foreground at rest and when disabled.
+        /// </summary>
         [Fact]
         public Task TextBox_FontIconIcon_MatchesTextForeground_RestAndDisabledAsync()
         {
@@ -494,6 +526,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// An app bar button's font icon follows its text color in secondary and compact presentations.
+        /// </summary>
         [Fact]
         public Task AppBarButton_FontIconIcon_MatchesTextForeground_SecondaryAndCompactAsync()
         {

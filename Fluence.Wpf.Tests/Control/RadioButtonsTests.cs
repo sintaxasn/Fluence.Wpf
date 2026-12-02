@@ -40,18 +40,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests exclusive selection and layout in a radio-button group.
+    /// </summary>
     public sealed class RadioButtonsTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The radio group foreground follows the active theme.
+        /// </summary>
         [Fact]
         public Task LiveForegroundFollowsThemeAsync()
         {
@@ -81,6 +89,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Generated radio options support independent group selection and native automation.
+        /// </summary>
         [Fact]
         public Task GeneratedOptionsUseIndependentNativeSelectionAndAutomationAsync()
         {
@@ -181,6 +192,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Moving radio options isolates their groups and restores their original group names on removal.
+        /// </summary>
         [Fact]
         public Task AuthoredGroupNamesAreIsolatedAndRestoredAfterMovingOptionsAsync()
         {
@@ -260,6 +274,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Replacing wrapped content restores the old radio's group and isolates the replacement.
+        /// </summary>
         [Fact]
         public Task ReplacingWrappedRadioContentRestoresOldGroupAndIsolatesNewRadioAsync()
         {

@@ -41,13 +41,18 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
+    /// <summary>
+    /// Tests smooth scrolling in gallery samples.
+    /// </summary>
     public sealed class GallerySmoothScrollingTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -57,6 +62,10 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             }));
         }
 
+        /// <summary>
+        /// Rapid wheel input and external scroll requests both reach their requested offsets in the gallery viewer.
+        /// </summary>
+        /// <param name="colorsPage">True selects the Colors page, and false selects the Data page.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

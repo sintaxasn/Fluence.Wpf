@@ -56,6 +56,9 @@ namespace Fluence.Wpf.Tests.Gallery
         private const string IntentionalPartialSnippetMarker = "Intentionally partial layout snippet";
         private static readonly XNamespace XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
 
+        /// <summary>
+        /// Wiring transfers each registered slot into its sample, clears the original host and attaches the supplied source.
+        /// </summary>
         [Fact]
         public Task DemoSamplePageWiring_MovesSlotContentAndAppliesTypedSourcesAsync()
         {
@@ -88,6 +91,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// A page whose source count does not match its sample count is rejected.
+        /// </summary>
         [Fact]
         public Task DemoSamplePageWiring_RejectsSourceCountMismatchAsync()
         {
@@ -103,6 +109,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Two source registrations for the same slot are rejected.
+        /// </summary>
         [Fact]
         public Task DemoSamplePageWiring_RejectsDuplicateSourceSlotsAsync()
         {
@@ -120,6 +129,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// A content slot without a matching sample is rejected.
+        /// </summary>
         [Fact]
         public Task DemoSamplePageWiring_RejectsUnusedContentSlotsAsync()
         {
@@ -135,6 +147,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// A content slot numbered zero is rejected.
+        /// </summary>
         [Fact]
         public Task DemoSamplePageWiring_RejectsZeroContentSlotAsync()
         {
@@ -150,6 +165,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Two content slots with the same identifier are rejected.
+        /// </summary>
         [Fact]
         public Task DemoSamplePageWiring_RejectsDuplicateContentSlotsAsync()
         {
@@ -166,6 +184,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Changing source while the expander is open refreshes the displayed tabs and their copy payloads.
+        /// </summary>
         [Fact]
         public Task DemoSampleControl_ReloadsExpandedSourceTabsWhenSourceChangesAsync()
         {
@@ -199,6 +220,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Every visible sample card has an identifier and readable source for the example it displays.
+        /// </summary>
         [Fact]
         public Task GallerySamplePages_AllVisibleDemoSamplesExposeSourceAsync()
         {
@@ -234,6 +258,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Each complete XAML example declares the same UserControl class as its copied C# code-behind.
+        /// </summary>
         [Fact]
         public Task GallerySamplePages_SourceContractsMatchDisplayedClassesAsync()
         {
@@ -280,6 +307,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Every live example on the Settings controls and Toolkit extensions pages has a complete XAML and C# source pair.
+        /// </summary>
         [Fact]
         public Task NewFeaturePages_ExposeCompleteSourceForEveryLiveSampleAsync()
         {
@@ -316,6 +346,10 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The new gallery pages take their layout spacing from shared resources.
+        /// </summary>
+        /// <param name="pageFileName">The gallery page source file.</param>
         [Theory]
         [InlineData("GalleryUpstreamPage.xaml")]
         [InlineData("GalleryToolkitExtensionsPage.xaml")]
@@ -344,6 +378,9 @@ namespace Fluence.Wpf.Tests.Gallery
             }
         }
 
+        /// <summary>
+        /// Published C# snippets use explicit types and initialize nonnullable properties.
+        /// </summary>
         [Fact]
         public Task GallerySamplePages_CSharpSourcesUseReleaseReadySnippetStyleAsync()
         {
@@ -363,6 +400,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Expanding source shows the sample's in-memory XAML and C# in separate tabs.
+        /// </summary>
         [Fact]
         public Task DemoSampleControl_ExpanderUsesInMemorySourceTabsAsync()
         {
@@ -405,6 +445,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The source viewer preserves leading indentation in both XAML and C#.
+        /// </summary>
         [Fact]
         public Task DemoSampleControl_SourceRendererPreservesIndentationAsync()
         {
@@ -441,6 +484,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// A sample with no C# source offers a single XAML tab.
+        /// </summary>
         [Fact]
         public Task DemoSampleControl_EmptyCSharpSourceAddsOnlyXamlTabAsync()
         {
@@ -474,6 +520,9 @@ namespace Fluence.Wpf.Tests.Gallery
 
         // This test drives the SourceExpander via its own DemoSampleControl instance; there is
         // no shared page in this class to mutate.
+        /// <summary>
+        /// The source panel expands again after it has been collapsed.
+        /// </summary>
         [Fact]
         public Task DemoSampleControl_SourceExpander_ReopensAfterCollapseAsync()
         {

@@ -55,16 +55,21 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             (880, false, false),
         ];
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
         }
 
+        /// <summary>
+        /// The Data Grid page shows a populated basic grid, a grouped grid and an editable grid.
+        /// </summary>
         [Fact]
         public Task GalleryDataGridPage_RendersThreePopulatedGridsAsync()
         {
@@ -123,6 +128,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The editing grid keeps its columns usable at each tested width and displays edit feedback in the options rail.
+        /// </summary>
         [Fact]
         public Task GalleryDataGridPage_EditingGrid_FitsColumnsWithOutputInOptionsRailAsync()
         {
@@ -193,6 +201,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Data Grid destination follows Data in the navigation catalog.
+        /// </summary>
         [Fact]
         public void DemoNavigationCatalog_ListsDataGridAfterData()
         {

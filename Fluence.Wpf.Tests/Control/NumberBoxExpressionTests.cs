@@ -36,8 +36,16 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests parsing and evaluating expressions entered in a number box.
+    /// </summary>
     public sealed class NumberBoxExpressionTests
     {
+        /// <summary>
+        /// NumberBox evaluates expression operators in WinUI precedence order.
+        /// </summary>
+        /// <param name="expression">The input expression to evaluate.</param>
+        /// <param name="expected">The expected result for these inputs.</param>
         [Theory]
         [InlineData("2+3*4", 14.0)]
         [InlineData("(2+3)*4", 20.0)]
@@ -61,6 +69,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Numbers in expressions use the input language's number format.
+        /// </summary>
         [Fact]
         public Task ExpressionsUseTheInputLanguageForNumbersAsync()
         {
@@ -93,6 +104,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Committing an invalid expression preserves the last committed value.
+        /// </summary>
+        /// <param name="expression">The input expression to evaluate.</param>
         [Theory]
         [InlineData("1/0")]
         [InlineData("2^1024")]
@@ -117,6 +132,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Excessively long or deeply nested expressions leave the value intact.
+        /// </summary>
         [Fact]
         public Task LongOrDeepExpressionsLeaveValueIntactAsync()
         {
@@ -131,6 +149,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Committing the same value reformats the text and preserves the value binding.
+        /// </summary>
         [Fact]
         public Task SameValueIsFormattedAndValueBindingSurvivesCommitAsync()
         {
@@ -164,6 +185,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// With expressions disabled, NumberBox still accepts ordinary numeric input.
+        /// </summary>
         [Fact]
         public Task DisabledExpressionsPreserveThePlainNumberPathAsync()
         {

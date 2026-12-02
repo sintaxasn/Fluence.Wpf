@@ -35,8 +35,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests wrapping and spacing of panel children.
+    /// </summary>
     public sealed class SpacedWrapPanelTests
     {
+        /// <summary>
+        /// A horizontal wrap skips collapsed children and stretches the last child on each line.
+        /// </summary>
         [Fact]
         public Task HorizontalWrapSkipsCollapsedChildrenAndStretchesEachLineEndAsync()
         {
@@ -67,6 +73,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Unbounded vertical measurement and an oversized first child produce no empty leading line.
+        /// </summary>
         [Fact]
         public Task InfiniteVerticalMeasureAndOversizedFirstChildHaveNoEmptyLineAsync()
         {

@@ -39,18 +39,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests size changes driven by the property sizer.
+    /// </summary>
     public sealed class PropertySizerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The sizer grip updates its brush for theme and enabled-state changes.
+        /// </summary>
         [Fact]
         public Task GripBrushFollowsLiveThemeAndDisabledStateAsync()
         {
@@ -79,6 +87,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Dragging honors the current bounds and pressing Escape restores the bound starting value.
+        /// </summary>
         [Fact]
         public Task DragClampsToTheCurrentBoundsAndEscapeRestoresTheStartThroughBindingAsync()
         {
@@ -123,6 +134,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keyboard and pointer resizing honor the selected axis and right-to-left layout.
+        /// </summary>
         [Fact]
         public Task KeyboardAndPointerHonorRtlAndTheConfiguredAxisAsync()
         {

@@ -40,18 +40,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests display and activation of metadata items.
+    /// </summary>
     public sealed class MetadataControlTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Updates metadata foregrounds when the active theme changes.
+        /// </summary>
         [Fact]
         public Task LiveForegroundFollowsThemeAsync()
         {
@@ -81,6 +89,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rebuilds metadata labels and links when the item collection changes.
+        /// </summary>
         [Fact]
         public Task RebuildsLabelsAndLinksFromLiveItemsAsync()
         {

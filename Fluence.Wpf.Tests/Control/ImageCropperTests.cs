@@ -42,18 +42,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests crop bounds, interaction, and image export.
+    /// </summary>
     public sealed class ImageCropperTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Updates the cropper background when the active theme changes.
+        /// </summary>
         [Fact]
         public Task LiveBackgroundFollowsThemeAsync()
         {
@@ -83,6 +91,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes a focusable crop surface and instructions through automation.
+        /// </summary>
         [Fact]
         public Task AutomationExposesTheFocusableCropSurfaceAndHelpAsync()
         {
@@ -118,6 +129,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Produces the requested crop in source pixels regardless of the display DPI.
+        /// </summary>
         [Fact]
         public Task Crop_ProducesTheRequestedPixelsRegardlessOfDisplayDpiAsync()
         {
@@ -156,6 +170,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Retains the requested crop during initialization and ignores updates from replaced sources.
+        /// </summary>
         [Fact]
         public Task SourceAssignedDuringInitializationKeepsTheRequestedCropAndIgnoresReplacedSourcesAsync()
         {
@@ -197,6 +214,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves the requested crop after bitmap replacement and provides a full-image reset.
+        /// </summary>
         [Fact]
         public Task ReplacingTheBitmapPreservesTheRequestAndOffersAFullImageResetAsync()
         {
@@ -237,6 +257,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Restricts crop movement to image bounds and restores the original crop on reset.
+        /// </summary>
         [Fact]
         public Task Motion_ClampsToBoundsAndCanRestoreTheOriginalCropAsync()
         {
@@ -295,6 +318,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Leaves the caller's stream open after either a successful save or a write failure.
+        /// </summary>
         [Fact]
         public Task SaveCrop_LeavesTheCallerStreamOpenAfterSuccessAndWriteFailureAsync()
         {

@@ -42,18 +42,26 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests range limits and interaction with the two selection thumbs.
+    /// </summary>
     public sealed class RangeSelectorTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The range rail and selection brushes update when the theme changes.
+        /// </summary>
         [Fact]
         public Task RailAndSelectionBrushesFollowLiveThemeAsync()
         {
@@ -81,6 +89,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing the bounds or assigning an endpoint keeps the range ordered.
+        /// </summary>
         [Fact]
         public Task EndpointAssignmentsAndChangingBoundsPreserveRangeOrderAsync()
         {
@@ -105,6 +116,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Overlapping range thumbs expose separate automation providers for their values.
+        /// </summary>
         [Fact]
         public Task CoincidentThumbsExposeIndependentRangeProvidersAsync()
         {
@@ -150,6 +164,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Dragging a range thumb respects its bounds and preserves its two-way binding.
+        /// </summary>
         [Fact]
         public Task ThumbDragIsClampedAndPreservesTwoWayBindingAsync()
         {
@@ -188,6 +205,13 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keyboard input moves only the range endpoint that holds focus.
+        /// </summary>
+        /// <param name="flow">The layout flow direction.</param>
+        /// <param name="orientation">The layout orientation.</param>
+        /// <param name="key">The key used for keyboard input.</param>
+        /// <param name="expected">The expected result for these inputs.</param>
         [Theory]
         [InlineData(FlowDirection.LeftToRight, Orientation.Horizontal, Key.Right, 45)]
         [InlineData(FlowDirection.RightToLeft, Orientation.Horizontal, Key.Right, 35)]

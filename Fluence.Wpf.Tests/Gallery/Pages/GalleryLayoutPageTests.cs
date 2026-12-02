@@ -39,18 +39,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
+    /// <summary>
+    /// Tests the layout examples shown in the gallery.
+    /// </summary>
     public sealed class GalleryLayoutPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <summary>
+        /// The long list scrolls beyond its viewport, and the grid splitter separates two resizable panes.
+        /// </summary>
         [Fact]
         public Task LongListReallyOverflowsAndGridSplitterHasTwoResizablePanesAsync()
         {
@@ -82,6 +90,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Each Layout sample includes source code and responds to its interactive options.
+        /// </summary>
         [Fact]
         public Task AllLayoutSamplesHaveCompleteSourceAndInteractiveContentAsync()
         {

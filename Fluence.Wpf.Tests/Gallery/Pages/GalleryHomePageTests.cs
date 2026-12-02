@@ -56,16 +56,21 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryHomePageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
         }
 
+        /// <summary>
+        /// The home hero uses its theme material and switches to a legible fallback in High Contrast.
+        /// </summary>
         [Fact]
         public Task GalleryHomePage_HeroUsesThemeAcrylicWithHighContrastFallbackAsync()
         {
@@ -158,6 +163,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The home hero displays the brand artwork prominently and retains accessible labeling.
+        /// </summary>
         [Fact]
         public Task GalleryHomePage_UsesProminentAccessibleBrandAsync()
         {
@@ -223,6 +231,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Each home-page action navigates to the same control destination listed in the sidebar.
+        /// </summary>
         [Fact]
         public Task HomeActions_NavigateToTheirControlPagesAsync()
         {
@@ -268,6 +279,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The home page changes its column count as the window resizes without introducing horizontal overflow.
+        /// </summary>
         [Fact]
         public Task HomeLayout_ReflowsWithoutHorizontalOverflowAsync()
         {

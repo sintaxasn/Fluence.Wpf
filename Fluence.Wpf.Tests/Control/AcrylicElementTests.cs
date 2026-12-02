@@ -38,8 +38,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests live material, fallback, and source changes on an acrylic element.
+    /// </summary>
     public sealed class AcrylicElementTests
     {
+        /// <summary>
+        /// Keeps content outside the material layer and gives each template instance its own backdrop brush and visual.
+        /// </summary>
         [Fact]
         public Task TemplateKeepsContentOutsideMaterialAndUsesDistinctBrushesAsync()
         {
@@ -87,6 +93,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Replaces a dynamic recipe and checks the resulting read-only material state.
+        /// </summary>
         [Fact]
         public Task DynamicRecipeReplacementAndReadOnlyStateAsync()
         {
@@ -120,6 +129,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reports a fallback reason change while fallback remains active and stops reporting after unload.
+        /// </summary>
         [Fact]
         public Task InternalReasonChangeFiresWhileFallbackStaysActiveAndStopsAfterUnloadAsync()
         {
@@ -157,6 +169,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the host's dynamic acrylic recipe from the generated theme dictionary.
+        /// </summary>
         [Fact]
         public Task DynamicResourceRecipeFromGeneratedThemeResolvesOnHostAsync()
         {
@@ -187,6 +202,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the fallback reason after live source transform and clip changes.
+        /// </summary>
         [Fact]
         public Task LiveSourceTransformAndClipChangesUpdateReasonWithoutManualRefreshAsync()
         {
@@ -228,6 +246,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects and recovers from a cycle introduced by replacing the source brush without another layout pass.
+        /// </summary>
         [Fact]
         public Task LiveSourceBrushReplacementRejectsCycleAndRecoversWithoutLayoutAsync()
         {
@@ -261,6 +282,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects cycles through nested brushes, masks and drawings and recovers when the references change.
+        /// </summary>
         [Fact]
         public Task LiveNestedBrushMaskAndDrawingReferencesRejectCyclesAndRecoverAsync()
         {
@@ -310,6 +334,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Switches a shown host into software fallback and recovers on the same window handle.
+        /// </summary>
         [Fact]
         public Task SoftwareRenderModeFlipUpdatesRealHostAndRecoversSameHwndAsync()
         {
@@ -361,6 +388,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shares a frozen recipe across two windows while keeping their brushes independent.
+        /// </summary>
         [Fact]
         public Task TwoWindowsKeepIndependentBrushesWithOneFrozenRecipeAsync()
         {

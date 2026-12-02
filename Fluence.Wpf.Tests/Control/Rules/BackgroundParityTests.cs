@@ -50,16 +50,21 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class BackgroundParityTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Unchecked selection controls use the corresponding WinUI alternate fill roles.
+        /// </summary>
         [Fact]
         public Task SelectionControls_OffStateBackgrounds_UseWinUiAltFillRolesAsync()
         {
@@ -125,6 +130,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The scrollbar rail uses the WinUI track fill role.
+        /// </summary>
         [Fact]
         public Task ScrollBar_RailBackground_UsesWinUiTrackFillRoleAsync()
         {
@@ -166,6 +174,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The gallery sample chrome uses the WinUI Gallery's background brush roles.
+        /// </summary>
         [Fact]
         public Task DemoSampleControl_Chrome_UsesWinUiGalleryBackgroundRolesAsync()
         {
@@ -243,6 +254,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The gallery's shared resources preserve the library's native surface brush definitions.
+        /// </summary>
         [Fact]
         public Task DemoSharedResources_DoNotShadowNativeFluenceSurfaceRolesAsync()
         {
@@ -265,6 +279,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Native brushes in the gallery's shared resources resolve in light and high contrast themes.
+        /// </summary>
         [Fact]
         public Task DemoSharedResources_NativeBrushesResolveInLightAndHighContrastAsync()
         {
@@ -291,6 +308,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The reference background brushes resolve across themes with a fixed accent color.
+        /// </summary>
         [Fact]
         public Task BackgroundParityBrushes_ResolveAcrossThemesAndDeterministicAccentAsync()
         {
@@ -364,6 +384,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The PowerShell examples use the Fluence module to host their samples.
+        /// </summary>
         [Fact]
         public void PowerShellModuleExamples_UseModule()
         {
@@ -402,6 +425,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             Assert.Empty(violations);
         }
 
+        /// <summary>
+        /// The PowerShell module's XAML uses the current window properties.
+        /// </summary>
         [Fact]
         public void PowerShellModuleXaml_UsesCurrentFluenceWindowProperties()
         {
@@ -418,6 +444,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
                 "PowerShell module example XAML should use SystemBackdropType.");
         }
 
+        /// <summary>
+        /// Literal XAML backgrounds and fills are confined to the reviewed exceptions.
+        /// </summary>
         [Fact]
         public void XamlBackgroundAndFillLiterals_AreAllowListed()
         {

@@ -46,6 +46,9 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ListBoxTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Clears the item's pressed state on release, pointer exit, disable or unload.
+        /// </summary>
         [Fact]
         public Task ItemPressState_ClearsOnReleaseLeaveDisableAndUnloadAsync()
         {
@@ -110,11 +113,18 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public ListBoxTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Centers a three-by-sixteen accent pill at the leading edge and excludes it from hit testing.
+        /// </summary>
         [Fact]
         public Task ListBox_SelectionIndicator_CanonicalGeometryAndCenteredAsync()
         {
@@ -157,6 +167,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Fades the selection indicator in at its full size.
+        /// </summary>
         [Fact]
         public Task ListBox_SelectionIndicator_FadesInAtFullSizeWhenSelectedAsync()
         {
@@ -190,6 +203,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Creates a Fluent list box item container for each data item.
+        /// </summary>
         [Fact]
         public Task ListBox_GetContainerForItemOverride_ReturnsFluentListBoxItemAsync()
         {

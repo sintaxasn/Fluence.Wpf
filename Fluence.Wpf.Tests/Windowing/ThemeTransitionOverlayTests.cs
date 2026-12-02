@@ -41,13 +41,18 @@ using static Fluence.Wpf.Tests.Infrastructure.DispatcherWaits;
 
 namespace Fluence.Wpf.Tests.Windowing
 {
+    /// <summary>
+    /// Tests the overlay lifetime during theme transitions.
+    /// </summary>
     public sealed class ThemeTransitionOverlayTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -57,6 +62,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }));
         }
 
+        /// <summary>
+        /// A prepared theme snapshot plays once and is removed when its fade completes.
+        /// </summary>
         [Fact]
         public Task PreparedSnapshot_PlaysOnceAndReleasesAfterFadeAsync()
         {
@@ -92,6 +100,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Suppressing a transition removes the attached snapshot and prevents playback.
+        /// </summary>
         [Fact]
         public Task SuppressedPreparation_ClearsAttachedSnapshotAndCannotPlayAsync()
         {
@@ -122,6 +133,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Off-thread preparation leaves the older snapshot attached and consumes the pending play request.
+        /// </summary>
         [Fact]
         public Task OffThreadPreparation_PreservesOlderFadeButConsumesReadinessAsync()
         {
@@ -160,6 +174,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Clearing a theme transition invalidates both its queued fade and its pending preparation.
+        /// </summary>
         [Fact]
         public Task Clear_InvalidatesQueuedFadeAndPendingPreparationAsync()
         {
@@ -182,6 +199,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// An invalid or oversized capture leaves the overlay empty and no fade ready to play.
+        /// </summary>
         [Fact]
         public Task InvalidCapture_LeavesNoSnapshotOrReadyFadeAsync()
         {
@@ -206,6 +226,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A newer preparation replaces the attached snapshot, and the final fade releases the replacement.
+        /// </summary>
         [Fact]
         public Task RapidPreparation_ReplacesAttachedSnapshotAndFinalFadeReleasesItAsync()
         {
@@ -228,6 +251,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Replacing the window template or closing the window removes attached transition visuals.
+        /// </summary>
         [Fact]
         public Task WindowRetemplateAndClose_RemoveAttachedTransitionVisualsAsync()
         {

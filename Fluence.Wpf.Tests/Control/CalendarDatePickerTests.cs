@@ -43,18 +43,26 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests date selection and popup behavior in the calendar date picker.
+    /// </summary>
     public sealed class CalendarDatePickerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Updates native picker and calendar brushes when the active theme changes.
+        /// </summary>
         [Fact]
         public Task NativePickerAndCalendarBrushesFollowLiveThemeAsync()
         {
@@ -86,6 +94,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies Fluent styling to the native calendar popup and preserves the picker configuration.
+        /// </summary>
         [Fact]
         public Task NativeCalendarPopupUsesFluentThemeAndPreservesConfigurationAsync()
         {
@@ -144,6 +155,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the native picker's selected date and closes the popup when a day is chosen.
+        /// </summary>
         [Fact]
         public Task SelectingPopupDayUpdatesNativePickerAndClosesPopupAsync()
         {
@@ -202,6 +216,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the available periods visible while navigating years in the popup.
+        /// </summary>
         [Fact]
         public Task PopupYearNavigationKeepsPeriodChoicesVisibleAsync()
         {
@@ -257,6 +274,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the visible date from the keyboard and closes the calendar on Enter.
+        /// </summary>
         [Fact]
         public Task KeyboardSelectionUpdatesVisibleDateAndClosesOnEnterAsync()
         {

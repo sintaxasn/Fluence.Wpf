@@ -46,16 +46,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class FlyoutTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Applies the Fluent surface style to the flyout presenter.
+        /// </summary>
         [Fact]
         public Task FlyoutPresenter_DefaultStyle_AppliesFluentSurfaceAsync()
         {
@@ -98,6 +103,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opens a light-dismiss popup and presents the requested content at the target.
+        /// </summary>
         [Fact]
         public Task Flyout_ShowAt_OpensLightDismissPopupAndPresentsContentAsync()
         {
@@ -160,6 +168,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the popup and raises Closing before Closed when Hide is called.
+        /// </summary>
         [Fact]
         public Task Flyout_Hide_ClosesPopupAndRaisesClosingThenClosedAsync()
         {
@@ -203,6 +214,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the flyout open when its Closing event is canceled.
+        /// </summary>
         [Fact]
         public Task Flyout_ClosingCancel_KeepsFlyoutOpenAsync()
         {
@@ -243,6 +257,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the presenter when the flyout content changes.
+        /// </summary>
         [Fact]
         public Task Flyout_ContentChange_FlowsToPresenterAsync()
         {
@@ -278,6 +295,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes a light-dismiss flyout when the pointer presses outside it.
+        /// </summary>
         [Fact]
         public Task FlyoutBase_LightDismiss_ClosesOnAPressOutsideAsync()
         {
@@ -325,6 +345,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the flyout on an anchor press without reopening it on the same input.
+        /// </summary>
         [Fact]
         public Task FlyoutBase_LightDismiss_PressOnTheAnchorClosesWithoutReopeningAsync()
         {
@@ -369,6 +392,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the flyout when another window in the same application becomes active.
+        /// </summary>
         [Fact]
         public Task FlyoutBase_LightDismiss_ClosesWhenAnotherWindowOfTheSameApplicationIsActivatedAsync()
         {
@@ -414,6 +440,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes a light-dismiss flyout when its owner moves.
+        /// </summary>
         [Fact]
         public Task FlyoutBase_LightDismiss_ClosesWhenTheOwningWindowMovesAsync()
         {
@@ -451,6 +480,12 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Recognizes non-client presses and foreground loss as flyout dismissal messages.
+        /// </summary>
+        /// <param name="msg">The native window message.</param>
+        /// <param name="wParam">The activation state supplied with the window message.</param>
+        /// <param name="expected">Whether the message should dismiss the flyout.</param>
         [Theory]
         [InlineData((int)PInvoke.WM_NCLBUTTONDOWN, 0, true)]
         [InlineData((int)PInvoke.WM_NCRBUTTONDOWN, 0, true)]
@@ -468,6 +503,13 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(expected, Controls.FlyoutBase.IsDismissMessage(msg, new IntPtr(wParam)));
         }
 
+        /// <summary>
+        /// Recognizes deactivation to a window other than the popup as foreign activation.
+        /// </summary>
+        /// <param name="msg">The native activation message.</param>
+        /// <param name="wParam">The activation state and minimized flag.</param>
+        /// <param name="lParam">The handle of the window receiving activation.</param>
+        /// <param name="expected">Whether activation has moved away from the flyout and its owner.</param>
         [Theory]
         [InlineData((int)PInvoke.WM_ACTIVATE, 0, 0x2222, true)]
         [InlineData((int)PInvoke.WM_ACTIVATE, 0, 0, true)]
@@ -488,6 +530,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(expected, Controls.FlyoutBase.IsForeignActivationMessage(msg, new IntPtr(wParam), new IntPtr(lParam), popupHandle));
         }
 
+        /// <summary>
+        /// Keeps a flyout opened by a click visible when its button releases mouse capture.
+        /// </summary>
         [Fact]
         public Task FlyoutBase_ShownFromAClick_SurvivesTheButtonReleasingCaptureAsync()
         {
@@ -529,6 +574,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opens the flyout attached to the target element.
+        /// </summary>
         [Fact]
         public Task FlyoutBase_ShowAttachedFlyout_OpensAttachedFlyoutAsync()
         {
@@ -561,6 +609,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Maps each flyout placement mode to its popup placement.
+        /// </summary>
         [Fact]
         public Task Flyout_PlacementModes_MapToPopupPlacementAsync()
         {
@@ -619,6 +670,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the mapped popup side to choose the direction of the reveal animation.
+        /// </summary>
         [Fact]
         public Task Flyout_ShowAt_StampsRevealPlacementWithMappedSideAsync()
         {
@@ -668,6 +722,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Centers each edge placement on the facing edge of the anchor.
+        /// </summary>
         [Fact]
         public void FlyoutBase_GetEdgeCenteredPlacements_CentersOnFacingEdge()
         {
@@ -701,6 +758,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(new Point(-15, 11), offsetBottom[0].Point);
         }
 
+        /// <summary>
+        /// Runs the closing event sequence when Escape dismisses the flyout.
+        /// </summary>
         [Fact]
         public Task Flyout_Escape_HidesFlyoutThroughClosingPipelineAsync()
         {
@@ -746,6 +806,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Propagates the placement target's data context to the presenter.
+        /// </summary>
         [Fact]
         public Task Flyout_ShowAt_FlowsTargetDataContextIntoPresenterAsync()
         {
@@ -786,6 +849,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves presenter surface brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task FlyoutPresenter_ThemeCycle_SurfaceBrushesResolveAsync()
         {

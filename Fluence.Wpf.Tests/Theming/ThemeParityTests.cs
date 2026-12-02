@@ -128,6 +128,9 @@ namespace Fluence.Wpf.Tests.Theming
             "SliderTrackValueFill", "HyperlinkButtonForeground",
         ];
 
+        /// <summary>
+        /// High Contrast navigation interactions pair system highlight backgrounds with system highlight text.
+        /// </summary>
         [Fact]
         public Task HighContrast_NavigationViewInteraction_UsesPairedSystemHighlightAsync()
         {
@@ -148,6 +151,10 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// In ordinary themes the navigation interaction brushes retain the colors of their designated aliases.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]
@@ -699,6 +706,9 @@ namespace Fluence.Wpf.Tests.Theming
             }
         }
 
+        /// <summary>
+        /// The public resource-key inventory includes the title-bar glyph button style.
+        /// </summary>
         [Fact]
         public Task TitleBarGlyphButtonStyle_IsIncludedInPublicKeyInventoryAsync()
         {

@@ -35,8 +35,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests adaptive visual states as the measured control changes size.
+    /// </summary>
     public sealed class ControlSizeTriggerTests
     {
+        /// <summary>
+        /// Includes the minimum size and excludes the maximum size when evaluating a trigger.
+        /// </summary>
         [Fact]
         public Task BoundsAreInclusiveAtMinimumAndExclusiveAtMaximumAsync()
         {
@@ -94,6 +100,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects negative and non-finite thresholds except where an open bound is permitted.
+        /// </summary>
         [Fact]
         public Task RejectsNegativeAndNonfiniteThresholdsThatCannotBeOpenBoundsAsync()
         {

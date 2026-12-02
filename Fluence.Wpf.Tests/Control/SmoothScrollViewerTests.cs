@@ -39,13 +39,18 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests scroll requests, animation, and motion fallback.
+    /// </summary>
     public sealed class SmoothScrollViewerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -55,6 +60,12 @@ namespace Fluence.Wpf.Tests.Control
             }));
         }
 
+        /// <summary>
+        /// Wheel input after an external scroll continues from the current offset.
+        /// </summary>
+        /// <param name="motion">Whether motion is enabled.</param>
+        /// <param name="wheelFirst">Whether mouse-wheel input arrives first.</param>
+        /// <param name="infiniteDuration">Whether the animation has an infinite duration.</param>
         [Theory]
         [InlineData(false, false, false)]
         [InlineData(false, true, false)]
@@ -97,6 +108,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// List box wheel input honors the configured scroll unit and passes to its parent at the boundary.
+        /// </summary>
+        /// <param name="unit">The scrolling unit.</param>
         [Theory]
         [InlineData(ScrollUnit.Item)]
         [InlineData(ScrollUnit.Pixel)]
@@ -157,6 +172,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A wheel animation following an external scroll preserves the new starting offset.
+        /// </summary>
         [Fact]
         public Task WheelAnimationAfterExternalScrollDoesNotRewindAsync()
         {
@@ -189,6 +207,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An external scroll cancels an in-progress wheel animation's old destination.
+        /// </summary>
         [Fact]
         public Task ExternalScrollDuringWheelAnimationCancelsOldDestinationAsync()
         {
@@ -228,6 +249,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The wheel animation advances while input events remain queued.
+        /// </summary>
         [Fact]
         public Task WheelAnimationMakesProgressWhileInputRemainsQueuedAsync()
         {

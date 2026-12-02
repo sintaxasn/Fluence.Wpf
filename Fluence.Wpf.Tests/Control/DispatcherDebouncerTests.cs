@@ -36,8 +36,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests scheduling, coalescing, and cancelling dispatcher callbacks.
+    /// </summary>
     public sealed class DispatcherDebouncerTests
     {
+        /// <summary>
+        /// Executes the latest request once and allows that callback to schedule another request.
+        /// </summary>
         [Fact]
         public Task LatestRequestRunsOnceAndCanScheduleTheNextAsync()
         {
@@ -58,6 +64,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Drops pending dispatcher callbacks when the debouncer is canceled or disposed.
+        /// </summary>
         [Fact]
         public Task CancelAndDisposeDropPendingCallbacksAsync()
         {

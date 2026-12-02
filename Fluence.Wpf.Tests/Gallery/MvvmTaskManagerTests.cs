@@ -36,8 +36,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery
 {
+    /// <summary>
+    /// Tests task creation, filtering, completion, and removal through the MVVM sample commands.
+    /// </summary>
     public sealed class MvvmTaskManagerTests
     {
+        /// <summary>
+        /// Verifies that blank input disables Add and that adding a valid task trims its description and clears the input.
+        /// </summary>
         [Fact]
         public void AddCommand_BlankInputDisabled_ValidInputTrimmedAndReset()
         {
@@ -57,6 +63,9 @@ namespace Fluence.Wpf.Tests.Gallery
             Assert.False(vm.AddCommand.CanExecute(parameter: null));
         }
 
+        /// <summary>
+        /// Checks the filtered task list before observers handle its property-change notification.
+        /// </summary>
         [Fact]
         public void FiltersAndCompletion_NotifyAfterDisplayedTasksRebuild()
         {
@@ -94,6 +103,9 @@ namespace Fluence.Wpf.Tests.Gallery
             Assert.Equal(string.Format(CultureInfo.CurrentCulture, "{0} of {1} completed", 2, 2), vm.StatusText);
         }
 
+        /// <summary>
+        /// Deletes and clears tasks, then verifies that changes to the removed items no longer notify the view model.
+        /// </summary>
         [Fact]
         public void DeleteAndClearCompleted_DetachRemovedItems()
         {

@@ -48,11 +48,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class PipsPagerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -65,6 +67,9 @@ namespace Fluence.Wpf.Tests.Control
                 : null;
         }
 
+        /// <summary>
+        /// Applying the default PipsPager style creates the named template parts.
+        /// </summary>
         [Fact]
         public Task PipsPager_DefaultStyle_AppliesAndTemplatePartsResolveAsync()
         {
@@ -103,6 +108,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A five-page pager creates five pips.
+        /// </summary>
         [Fact]
         public Task PipsPager_FivePages_RendersFivePipsAsync()
         {
@@ -137,6 +145,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Each pip reports its position and the current page count to automation.
+        /// </summary>
         [Fact]
         public Task PipsPager_PipPeers_ReportCurrentSetPositionAndSizeAsync()
         {
@@ -189,6 +200,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Clicking a pip selects its page and raises SelectedIndexChanged.
+        /// </summary>
         [Fact]
         public Task PipsPager_PipClick_SelectsPageAndRaisesSelectedIndexChangedAsync()
         {
@@ -243,6 +257,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The navigation buttons change pages within the available range.
+        /// </summary>
         [Fact]
         public Task PipsPager_NavigationButtons_ChangeSelectionAndRespectBoundsAsync()
         {
@@ -315,6 +332,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.True(glyph.RenderTransform.Value.IsIdentity);
         }
 
+        /// <summary>
+        /// Exceeding the visible pip limit creates every pip and constrains the viewport.
+        /// </summary>
         [Fact]
         public Task PipsPager_ExceedingMaxVisiblePips_RealizesEveryPipAndClampsTheViewportAsync()
         {
@@ -335,8 +355,8 @@ namespace Fluence.Wpf.Tests.Control
                     // Every page gets a pip even past MaxVisiblePips: the count no longer bounds
                     // what is realized, only how much of the run the viewport shows.
                     Assert.Equal(10, host.Children.Count);
-                    Assert.Equal("Page 1", AutomationProperties.GetName(GetPipAt(host, 0)!), StringComparer.Ordinal);
-                    Assert.Equal("Page 10", AutomationProperties.GetName(GetPipAt(host, 9)!), StringComparer.Ordinal);
+                    Assert.Equal("Page 1", AutomationProperties.GetName(Assert.IsType<System.Windows.Controls.Primitives.ToggleButton>(GetPipAt(host, 0), exactMatch: false)), StringComparer.Ordinal);
+                    Assert.Equal("Page 10", AutomationProperties.GetName(Assert.IsType<System.Windows.Controls.Primitives.ToggleButton>(GetPipAt(host, 9), exactMatch: false)), StringComparer.Ordinal);
                     Assert.True(GetPipAt(host, 0)?.IsChecked, "The first pip must be checked at page 1.");
 
                     // WinUI CalculateScrollViewerSize: defaultPipSize * (visible - 1) + selectedPipSize,
@@ -409,6 +429,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selecting another visible pip preserves the viewport's scroll offset.
+        /// </summary>
         [Fact]
         public Task PipsPager_SelectionInsideViewport_LeavesTheScrollOffsetStationaryAsync()
         {
@@ -449,6 +472,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selecting beyond the viewport scrolls just far enough to expose that pip.
+        /// </summary>
         [Fact]
         public Task PipsPager_SelectionPastTheEdge_ScrollsTheViewportToThatEdgeOnlyAsync()
         {
@@ -497,6 +523,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Scrolling the viewport externally returns it to the pager's target offset.
+        /// </summary>
         [Fact]
         public Task PipsPager_ExternalViewportScroll_SnapsBackToThePagerTargetAsync()
         {
@@ -538,6 +567,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A vertical pager applies its viewport limit and scrolling to the vertical axis.
+        /// </summary>
         [Fact]
         public Task PipsPager_VerticalOrientation_ClampsAndScrollsTheViewportOnTheVerticalAxisAsync()
         {
@@ -587,6 +619,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// SelectedPageIndex is coerced to an available page.
+        /// </summary>
         [Fact]
         public Task PipsPager_SelectedPageIndex_CoercesIntoRangeAsync()
         {
@@ -622,6 +657,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Vertical orientation stacks the pips and uses up and down chevrons.
+        /// </summary>
         [Fact]
         public Task PipsPager_VerticalOrientation_StacksPipsVerticallyAndSwapsChevronsAsync()
         {
@@ -668,6 +706,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The navigation button visibility settings control which buttons appear.
+        /// </summary>
         [Fact]
         public Task PipsPager_ButtonVisibilityEnum_ControlsNavigationButtonVisibilityAsync()
         {
@@ -711,6 +752,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Arrow keys move the selected page while keyboard focus is within the pager.
+        /// </summary>
         [Fact]
         public Task PipsPager_ArrowKeys_MoveSelectionWhileFocusIsInsideAsync()
         {
@@ -760,6 +804,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The pip brushes resolve after cycling themes.
+        /// </summary>
         [Fact]
         public Task PipsPager_ThemeCycle_PipBrushesResolveAsync()
         {
@@ -789,6 +836,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The selected and unselected pips use their assigned strong neutral fill roles.
+        /// </summary>
         [Fact]
         public Task PipsPager_PipFills_UseNeutralStrongFillRolesAsync()
         {
@@ -864,6 +914,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing the selected page animates the pip sizes across the viewport.
+        /// </summary>
         [Fact]
         public Task PipsPager_PipSizeMorph_AnimatesSelectionAcrossTheViewportAsync()
         {
@@ -917,7 +970,7 @@ namespace Fluence.Wpf.Tests.Control
                     // the same morph, and the pips it scrolled past must fall back to rest.
                     pager.SelectedPageIndex = 5;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Equal("Page 6", AutomationProperties.GetName(GetPipAt(host, 5)!), StringComparer.Ordinal);
+                    Assert.Equal("Page 6", AutomationProperties.GetName(Assert.IsType<System.Windows.Controls.Primitives.ToggleButton>(GetPipAt(host, 5), exactMatch: false)), StringComparer.Ordinal);
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => IsDotSize(DotAt(host, 5), 6.0)).ConfigureAwait(true),
                         "A pip scrolled into the viewport must animate to the 6px selected size.");
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => IsDotSize(DotAt(host, 1), 4.0)).ConfigureAwait(true),
@@ -932,6 +985,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The automation peer exposes the pager's group role, class name, and accessible name.
+        /// </summary>
         [Fact]
         public Task PipsPager_AutomationPeer_ReportsGroupClassNameAndNameAsync()
         {

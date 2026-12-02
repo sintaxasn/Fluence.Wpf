@@ -53,11 +53,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class CheckBoxTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -84,6 +86,9 @@ namespace Fluence.Wpf.Tests.Control
         // CheckBox Description -> HelpText
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Uses the checkbox description as its automation help text.
+        /// </summary>
         [Fact]
         public Task CheckBox_Description_SetsAutomationHelpTextAsync()
         {
@@ -102,6 +107,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the automation help text when the checkbox description changes.
+        /// </summary>
         [Fact]
         public Task CheckBox_DescriptionChanges_UpdatesAutomationHelpTextAsync()
         {
@@ -121,6 +129,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clears the automation help text when the description is removed.
+        /// </summary>
         [Fact]
         public Task CheckBox_NullDescription_ClearsAutomationHelpTextAsync()
         {
@@ -140,6 +151,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Returns the content assigned to the checkbox.
+        /// </summary>
         [Fact]
         public Task Stage3_CheckBox_Content_RoundtripsAsync()
         {
@@ -150,6 +164,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Checks the High Contrast fill and stroke pair for the indeterminate state.
+        /// </summary>
         [Fact]
         public Task CheckBox_HighContrast_IndeterminateStatePairsAsync()
         {
@@ -203,6 +220,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves native three-state selection and the automation toggle pattern.
+        /// </summary>
         [Fact]
         public Task CheckBox_NativeThreeStateAndAutomationPatternRemainIntactAsync()
         {
@@ -234,6 +254,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rebinds the indeterminate hover stroke between Light and High Contrast themes.
+        /// </summary>
         [Fact]
         public Task CheckBox_IndeterminateHoverStroke_RebindsAcrossLightAndHighContrastAsync()
         {
@@ -273,6 +296,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Settles in the checked state after a queued on-off-on sequence.
+        /// </summary>
         [Fact]
         public Task CheckBox_QueuedOnOffOn_PreservesFinalOnStateAsync()
         {
@@ -308,6 +334,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the newest checkbox state after the transition queue overflows with missing routes.
+        /// </summary>
         [Fact]
         public Task CheckBox_QueueOverflowWithMissingRoutes_DrainsNewestStateAsync()
         {

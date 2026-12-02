@@ -37,18 +37,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests document editing, formatting, and command state.
+    /// </summary>
     public sealed class RichTextEditorTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The editor background updates with the theme.
+        /// </summary>
         [Fact]
         public Task LiveBackgroundFollowsThemeAsync()
         {
@@ -78,6 +86,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The formatting controls reflect mixed selections and native formatting changes.
+        /// </summary>
         [Fact]
         public Task MixedSelectionAndNativeFormattingAreReflectedAsync()
         {
@@ -130,6 +141,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Each rich text editor owns its default document and its editing part follows a replacement document.
+        /// </summary>
         [Fact]
         public Task DefaultDocumentsAreIndependentAndReplacementUpdatesPartAsync()
         {

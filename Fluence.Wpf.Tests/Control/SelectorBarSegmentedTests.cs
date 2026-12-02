@@ -37,15 +37,25 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests selection and appearance of a segmented selector bar.
+    /// </summary>
     public sealed class SelectorBarSegmentedTests : IClassFixture<LightThemeFixture>
     {
         private static readonly string[] SegmentLabels = ["A", "B", "C"];
 
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public SelectorBarSegmentedTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// A selected segment displays an inset, rounded selection plate.
+        /// </summary>
         [Fact]
         public Task SegmentedSelectionUsesAnInsetRoundedPlateAsync()
         {
@@ -80,6 +90,13 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The segmented styles join equally sized options into a group.
+        /// </summary>
+        /// <param name="styleKey">The resource key for the style.</param>
+        /// <param name="vertical">Whether to use a vertical orientation.</param>
+        /// <param name="flowDirection">The layout flow direction.</param>
+        /// <param name="nextDirection">The requested keyboard focus direction.</param>
         [Theory]
         [InlineData("SegmentedSelectorBarStyle", false, FlowDirection.LeftToRight, FocusNavigationDirection.Right)]
         [InlineData("SegmentedSelectorBarStyle", false, FlowDirection.RightToLeft, FocusNavigationDirection.Left)]

@@ -39,20 +39,28 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests item selection, navigation, and automation in the flip view.
+    /// </summary>
     public sealed class FlipViewTests : IAsyncLifetime
     {
         private static readonly string[] ReplacementItems = ["Replacement"];
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Updates the flip view foreground when the active theme changes.
+        /// </summary>
         [Fact]
         public Task LiveForegroundFollowsThemeAsync()
         {
@@ -82,6 +90,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes only the displayed page and paging buttons to automation clients.
+        /// </summary>
         [Fact]
         public Task AutomationExposesOnlyTheDisplayedPageAndPagingButtonsAsync()
         {
@@ -116,6 +127,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays only the selected page and disables paging actions at their respective boundaries.
+        /// </summary>
         [Fact]
         public Task TemplateShowsOnlySelectionAndDisablesBoundaryActionsAsync()
         {

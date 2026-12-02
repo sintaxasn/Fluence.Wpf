@@ -51,6 +51,7 @@ namespace Fluence.Wpf.Tests.Theming
         private static readonly Color PinnedAccent = Color.FromRgb(0x00, 0x78, 0xD4);
         private static readonly Color OtherAccent = Color.FromRgb(0xFF, 0x88, 0x00);
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -62,6 +63,7 @@ namespace Fluence.Wpf.Tests.Theming
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             GC.SuppressFinalize(this);

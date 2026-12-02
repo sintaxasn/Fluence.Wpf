@@ -2927,6 +2927,9 @@ namespace Fluence.Wpf.Tests.Tools
         }
 #endif
 
+        /// <summary>
+        /// Captures the gallery shell in its supported navigation modes when screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 to render candidate PNGs under artifacts/docs/screenshots.")]
         public Task CaptureGalleryShellNavigationModesAsync()
         {
@@ -2952,6 +2955,9 @@ namespace Fluence.Wpf.Tests.Tools
             });
         }
 
+        /// <summary>
+        /// Captures catalog pages and their sample cards when gallery screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 to render candidate PNGs under artifacts/docs/screenshots.")]
         public Task CaptureGalleryCatalogAndCardsAsync()
         {
@@ -3002,6 +3008,9 @@ namespace Fluence.Wpf.Tests.Tools
             });
         }
 
+        /// <summary>
+        /// Captures the native Acrylic examples for visual review when screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(NativeAcrylicCaptureEnabled), Skip = "Native acrylic capture requires FLUENCE_CAPTURE_SCREENSHOTS=1 and FLUENCE_CAPTURE_NATIVE_ACRYLIC=1 on an unobscured interactive desktop.")]
         public Task CaptureAcrylicNativeScenesAsync()
         {
@@ -3023,6 +3032,9 @@ namespace Fluence.Wpf.Tests.Tools
             });
         }
 
+        /// <summary>
+        /// Captures the Acrylic examples with fallback rendering for visual review when screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 for solid acrylic fallback candidates.")]
         public Task CaptureAcrylicFallbackScenesAsync()
         {
@@ -3042,6 +3054,9 @@ namespace Fluence.Wpf.Tests.Tools
             });
         }
 
+        /// <summary>
+        /// Captures the PowerShell controls tour when screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 to render candidate PNGs under artifacts/docs/screenshots.")]
         public Task CapturePowerShellControlsTourAsync()
         {
@@ -3066,6 +3081,9 @@ namespace Fluence.Wpf.Tests.Tools
         }
 
 #if NET10_0_OR_GREATER
+        /// <summary>
+        /// Captures the MVVM task manager gallery while its sample window is displayed.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 to render candidate PNGs under artifacts/docs/screenshots.")]
         public Task CaptureMvvmTaskManagerAsync()
         {

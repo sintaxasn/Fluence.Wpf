@@ -53,6 +53,9 @@ namespace Fluence.Wpf.Tests.Theming
         // FlyoutShadowEffect
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The flyout shadow effect resolves in every tested theme.
+        /// </summary>
         [Fact]
         public Task FlyoutShadowEffect_PresentInAllThemesAsync()
         {
@@ -67,6 +70,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The flyout shadow has the specified blur, direction, opacity and depth.
+        /// </summary>
         [Fact]
         public Task FlyoutShadowEffect_HasExpectedPropertiesAsync()
         {
@@ -86,6 +92,9 @@ namespace Fluence.Wpf.Tests.Theming
         // Full theme cycle - tokens survive all three theme transitions
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The standard and overlay corner radius tokens survive a full theme cycle.
+        /// </summary>
         [Fact]
         public Task CornerRadiusTokens_SurviveFullThemeCycleAsync()
         {
@@ -109,6 +118,10 @@ namespace Fluence.Wpf.Tests.Theming
         // DefaultCollectionFocusVisualStyle token
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The collection focus visual style resolves from theme resources.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]

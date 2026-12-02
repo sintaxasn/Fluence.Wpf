@@ -35,6 +35,9 @@ namespace Fluence.Wpf.Tests.Theming
 {
     public class ThemeTestHelpersTests
     {
+        /// <summary>
+        /// The shared theme-cycle helper resolves the key brushes in each standard theme.
+        /// </summary>
         [Fact]
         public Task StandardThemeCycle_ResolvesKeyBrushesAsync()
         {
@@ -53,6 +56,9 @@ namespace Fluence.Wpf.Tests.Theming
         }
 
 #if NET10_0_OR_GREATER
+        /// <summary>
+        /// Queries the visual DPI on the test dispatcher and checks that its scale factors are positive.
+        /// </summary>
         [Fact]
         public Task VisualTreeHelper_GetDpi_ReturnsPositiveScaleAsync()
         {

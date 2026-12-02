@@ -48,11 +48,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TextBoxTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -62,6 +64,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 C19  TextBox + PasswordBox PlaceholderText brush fix
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Editor selection text follows its fill and supports a consumer-supplied foreground.
+        /// </summary>
         [Fact]
         public Task Editors_SelectionForegroundTracksFillAndAllowsConsumerOverrideAsync()
         {
@@ -100,6 +105,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The text box placeholder uses the secondary text brush.
+        /// </summary>
         [Fact]
         public Task TextBox_PlaceholderTextBlock_UsesSecondaryBrushAsync()
         {
@@ -126,6 +134,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The disabled text box uses the disabled brush for its placeholder.
+        /// </summary>
         [Fact]
         public Task TextBox_PlaceholderTextBlock_Disabled_UsesDisabledBrushAsync()
         {
@@ -152,6 +163,9 @@ namespace Fluence.Wpf.Tests.Control
 
 
 
+        /// <summary>
+        /// The placeholder keeps the secondary text brush through a theme cycle.
+        /// </summary>
         [Fact]
         public Task TextBox_PlaceholderTextBlock_ThemeCycle_StillSecondaryBrushAsync()
         {
@@ -179,6 +193,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The validation line stays hidden until the text box gains focus.
+        /// </summary>
         [Fact]
         public Task TextBox_ValidationLine_IsHiddenUntilFocusedAsync()
         {
@@ -212,6 +229,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Helper and validation text center their content below a nine-pixel top margin.
+        /// </summary>
         [Fact]
         public Task TextBox_HelperAndValidationText_UsesNinePixelTopMarginAndCenteredContentAsync()
         {
@@ -248,6 +268,9 @@ namespace Fluence.Wpf.Tests.Control
         // Task 9 -- HelpText a11y: validation message surfaced via AutomationProperties
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// A validation error supplies automation help text.
+        /// </summary>
         [Fact]
         public Task TextBox_ValidationError_SetsHelpTextAsync()
         {
@@ -272,6 +295,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Returning to the unvalidated state clears the validation help text.
+        /// </summary>
         [Fact]
         public Task TextBox_ValidationNone_ClearsHelpTextAsync()
         {
@@ -300,6 +326,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A validation warning supplies automation help text.
+        /// </summary>
         [Fact]
         public Task TextBox_ValidationWarning_SetsHelpTextAsync()
         {
@@ -324,6 +353,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Successful validation clears the validation help text.
+        /// </summary>
         [Fact]
         public Task TextBox_ValidationSuccess_ClearsHelpTextAsync()
         {
@@ -356,6 +388,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Consumer-supplied help text survives loading and validation.
+        /// </summary>
         [Fact]
         public Task TextBox_ConsumerHelpText_SurvivesLoadAndValidationAsync()
         {
@@ -387,6 +422,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Validation preserves the consumer's help text binding and continues to reflect its updates.
+        /// </summary>
         [Fact]
         public Task TextBox_ConsumerHelpTextBinding_PreservesExpressionAndUpdatesAsync()
         {
@@ -418,6 +456,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Validation preserves help text supplied by a style or dynamic resource.
+        /// </summary>
         [Fact]
         public Task TextBox_StyleAndDynamicResourceHelpText_SurviveValidationAsync()
         {
@@ -452,6 +493,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clearing control-generated validation help preserves help text subsequently supplied by the consumer.
+        /// </summary>
         [Fact]
         public Task TextBox_ControlOwnedValidationHelpText_DoesNotClearConsumerReplacementAsync()
         {
@@ -476,6 +520,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A subsequently applied style takes precedence over the validation fallback help text.
+        /// </summary>
         [Fact]
         public Task TextBox_StyleAppliedAfterValidationFallback_TakesPrecedenceAsync()
         {
@@ -579,6 +626,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The text box returns the placeholder text assigned to it.
+        /// </summary>
         [Fact]
         public Task TextBox_PlaceholderText_RoundtripsAsync()
         {
@@ -593,6 +643,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The text box clear button is enabled by default.
+        /// </summary>
         [Fact]
         public Task TextBox_ClearButtonEnabled_DefaultTrueAsync()
         {
@@ -604,6 +657,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The default text box chrome uses the WinUI reference dimensions.
+        /// </summary>
         [Fact]
         public Task TextBox_DefaultChrome_UsesWinUiReferenceValuesAsync()
         {
@@ -646,6 +702,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The focused text box rounds its border while preserving the editor's position.
+        /// </summary>
         [Fact]
         public Task TextBox_FocusState_UsesRoundedFocusedBorderWithoutMovingEditorAsync()
         {
@@ -702,6 +761,11 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A focused text box with validation uses the status border color.
+        /// </summary>
+        /// <param name="state">The control state for this case.</param>
+        /// <param name="brushKey">The theme resource key for the brush.</param>
         [Theory]
         [InlineData(ValidationState.Success, "SystemFillColorSuccessBrush")]
         [InlineData(ValidationState.Warning, "SystemFillColorCautionBrush")]
@@ -735,6 +799,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The focused text box border updates its brush when the theme changes.
+        /// </summary>
         [Fact]
         public Task TextBox_FocusedBorder_FollowsLiveThemeChangesAsync()
         {
@@ -772,6 +839,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// With an icon present, the text view aligns with the placeholder.
+        /// </summary>
         [Fact]
         public Task TextBox_TextViewAlignsWithPlaceholder_WhenIconIsShownAsync()
         {
@@ -816,6 +886,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The text box starts with no validation state.
+        /// </summary>
         [Fact]
         public Task Stage3_TextBox_ValidationState_DefaultNoneAsync()
         {
@@ -826,6 +899,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The text box returns the helper text assigned to it.
+        /// </summary>
         [Fact]
         public Task Stage3_TextBox_HelperText_RoundtripsAsync()
         {
@@ -836,6 +912,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Setting a maximum text length displays the character counter.
+        /// </summary>
         [Fact]
         public Task Stage3_TextBox_CharacterCounter_ShowsWithMaxLengthAsync()
         {
@@ -866,6 +945,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The character counter display option belongs to each text box and survives a template change.
+        /// </summary>
         [Fact]
         public Task TextBox_CharacterCounterDisplaySwitch_IsPerInstanceAndSurvivesRetemplateAsync()
         {

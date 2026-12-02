@@ -55,16 +55,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class DataGridTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Applies Fluent container styles through the default data grid template.
+        /// </summary>
         [Fact]
         public Task DataGrid_DefaultStyle_AppliesFluentContainerStylesAsync()
         {
@@ -96,6 +101,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Retains the native scrolling and column header parts in the grid template.
+        /// </summary>
         [Fact]
         public Task DataGrid_Template_KeepsNativeScrollAndHeaderPartsAsync()
         {
@@ -127,6 +135,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reports the data grid role to automation clients.
+        /// </summary>
         [Fact]
         public Task DataGrid_AutomationPeer_ReportsDataGridAsync()
         {
@@ -141,6 +152,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Realizes only the visible portion of a grid containing ten thousand rows.
+        /// </summary>
         [Fact]
         public Task DataGrid_TenThousandRows_RealizesOnlyVisibleRowsAsync()
         {
@@ -161,6 +175,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Virtualizes grouped rows by default as the user scrolls.
+        /// </summary>
         [Fact]
         public Task DataGrid_GroupedRows_StayVirtualizedByDefaultWhenScrollingAsync()
         {
@@ -203,6 +220,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays the sort glyph corresponding to the column's sort direction.
+        /// </summary>
         [Fact]
         public Task DataGrid_SortDirection_ShowsMatchingSortGlyphAsync()
         {
@@ -233,6 +253,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the leading frozen column header in place during horizontal scrolling.
+        /// </summary>
         [Fact]
         public Task DataGrid_FrozenColumnCount_KeepsLeadingHeaderInPlaceAsync()
         {
@@ -270,6 +293,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays both the selection overlay and selection pill on a selected row.
+        /// </summary>
         [Fact]
         public Task DataGrid_SelectedRow_ShowsOverlayAndSelectionPillAsync()
         {
@@ -306,6 +332,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clears any current selection and blocks new selection when item selection is disabled.
+        /// </summary>
         [Fact]
         public Task DataGrid_IsItemSelectableFalse_ClearsAndBlocksSelectionAsync()
         {
@@ -347,6 +376,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects row selection without notifying consumers while selection is disabled.
+        /// </summary>
         [Fact]
         public Task DataGrid_IsItemSelectableFalse_RejectsRowSelectionWithoutConsumerNotificationsAsync()
         {
@@ -409,6 +441,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects cell selection without notifying consumers while selection is disabled.
+        /// </summary>
         [Fact]
         public Task DataGrid_IsItemSelectableFalse_RejectsCellSelectionWithoutConsumerNotificationsAsync()
         {
@@ -443,6 +478,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses native selection clearing when the selected value becomes null and selection is enabled.
+        /// </summary>
         [Fact]
         public Task DataGrid_SelectedValueNull_UsesNativeEnabledSelectionClearAsync()
         {
@@ -502,6 +540,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Discards a rejected cell selection even if selection is immediately re-enabled.
+        /// </summary>
         [Fact]
         public Task DataGrid_IsItemSelectableFalse_RapidReenable_DiscardsRejectedCellAsync()
         {
@@ -535,6 +576,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Discards a rejected row selection even if selection is immediately re-enabled.
+        /// </summary>
         [Fact]
         public Task DataGrid_IsItemSelectableFalse_RapidReenable_DiscardsRejectedRowAsync()
         {
@@ -570,6 +614,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Paints odd-numbered rows with the alternating row background.
+        /// </summary>
         [Fact]
         public Task DataGrid_AlternatingRowBackground_PaintsOddRowsAsync()
         {
@@ -595,6 +642,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows empty content only while the grid has no rows.
+        /// </summary>
         [Fact]
         public Task DataGrid_EmptyContent_VisibleOnlyWithoutRowsAsync()
         {
@@ -626,6 +676,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies Fluence styles to declared columns that have no explicit style.
+        /// </summary>
         [Fact]
         public Task DataGrid_DeclaredColumns_ReceiveFluenceStylesUnlessSetAsync()
         {
@@ -667,6 +720,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies Fluence styles to automatically generated columns.
+        /// </summary>
         [Fact]
         public Task DataGrid_AutoGeneratedColumns_ReceiveFluenceStylesAsync()
         {
@@ -699,6 +755,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the Fluence cell editor and restores the original value when the edit is canceled.
+        /// </summary>
         [Fact]
         public Task DataGrid_BeginEdit_UsesFluenceEditorAndCancelRestoresValueAsync()
         {
@@ -731,6 +790,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows the Fluent error template and tooltip for errors reported through INotifyDataErrorInfo.
+        /// </summary>
         [Fact]
         public Task DataGrid_NotifyDataErrorInfo_ShowsFluentErrorTemplateAndToolTipAsync()
         {
@@ -764,6 +826,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Adds a fallback group style and expands or collapses all groups on command.
+        /// </summary>
         [Fact]
         public Task DataGrid_Grouping_AddsDefaultGroupStyleAndTogglesAllGroupsAsync()
         {
@@ -798,6 +863,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Replaces the fallback group style when the caller supplies one later.
+        /// </summary>
         [Fact]
         public Task DataGrid_LateCallerGroupStyleReplacesOnlyFallbackAsync()
         {
@@ -823,6 +891,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Inherits the grid's foreground when rendering grouped rows.
+        /// </summary>
         [Fact]
         public Task DataGrid_GroupedRows_InheritGridForegroundAsync()
         {
@@ -856,6 +927,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reports the measured header size to the group virtualization system.
+        /// </summary>
         [Fact]
         public Task DataGrid_GroupHeader_ReportsItsSizeToGroupVirtualizationAsync()
         {
@@ -886,6 +960,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Limits group commands to the current grid when grids are nested.
+        /// </summary>
         [Fact]
         public Task DataGrid_GroupCommands_LeaveNestedGridGroupsAloneAsync()
         {
@@ -929,6 +1006,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves grid-line and column header brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task DataGrid_ThemeCycle_ReresolvesGridLineAndHeaderBrushesAsync()
         {
@@ -959,6 +1039,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses highlight fill and text for a selected cell in High Contrast.
+        /// </summary>
         [Fact]
         public Task DataGrid_HighContrastSelectedCell_UsesHighlightFillAndTextAsync()
         {
@@ -1007,6 +1090,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Dims disabled rows and switches the selection pill to its disabled appearance.
+        /// </summary>
         [Fact]
         public Task DataGrid_Disabled_DimsRowsAndUsesDisabledSelectionPillAsync()
         {
@@ -1045,6 +1131,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the grid validation template and a High Contrast focus edge on the cell editor.
+        /// </summary>
         [Fact]
         public Task DataGrid_EditingTextBox_UsesGridValidationTemplateAndHighContrastFocusEdgeAsync()
         {
@@ -1082,6 +1171,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays a validation error tooltip on the editing text box.
+        /// </summary>
         [Fact]
         public Task DataGrid_EditingTextBox_ShowsValidationErrorToolTipAsync()
         {
@@ -1117,6 +1209,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows the inset collection focus visual on a focused cell.
+        /// </summary>
         [Fact]
         public Task DataGrid_Cell_UsesInsetCollectionFocusVisualAsync()
         {
@@ -1139,6 +1234,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the current cell edit open and repaints grid lines when the theme changes.
+        /// </summary>
         [Fact]
         public Task DataGrid_ThemeChange_KeepsOpenCellEditAndRepaintsGridLinesAsync()
         {
@@ -1237,6 +1335,9 @@ namespace Fluence.Wpf.Tests.Control
             return rows;
         }
 
+        /// <summary>
+        /// Keeps the native column style if an application resource targets the wrong type.
+        /// </summary>
         [Fact]
         public Task DataGrid_MismatchedTargetTypeAppResource_KeepsNativeColumnStyleAsync()
         {
@@ -1279,6 +1380,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves the appearance of a native WPF data grid when the library theme is loaded.
+        /// </summary>
         [Fact]
         public Task DataGrid_NativeDataGrid_KeepsNativeLookWithLibraryThemeAsync()
         {

@@ -44,6 +44,15 @@ namespace Fluence.Wpf.Tests.Theming
     /// </summary>
     public class DesignTimeResourceTests
     {
+        /// <summary>
+        /// The design-time resource dictionaries load with the expected acrylic recipe values.
+        /// </summary>
+        /// <param name="fileName">The file name used by the case.</param>
+        /// <param name="key">The resource key for the case.</param>
+        /// <param name="tint">The tint channel value.</param>
+        /// <param name="opacity">The opacity supplied to the material recipe.</param>
+        /// <param name="fallback">The fallback channel value.</param>
+        /// <param name="luminosity">The luminosity supplied to the material recipe.</param>
         [Theory]
         [InlineData("DesignTime.Light.xaml", "AcrylicInAppDefaultRecipe", 0xFC, 0, 0xF9, 0.85)]
         [InlineData("DesignTime.Light.xaml", "AcrylicInAppBaseRecipe", 0xF3, 0, 0xEE, 0.9)]

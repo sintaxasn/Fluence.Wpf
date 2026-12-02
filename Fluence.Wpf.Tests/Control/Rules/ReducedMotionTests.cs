@@ -67,11 +67,13 @@ namespace Fluence.Wpf.Tests.Control.Rules
             }
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -81,6 +83,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             }));
         }
 
+        /// <summary>
+        /// With reduced motion, check marks and indeterminate dashes reach their final states immediately.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_CheckBox_SnapsCheckAndDashWithoutClocksAsync()
         {
@@ -116,6 +121,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// With reduced motion, the radio glyph takes its final dimensions without starting an animation.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_RadioButton_SnapsGlyphSizesWithoutClocksAsync()
         {
@@ -217,6 +225,10 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// An indeterminate progress ring continues its essential progress animation with reduced motion.
+        /// </summary>
+        /// <param name="size">The size for this case.</param>
         [Theory]
         [InlineData(16)]
         [InlineData(32)]
@@ -270,6 +282,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// With reduced motion, setting IsSpinning leaves the icon's rotation stationary.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_FontIcon_IsSpinning_DoesNotAnimateRotationAsync()
         {
@@ -300,6 +315,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// With reduced motion, toggling moves the knob to its final offset immediately.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_ToggleSwitch_Toggle_SnapsKnobToFinalOffsetSynchronouslyAsync()
         {
@@ -329,6 +347,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// With reduced motion, expanding the control opens its content directly at its resting position.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_Expander_Expand_OpensContentAtRestWithoutSlideClockAsync()
         {
@@ -376,6 +397,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// With reduced motion, a flyout opens directly at its resting position.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_Flyout_ShowAt_PresentsSurfaceAtRestWithoutClocksAsync()
         {
@@ -424,6 +448,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// With reduced motion, a teaching tip opens directly at its resting position.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_TeachingTip_Open_PresentsTipAtRestWithoutClocksAsync()
         {
@@ -471,6 +498,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// With reduced motion, hiding a content dialog tears it down synchronously and leaves no active animation clocks.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_ContentDialog_Hide_TearsDownSynchronouslyWithoutClocksAsync()
         {
@@ -516,6 +546,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// With reduced motion, the combo box dropdown opens in its resting position without animation.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_ComboBox_DropdownOpen_PresentsDropdownAtRestWithoutClocksAsync()
         {
@@ -556,6 +589,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Explicitly enabling motion animates the toggle switch knob.
+        /// </summary>
         [Fact]
         public Task ReducedMotion_OverrideTrue_ToggleSwitch_StillAnimatesKnobAsync()
         {

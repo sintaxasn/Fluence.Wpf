@@ -50,6 +50,10 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class AutoSuggestBoxTests : IAsyncLifetime
     {
+        /// <summary>
+        /// Clears the open state and closes the popup when the observable source becomes empty.
+        /// </summary>
+        /// <param name="reset">Whether to clear the collection or remove its final suggestion individually.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -70,6 +74,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opens suggestions when the first item arrives while the editor has focus.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_ObservableSourceFirstAdd_OpensWhenFocusedAsync()
         {
@@ -82,6 +89,9 @@ namespace Fluence.Wpf.Tests.Control
             }, initiallyEmpty: true);
         }
 
+        /// <summary>
+        /// Updates suggestions after a synchronized collection changes on a background thread.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_SynchronizedBackgroundCollectionChanges_UpdateSuggestionStateAsync()
         {
@@ -113,6 +123,9 @@ namespace Fluence.Wpf.Tests.Control
             }, initiallyEmpty: true);
         }
 
+        /// <summary>
+        /// Ignores changes to a previously assigned suggestion source.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_ReplacedObservableSource_NoLongerAffectsStateAsync()
         {
@@ -133,6 +146,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves the binding that controls whether suggestions are open when the collection refreshes.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_CollectionRefresh_PreservesOpenBindingAsync()
         {
@@ -181,16 +197,21 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Applies the default template and locates the editor and suggestion-list parts.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_DefaultStyle_AppliesTemplatePartsAsync()
         {
@@ -229,6 +250,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the focused editor and its popup anchor in place as the theme changes.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_FocusedField_KeepsEditorAndPopupAnchorStableThroughThemeChangesAsync()
         {
@@ -314,6 +338,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reports a programmatic reason when application code changes the text.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_ProgrammaticTextChange_RaisesTextChangedWithProgrammaticReasonAsync()
         {
@@ -354,6 +381,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Coalesces delayed lookups while reporting each text edit immediately.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_LookupDelay_CoalescesUserEditsWithoutDelayingTextChangedAsync()
         {
@@ -396,6 +426,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reports a user-input reason when the editor changes the text.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_UserEditInTextBox_RaisesTextChangedWithUserInputReasonAsync()
         {
@@ -432,6 +465,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opens a populated suggestion popup when IsSuggestionListOpen is set.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_IsSuggestionListOpen_ShowsPopupWithItemsAsync()
         {
@@ -464,6 +500,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opens suggestions when the user clicks the editor after mouse capture.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_EditorClickOpensSuggestionsAfterMouseCaptureAsync()
         {
@@ -582,6 +621,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Raises SuggestionChosen and QuerySubmitted when the keyboard commits a suggestion.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_ChooseSuggestionViaKeyboard_RaisesSuggestionChosenAndQuerySubmittedAsync()
         {
@@ -640,6 +682,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Submits the current text when Enter is pressed without a highlighted suggestion.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_EnterWithoutSelection_RaisesQuerySubmittedWithCurrentTextAsync()
         {
@@ -675,6 +720,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the suggestion list when Escape is pressed.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_Escape_ClosesSuggestionListAsync()
         {
@@ -711,6 +759,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Previews the highlighted suggestion with the arrow keys and restores the original typed query.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_ArrowKeys_PreviewHighlightedSuggestionAndRestoreTypedTextAsync()
         {
@@ -788,6 +839,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Submits the query from the icon button and hides that button when its icon is cleared.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_QueryIconButton_SubmitsQueryAndHidesWhenIconNullAsync()
         {
@@ -845,6 +899,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the suggestion box surface brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_SurfaceBrushes_ResolveAfterThemeCycleAsync()
         {
@@ -863,6 +920,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Checks the default suggestion list height against the WinUI value.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_MaxSuggestionListHeight_MatchesWinUiDefaultAsync()
         {
@@ -885,6 +945,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes the header as the accessible name.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_Header_BecomesAccessibleNameAsync()
         {

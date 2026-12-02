@@ -38,13 +38,23 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests materializing and updating the element for an icon source.
+    /// </summary>
     public sealed class IconSourceElementTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public IconSourceElementTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Creates distinct visuals with independent colors from a frozen path definition.
+        /// </summary>
         [Fact]
         public Task FrozenPathDefinition_CreatesSeparateVisualsWithLocalColorsAsync()
         {
@@ -71,7 +81,7 @@ namespace Fluence.Wpf.Tests.Control
                 clone.Stretch = Stretch.Fill;
                 clone.Data = Geometry.Empty;
                 Assert.Equal(Stretch.Uniform, source.Stretch);
-                Assert.False(source.Data!.IsEmpty());
+                Assert.False(source.Data.IsEmpty());
 
                 second.Source = null;
                 Arrange(secondHost);
@@ -79,6 +89,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Tints the opaque pixels of a bitmap icon and reuses its original full-color source.
+        /// </summary>
         [Fact]
         public Task BitmapSource_TintsOnlyOpaquePixelsAndReusesFullColorSourceAsync()
         {

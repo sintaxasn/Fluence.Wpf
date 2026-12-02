@@ -39,18 +39,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
+    /// <summary>
+    /// Tests the toolkit extension samples and their displayed source.
+    /// </summary>
     public sealed class GalleryToolkitExtensionsPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <summary>
+        /// The Toolkit extensions page loads its three examples and responds to their live inputs.
+        /// </summary>
         [Fact]
         public Task ToolkitExtensionsPageLoadsControlSamplesAndLiveInputsAsync()
         {

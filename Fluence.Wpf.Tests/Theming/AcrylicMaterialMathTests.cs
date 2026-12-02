@@ -38,6 +38,12 @@ namespace Fluence.Wpf.Tests.Theming
     /// </summary>
     public sealed class AcrylicMaterialMathTests
     {
+        /// <summary>
+        /// Automatic tint alpha matches the reference value for each tested saturation and brightness.
+        /// </summary>
+        /// <param name="saturation">The input saturation.</param>
+        /// <param name="value">The brightness of the tint in HSV coordinates.</param>
+        /// <param name="expectedAlpha">The reference tint alpha byte.</param>
         [Theory]
         [InlineData(0.0, 0.0, 173)]
         [InlineData(0.0, 0.125, 176)]
@@ -65,6 +71,15 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected: (byte)218, actual: AcrylicMaterialMath.GetLuminosityAlpha(originalAlpha: 204, tintOpacity: 1.0, tintLuminosityOpacity: null));
         }
 
+        /// <summary>
+        /// Automatic acrylic luminosity clamps the brightness at the black and white endpoints.
+        /// </summary>
+        /// <param name="red">The red channel.</param>
+        /// <param name="green">The green channel.</param>
+        /// <param name="blue">The blue channel.</param>
+        /// <param name="expectedRed">The expected red.</param>
+        /// <param name="expectedGreen">The expected green.</param>
+        /// <param name="expectedBlue">The expected blue.</param>
         [Theory]
         [InlineData(255, 255, 255, 246, 246, 246)]
         [InlineData(0, 0, 0, 32, 32, 32)]
@@ -76,6 +91,12 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected: expected, actual: AcrylicMaterialMath.GetEffectiveLuminosityColor(tintColor: tint, tintOpacity: 1.0, tintLuminosityOpacity: null));
         }
 
+        /// <summary>
+        /// The tint opacity modifier matches the reference formula across its saturation and brightness ranges.
+        /// </summary>
+        /// <param name="saturation">The input saturation.</param>
+        /// <param name="value">The brightness of the tint in HSV coordinates.</param>
+        /// <param name="expected">The opacity multiplier predicted by the reference formula.</param>
         [Theory]
         [InlineData(0.0, 1.0, 0.45)]
         [InlineData(0.0, 0.0, 0.85)]
@@ -88,12 +109,18 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected: expected, actual: AcrylicMaterialMath.GetTintOpacityModifier(saturation: saturation, value: value), precision: 12);
         }
 
+        /// <summary>
+        /// Automatic tint adjustment scales the alpha channel and retains the original RGB channels.
+        /// </summary>
         [Fact]
         public void AutomaticTintScalesAlphaAndPreservesOriginalRgb()
         {
             Color tint = Color.FromArgb(204, 255, 255, 255);
             Assert.Equal(expected: Color.FromArgb(92, 255, 255, 255), actual: AcrylicMaterialMath.GetEffectiveTintColor(tintColor: tint, tintOpacity: 1.0, tintLuminosityOpacity: null));
         }
+        /// <summary>
+        /// An explicit luminosity bypasses automatic tint adjustment and retains the original tint RGB.
+        /// </summary>
         [Fact]
         public void ExplicitLuminosityBypassesModifierAndPreservesTintRgb()
         {
@@ -102,6 +129,11 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected: Color.FromArgb(245, 17, 139, 241), actual: AcrylicMaterialMath.GetEffectiveLuminosityColor(tintColor: tint, tintOpacity: 1.0, tintLuminosityOpacity: 0.96));
         }
 
+        /// <summary>
+        /// An explicit acrylic luminosity is clamped to the range from zero to one.
+        /// </summary>
+        /// <param name="opacity">The requested luminosity opacity.</param>
+        /// <param name="expectedAlpha">The luminosity alpha byte after clamping.</param>
         [Theory]
         [InlineData(-0.25, 0)]
         [InlineData(1.25, 255)]
@@ -111,6 +143,11 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected: expectedAlpha, actual: AcrylicMaterialMath.GetLuminosityAlpha(originalAlpha: tint.A, tintOpacity: 1.0, tintLuminosityOpacity: opacity));
         }
 
+        /// <summary>
+        /// Byte conversion rounds midpoint values away from zero.
+        /// </summary>
+        /// <param name="value">The fractional channel value to round.</param>
+        /// <param name="expected">The byte produced by midpoint rounding.</param>
         [Theory]
         [InlineData(2.5, 3)]
         [InlineData(3.5, 4)]
@@ -120,6 +157,10 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected: expected, actual: AcrylicMaterialMath.RoundByte(value: value));
         }
 
+        /// <summary>
+        /// Rounding an infinite or undefined byte value raises an out-of-range exception.
+        /// </summary>
+        /// <param name="value">The nonfinite channel value to reject.</param>
         [Theory]
         [InlineData(double.NaN)]
         [InlineData(double.PositiveInfinity)]
@@ -129,6 +170,10 @@ namespace Fluence.Wpf.Tests.Theming
             _ = Assert.Throws<ArgumentOutOfRangeException>(() => AcrylicMaterialMath.RoundByte(value: value));
         }
 
+        /// <summary>
+        /// The tint calculations reject nonfinite opacity and color inputs.
+        /// </summary>
+        /// <param name="value">The nonfinite value passed to each opacity, saturation and brightness input.</param>
         [Theory]
         [InlineData(double.NaN)]
         [InlineData(double.PositiveInfinity)]
@@ -141,6 +186,9 @@ namespace Fluence.Wpf.Tests.Theming
             _ = Assert.Throws<ArgumentOutOfRangeException>(() => AcrylicMaterialMath.GetLuminosityAlpha(originalAlpha: 204, tintOpacity: 1.0, tintLuminosityOpacity: value));
         }
 
+        /// <summary>
+        /// A transparent tint produces zero effective tint alpha.
+        /// </summary>
         [Fact]
         public void TransparentTintProducesZeroEffectiveTintAlpha()
         {
@@ -148,6 +196,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected: (byte)0, actual: AcrylicMaterialMath.GetEffectiveTintColor(tintColor: tint, tintOpacity: 1.0, tintLuminosityOpacity: null).A);
         }
 
+        /// <summary>
+        /// The material recognizes an opaque tint from its effective alpha value.
+        /// </summary>
         [Fact]
         public void OpaqueTintShortcutCanBeDetectedFromEffectiveAlpha()
         {

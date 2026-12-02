@@ -42,11 +42,18 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class DropDownButtonTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public DropDownButtonTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Exposes the named flyout presenter in the dropdown button template.
+        /// </summary>
         [Fact]
         public Task DropDownButton_Template_HasFlyoutPresenterNameAsync()
         {
@@ -69,6 +76,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the open dropdown button popup when CloseFlyout is called.
+        /// </summary>
         [Fact]
         public Task DropDownButton_CloseFlyout_ClosesOpenPopupAsync()
         {
@@ -107,6 +117,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Stretches the flyout presenter so items can remain left-aligned.
+        /// </summary>
         [Fact]
         public Task DropDownButton_FlyoutPresenter_StretchesForLeftAlignedItemsAsync()
         {

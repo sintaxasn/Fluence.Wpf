@@ -78,6 +78,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         private Window? _host;
         private GalleryColorsPage? _page;
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(() =>
@@ -88,6 +89,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(() =>
@@ -104,6 +106,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test needs the real shell NavigationView to reach the Colors page by route, so
         // it builds its own MainWindow rather than the page the class shares.
+        /// <summary>
+        /// The Colors navigation route opens the Colors page.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_NavigationRoute_LoadsConcretePageAsync()
         {
@@ -131,6 +136,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Colors page displays its name in the shared gallery header.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_ExposesGalleryPageHeaderWithColorsTitleAsync()
         {
@@ -157,6 +165,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Colors selector exposes the WinUI Gallery color sections in their expected order.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_MirrorsWinUiGalleryColorSectionsAsync()
         {
@@ -198,6 +209,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Each color tile displays its resolved brush, with dedicated preview surfaces for Mica entries.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_TilesArePaintedWithTheirOwnBrushAsync()
         {
@@ -259,6 +273,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Colors example panels use the matching gallery layer brushes for each selected theme.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_ExamplePanelsUseGalleryLayeringAsync()
         {
@@ -433,6 +450,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// A color tile copies its brush key, or its backdrop setting for a Mica example.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_TileCopyButtonsCarryBrushKeysAsync()
         {
@@ -484,6 +504,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         }
 
         // This test cycles the app theme, so it builds its own page rather than mutating the one the class shares.
+        /// <summary>
+        /// The Colors catalog resolves its brush keys in each supported theme, including the fallback surfaces for Mica previews.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_BrushKeys_ResolveAcrossThemesAsync()
         {
@@ -591,6 +614,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Colors page source uses resource tokens for geometry and colors.
+        /// </summary>
         [Fact]
         public async Task GalleryColorsPage_SourceHasNoLiteralGeometryOrColorsAsync()
         {

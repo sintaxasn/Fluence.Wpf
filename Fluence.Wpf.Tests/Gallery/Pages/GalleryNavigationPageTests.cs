@@ -45,11 +45,13 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryNavigationPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
@@ -57,6 +59,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's compact NavigationView pane toggle, so it builds its own
         // instance rather than mutating the one the class shares.
+        /// <summary>
+        /// The built-in compact navigation toggle opens and closes the pane.
+        /// </summary>
         [Fact]
         public Task GalleryNavigationPage_CompactSamplePaneToggleOpensPaneAsync()
         {
@@ -97,6 +102,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The compact sample's XAML reproduces its live Back binding and built-in pane toggle.
+        /// </summary>
         [Fact]
         public Task GalleryNavigationPage_CompactSourceMatchesLiveInteractionAsync()
         {
@@ -127,6 +135,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's compact NavigationView pane toggle, so it builds its own
         // instance rather than mutating the one the class shares.
+        /// <summary>
+        /// The compact sample shows both navigation buttons and starts with Back disabled.
+        /// </summary>
         [Fact]
         public Task GalleryNavigationPage_CompactSampleShowsBackAndPaneToggleButtonsAsync()
         {
@@ -174,6 +185,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Navigation item glyphs use the default size and the info-badge sample starts with its pane closed.
+        /// </summary>
         [Fact]
         public Task GalleryNavigationPage_IconsAreDefaultSizeAndInfoBadgePaneStartsClosedAsync()
         {
@@ -194,6 +208,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Changing the selector replaces the displayed view using the transition assigned to that selection.
+        /// </summary>
         [Fact]
         public Task GalleryNavigationPage_SelectorBarChangesViewsWithEachTransitionAsync()
         {
@@ -223,6 +240,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The SplitView toggle tracks the pane after it opens or the close button dismisses it.
+        /// </summary>
         [Fact]
         public Task GalleryNavigationPage_SplitViewToggleAndCloseButtonStaySynchronizedAsync()
         {

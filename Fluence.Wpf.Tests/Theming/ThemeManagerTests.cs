@@ -37,6 +37,7 @@ namespace Fluence.Wpf.Tests.Theming
 {
     public class ThemeManagerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -48,12 +49,21 @@ namespace Fluence.Wpf.Tests.Theming
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             GC.SuppressFinalize(this);
             return default;
         }
 
+        /// <summary>
+        /// The primary text fill has the RGBA channels specified for the selected theme.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
+        /// <param name="a">The alpha channel.</param>
+        /// <param name="r">The red channel.</param>
+        /// <param name="g">The green channel.</param>
+        /// <param name="b">The blue channel.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light, 0xE4, 0x00, 0x00, 0x00)]
         [InlineData(ApplicationTheme.Dark, 0xFF, 0xFF, 0xFF, 0xFF)]
@@ -73,6 +83,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Applying High Contrast fills the theme palette from the system colors.
+        /// </summary>
         [Fact]
         public Task Apply_HighContrast_UsesSystemColorsAsync()
         {
@@ -85,6 +98,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// In High Contrast the close button uses the system highlight and text colors for interaction.
+        /// </summary>
         [Fact]
         public Task Apply_HighContrast_CloseButtonUsesSystemHighlight_NotBrandRedAsync()
         {
@@ -104,6 +120,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Applying a theme raises exactly one change notification.
+        /// </summary>
         [Fact]
         public Task Apply_FiresChangedExactlyOnceAsync()
         {
@@ -125,6 +144,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Two rapid theme applications raise two change notifications.
+        /// </summary>
         [Fact]
         public Task TwoRapidApplies_FiresExactlyTwoEventsAsync()
         {
@@ -147,6 +169,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The system dark-mode result is the inverse of the registry's light-system preference.
+        /// </summary>
         [Fact]
         public void IsSystemInDarkMode_IsInverseOfRegistrySystemLight()
         {
@@ -155,6 +180,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(!registryLight, result);
         }
 
+        /// <summary>
+        /// The app dark-mode result is the inverse of the registry's light-app preference.
+        /// </summary>
         [Fact]
         public void IsAppInDarkMode_IsInverseOfRegistryAppsLight()
         {
@@ -163,6 +191,10 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(!registryLight, result);
         }
 
+        /// <summary>
+        /// Applying an explicit theme makes that theme the resolved theme.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]
@@ -176,6 +208,10 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Resolving an automatic theme produces a concrete theme selection.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Auto)]
@@ -188,6 +224,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The resolved theme follows the most recently applied explicit theme.
+        /// </summary>
         [Fact]
         public Task ResolvedTheme_TracksLastAppliedThemeAsync()
         {
@@ -204,6 +243,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Changing the accent preserves the previously resolved theme.
+        /// </summary>
         [Fact]
         public Task ResolvedTheme_RemainsConsistentAfterAccentChangeAsync()
         {
@@ -219,6 +261,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Before the first theme application, the resolved theme defaults to Light.
+        /// </summary>
         [Fact]
         public Task ResolvedTheme_DefaultsToLight_BeforeFirstApplyAsync()
         {

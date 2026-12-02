@@ -52,11 +52,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class BreadcrumbBarTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -100,6 +102,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Generates BreadcrumbBarItem containers through the default style.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_DefaultStyle_GeneratesBreadcrumbBarItemContainersAsync()
         {
@@ -136,6 +141,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Hides the current breadcrumb's chevron and applies primary typography.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_LastItem_HidesChevronAndUsesPrimaryTypographyAsync()
         {
@@ -195,6 +203,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reports the clicked breadcrumb's item and index.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_CrumbClick_RaisesItemClickedWithItemAndIndexAsync()
         {
@@ -246,6 +257,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Activates a breadcrumb with either mouse or keyboard input.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBarItem_MouseAndKeyboard_ActivateCrumbAsync()
         {
@@ -312,6 +326,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates which breadcrumb is last when the item collection changes.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_ItemsChanges_UpdateLastItemStateAsync()
         {
@@ -356,6 +373,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the current breadcrumb reachable at narrow widths and restores the trail as space returns.
+        /// </summary>
+        /// <param name="direction">The flow direction for the breadcrumb trail.</param>
         [Theory]
         [InlineData(FlowDirection.LeftToRight)]
         [InlineData(FlowDirection.RightToLeft)]
@@ -511,6 +532,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Releases the previous overflow menu when the template is replaced.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_ReplacingTemplate_ReleasesPreviousOverflowMenuAsync()
         {
@@ -556,6 +580,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the item's model template and accessible name in the overflow menu.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_OverflowMenu_UsesModelTemplateAndReadableNameAsync()
         {
@@ -607,6 +634,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes readable names for icon-only content in the breadcrumb and overflow menu.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_NamedIconContent_ProvidesReadableCrumbAndMenuNamesAsync()
         {
@@ -659,6 +689,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Tracks collection changes in overflow while preserving the parent of UI element items.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_OverflowTracksCollectionAndKeepsUiElementParentAsync()
         {
@@ -731,6 +764,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves breadcrumb brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_ThemeCycle_CrumbBrushesResolveAsync()
         {
@@ -758,6 +794,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes the breadcrumb bar's group role, class name and accessible name.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBar_AutomationPeer_ReportsGroupClassNameAndNameAsync()
         {
@@ -790,6 +829,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Scales the breadcrumb's content plate during a press.
+        /// </summary>
         [Fact]
         public Task BreadcrumbBarItem_Pressed_AnimatesContentPlatePressScaleAsync()
         {

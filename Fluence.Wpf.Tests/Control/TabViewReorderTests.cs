@@ -42,8 +42,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests tab reordering while retaining selection and item identity.
+    /// </summary>
     public sealed class TabViewReorderTests
     {
+        /// <summary>
+        /// Pressing for a transfer captures the pointer before movement and cancellation releases capture.
+        /// </summary>
         [Fact]
         public Task TransferPressCapturesBeforeMovementAndReleasesOnCancellationAsync()
         {
@@ -113,6 +119,9 @@ namespace Fluence.Wpf.Tests.Control
             return args;
         }
 
+        /// <summary>
+        /// Reordering inline tabs requires opt-in and preserves selection.
+        /// </summary>
         [Fact]
         public Task InlineReorderRequiresOptInAndPreservesSelectionAsync()
         {
@@ -140,6 +149,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A derived observable collection raises one move notification and preserves the selected tab.
+        /// </summary>
         [Fact]
         public Task DerivedObservableSourceRaisesOneMoveAndPreservesSelectionAsync()
         {
@@ -175,12 +187,16 @@ namespace Fluence.Wpf.Tests.Control
                 Assert.Equal(NotifyCollectionChangedAction.Move, change.Action);
                 Assert.Equal(0, change.OldStartingIndex);
                 Assert.Equal(2, change.NewStartingIndex);
-                Assert.Same(first, Assert.Single(change.NewItems!));
+                Assert.NotNull(change.NewItems);
+                Assert.Same(first, Assert.Single(change.NewItems));
                 Assert.Same(second, view.SelectedItem);
                 Assert.Equal(0, view.SelectedIndex);
             });
         }
 
+        /// <summary>
+        /// Moving an item in a plain list refreshes the tab view.
+        /// </summary>
         [Fact]
         public Task PlainListRefreshesTheViewAfterMoveAsync()
         {
@@ -195,6 +211,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A notifying source without a native move operation leaves reordering to the caller.
+        /// </summary>
         [Fact]
         public Task NotifyingListWithoutNativeMoveLeavesReorderingToTheCallerAsync()
         {
@@ -215,6 +234,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Default reordering preserves a read-only source.
+        /// </summary>
         [Fact]
         public Task ReadOnlySourceIsNeverMutatedByDefaultAsync()
         {
@@ -233,6 +255,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reordering a custom-sorted view leaves the move to the caller.
+        /// </summary>
         [Fact]
         public Task CustomSortedViewLeavesReorderingToTheCallerAsync()
         {
@@ -262,6 +287,9 @@ namespace Fluence.Wpf.Tests.Control
 
         private sealed class VersionTabs : ObservableCollection<Version>;
 
+        /// <summary>
+        /// A transfer requires participation by both views and acceptance by the destination.
+        /// </summary>
         [Fact]
         public Task TransferRequiresBothViewsAndDestinationAcceptanceAsync()
         {
@@ -309,6 +337,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A transfer cancels if a destination notification reorders the source.
+        /// </summary>
         [Fact]
         public Task TransferAbortsWhenDestinationNotificationReordersSourceAsync()
         {
@@ -335,6 +366,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A transfer cancels if a destination notification replaces the items source.
+        /// </summary>
+        /// <param name="replaceSource">Whether to replace the current item source.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -366,6 +401,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A transfer preserves changes made by an observer even when the observer throws.
+        /// </summary>
+        /// <param name="throwOnDestination">Whether the destination raises an exception during the operation.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -419,6 +458,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A transfer restores the source item if a removal notification deletes the destination copy.
+        /// </summary>
         [Fact]
         public Task TransferRestoresSourceWhenRemovalNotificationRemovesDestinationCopyAsync()
         {
@@ -445,6 +487,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A transfer cancels if the removal notification replaces the source.
+        /// </summary>
         [Fact]
         public Task TransferAbortsWhenRemovalNotificationReplacesSourceAsync()
         {
@@ -473,6 +518,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Transferring between plain lists refreshes both views.
+        /// </summary>
         [Fact]
         public Task TransferRefreshesPlainListsAsync()
         {
@@ -491,6 +539,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Tab transfer rejects visual items and sources with a shaped collection view.
+        /// </summary>
         [Fact]
         public Task TransferRejectsVisualItemsAndShapedSourceAsync()
         {

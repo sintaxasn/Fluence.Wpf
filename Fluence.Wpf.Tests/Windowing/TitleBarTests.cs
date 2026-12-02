@@ -49,6 +49,9 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Windowing
 {
+    /// <summary>
+    /// Tests title bar layout, caption behavior, and accessibility.
+    /// </summary>
     public sealed class TitleBarTests
     {
         private static Task RunWithWindowAsync(Action<FluenceWindow> testBody)
@@ -144,6 +147,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 1. ExtendsContentIntoTitleBar default
 
+        /// <summary>
+        /// A new window leaves content extension into the title bar disabled.
+        /// </summary>
         [Fact]
         public Task ExtendsContentIntoTitleBar_DefaultIsFalseAsync()
         {
@@ -158,12 +164,18 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 2. FluenceWindow sizing defaults
 
+        /// <summary>
+        /// The default title bar is 48 units high.
+        /// </summary>
         [Fact]
         public Task TitleBarHeight_DefaultIs48Async()
         {
             return RunWithWindowAsync(static w => Assert.Equal(48d, w.TitleBarHeight));
         }
 
+        /// <summary>
+        /// The title-bar window leaves its minimum width at the WPF default of zero.
+        /// </summary>
         [Fact]
         public Task MinWidth_DefaultRemainsUnsetAsync()
         {
@@ -174,12 +186,18 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 3. ShowIcon and ShowTitle defaults
 
+        /// <summary>
+        /// The title-bar icon is enabled by default.
+        /// </summary>
         [Fact]
         public Task ShowIcon_DefaultIsTrueAsync()
         {
             return RunWithWindowAsync(static w => Assert.True(w.ShowIcon, "ShowIcon should default to true."));
         }
 
+        /// <summary>
+        /// The title text is enabled by default.
+        /// </summary>
         [Fact]
         public Task ShowTitle_DefaultIsTrueAsync()
         {
@@ -190,6 +208,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 4. Caption button visibility defaults
 
+        /// <summary>
+        /// The caption visibility properties initially request visible buttons.
+        /// </summary>
         [Fact]
         public Task CaptionButtonVisibility_DefaultsAreVisibleAsync()
         {
@@ -201,6 +222,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The minimize, maximize and close capabilities default to enabled.
+        /// </summary>
         [Fact]
         public Task CaptionButtonEnabled_DefaultsAreTrueAsync()
         {
@@ -216,12 +240,18 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 5. HasShadow and WindowBorder defaults
 
+        /// <summary>
+        /// A new Fluence window enables its shadow by default.
+        /// </summary>
         [Fact]
         public Task HasShadow_DefaultIsTrueAsync()
         {
             return RunWithWindowAsync(static w => Assert.True(w.HasShadow, "HasShadow should default to true."));
         }
 
+        /// <summary>
+        /// The window starts with a one-unit border on every edge.
+        /// </summary>
         [Fact]
         public Task BorderThickness_DefaultIsOneAsync()
         {
@@ -235,6 +265,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 6. SetTitleBar method
 
+        /// <summary>
+        /// Assigning a title-bar element publishes it through the window's title-bar property.
+        /// </summary>
         [Fact]
         public Task SetTitleBar_SetsTitleBarPropertyAsync()
         {
@@ -246,6 +279,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Clearing the custom title bar removes the assigned title-bar element.
+        /// </summary>
         [Fact]
         public Task SetTitleBar_NullRevertsAsync()
         {
@@ -263,6 +299,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 7. WindowChrome updates
 
+        /// <summary>
+        /// Toggling content extension into the title bar leaves the native caption height at zero.
+        /// </summary>
         [Fact]
         public Task CaptionHeight_AlwaysZero_RegardlessOfExtendsContentIntoTitleBarAsync()
         {
@@ -277,6 +316,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Turning off the window shadow reduces the glass frame to a near-zero inset.
+        /// </summary>
         [Fact]
         public Task HasShadow_False_SetsGlassFrameToNearZeroAsync()
         {
@@ -300,6 +342,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region Bug Fix Tests - Title Bar Flash and Theme Switching
 
+        /// <summary>
+        /// The native caption height is zero before content is extended into the title bar.
+        /// </summary>
         [Fact]
         public Task CaptionHeight_IsZero_EvenBeforeExtendsContentIntoTitleBarAsync()
         {
@@ -310,6 +355,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Construction installs window chrome with zero native caption height and a full glass frame.
+        /// </summary>
         [Fact]
         public Task WindowChrome_AppliedInConstructorAsync()
         {
@@ -325,6 +373,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The default title-bar window border is one unit thick.
+        /// </summary>
         [Fact]
         public Task DefaultBorderThickness_IsOneAsync()
         {
@@ -334,6 +385,9 @@ namespace Fluence.Wpf.Tests.Windowing
             return RunWithWindowAsync(static w => Assert.Equal(new Thickness(1), w.BorderThickness));
         }
 
+        /// <summary>
+        /// Switching between light and dark themes updates the window background color.
+        /// </summary>
         [Fact]
         public Task ThemeSwitch_UpdatesWindowBackgroundAsync()
         {
@@ -361,6 +415,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Applying a theme raises one theme-change notification.
+        /// </summary>
         [Fact]
         public Task ThemeChanged_FiresOnApplyAsync()
         {
@@ -387,6 +444,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The window template resolves theme-dependent brushes dynamically.
+        /// </summary>
         [Fact]
         public void FluenceWindowXaml_NoStaticResourceForThemeBrushes()
         {
@@ -417,6 +477,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// The title-bar brushes remain available throughout the full theme cycle.
+        /// </summary>
         [Fact]
         public Task FullThemeCycle_KeyBrushesResolveAsync()
         {
@@ -445,6 +508,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region Caption button hit-test (WM_NCHITTEST vs WPF commands)
 
+        /// <summary>
+        /// The caption-button XAML references the standard minimize, maximize, restore and close system commands.
+        /// </summary>
         [Fact]
         public void FluenceWindowXaml_CaptionButtonsUseSystemCommands()
         {
@@ -468,6 +534,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 "Close button should bind CloseWindowCommand.");
         }
 
+        /// <summary>
+        /// The minimize button returns a zero nonclient hit code so WPF handles the click.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_MinimizeButton_ReturnsZero_NotHtMinButtonAsync()
         {
@@ -483,6 +552,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The close button returns a zero nonclient hit code so WPF handles the click.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_CloseButton_ReturnsZero_NotHtCloseAsync()
         {
@@ -497,6 +569,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A visible, enabled maximize button reports the native maximize hit target when snap layouts are enabled.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_MaximizeButton_ReturnsHtMaxButtonAsync()
         {
@@ -512,6 +587,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A hidden maximize button does not advertise the native maximize hit target.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_MaximizeButtonHidden_DoesNotReturnHtMaxButtonAsync()
         {
@@ -529,6 +607,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A disabled maximize button does not advertise the native maximize hit target.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_MaximizeButtonDisabled_DoesNotReturnHtMaxButtonAsync()
         {
@@ -547,6 +628,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The visible restore button's hit code follows the current snap-layout preference.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_RestoreButton_UsesCurrentSnapLayoutPolicyAsync()
         {
@@ -570,6 +654,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A hidden restore button does not advertise the native maximize hit target.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_RestoreButtonHidden_DoesNotReturnHtMaxButtonAsync()
         {
@@ -589,6 +676,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The draggable title-bar surface reports a native caption hit.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_TitleBarDragArea_ReturnsHtCaptionAsync()
         {
@@ -602,6 +692,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The top resize band reports a top-edge hit before the title-bar drag region can claim it.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_TopResizeBand_ReturnsHtTopBeforeCaptionAsync()
         {
@@ -614,6 +707,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The upper-left and upper-right resize corners report their own native corner hit codes.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_UpperCorners_ReturnResizeCornersBeforeCaptionAsync()
         {
@@ -631,6 +727,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A window with movement disabled returns zero when its title-bar drag region is hit.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_IsMoveableFalse_TitleBarDragAreaReturnsZeroAsync()
         {
@@ -646,6 +745,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Disabling window movement handles the system move command, while a movable window leaves it available.
+        /// </summary>
         [Fact]
         public Task WndProc_IsMoveableFalse_SuppressesSystemMoveAsync()
         {
@@ -661,6 +763,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Releasing the native maximize hit target applies the appropriate window state and refreshes the maximize and restore buttons.
+        /// </summary>
         [Fact]
         public Task WndProc_NcLeftButtonUpHtMaxButton_UsesDirectMaximizeAndRefreshesCaptionButtonsAsync()
         {
@@ -739,6 +844,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Native snap hover applies the same subtle-fill brushes as the template's pointer-over state.
+        /// </summary>
         [Fact]
         public Task SetSnapHover_UsesSubtleFillTokens_MatchingTemplatePointerOverAsync()
         {
@@ -792,6 +900,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region Caption button DP overrides (authoritative when explicitly set)
 
+        /// <summary>
+        /// Explicit minimize visibility shows and enables Minimize on an otherwise nonresizable window.
+        /// </summary>
         [Fact]
         public Task IsMinimizeButtonVisible_ExplicitVisible_UnderNoResize_ShowsAndEnablesButtonAsync()
         {
@@ -817,6 +928,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Explicitly collapsing Minimize on a resizable window removes its button and disables it.
+        /// </summary>
         [Fact]
         public Task IsMinimizeButtonVisible_ExplicitCollapsed_UnderCanResize_HidesButtonAsync()
         {
@@ -833,6 +947,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Explicit maximize visibility shows and enables Maximize on an otherwise nonresizable window.
+        /// </summary>
         [Fact]
         public Task IsMaximizeButtonVisible_ExplicitVisible_UnderNoResize_ShowsAndEnablesMaximizeAsync()
         {
@@ -856,6 +973,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Hiding the active maximize or restore button preserves only that button's layout slot.
+        /// </summary>
         [Fact]
         public Task IsMaximizeButtonVisible_Hidden_ReservesOnlyTheActiveButtonSlotAsync()
         {
@@ -881,6 +1001,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The public visibility setters update the corresponding caption button dependency properties.
+        /// </summary>
         [Fact]
         public Task CaptionButtonVisibleProperties_SetTheVisibilityDpsAsync()
         {
@@ -899,6 +1022,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Changing caption visibility propagates the visible, hidden and collapsed states to the corresponding template buttons.
+        /// </summary>
         [Fact]
         public Task CaptionButtonVisibilityProperties_ApplyVisibleHiddenCollapsedToTemplateButtonsAsync()
         {
@@ -967,6 +1093,9 @@ namespace Fluence.Wpf.Tests.Windowing
             _ = handler.Invoke(window, [window, args]);
         }
 
+        /// <summary>
+        /// Explicitly enabling minimize visibility can make Minimize executable even when resizing is disabled.
+        /// </summary>
         [Fact]
         public Task CanMinimizeWindow_RespectsExplicitDp_UnderNoResizeAsync()
         {
@@ -988,6 +1117,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Explicitly enabling maximize visibility can make Maximize executable even when resizing is disabled.
+        /// </summary>
         [Fact]
         public Task CanMaximizeWindow_RespectsExplicitDp_UnderNoResizeAsync()
         {
@@ -1005,6 +1137,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A style that explicitly shows caption buttons overrides their baseline visibility on a nonresizable window.
+        /// </summary>
         [Fact]
         public Task CaptionButtonStyleVisible_UnderNoResize_OverridesBaselineAsync()
         {
@@ -1034,6 +1169,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A binding that explicitly shows caption buttons overrides their baseline visibility on a nonresizable window.
+        /// </summary>
         [Fact]
         public Task CaptionButtonBindingVisible_UnderNoResize_OverridesBaselineAsync()
         {
@@ -1063,6 +1201,10 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Hiding caption buttons on a resizable window disables the buttons while the routed commands remain available.
+        /// </summary>
+        /// <param name="visibility">The input visibility.</param>
         [Theory]
         [InlineData(Visibility.Hidden)]
         [InlineData(Visibility.Collapsed)]
@@ -1086,6 +1228,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// With no caption overrides, the buttons follow the window's normal resize behavior.
+        /// </summary>
         [Fact]
         public Task CaptionButtons_DefaultBehaviorUnchanged_WhenDpsNotTouchedAsync()
         {
@@ -1109,6 +1254,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The minimize handler can minimize a window after its system menu has been removed.
+        /// </summary>
         [Fact]
         public Task OnMinimizeWindow_DrivesWindowStateMinimized_EvenAfterSysMenuStrippedAsync()
         {
@@ -1135,6 +1283,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The maximize handler can maximize a window after its system menu has been removed.
+        /// </summary>
         [Fact]
         public Task OnMaximizeWindow_DrivesWindowStateMaximized_EvenAfterSysMenuStrippedAsync()
         {
@@ -1153,6 +1304,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The restore handler returns a maximized window to normal.
+        /// </summary>
         [Fact]
         public Task OnRestoreWindow_DrivesWindowStateNormal_FromMaximizedAsync()
         {
@@ -1173,6 +1327,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Clicking an explicitly enabled minimize button minimizes the hosted window.
+        /// </summary>
         [Fact]
         public Task MinimizeButton_EndToEnd_ClicksActuallyMinimizeUnderHostConfigAsync()
         {
@@ -1244,6 +1401,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The minimize button also minimizes a window shown as a modal dialog.
+        /// </summary>
         [Fact]
         public Task MinimizeButton_EndToEnd_WorksUnderShowDialogModalHostConfigAsync()
         {
@@ -1357,6 +1517,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // This test plants an opaque full-size Border as the window Content. If the title bar
         // grid is correctly on top, a hit-test at a caption-button center hits the button or one
         // of its Path children - not the Border.
+        /// <summary>
+        /// Caption buttons remain visible above window content extended into the title bar.
+        /// </summary>
         [Fact]
         public Task CaptionButtons_AboveContent_WhenExtendsContentIntoTitleBarAsync()
         {
@@ -1458,6 +1621,10 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region TitleBar control - template parts, back/pane-toggle commands, unload cleanup
 
+        /// <summary>
+        /// Hosted title-bar elements follow window activation while retaining their custom brush.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]
@@ -1558,6 +1725,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The title-bar template exposes Back and pane-toggle buttons that accept input in the window chrome.
+        /// </summary>
         [Fact]
         public Task TitleBar_Template_ExposesNavigationButtonsAsync()
         {
@@ -1585,6 +1755,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 });
         }
 
+        /// <summary>
+        /// The Back button occupies a compact 36-by-32 slot alongside the pane toggle.
+        /// </summary>
         [Fact]
         public Task TitleBar_BackButton_UsesCompactSlotAsync()
         {
@@ -1614,6 +1787,13 @@ namespace Fluence.Wpf.Tests.Windowing
                 });
         }
 
+        /// <summary>
+        /// The right header ends at the visible caption buttons as their occupied width changes.
+        /// </summary>
+        /// <param name="extendsContentIntoTitleBar">Whether window content extends into the title bar.</param>
+        /// <param name="hideMinimizeAndMaximize">Whether the window hides the minimize and maximize buttons.</param>
+        /// <param name="rightToLeft">Whether layout uses a right-to-left flow direction.</param>
+        /// <param name="expectedCaptionWidth">The expected caption width.</param>
         [Theory]
         [InlineData(false, false, false, 138d)]
         [InlineData(true, false, false, 138d)]
@@ -1712,6 +1892,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// Clicking the pane toggle executes its command with the supplied parameter before raising the requested event.
+        /// </summary>
         [Fact]
         public async Task TitleBar_PaneToggleClick_ExecutesCommandThenRaisesRequestedAsync()
         {
@@ -1747,6 +1930,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 }).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// The Back button follows its visibility setting and invokes its bound command when clicked.
+        /// </summary>
         [Fact]
         public async Task TitleBar_BackButtonVisibilityAndCommand_WorkAsync()
         {
@@ -1783,6 +1969,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 }).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// Unloading the title bar removes its subscriptions to the navigation commands' availability changes.
+        /// </summary>
         [Fact]
         public async Task TitleBar_Unloaded_UnsubscribesCommandCanExecuteHandlersAsync()
         {

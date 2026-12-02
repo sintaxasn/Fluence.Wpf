@@ -38,18 +38,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests container selection, input, and automation.
+    /// </summary>
     public sealed class ItemContainerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Updates the selected item surface when the active theme changes.
+        /// </summary>
         [Fact]
         public Task SelectedSurfaceFollowsLiveThemeAsync()
         {
@@ -84,6 +92,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Invokes the item once through input or automation while preserving selection.
+        /// </summary>
         [Fact]
         public Task InputAndAutomation_InvokeOnceWithoutChangingSelectionAsync()
         {

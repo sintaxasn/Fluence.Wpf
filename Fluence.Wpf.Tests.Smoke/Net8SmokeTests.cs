@@ -46,6 +46,9 @@ namespace Fluence.Wpf.Tests.Smoke
     /// </summary>
     public sealed class Net8SmokeTests
     {
+        /// <summary>
+        /// Applies every theme and preserves the three theme dictionary slots.
+        /// </summary>
         [Fact]
         public Task ThemePipeline_AppliesEveryThemeAndKeepsTheThreeSlotsAsync()
         {
@@ -63,6 +66,9 @@ namespace Fluence.Wpf.Tests.Smoke
             });
         }
 
+        /// <summary>
+        /// Applies calculated and exact accent colors on .NET 8.
+        /// </summary>
         [Fact]
         public Task Accent_AppliesCalculatedAndExactAccentsAsync()
         {
@@ -90,6 +96,9 @@ namespace Fluence.Wpf.Tests.Smoke
             });
         }
 
+        /// <summary>
+        /// Applies the control templates in a visible .NET 8 window.
+        /// </summary>
         [Fact]
         public Task Controls_ApplyTheirTemplatesInAShownWindowAsync()
         {
@@ -130,6 +139,9 @@ namespace Fluence.Wpf.Tests.Smoke
             });
         }
 
+        /// <summary>
+        /// Loads a FluenceWindow with the dark theme on .NET 8 and closes it after the check.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_ShowsAndClosesAsync()
         {
@@ -153,6 +165,9 @@ namespace Fluence.Wpf.Tests.Smoke
             });
         }
 
+        /// <summary>
+        /// Loads the shipped acrylic template and displays its opaque fallback.
+        /// </summary>
         [Fact]
         public Task AcrylicElement_UsesTheShippedTemplateAndOpaqueFallbackAsync()
         {

@@ -45,11 +45,18 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TabControlTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public TabControlTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// A selected tab uses the Fluent card surface.
+        /// </summary>
         [Fact]
         public Task FluentTabControl_SelectedTabUsesFluentCardSurfaceAsync()
         {
@@ -95,6 +102,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The selected tab header uses a sequential panel and centers its indicator.
+        /// </summary>
         [Fact]
         public Task FluentTabControl_SelectedHeaderUsesSequentialPanelAndCenteredIndicatorAsync()
         {
@@ -144,6 +154,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Left-placed tab headers remain separated from the content.
+        /// </summary>
         [Fact]
         public Task FluentTabControl_LeftPlacement_SeparatesHeadersAndContentAsync()
         {
@@ -185,6 +198,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Bottom-placed tab headers leave room for the content border.
+        /// </summary>
         [Fact]
         public Task FluentTabControl_BottomPlacement_LeavesBorderBreathingRoomAsync()
         {

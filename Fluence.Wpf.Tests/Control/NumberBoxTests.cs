@@ -44,18 +44,26 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests value editing, validation, and spin controls.
+    /// </summary>
     public sealed class NumberBoxTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Clicking the up button adds SmallChange.
+        /// </summary>
         [Fact]
         public Task NumberBox_UpButton_Click_IncrementsValueBySmallChangeAsync()
         {
@@ -100,6 +108,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the down button subtracts SmallChange.
+        /// </summary>
         [Fact]
         public Task NumberBox_DownButton_Click_DecrementsValueBySmallChangeAsync()
         {
@@ -141,6 +152,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pressing a spin button invokes its click action immediately.
+        /// </summary>
         [Fact]
         public Task NumberBox_SpinButton_UsesClickModePressAsync()
         {
@@ -181,6 +195,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Tab navigation skips the spin buttons.
+        /// </summary>
         [Fact]
         public Task NumberBox_SpinButtons_AreNotTabStopsAsync()
         {
@@ -218,6 +235,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The spin panel uses the margin specified by the WinUI reference.
+        /// </summary>
         [Fact]
         public Task NumberBox_SpinPanel_HasWinUiCanonicalMarginAsync()
         {
@@ -266,6 +286,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Compact mode shows an indicator at rest and opens the spin buttons on focus.
+        /// </summary>
         [Fact]
         public Task NumberBox_CompactMode_ShowsIdleIndicatorAndFocusPopupAsync()
         {
@@ -361,6 +384,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The compact popup follows its field as it scrolls and closes when the field is clipped.
+        /// </summary>
         [Fact]
         public Task NumberBox_CompactPopup_FollowsFieldThroughScrollAndClosesWhenClippedAsync()
         {
@@ -439,6 +465,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Unloading a focused number box closes its compact spin-button popup.
+        /// </summary>
         [Fact]
         public Task NumberBox_CompactPopup_ClosesWhenFocusedControlUnloadsAsync()
         {
@@ -469,6 +498,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A custom compact popup without an explicit target follows its number box as it scrolls.
+        /// </summary>
         [Fact]
         public Task NumberBox_CustomCompactPopup_WithoutPlacementTargetOpensAndFollowsScrollAsync()
         {
@@ -517,6 +549,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A compact popup can open and follow an explicit placement target in another window.
+        /// </summary>
         [Fact]
         public Task NumberBox_CustomCompactPopup_TargetInAnotherWindowOpensAndFollowsTargetAsync()
         {
@@ -582,6 +617,9 @@ namespace Fluence.Wpf.Tests.Control
             return new ControlTemplate(typeof(Controls.NumberBox)) { VisualTree = root };
         }
 
+        /// <summary>
+        /// Assigning positive infinity clamps the value to the maximum.
+        /// </summary>
         [Fact]
         public Task NumberBox_DirectValue_ClampsPositiveInfinityToMaximumAsync()
         {
@@ -598,6 +636,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Assigning NaN clears both the numeric value and its displayed text.
+        /// </summary>
         [Fact]
         public Task NumberBox_DirectValue_NaN_ClearsTheValueAndTheTextAsync()
         {
@@ -622,6 +663,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The placeholder becomes visible when the number box has no value.
+        /// </summary>
         [Fact]
         public Task NumberBox_PlaceholderText_ShowsWhileTheValueIsClearedAsync()
         {
@@ -665,6 +709,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clearing the editor text clears the numeric value.
+        /// </summary>
         [Fact]
         public Task NumberBox_EmptyText_ClearsTheValueAsync()
         {
@@ -688,6 +735,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking a spin button leaves a cleared number box empty.
+        /// </summary>
         [Fact]
         public Task NumberBox_Click_OnAClearedValue_DoesNothingAsync()
         {
@@ -743,6 +793,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Typing NaN follows the same rejection path as other invalid numeric input.
+        /// </summary>
         [Fact]
         public Task NumberBox_TypedNaN_IsRejectedLikeAnyUnparseableTextAsync()
         {
@@ -766,6 +819,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A NaN range bound preserves clamping at the other bound.
+        /// </summary>
         [Fact]
         public Task NumberBox_NaNBound_DoesNotSwitchClampingOffAsync()
         {
@@ -788,6 +844,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A reversed range is normalized before a directly assigned value is clamped.
+        /// </summary>
         [Fact]
         public Task NumberBox_DirectValue_NormalizesReversedRangeBeforeClampingAsync()
         {
@@ -804,6 +863,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the increment button stops the value at the maximum.
+        /// </summary>
         [Fact]
         public Task NumberBox_Click_ClampsToMaximumAsync()
         {
@@ -846,6 +908,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The header supplies the accessible name of the number box.
+        /// </summary>
         [Fact]
         public Task NumberBox_Header_BecomesAccessibleNameAsync()
         {
@@ -880,6 +945,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The range automation peer reports the control's configured large change.
+        /// </summary>
         [Fact]
         public Task NumberBox_Peer_LargeChange_MatchesControlAsync()
         {
@@ -921,6 +989,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applying the default NumberBox style creates the editor and spin-button parts.
+        /// </summary>
         [Fact]
         public Task NumberBox_DefaultStyle_LoadsPartsAsync()
         {
@@ -943,6 +1014,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A numeric value assigned to the number box can be read back.
+        /// </summary>
         [Fact]
         public Task NumberBox_Value_RoundtripsAsync()
         {
@@ -953,6 +1027,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Inline spin buttons have no visible border at rest.
+        /// </summary>
         [Fact]
         public Task NumberBox_InlineSpinButtons_AreBorderlessAtRestAsync()
         {
@@ -994,6 +1071,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Gaining focus preserves the layout of the editor and spin buttons.
+        /// </summary>
         [Fact]
         public Task NumberBox_FocusPaint_DoesNotMoveEditorOrSpinButtonsAsync()
         {
@@ -1086,6 +1166,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The focused border updates its brush when the theme changes.
+        /// </summary>
         [Fact]
         public Task NumberBox_FocusedBorder_FollowsLiveThemeChangesAsync()
         {
@@ -1125,6 +1208,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Disabling the number box applies the disabled text brush to its header.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]

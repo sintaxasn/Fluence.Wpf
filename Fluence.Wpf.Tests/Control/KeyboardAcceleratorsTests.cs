@@ -38,8 +38,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests registration and invocation of keyboard accelerators.
+    /// </summary>
     public sealed class KeyboardAcceleratorsTests
     {
+        /// <summary>
+        /// Prefers the closest accelerator scope and falls back when that registration is unavailable.
+        /// </summary>
         [Fact]
         public Task Registration_PrefersClosestScopeAndFallsBackWhenUnavailableAsync()
         {

@@ -42,16 +42,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class SeparatorTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The default separator style resolves and applies.
+        /// </summary>
         [Fact]
         public Task Separator_DefaultStyle_AppliesAsync()
         {
@@ -68,6 +73,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The separator is one device-independent pixel tall.
+        /// </summary>
         [Fact]
         public Task Separator_Height_IsOneAsync()
         {
@@ -83,6 +91,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The separator uses the default divider stroke brush as its background.
+        /// </summary>
         [Fact]
         public Task Separator_Background_UsesDividerStrokeColorDefaultBrushAsync()
         {
@@ -103,6 +114,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The separator keeps its applied style through a theme change.
+        /// </summary>
         [Fact]
         public Task Separator_ThemeCycle_StyleRemainsAppliedAsync()
         {

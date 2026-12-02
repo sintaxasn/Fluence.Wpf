@@ -33,8 +33,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests contrast calculations for the palette and foreground roles.
+    /// </summary>
     public sealed class ColorContrastTests
     {
+        /// <summary>
+        /// Calculates the WCAG contrast ratio for opaque colors.
+        /// </summary>
         [Fact]
         public void GetRatio_CalculatesOpaqueWcagValues()
         {
@@ -44,6 +50,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(ColorContrast.GetRatio(Colors.Navy, Colors.Gold), ColorContrast.GetRatio(Colors.Gold, Colors.Navy));
         }
 
+        /// <summary>
+        /// Composites a translucent foreground over the visible background before calculating contrast.
+        /// </summary>
         [Fact]
         public void GetRatio_CompositesTheForegroundOverTheVisibleBackground()
         {
@@ -60,6 +69,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(1, ColorContrast.GetRatio(Colors.Transparent, translucentWhite, Colors.Black), precision: 10);
         }
 
+        /// <summary>
+        /// Picks the first qualifying foreground and falls back deterministically when none qualifies.
+        /// </summary>
         [Fact]
         public void ChooseForeground_UsesPreferenceOrderAndDeterministicBestFallback()
         {

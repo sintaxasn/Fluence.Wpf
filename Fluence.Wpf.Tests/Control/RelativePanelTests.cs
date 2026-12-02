@@ -36,8 +36,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests layout constraints among sibling elements in a relative panel.
+    /// </summary>
     public sealed class RelativePanelTests
     {
+        /// <summary>
+        /// Resizing the panel repositions children anchored to an edge or sibling.
+        /// </summary>
         [Fact]
         public Task ArrangesPanelEdgesAndSiblingAnchorsAfterResizeAsync()
         {
@@ -80,6 +86,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Unbounded measure returns a finite size and independent horizontal and vertical constraints can coexist.
+        /// </summary>
         [Fact]
         public Task InfiniteMeasureIsFiniteAndCrossAxisConstraintsDoNotCreateCyclesAsync()
         {
@@ -99,6 +108,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A child wraps in the space to its sibling's right and the dependent child below is remeasured.
+        /// </summary>
         [Fact]
         public Task WrapsToTheRightOfASiblingAndRemeasuresTheChildBelowAsync()
         {
@@ -141,6 +153,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An end-aligned sibling limits the space available to the preceding child.
+        /// </summary>
         [Fact]
         public Task MeasuresInTheRemainingSpaceBeforeAnEndAlignedSiblingAsync()
         {
@@ -164,6 +179,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opposing sibling anchors reserve the children's intrinsic span.
+        /// </summary>
         [Fact]
         public Task OpposingSiblingAnchorsReserveTheirIntrinsicSpanAsync()
         {
@@ -203,6 +221,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The panel rejects external targets and cycles and applies precedence to conflicting left constraints.
+        /// </summary>
         [Fact]
         public Task RejectsOutsideTargetsAndCyclesAndResolvesConflictingLeftConstraintsAsync()
         {
@@ -226,6 +247,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Horizontal positioning follows the panel's flow direction.
+        /// </summary>
         [Fact]
         public Task HorizontalRelationsMirrorWithNativeFlowDirectionAsync()
         {

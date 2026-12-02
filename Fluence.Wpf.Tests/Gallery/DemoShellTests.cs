@@ -59,6 +59,10 @@ namespace Fluence.Wpf.Tests.Gallery
     /// </summary>
     public sealed class DemoShellTests : IAsyncLifetime
     {
+        /// <summary>
+        /// Submitting Settings or Preferences in gallery search selects the Settings footer item, including for mixed case and surrounding spaces.
+        /// </summary>
+        /// <param name="query">The Settings search term submitted with Enter.</param>
         [Theory]
         [InlineData("settings")]
         [InlineData("preferences")]
@@ -83,6 +87,10 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Submitting an empty, whitespace-only or unmatched search leaves the current gallery page selected.
+        /// </summary>
+        /// <param name="query">The empty or unmatched text submitted with Enter.</param>
         [Theory]
         [InlineData("")]
         [InlineData("  ")]
@@ -110,6 +118,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Choosing the Settings search suggestion selects the Settings footer item and opens its page.
+        /// </summary>
         [Fact]
         public Task MainWindow_Search_ChosenSettingsSuggestionSelectsFooterAsync()
         {
@@ -135,6 +146,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Multiword queries find the matching gallery routes while the current page and navigation items remain visible.
+        /// </summary>
         [Fact]
         public Task MainWindow_Search_MatchesEachWordWithoutHidingPagesAsync()
         {
@@ -154,7 +168,8 @@ namespace Fluence.Wpf.Tests.Gallery
 
                     Assert.Same(originalPage, GetSelectedPageContent(window));
                     Assert.All(nav.Items.OfType<Controls.NavigationViewItem>(), static item => Assert.Equal(Visibility.Visible, item.Visibility));
-                    Assert.Contains(search.ItemsSource!.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "colors", StringComparison.Ordinal));
+                    Assert.NotNull(search.ItemsSource);
+                    Assert.Contains(search.ItemsSource.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "colors", StringComparison.Ordinal));
 
                     RaiseSearchKey(editor, window, Key.Enter);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -162,11 +177,13 @@ namespace Fluence.Wpf.Tests.Gallery
 
                     editor.Text = "info badge";
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Contains(search.ItemsSource!.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "navigation", StringComparison.Ordinal));
+                    Assert.NotNull(search.ItemsSource);
+                    Assert.Contains(search.ItemsSource.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "navigation", StringComparison.Ordinal));
 
                     editor.Text = "person picture";
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Contains(search.ItemsSource!.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "data", StringComparison.Ordinal));
+                    Assert.NotNull(search.ItemsSource);
+                    Assert.Contains(search.ItemsSource.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "data", StringComparison.Ordinal));
                 }
                 finally
                 {
@@ -198,16 +215,21 @@ namespace Fluence.Wpf.Tests.Gallery
         private static readonly string[] BorderlessTreeSampleNames =
             ["HierarchyTreeView", "SelectionTreeView", "MultiSelectTreeView", "ExpansionTreeView"];
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <summary>
+        /// The search box is horizontally centered in the window and fits vertically within the title bar.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearchBox_CentresInWindowAndFitsBarHeightAsync()
         {
@@ -251,6 +273,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Settings page renders its ordered accent palette as Fluence buttons.
+        /// </summary>
         [Fact]
         public Task MainWindow_AccentColorButtons_UseButtonControlAsync()
         {
@@ -295,6 +320,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Settings uses combo boxes for theme, navigation style and backdrop, and a toggle switch for system theme watching.
+        /// </summary>
         [Fact]
         public Task MainWindow_SettingsSelectors_UseExpectedControlsAsync()
         {
@@ -325,6 +353,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Selecting the dark theme in Settings updates the current-theme label.
+        /// </summary>
         [Fact]
         public Task MainWindow_AppThemeComboBox_UpdatesStateLabelAsync()
         {
@@ -360,6 +391,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The left- and right-icon button samples render their assigned glyphs.
+        /// </summary>
         [Fact]
         public Task MainWindow_DemoButtons_RenderTheirIconsAsync()
         {
@@ -389,6 +423,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Both standard button sample icons use the primary text brush.
+        /// </summary>
         [Fact]
         public Task MainWindow_StandardDemoButtonIcons_UsePrimaryTextBrushAsync()
         {
@@ -426,6 +463,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Selecting a gallery destination in the shell opens content containing the controls advertised for that page.
+        /// </summary>
         [Fact]
         public Task MainWindow_TabSelection_ActivatesExpectedContentAsync()
         {
@@ -465,6 +505,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The navigation pane lists gallery pages as flat entries without category badges.
+        /// </summary>
         [Fact]
         public Task MainWindow_NavigationView_UsesFlatGalleryTaxonomyAsync()
         {
@@ -509,6 +552,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The gallery window starts with minimize, maximize and close enabled, and its close button visible.
+        /// </summary>
         [Fact]
         public Task MainWindow_CaptionButtons_DefaultOverridesAsync()
         {
@@ -537,6 +583,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The watcher starts enabled and its status label follows the Settings toggle.
+        /// </summary>
         [Fact]
         public Task MainWindow_ThemeWatcherToggle_UpdatesLabelAsync()
         {
@@ -574,6 +623,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The icon in the left-icon button is vertically centered within the button.
+        /// </summary>
         [Fact]
         public Task MainWindow_IconLeftButton_IconIsVerticallyCenteredAsync()
         {
@@ -607,6 +659,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Both the left- and right-icon samples keep their glyphs within the button bounds.
+        /// </summary>
         [Fact]
         public Task MainWindow_StandardButtonIcons_AreInsideButtonBoundsAsync()
         {
@@ -636,6 +691,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Choosing the second entry in the three-item combo updates its selected index.
+        /// </summary>
         [Fact]
         public Task MainWindow_SelectionDemoCombo_SelectionUpdatesIndexAsync()
         {
@@ -668,6 +726,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The unbound combo boxes start without a selection, while the bound and editable samples select Alpha.
+        /// </summary>
         [Fact]
         public Task MainWindow_ComboBoxPage_InitialComboBoxesHaveNoSelectionAsync()
         {
@@ -711,6 +772,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Selecting Buttons through the gallery's navigation view leaves an item selected.
+        /// </summary>
         [Fact]
         public Task DemoMainWindow_SelectingNavPage_DoesNotThrowAsync()
         {
@@ -739,6 +803,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Both slider orientations display ticks with a positive interval.
+        /// </summary>
         [Fact]
         public Task GalleryInputsPage_SliderSamplesIncludeHorizontalAndVerticalTicksAsync()
         {
@@ -754,6 +821,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Moving a list row between hosts updates its content alignment without leaving a binding error.
+        /// </summary>
         [Fact]
         public Task GalleryLists_RowAlignmentSurvivesReparentingAsync()
         {
@@ -796,6 +866,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Opening the Buttons page produces no WPF data-binding errors.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_LoadsWithoutDataBindingErrorsAsync()
         {
@@ -834,6 +907,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Two radar icons share a storyboard definition but play and replay their sweeps independently.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_RadarSweepReplaysIndependentlyAsync()
         {
@@ -892,6 +968,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Clicking the pie image button displays its automation name in the adjacent output.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_GraphicalButtonClickReportsAutomationNameAsync()
         {
@@ -913,6 +992,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Each click on the repeat-button sample increments the count displayed beside it.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_RepeatButtonIncrementsNearbyCountTextAsync()
         {
@@ -933,6 +1015,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Toggling Wrap text updates the adjacent On or Off label, and the separate three-state example supports an indeterminate value.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_ToggleButtonSampleUpdatesStateTextAsync()
         {
@@ -955,6 +1040,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Clicking the primary half of the split toggle switches the list-formatting label between Off and Bulleted list.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_ToggleSplitButtonSampleTogglesStateTextAsync()
         {
@@ -981,6 +1069,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Selection page demonstrates two-state and three-state checkboxes, including Select all turning indeterminate when one option is cleared.
+        /// </summary>
         [Fact]
         public Task GallerySelectionPage_CheckBoxSamplesMatchWinUIGalleryStatesAsync()
         {
@@ -1010,6 +1101,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Selection page includes both rating samples and a work toggle that starts and stops the indeterminate progress ring.
+        /// </summary>
         [Fact]
         public Task GallerySelectionPage_RatingAndRequestedToggleSamplesArePresentAsync()
         {
@@ -1041,6 +1135,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Trees page includes a tree that allows multiple selection.
+        /// </summary>
         [Fact]
         public Task GalleryTreesPage_IncludesMultipleSelectionTreeViewAsync()
         {
@@ -1052,6 +1149,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Layout page's expander starts collapsed.
+        /// </summary>
         [Fact]
         public Task GalleryLayoutPage_ExpanderStartsCollapsedAsync()
         {
@@ -1063,6 +1163,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The list box switches among single, multiple and extended selection, and reports five selected items after Select all.
+        /// </summary>
         [Fact]
         public Task GalleryDataPage_ListBoxSamplesExposeSelectionModesAsync()
         {
@@ -1084,6 +1187,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Data samples use themed list borders while the Trees samples display borderless tree controls.
+        /// </summary>
         [Fact]
         public async Task GalleryDataAndTreeSamplesExposeThemedBordersAsync()
         {
@@ -1107,6 +1213,9 @@ namespace Fluence.Wpf.Tests.Gallery
             }).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// The enable checkbox changes the standard sample button independently of the other button examples.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_EnableCheckBoxControlsOnlyTheStandardButtonAsync()
         {
@@ -1134,6 +1243,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Subtle buttons have transparent borders at rest, and the old Bold and Pinned toggle examples are absent.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_SubtleButtonsUseWinUiTransparentRestBorderAndToggleButtonSampleIsRemovedAsync()
         {
@@ -1149,6 +1261,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Each button sample's content presenter stretches horizontally and centers its content area vertically.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_DemoContentPresenterCentersButtonGroupsAsync()
         {
@@ -1166,6 +1281,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The first radio option sits flush with the group's left edge, and selecting another option clears the first.
+        /// </summary>
         [Fact]
         public Task GallerySelectionPage_BasicRadioGroupStartsAtGroupLeftEdgeAsync()
         {
@@ -1183,6 +1301,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The bound list sample supports adding and removing items, switching selection and layout modes, and equally wide editing controls.
+        /// </summary>
         [Fact]
         public Task GalleryDataPage_ListViewSupportsCollectionEditsSelectionAndLayoutAsync()
         {
@@ -1233,6 +1354,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Forms page gives the time, date, calendar date, color and color-button pickers separate sample cards.
+        /// </summary>
         [Fact]
         public Task GalleryFormsPage_ShowsOneCardForEachPickerAsync()
         {
@@ -1250,6 +1374,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Inputs, Data, Trees and Navigation examples omit the retired count, selection and compact-navigation output labels.
+        /// </summary>
         [Fact]
         public async Task GalleryPages_RemoveRequestedOutputRegionsAsync()
         {
@@ -1266,6 +1393,9 @@ namespace Fluence.Wpf.Tests.Gallery
                 Assert.Null(FindVisualChildByName<TextBlock>(window, "CompactNavigationOutputText"))).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// The time and date picker samples retain accessible names even with empty placeholder text.
+        /// </summary>
         [Fact]
         public Task GalleryFormsPage_DateAndTimePickersKeepTheirAccessibleNamesAsync()
         {
@@ -1283,6 +1413,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Changing the metadata separator from a bullet to a slash updates the displayed report labels.
+        /// </summary>
         [Fact]
         public Task GalleryDataPage_MetadataSeparatorChangesTheDisplayedLabelsAsync()
         {
@@ -1303,6 +1436,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The centered person-picture sample loads five portrait assets, including the Madison Butler image.
+        /// </summary>
         [Fact]
         public Task GalleryDataPage_PersonPicturesUseExpectedAssetsAsync()
         {
@@ -1325,6 +1461,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The list selection rail is vertically centered, and the tree expansion buttons are centered with room for their labels.
+        /// </summary>
         [Fact]
         public async Task GalleryPages_RightRailControlsUseRequestedAlignmentAsync()
         {
@@ -1344,6 +1483,9 @@ namespace Fluence.Wpf.Tests.Gallery
             }).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// The Layout page gives the separator, dock panel and expander separate samples and hosts the virtualizing grid example.
+        /// </summary>
         [Fact]
         public Task GalleryLayoutPage_SeparatesStructuralPrimitiveSamplesAsync()
         {
@@ -1371,6 +1513,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Navigating directly to each catalog route loads its registered concrete page type.
+        /// </summary>
         [Fact]
         public Task MainWindow_DirectNavigation_LoadsConcretePagesAsync()
         {
@@ -1399,6 +1544,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The gallery starts with the Home page displayed in the navigation frame.
+        /// </summary>
         [Fact]
         public Task MainWindow_InitialSelection_LoadsHomePageContentAsync()
         {
@@ -1421,6 +1569,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The library supplies XAML brand drawings and the demos select their application icons in their project files.
+        /// </summary>
         [Fact]
         public async Task Library_EmbedsXamlBrandIcons_AndDemosSetBrandApplicationIconAsync()
         {
@@ -1463,6 +1614,9 @@ namespace Fluence.Wpf.Tests.Gallery
                 "assets\\Fluence.ico should be deleted once the XAML vector icons replace it.");
         }
 
+        /// <summary>
+        /// Submitting a search for progress ring opens the Status page.
+        /// </summary>
         [Fact]
         public Task MainWindow_Search_NavigatesToGroupedConcretePageAsync()
         {
@@ -1500,6 +1654,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Back requests retrace visited pages through the shell's history, with the frame journal kept empty.
+        /// </summary>
         [Fact]
         public Task MainWindow_BackRequested_WalksVisitedPagesInOrderAsync()
         {
@@ -1546,6 +1703,11 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Rapid route changes settle on the final requested page, and Back unwinds only the recorded visits.
+        /// </summary>
+        /// <param name="finalRoute">The last route requested before navigation settles.</param>
+        /// <param name="finalPageType">The page type registered for the final route.</param>
         [Theory]
         [InlineData("home", typeof(GalleryHomePage))]
         [InlineData("menus", typeof(GalleryMenusPage))]
@@ -1581,6 +1743,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// When a later navigation supersedes a Back request, the shell retains its visited pages for subsequent Back commands.
+        /// </summary>
         [Fact]
         public Task MainWindow_BrowseBack_PreservesHistoryWhenARequestIsSupersededAsync()
         {
@@ -1622,6 +1787,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The navigation catalog includes Accessibility and Settings controls and omits the retired Windowing and Data binding routes.
+        /// </summary>
         [Fact]
         public void MainWindow_NavigationCatalog_RemovesWindowingPage()
         {
@@ -1636,6 +1804,9 @@ namespace Fluence.Wpf.Tests.Gallery
                 "The old Windowing route should be removed from the regular navigation catalog.");
         }
 
+        /// <summary>
+        /// Gallery pages share the header, scroll and content-grid conventions, with catalog-specific layout checks for Icons and Colors.
+        /// </summary>
         [Fact]
         public Task GalleryPages_UseSharedWinUiGalleryPageLayoutAsync()
         {
@@ -1768,6 +1939,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The search box stays visible when the window extends its content into the title bar.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_StaysVisibleWhenContentExtendsIntoTitleBarAsync()
         {
@@ -1792,6 +1966,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The title bar gives the search box its measured height without clipping the bottom edge.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_IsNotClippedAsync()
         {
@@ -1825,6 +2002,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The title-bar search box stays horizontally centered relative to the window.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_IsCenteredInWindowAsync()
         {
@@ -1876,6 +2056,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The extended title bar lays out Back, the pane toggle and the app icon in a horizontal row.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_UsesHorizontalNavigationChromeAsync()
         {
@@ -1933,6 +2116,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Back occupies the first title-bar slot when available, and the app icon moves left when Back disappears.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_FirstGlyphTracksBackAvailabilityAsync()
         {
@@ -1979,6 +2165,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Navigation items start just below the extended title bar.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_KeepsNavigationItemsBelowTitleBarAsync()
         {
@@ -2013,6 +2202,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Top navigation keeps the pane open, hides the pane toggle and uses a nonextended title bar.
+        /// </summary>
         [Fact]
         public Task MainWindow_TopPane_UsesNonExtendedTitleBarWithoutPaneToggleChromeAsync()
         {
@@ -2071,6 +2263,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Selecting Settings in the footer opens its page and marks the footer item as selected.
+        /// </summary>
         [Fact]
         public Task MainWindow_SettingsFooter_NavigatesToSelectableSettingsPageAsync()
         {
@@ -2106,6 +2301,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Closing the left pane hides the Settings label while the footer item remains visible.
+        /// </summary>
         [Fact]
         public Task MainWindow_SettingsFooter_CollapsesLabelWhenPaneClosedAsync()
         {
@@ -2143,6 +2341,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Automatic navigation adapts to the window width, and an explicit choice in Settings takes precedence.
+        /// </summary>
         [Fact]
         public Task MainWindow_AutomaticPaneAdaptsToWidthAndRespectsSettingsAsync()
         {
@@ -2182,6 +2383,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Opening Settings from a closed compact pane preserves the pane mode and its collapsed state.
+        /// </summary>
         [Fact]
         public Task MainWindow_SettingsFooter_DoesNotForceTopPaneModeWhenOpenedAsync()
         {
@@ -2218,6 +2422,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// At minimum width, the top navigation leaves space between Trees, the overflow button and Settings.
+        /// </summary>
         [Fact]
         public Task MainWindow_TopPane_OverflowButtonDoesNotOverlapTreesAtMinimumWidthAsync()
         {
@@ -2265,6 +2472,9 @@ namespace Fluence.Wpf.Tests.Gallery
         // This test drives the shell's title-bar pane toggle to observe the sidebar-width
         // animation, so it is a shell test even though its name carries the GallerySettingsPage
         // prefix. See Task 26's method-to-class mapping for the reconciliation.
+        /// <summary>
+        /// The navigation style selector follows the title-bar pane toggle as the left pane animates between expanded and compact widths.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_NavigationStyleCombo_FollowsShellPaneToggleAsync()
         {
@@ -2333,6 +2543,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// A long window title is trimmed to preserve the gap before the centered search box.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_TrimsTitleToSearchClearanceAsync()
         {
@@ -2371,6 +2584,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// At a narrow width the title leaves space for search while the app icon remains visible.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_HidesTitleTextWhenItOverlapsSearchAsync()
         {
@@ -2414,6 +2630,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// At minimum window width the search box stays centered and visible title text keeps its clearance.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_DoesNotLetTitleOverlapSearchAtMinimumWidthAsync()
         {
@@ -2457,6 +2676,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Widening the window restores space for the title text beside search.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_RestoresTitleTextWhenSearchHasRoomAsync()
         {
@@ -2511,6 +2733,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Hiding the app icon, title or caption buttons leaves the horizontal search position unchanged.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_DoesNotShiftWhenChromeOptionsChangeAsync()
         {
@@ -2547,6 +2772,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Every catalog page registered for inline samples exposes at least one nonempty XAML example.
+        /// </summary>
         [Fact]
         public Task MainWindow_NonHomePagesExposeInlineSourceSamplesAsync()
         {

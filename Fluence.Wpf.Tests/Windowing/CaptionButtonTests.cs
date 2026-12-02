@@ -46,8 +46,15 @@ namespace Fluence.Wpf.Tests.Windowing
     // drop caption clicks). These tests pin both slots: the XAML binding
     // (Button.Command reference-equals the expected SystemCommand) and the
     // runtime effect (WindowState transition / Closing event).
+    /// <summary>
+    /// Tests caption button states, commands, and accessibility.
+    /// </summary>
     public sealed class CaptionButtonTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public CaptionButtonTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -75,6 +82,9 @@ namespace Fluence.Wpf.Tests.Windowing
             return Assert.IsType<System.Windows.Controls.Button>(FindVisualChildByName<System.Windows.Controls.Button>(window, name), exactMatch: false);
         }
 
+        /// <summary>
+        /// The minimize, maximize, restore and close buttons bind to their corresponding system commands.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_CaptionButtons_AllFourBindToCanonicalSystemCommandsAsync()
         {
@@ -102,6 +112,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The caption buttons reflow into right-aligned slots as their visibility changes.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_CaptionButtons_ReflowIntoRightAlignedSlotsAsync()
         {
@@ -146,6 +159,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Executing the minimize command moves a normal window to the minimized state.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_MinimizeCommand_TransitionsToMinimizedAsync()
         {
@@ -174,6 +190,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Executing the maximize command moves a normal window to the maximized state.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_MaximizeCommand_TransitionsToMaximizedAsync()
         {
@@ -197,6 +216,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Executing the restore command returns a maximized window to its normal state.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_RestoreCommand_TransitionsMaximizedToNormalAsync()
         {
@@ -222,6 +244,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Executing the close command raises the window's Closing event.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_CloseCommand_FiresClosingEventAsync()
         {
@@ -256,6 +281,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region CaptionButtonChrome - visibility and enablement matrix
 
+        /// <summary>
+        /// Disabling resizing collapses and disables the minimize button by default.
+        /// </summary>
         [Fact]
         public void Minimize_NoResize_Hides()
         {
@@ -270,6 +298,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.False(en);
         }
 
+        /// <summary>
+        /// The minimize button is visible and enabled on a resizable window.
+        /// </summary>
         [Fact]
         public void Minimize_CanResize_ShowsEnabled()
         {
@@ -284,6 +315,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.True(en);
         }
 
+        /// <summary>
+        /// A normal resizable window shows an enabled Maximize button and collapses Restore.
+        /// </summary>
         [Fact]
         public void MaximizeRestore_CanResize_Normal_ShowsMaximizeOnly()
         {
@@ -303,6 +337,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.False(restEn);
         }
 
+        /// <summary>
+        /// A maximized resizable window shows an enabled Restore button and collapses Maximize.
+        /// </summary>
         [Fact]
         public void MaximizeRestore_CanResize_Maximized_ShowsRestoreOnly()
         {
@@ -322,6 +359,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.True(restEn);
         }
 
+        /// <summary>
+        /// A window that can only minimize leaves both maximize and restore disabled.
+        /// </summary>
         [Fact]
         public void MaximizeRestore_CanMinimize_DisablesBoth()
         {
@@ -340,6 +380,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.False(restEn);
         }
 
+        /// <summary>
+        /// The default close button is visible and enabled.
+        /// </summary>
         [Fact]
         public void Close_VisibleAndEnabled()
         {
@@ -353,6 +396,14 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.True(en);
         }
 
+        /// <summary>
+        /// The explicit visibility and minimize capability determine whether the minimize button appears and accepts input.
+        /// </summary>
+        /// <param name="resizeMode">The resize capabilities of the window.</param>
+        /// <param name="visibilityOverride">The explicit visibility override, if present.</param>
+        /// <param name="isMinimizable">Whether the window can be minimized.</param>
+        /// <param name="expectedVisibility">The expected visibility.</param>
+        /// <param name="expectedEnabled">The expected enabled.</param>
         [Theory]
         [InlineData(ResizeMode.NoResize, Visibility.Visible, true, Visibility.Visible, true)]
         [InlineData(ResizeMode.NoResize, Visibility.Visible, false, Visibility.Visible, false)]
@@ -379,6 +430,17 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(expectedEnabled, enabled);
         }
 
+        /// <summary>
+        /// Window state, visibility overrides and resize capability determine which maximize or restore button is shown and enabled.
+        /// </summary>
+        /// <param name="resizeMode">The resize capabilities of the window.</param>
+        /// <param name="windowState">The initial window state.</param>
+        /// <param name="visibilityOverride">The explicit visibility override, if present.</param>
+        /// <param name="isMaximizable">Whether the window can be maximized.</param>
+        /// <param name="expectedMaximizeVisibility">The expected maximize visibility.</param>
+        /// <param name="expectedRestoreVisibility">The expected restore visibility.</param>
+        /// <param name="expectedMaximizeEnabled">The expected maximize enabled.</param>
+        /// <param name="expectedRestoreEnabled">The expected restore enabled.</param>
         [Theory]
         [InlineData(ResizeMode.NoResize, WindowState.Normal, Visibility.Visible, true, Visibility.Visible, Visibility.Collapsed, true, false)]
         [InlineData(ResizeMode.NoResize, WindowState.Normal, Visibility.Visible, false, Visibility.Visible, Visibility.Collapsed, false, false)]
@@ -416,6 +478,13 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(expectedRestoreEnabled, restoreEnabled);
         }
 
+        /// <summary>
+        /// Close button visibility and enablement reflect the requested visibility and the window's close capability.
+        /// </summary>
+        /// <param name="visibilityOverride">The explicit visibility override, if present.</param>
+        /// <param name="isClosable">Whether the window can be closed.</param>
+        /// <param name="expectedVisibility">The expected visibility.</param>
+        /// <param name="expectedEnabled">The expected enabled.</param>
         [Theory]
         [InlineData(null, false, Visibility.Visible, false)]
         [InlineData(Visibility.Visible, false, Visibility.Visible, false)]
@@ -438,6 +507,13 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(expectedEnabled, enabled);
         }
 
+        /// <summary>
+        /// Resize mode, explicit minimize visibility and the window capability determine whether Minimize can execute.
+        /// </summary>
+        /// <param name="resizeMode">The resize capabilities of the window.</param>
+        /// <param name="visibilityOverride">The explicit visibility override, if present.</param>
+        /// <param name="isMinimizable">Whether the window can be minimized.</param>
+        /// <param name="expectedCanExecute">The expected can execute.</param>
         [Theory]
         [InlineData(ResizeMode.NoResize, null, true, false)]
         [InlineData(ResizeMode.NoResize, Visibility.Visible, true, true)]
@@ -456,6 +532,13 @@ namespace Fluence.Wpf.Tests.Windowing
                 CaptionButtonChrome.CanMinimize(resizeMode, visibilityOverride, isMinimizable));
         }
 
+        /// <summary>
+        /// Resize mode, explicit maximize visibility and the window capability determine whether Maximize can execute.
+        /// </summary>
+        /// <param name="resizeMode">The resize capabilities of the window.</param>
+        /// <param name="visibilityOverride">The explicit visibility override, if present.</param>
+        /// <param name="isMaximizable">Whether the window can be maximized.</param>
+        /// <param name="expectedCanExecute">The expected can execute.</param>
         [Theory]
         [InlineData(ResizeMode.NoResize, null, true, false)]
         [InlineData(ResizeMode.NoResize, Visibility.Visible, true, true)]

@@ -44,11 +44,13 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryTabsPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
@@ -56,6 +58,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test clicks the TabView add-tab button, so it builds its own instance rather
         // than mutating the one the class shares.
+        /// <summary>
+        /// The TabView pages use the layer-fill surface for both the displayed content and its copied example.
+        /// </summary>
         [Fact]
         public Task GalleryTabsPage_TabViewContentUsesLayerFillSurfaceAsync()
         {
@@ -96,6 +101,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The primary tab sample moves its tab strip to each of the four selectable edges.
+        /// </summary>
         [Fact]
         public Task GalleryTabsPage_PrimaryTabControlSupportsAllPlacementsAsync()
         {

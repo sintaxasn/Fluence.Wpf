@@ -42,6 +42,9 @@ namespace Fluence.Wpf.Tests.Theming
 {
     public class TextRenderingPolicyTests
     {
+        /// <summary>
+        /// The default window style enables layout rounding and device-pixel snapping at the root.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_DefaultStyleOwnsCrispRootRenderingPolicyAsync()
         {
@@ -74,6 +77,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A child of a Fluence window inherits layout rounding and device-pixel snapping.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_ChildInheritsPixelAlignmentPolicyAsync()
         {
@@ -104,6 +110,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Opaque popup backplates enable ClearType for their contents.
+        /// </summary>
         [Fact]
         public Task PopupBackplates_OpaqueSurfacesEnableClearTypeAsync()
         {
@@ -129,6 +138,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The context menu enables ClearType on its menu surface.
+        /// </summary>
         [Fact]
         public Task ContextMenuSurface_EnablesClearTypeAsync()
         {
@@ -167,6 +179,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The combo box dropdown enables ClearType on its popup surface.
+        /// </summary>
         [Fact]
         public Task ComboBoxDropdownSurface_EnablesClearTypeAsync()
         {
@@ -185,6 +200,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Production templates and controls leave WPF text rendering options at their inherited defaults.
+        /// </summary>
         [Fact]
         public async Task ProductionSources_DoNotSetWpfTextOptionsRenderingPolicyAsync()
         {
@@ -219,6 +237,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Empty(offenders);
         }
 
+        /// <summary>
+        /// Only the Fluence window root sets device-pixel snapping in production sources.
+        /// </summary>
         [Fact]
         public async Task ProductionSources_SetDevicePixelSnappingOnlyOnFluenceWindowRootAsync()
         {
@@ -253,6 +274,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Empty(offenders);
         }
 
+        /// <summary>
+        /// The type-ramp styles supply the expected font size, weight and line height for each role.
+        /// </summary>
         [Fact]
         public Task TypographyStyles_ApplyTypeRampMetricsAsync()
         {
@@ -272,6 +296,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Selecting a typography role applies its named type-ramp style to the text block.
+        /// </summary>
         [Fact]
         public Task TextBlockExtensions_Typography_AppliesTypeRampStyleOnlyAsync()
         {
@@ -293,6 +320,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Selecting no typography style preserves the text block's existing font metrics.
+        /// </summary>
         [Fact]
         public Task TextBlockExtensions_TypographyNone_DoesNotMutateExistingMetricsAsync()
         {

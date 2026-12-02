@@ -42,6 +42,9 @@ namespace Fluence.Wpf.Tests.Windowing
         private const string KeyPath = RegistryConstants.ExplorerAdvancedRegistryPath;
         private const string ValueName = RegistryConstants.EnableSnapAssistFlyout;
 
+        /// <summary>
+        /// Snap layouts default to enabled when the registry preference is absent.
+        /// </summary>
         [Fact]
         public void IsSnapLayoutEnabled_RegistryAbsent_ReturnsTrue()
         {
@@ -58,6 +61,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// A registry value of zero disables snap layouts.
+        /// </summary>
         [Fact]
         public void IsSnapLayoutEnabled_RegistryZero_ReturnsFalse()
         {
@@ -74,6 +80,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// A registry value of one enables snap layouts.
+        /// </summary>
         [Fact]
         public void IsSnapLayoutEnabled_RegistryOne_ReturnsTrue()
         {

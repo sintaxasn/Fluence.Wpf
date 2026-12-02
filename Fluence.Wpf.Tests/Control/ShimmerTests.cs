@@ -26,6 +26,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+using System;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
@@ -38,8 +39,12 @@ using static Fluence.Wpf.Tests.Infrastructure.DispatcherWaits;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests placeholder sizing, content reveal, and motion settings.
+    /// </summary>
     public sealed class ShimmerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -49,6 +54,7 @@ namespace Fluence.Wpf.Tests.Control
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -64,6 +70,9 @@ namespace Fluence.Wpf.Tests.Control
             }));
         }
 
+        /// <summary>
+        /// In high contrast, shimmer uses a static themed placeholder and switches immediately between that placeholder and the content in either direction.
+        /// </summary>
         [Fact]
         public Task PlaceholderBrushFollowsLiveThemeAsync()
         {
@@ -110,6 +119,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reduced motion keeps the placeholder visible and stops its moving highlight.
+        /// </summary>
         [Fact]
         public Task ReducedMotionLeavesPlaceholderAndStopsHighlightAsync()
         {
@@ -156,6 +168,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Completing the loading state replaces the placeholder with the real content.
+        /// </summary>
         [Fact]
         public Task LoadingStateSwapsPlaceholderForRealContentAsync()
         {
@@ -254,6 +269,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The shimmer band has an absolute width and its travel adapts when the placeholder resizes.
+        /// </summary>
         [Fact]
         public Task ShimmerBandUsesAbsoluteWidthAndResizesWithPlaceholderAsync()
         {
@@ -306,6 +324,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shimmer coerces invalid animation settings and stays static when motion is reduced.
+        /// </summary>
         [Fact]
         public Task InvalidAnimationSettingsAreCoercedAndReducedMotionRemainsStaticAsync()
         {
@@ -319,17 +340,17 @@ namespace Fluence.Wpf.Tests.Control
                     RequireProperty(shimmer, "CornerRadius").SetValue(shimmer, new CornerRadius(36));
                     RequireProperty(shimmer, "ShimmerWidth").SetValue(shimmer, double.NaN);
                     RequireProperty(shimmer, "ShimmerOpacity").SetValue(shimmer, double.PositiveInfinity);
-                    RequireProperty(shimmer, "ShimmerDuration").SetValue(shimmer, System.TimeSpan.Zero);
+                    RequireProperty(shimmer, "ShimmerDuration").SetValue(shimmer, TimeSpan.Zero);
                     window = new Window { Content = shimmer, ShowActivated = false };
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Border placeholder = Assert.IsType<Border>(shimmer.Template.FindName("PART_Placeholder", shimmer));
                     Border sheen = Assert.IsType<Border>(shimmer.Template.FindName("PART_Sheen", shimmer));
                     Assert.Equal(new CornerRadius(36), placeholder.CornerRadius);
-                    double width = (double)RequireProperty(shimmer, "ShimmerWidth").GetValue(shimmer)!;
+                    double width = Assert.IsType<double>(RequireProperty(shimmer, "ShimmerWidth").GetValue(shimmer));
                     Assert.True(width > 0 && !double.IsInfinity(width) && !double.IsNaN(width));
-                    Assert.InRange((double)RequireProperty(shimmer, "ShimmerOpacity").GetValue(shimmer)!, 0, 1);
-                    Assert.True((System.TimeSpan)RequireProperty(shimmer, "ShimmerDuration").GetValue(shimmer)! > System.TimeSpan.Zero);
+                    Assert.InRange(Assert.IsType<double>(RequireProperty(shimmer, "ShimmerOpacity").GetValue(shimmer)), 0, 1);
+                    Assert.True(Assert.IsType<TimeSpan>(RequireProperty(shimmer, "ShimmerDuration").GetValue(shimmer)) > TimeSpan.Zero);
                     Assert.Equal(Visibility.Visible, placeholder.Visibility);
                     Assert.Equal(Visibility.Collapsed, sheen.Visibility);
                 }
@@ -344,6 +365,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Unloading the shimmer stops the moving highlight.
+        /// </summary>
         [Fact]
         public Task UnloadingStopsTheMovingHighlightAsync()
         {
@@ -400,6 +424,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The loading placeholder reserves the space needed for the real content.
+        /// </summary>
         [Fact]
         public Task LoadingPlaceholderReservesTheContentSizeAsync()
         {

@@ -43,16 +43,21 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GallerySelectionPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The bound combo sample includes copyable markup and event handlers for selection and edit commits.
+        /// </summary>
         [Fact]
         public Task BoundComboBoxSample_CopyableSourceContainsLiveHandlersAsync()
         {
@@ -73,6 +78,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Adding an option updates both combo boxes through their shared collection on the existing page.
+        /// </summary>
         [Fact]
         public Task ComboBoxItemsSource_UpdatesWithoutRebuildingPageAsync()
         {
@@ -97,6 +105,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The editable combo commits typed text and displays a single focused underline.
+        /// </summary>
         [Fact]
         public Task EditableComboBox_CommitsTextAndKeepsTheOnlyFocusedUnderlineAsync()
         {

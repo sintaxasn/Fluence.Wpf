@@ -49,6 +49,7 @@ namespace Fluence.Wpf.Tests.Theming
             "xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" " +
             "xmlns:fluence=\"http://schemas.fluencewpf.com\"";
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -60,12 +61,16 @@ namespace Fluence.Wpf.Tests.Theming
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             GC.SuppressFinalize(this);
             return default;
         }
 
+        /// <summary>
+        /// A theme resource set directly on an element updates its foreground when the theme changes.
+        /// </summary>
         [Fact]
         public Task ThemeResource_OnElement_UpdatesAcrossThemeChangeAsync()
         {
@@ -96,6 +101,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A theme resource in a style setter updates the target foreground when the theme changes.
+        /// </summary>
         [Fact]
         public Task ThemeResource_InStyleSetter_UpdatesAcrossThemeChangeAsync()
         {
@@ -128,6 +136,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A theme dictionary parsed from XAML updates its text and brushes throughout the theme cycle.
+        /// </summary>
         [Fact]
         public Task ThemeDictionary_XamlParsed_SwapsValuesAcrossStandardThemeCycleAsync()
         {
@@ -186,6 +197,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A theme dictionary created in code uses its default entries when the active theme has no matching entry.
+        /// </summary>
         [Fact]
         public Task ThemeDictionary_CodeFirst_UsesDefaultFallbackAsync()
         {
@@ -224,6 +238,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A High Contrast dictionary first looks up its polarity-specific entries and then its generic fallback.
+        /// </summary>
         [Fact]
         public Task ThemeDictionary_HighContrast_PrefersPolarityTableThenGenericAsync()
         {
@@ -274,6 +291,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A theme change leaves resources inside a sealed style intact without throwing.
+        /// </summary>
         [Fact]
         public Task ThemeDictionary_InSealedStyleResources_DoesNotThrowOnThemeChangeAsync()
         {

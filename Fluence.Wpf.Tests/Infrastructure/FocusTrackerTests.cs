@@ -35,8 +35,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Infrastructure
 {
+    /// <summary>
+    /// Tests tracking keyboard focus as controls and focus scopes change.
+    /// </summary>
     public sealed class FocusTrackerTests
     {
+        /// <summary>
+        /// The focus tracker records only registered roots and limits its history to eight entries.
+        /// </summary>
         [Fact]
         public Task TracksOnlyRegisteredRootsAndKeepsBoundedHistoryAsync()
         {

@@ -37,8 +37,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Windowing
 {
+    /// <summary>
+    /// Tests changes to the environment that affect acrylic rendering.
+    /// </summary>
     public sealed class AcrylicEnvironmentMonitorTests
     {
+        /// <summary>
+        /// Malformed power-setting messages are rejected before their variable-length data is read.
+        /// </summary>
         [Fact]
         public void MalformedPowerPayloads_AreRejectedWithoutReadingVariableData()
         {
@@ -69,6 +75,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// The energy-saver monitor registers for its own notifications and refreshes its state after resume.
+        /// </summary>
         [Fact]
         public Task EnergySaver_UsesItsOwnNotificationsAndRefreshesAfterResumeAsync()
         {
@@ -122,6 +131,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Two subscribers to one window share the initial query and registration, which is released when the last subscriber leaves.
+        /// </summary>
         [Fact]
         public Task InitialQuery_OneRegistrationForTwoSubscribers_AndLastDetachOnceAsync()
         {
@@ -187,6 +199,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Different window handles maintain independent power state and notification registrations.
+        /// </summary>
         [Fact]
         public Task SeparateHwndSources_KeepIndependentPowerStateAndRegistrationsAsync()
         {
@@ -221,6 +236,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A failed power query leaves the state unknown, and closing the subscription drops pending notifications.
+        /// </summary>
         [Fact]
         public Task FailedQueryResumeAndClose_StayConservative_AndDropPendingDeliveryAsync()
         {
@@ -252,6 +270,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A later attachment retries a power notification registration that previously failed.
+        /// </summary>
         [Fact]
         public Task RegistrationFailure_RetriesOnLaterAttachAsync()
         {
@@ -274,6 +295,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A graphics-mode change notifies subscribers once and can recover using the same window handle.
+        /// </summary>
         [Fact]
         public Task IdleGraphicsModeFlip_NotifiesOnlyOnChangeAndRecoversSameHwndAsync()
         {
@@ -308,6 +332,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A query failure during startup releases the registration and permits a later subscription.
+        /// </summary>
         [Fact]
         public Task PartialStartQueryFailure_UnregistersAndAllowsFreshSubscribeAsync()
         {

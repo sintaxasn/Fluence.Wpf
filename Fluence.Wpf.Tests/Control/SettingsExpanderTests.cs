@@ -41,18 +41,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests expanding and collapsing a group of settings.
+    /// </summary>
     public sealed class SettingsExpanderTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The settings expander description follows the theme's text brush.
+        /// </summary>
         [Fact]
         public Task DescriptionBrushFollowsLiveThemeAsync()
         {
@@ -78,6 +86,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pressing the header styles its settings surface independently of a nested expander.
+        /// </summary>
         [Fact]
         public Task HeaderPressStylesTheSettingsSurfaceAndKeepsNestedExpanderIndependentAsync()
         {
@@ -126,6 +137,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The disclosure control reports its expanded state and follows collection changes.
+        /// </summary>
         [Fact]
         public Task NativeDisclosureReportsStateAndTracksCollectionAsync()
         {
@@ -157,6 +171,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The settings expander displays its content when no items source is supplied.
+        /// </summary>
         [Fact]
         public Task NativeContentRemainsVisibleWithoutItemsSourceAsync()
         {

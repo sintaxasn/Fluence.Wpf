@@ -110,6 +110,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The Body Large typography role selects the named TextBlock style and applies its 18-unit font size.
+        /// </summary>
         [Fact]
         public Task TextBlockExtensions_Typography_UsesNamedTextBlockStyleResourceAsync()
         {

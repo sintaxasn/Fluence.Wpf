@@ -51,11 +51,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ScrollBarTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -186,6 +188,9 @@ namespace Fluence.Wpf.Tests.Control
         // ScrollViewer template structure
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The scroll viewer template includes both horizontal and vertical scrollbar parts.
+        /// </summary>
         [Fact]
         public Task ScrollBar_ScrollViewerTemplate_ContainsBothScrollBarPartsAsync()
         {
@@ -242,6 +247,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The scroll viewer template displays the background assigned to the control.
+        /// </summary>
         [Fact]
         public Task ScrollViewer_Background_ReachesTheTemplateAsync()
         {
@@ -284,6 +292,9 @@ namespace Fluence.Wpf.Tests.Control
         // ConsciousStates: the rail stays 12 px, the thumb resizes
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The expanded indicator state increases the vertical thumb's width.
+        /// </summary>
         [Fact]
         public Task ScrollBar_VSM_Expanded_WidensVerticalThumbAsync()
         {
@@ -316,6 +327,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The collapsed indicator state narrows the vertical scrollbar thumb.
+        /// </summary>
         [Fact]
         public Task ScrollBar_VSM_Collapsed_NarrowsVerticalThumbAsync()
         {
@@ -351,6 +365,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The expanded indicator state increases the horizontal thumb's height.
+        /// </summary>
         [Fact]
         public Task ScrollBar_VSM_Expanded_HeightensHorizontalThumbAsync()
         {
@@ -382,6 +399,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The scrollbar rail retains its width when the indicator state changes.
+        /// </summary>
         [Fact]
         public Task ScrollBar_RailWidth_StaysConstantAcrossConsciousStatesAsync()
         {
@@ -418,6 +438,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The scrollbar thumb obeys the WinUI minimum length.
+        /// </summary>
         [Fact]
         public Task ScrollBar_Thumb_HonoursWinUiMinimumLengthAsync()
         {
@@ -461,6 +484,9 @@ namespace Fluence.Wpf.Tests.Control
         // ScrollingIndicatorStates and the auto hide driver
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The no-indicator state hides the scrollbar and removes it from hit testing.
+        /// </summary>
         [Fact]
         public Task ScrollBar_VSM_NoIndicator_HidesAndDisablesHitTestingAsync()
         {
@@ -512,6 +538,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The touch indicator displays a panning bar that ignores direct input.
+        /// </summary>
         [Fact]
         public Task ScrollBar_TouchIndicator_ShowsNonInteractivePanningBarAsync()
         {
@@ -556,6 +585,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A scrollbar inside a scroll viewer starts hidden and becomes visible when scrolling.
+        /// </summary>
         [Fact]
         public Task ScrollBar_InsideScrollViewer_StartsHiddenAndRevealsOnScrollAsync()
         {
@@ -615,6 +647,9 @@ namespace Fluence.Wpf.Tests.Control
         // Disabled and theme behaviour
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Disabling the scrollbar dims its root and changes the thumb brush.
+        /// </summary>
         [Fact]
         public Task ScrollBar_Disabled_DimsRootAndSwapsThumbBrushAsync()
         {
@@ -650,6 +685,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The scrollbar brushes resolve after each theme switch.
+        /// </summary>
         [Fact]
         public Task ScrollBar_ThemeCycle_BrushesResolveAfterEachSwitchAsync()
         {
@@ -681,6 +719,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// In high contrast the track fill follows the system window color.
+        /// </summary>
         [Fact]
         public Task ScrollBar_HighContrast_TrackFillFollowsSystemWindowColorAsync()
         {
@@ -702,6 +743,9 @@ namespace Fluence.Wpf.Tests.Control
         // Style adoption by surfaces that host a native ScrollViewer
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The scroll viewer in a flyout presenter uses the Fluent scroll viewer style.
+        /// </summary>
         [Fact]
         public Task ScrollViewer_FlyoutPresenter_UsesTheFluentScrollViewerStyleAsync()
         {

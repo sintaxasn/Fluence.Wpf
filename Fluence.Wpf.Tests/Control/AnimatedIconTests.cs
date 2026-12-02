@@ -39,18 +39,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests animated icon states, transitions, and fallback behavior.
+    /// </summary>
     public sealed class AnimatedIconTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public async ValueTask InitializeAsync()
         {
             await WpfTestSta.RunOnStaAsync(static () => TestApp.EnsureLibraryTheme()).ConfigureAwait(false);
         }
 
+        /// <inheritdoc/>
         public async ValueTask DisposeAsync()
         {
             await WpfTestSta.RunOnStaAsync(static () => MotionHelper.OverrideIsMotionEnabled = null).ConfigureAwait(false);
         }
 
+        /// <summary>
+        /// Plays only the latest local request on a shared source and stops playback on unload.
+        /// </summary>
         [Fact]
         public Task SharedSource_PlaysOnlyTheLastLocalRequestAndStopsOnUnloadAsync()
         {
@@ -113,6 +121,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Holds the final pose of a finite animation and rejects an indirect target.
+        /// </summary>
         [Fact]
         public Task FiniteHoldEndKeepsItsPoseAndRejectsAnIndirectTargetAsync()
         {

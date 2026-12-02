@@ -35,6 +35,9 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests the values returned by the enum markup extension.
+    /// </summary>
     public sealed class EnumValuesExtensionTests
     {
         [Flags]
@@ -45,6 +48,9 @@ namespace Fluence.Wpf.Tests.Control
             Second = 2,
         }
 
+        /// <summary>
+        /// Provides read-only values of the enum type and retains aliases.
+        /// </summary>
         [Fact]
         public void ProvidesReadOnlyTypedValuesAndRetainsAliases()
         {
@@ -58,6 +64,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(2, keyValues.Cast<Key>().Count(static key => key is Key.Return));
         }
 
+        /// <summary>
+        /// Includes a null choice for nullable enum types and rejects unsupported types.
+        /// </summary>
         [Fact]
         public void NullableEnumStartsWithNullAndInvalidTypeFails()
         {

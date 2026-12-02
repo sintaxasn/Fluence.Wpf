@@ -44,13 +44,23 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests command bar items, overflow, and invocation.
+    /// </summary>
     public sealed class CommandBarTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public CommandBarTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Preserves the bar's data context on inline items in each command presentation.
+        /// </summary>
         [Fact]
         public Task InlineCommandItems_InheritCommandBarDataContextAcrossPresentationsAsync()
         {
@@ -107,6 +117,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Allows the toggle command descriptor and its containing collection to be edited.
+        /// </summary>
         [Fact]
         public Task ToggleDescriptor_AndItsCollectionRemainWritableAsync()
         {
@@ -148,6 +161,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Moves commands into overflow by priority while preserving their declared order.
+        /// </summary>
         [Fact]
         public Task Partition_UsesPriorityAndPreservesAuthoredOrderAsync()
         {
@@ -170,6 +186,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Repartitions commands when the bar resizes and when the observable item source changes.
+        /// </summary>
         [Fact]
         public Task CommandBar_RespondsToResizeAndObservableSourceReplacementAsync()
         {
@@ -211,6 +230,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Invokes an overflow command once and keeps disabled items unavailable.
+        /// </summary>
         [Fact]
         public Task Overflow_MenuInvokesItsCommandOnceAndKeepsDisabledItemsDisabledAsync()
         {

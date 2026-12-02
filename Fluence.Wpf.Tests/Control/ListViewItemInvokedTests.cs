@@ -36,13 +36,23 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests item invocation from list view input.
+    /// </summary>
     public sealed class ListViewItemInvokedTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public ListViewItemInvokedTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Invokes the current item on Enter only when its command can execute.
+        /// </summary>
         [Fact]
         public Task EnterInvokesWithCurrentItemAndHonorsCanExecuteAsync()
         {
@@ -83,6 +93,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Prevents embedded button clicks and background clicks from invoking the list row.
+        /// </summary>
         [Fact]
         public Task EmbeddedButtonAndBackgroundNeverInvokeRowAsync()
         {

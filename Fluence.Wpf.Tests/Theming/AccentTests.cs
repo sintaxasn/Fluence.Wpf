@@ -82,6 +82,7 @@ namespace Fluence.Wpf.Tests.Theming
     /// </summary>
     public sealed class AccentTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -93,11 +94,15 @@ namespace Fluence.Wpf.Tests.Theming
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
         }
 
+        /// <summary>
+        /// Applying the system accent populates the base color and its lighter and darker variants.
+        /// </summary>
         [Fact]
         public Task ApplySystemAccent_PopulatesRampAsync()
         {
@@ -119,6 +124,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A custom accent becomes the base color from which the accent variants are derived.
+        /// </summary>
         [Fact]
         public Task ApplyCustomAccent_SetsCorrectBaseAsync()
         {
@@ -178,6 +186,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Applying a custom accent raises one accent-change notification.
+        /// </summary>
         [Fact]
         public Task ApplyCustomAccent_RaisesAccentColorChangedOnceAsync()
         {
@@ -205,6 +216,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The accent manager selects the seed corresponding to the resolved theme.
+        /// </summary>
         [Fact]
         public Task ApplyCustomAccent_PerThemeSeeds_FollowResolvedThemeAsync()
         {
@@ -229,6 +243,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Applying separate light and dark accent seeds raises one accent-change notification.
+        /// </summary>
         [Fact]
         public Task ApplyCustomAccent_PerThemeSeeds_RaisesAccentColorChangedOnceAsync()
         {
@@ -257,6 +274,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Switching themes selects the corresponding light or dark adaptive accent.
+        /// </summary>
         [Fact]
         public Task ThemeChange_UpdatesAdaptiveAccentsAsync()
         {
@@ -278,6 +298,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// When the custom seed matches the captured Windows palette, theme changes preserve its recorded shades.
+        /// </summary>
         [Fact]
         public Task MatchingCustomSeed_UsesCapturedPaletteAcrossThemesAsync()
         {
@@ -323,6 +346,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A custom seed that differs from the captured seed uses the generated ramp even when their RGB components match.
+        /// </summary>
         [Fact]
         public void UnmatchedCustomSeed_UsesGeneratedRampEvenWhenRgbMatches()
         {
@@ -340,6 +366,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.NotEqual(captured.Dark1, actual.Dark1);
         }
 
+        /// <summary>
+        /// A custom request for the current system seed uses the captured system palette.
+        /// </summary>
         [Fact(SkipUnless = nameof(SystemAccentPalettePresent), Skip = "AccentPalette not present on this machine; cannot verify live custom capture.")]
         public Task CurrentSystemSeed_CustomIntentUsesCapturedPaletteAsync()
         {
@@ -361,6 +390,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A single exact accent preserves the light color and derives a dark variant.
+        /// </summary>
         [Fact]
         public Task ApplyCustomAccent_ExactOneColor_PreservesLightAndDerivesDarkAsync()
         {
@@ -414,6 +446,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// An exact light and dark accent pair follows theme changes without regenerating the supplied colors.
+        /// </summary>
         [Fact]
         public Task ApplyCustomAccent_ExactPair_FollowsThemeWithoutRewritingRampAsync()
         {
@@ -452,6 +487,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Equal exact accent seeds remain exact in dark mode until resetting to the system accent restores adaptive colors.
+        /// </summary>
         [Fact]
         public Task ApplyCustomAccent_EqualExactPair_RemainsExactInDarkAndSystemResetRestoresAdaptiveAsync()
         {
@@ -537,6 +575,12 @@ namespace Fluence.Wpf.Tests.Theming
             }
         }
 
+        /// <summary>
+        /// Generating a fallback accent ramp twice from the same seed produces identical colors.
+        /// </summary>
+        /// <param name="r">The red channel.</param>
+        /// <param name="g">The green channel.</param>
+        /// <param name="b">The blue channel.</param>
         [Theory]
         [MemberData(nameof(AccentRows))]
         public void GenerateAccentRampWinaccent_IsDeterministic(byte r, byte g, byte b)
@@ -554,6 +598,12 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(a6, b6);
         }
 
+        /// <summary>
+        /// Every color generated for the fallback accent ramp is opaque.
+        /// </summary>
+        /// <param name="r">The red channel.</param>
+        /// <param name="g">The green channel.</param>
+        /// <param name="b">The blue channel.</param>
         [Theory]
         [MemberData(nameof(AccentRows))]
         public void GenerateAccentRampWinaccent_AllOutputsAreOpaque(byte r, byte g, byte b)
@@ -570,6 +620,12 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal((byte)0xFF, d3.A);
         }
 
+        /// <summary>
+        /// Each lighter accent variant is at least as bright as the preceding shade.
+        /// </summary>
+        /// <param name="r">The red channel.</param>
+        /// <param name="g">The green channel.</param>
+        /// <param name="b">The blue channel.</param>
         [Theory]
         [MemberData(nameof(AccentRows))]
         public void GenerateAccentRampWinaccent_LightVariants_OrderedFromDimToBright(byte r, byte g, byte b)
@@ -586,6 +642,12 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.True(l2V >= l1V, $"Light2 V should be >= Light1 V for {Hex(baseColor)}");
         }
 
+        /// <summary>
+        /// Each darker accent variant is no brighter than the preceding shade.
+        /// </summary>
+        /// <param name="r">The red channel.</param>
+        /// <param name="g">The green channel.</param>
+        /// <param name="b">The blue channel.</param>
         [Theory]
         [MemberData(nameof(AccentRows))]
         public void GenerateAccentRampWinaccent_DarkVariants_OrderedFromBrightToDim(byte r, byte g, byte b)
@@ -602,6 +664,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.True(d2V <= d1V, $"Dark2 V should be <= Dark1 V for {Hex(baseColor)}");
         }
 
+        /// <summary>
+        /// Generated ramps for held-out Windows palettes remain within the specified RGB error budget.
+        /// </summary>
         [Fact]
         public void GeneratedRamp_HeldOutWindowsPalettes_StaysWithinRgbErrorBudget()
         {
@@ -686,6 +751,9 @@ namespace Fluence.Wpf.Tests.Theming
         public static bool SystemAccentPalettePresent =>
             RegistryHelper.TryGetAccentPalette(out Color[]? palette) && palette is not null;
 
+        /// <summary>
+        /// When the Windows accent palette is available, its seven accent colors are opaque.
+        /// </summary>
         [Fact(SkipUnless = nameof(SystemAccentPalettePresent), Skip = "AccentPalette not present on this machine; cannot verify system ramp shape.")]
         public void TryGetAccentPalette_WhenPresent_ReturnsSevenOpaqueColors()
         {

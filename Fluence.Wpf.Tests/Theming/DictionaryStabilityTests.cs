@@ -41,6 +41,9 @@ namespace Fluence.Wpf.Tests.Theming
 {
     public class DictionaryStabilityTests : IAsyncLifetime
     {
+        /// <summary>
+        /// Applying a theme after the merged dictionaries are cleared restores the three library-owned slots.
+        /// </summary>
         [Fact]
         public Task Apply_AfterMergedDictionariesClear_ReseedsOwnedSlotsAsync()
         {
@@ -55,6 +58,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Applying a theme after replacing the application resources restores the library-owned slots.
+        /// </summary>
         [Fact]
         public Task Apply_AfterResourcesReplacement_ReseedsOwnedSlotsAsync()
         {
@@ -69,6 +75,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Theme application removes a stale computed dictionary and preserves a consumer's inserted dictionary.
+        /// </summary>
         [Fact]
         public Task Apply_AfterForeignInsertion_PreservesForeignAndRemovesStaleComputedAsync()
         {
@@ -91,6 +100,11 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Reapplying an unchanged theme repairs missing or replaced static dictionaries.
+        /// </summary>
+        /// <param name="slot">The index of the static dictionary to displace.</param>
+        /// <param name="replace">Whether to replace the dictionary with a foreign dictionary or remove it.</param>
         [Theory]
         [InlineData(1, false)]
         [InlineData(1, true)]
@@ -122,6 +136,10 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Duplicate library dictionaries are removed while unrelated and consumer-owned dictionaries remain.
+        /// </summary>
+        /// <param name="absolute">Whether duplicate dictionaries use absolute pack URIs or relative component URIs.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -156,6 +174,7 @@ namespace Fluence.Wpf.Tests.Theming
             _ = Assert.Single(dictionaries, static dictionary => dictionary.Contains(FluenceThemeEngine.ComputedDictionaryMarker));
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -167,6 +186,7 @@ namespace Fluence.Wpf.Tests.Theming
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             GC.SuppressFinalize(this);
@@ -211,6 +231,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Reinitializing application resources drops the previously published computed dictionary.
+        /// </summary>
         [Fact]
         public Task ReInitialization_DropsThePreviouslyPublishedComputedDictionaryAsync()
         {
@@ -277,6 +300,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Repeated theme application reuses the existing slot without growing the dictionary collection.
+        /// </summary>
         [Fact]
         public Task ThemeSlotIsReusedAsync()
         {
@@ -293,6 +319,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Light, Dark and High Contrast use the same number of theme dictionary slots.
+        /// </summary>
         [Fact]
         public Task AllThemeVariants_SameSlotCountAsync()
         {
@@ -313,6 +342,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The first theme application merges three library dictionaries into the application resources.
+        /// </summary>
         [Fact]
         public Task FirstApply_LoadsThreeDictionariesAsync()
         {
@@ -325,6 +357,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A changed theme replaces the computed slot and reuses the typography and generic dictionaries.
+        /// </summary>
         [Fact]
         public Task Apply_UsesThreeSlots_ReplacesComputedSlotOnChangeAsync()
         {
@@ -347,6 +382,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Updating the accent leaves the merged theme dictionary count unchanged.
+        /// </summary>
         [Fact]
         public Task AccentUpdate_DoesNotChangeDictionaryCountAsync()
         {
@@ -363,6 +401,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Key brushes remain available after cycling through Light, Dark and High Contrast.
+        /// </summary>
         [Fact]
         public Task AllBrushKeys_Resolve_AfterLightDarkHcCycleAsync()
         {
@@ -389,6 +430,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Initial theme publication orders the merged dictionaries as computed resources, typography and generic styles.
+        /// </summary>
         [Fact]
         public Task InitialApply_SlotsAreComputedTypographyGeneric_InOrderAsync()
         {

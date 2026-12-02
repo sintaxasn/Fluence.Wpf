@@ -39,8 +39,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests allocation and release of the shared acrylic rendering budget.
+    /// </summary>
     public sealed class AcrylicMaterialBudgetTests
     {
+        /// <summary>
+        /// Accepts a measured padded surface and a pair of panes within the aggregate budget.
+        /// </summary>
         [Fact]
         public void MeasuredPaddedSurfaceAndTwoPaneAggregateAreAccepted()
         {
@@ -77,6 +83,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Releases the previous reservation on an oversized resize so a waiting surface can recover.
+        /// </summary>
         [Fact]
         public void OversizedResizeReleasesTheOldReservationAndWakesWaiter()
         {
@@ -97,6 +106,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Fills the surface-count budget with four small surfaces across different owners.
+        /// </summary>
         [Fact]
         public void FourSmallSurfacesFillTheCountBudgetAcrossOwners()
         {
@@ -125,6 +137,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Rejects a reservation one pixel over the process-wide budget.
+        /// </summary>
         [Fact]
         public void OnePixelBeyondProcessAggregateCapIsDenied()
         {
@@ -145,6 +160,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Denies the material reservation when the physical scale is invalid.
+        /// </summary>
         [Fact]
         public void InvalidPhysicalScaleFailsConservatively()
         {
@@ -163,6 +181,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Checks the physical pixel ceiling and rejects a surface one pixel over its limit.
+        /// </summary>
         [Fact]
         public void PhysicalCeilingAndOnePixelBeyondSingleSurfaceCapAreConservative()
         {
@@ -171,6 +192,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.False(AcrylicMaterialBudget.TryCountPaddedPixels(Map(100, 100, double.NaN), out _));
         }
 
+        /// <summary>
+        /// Allows an abandoned budget participant to be garbage collected.
+        /// </summary>
         [Fact]
         public void WeakEntriesDoNotRootAnAbandonedParticipant()
         {
@@ -194,6 +218,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Displays an opaque budget fallback without material or noise children.
+        /// </summary>
         [Fact]
         public Task BudgetFallbackIsOpaqueAndHasNoMaterialOrNoiseChildrenAsync()
         {
@@ -217,6 +244,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exercises four ways to release a cross-window reservation and restore a waiting visible host.
+        /// </summary>
         [Fact]
         public Task VisibleHostsCompeteAcrossWindowsAndRecoverAfterFourReleasePathsAsync()
         {
@@ -290,6 +320,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Releases a visible host's reservation on an oversized resize and restores the material when it shrinks.
+        /// </summary>
         [Fact]
         public Task VisibleHostReleasesOversizedResizeAndRecoversOnShrinkAsync()
         {
@@ -338,6 +371,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Queues recovery on the owning dispatcher when another thread releases its reservation.
+        /// </summary>
         [Fact]
         public Task ForeignThreadReleaseQueuesVisibleRecoveryOnOwningDispatcherAsync()
         {

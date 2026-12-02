@@ -50,16 +50,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TeachingTipTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Applying the default teaching tip style creates its named template parts.
+        /// </summary>
         [Fact]
         public Task TeachingTip_DefaultStyle_AppliesAndTemplatePartsFoundAsync()
         {
@@ -127,6 +132,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A closed teaching tip in a panel renders no content before its first opening.
+        /// </summary>
         [Fact]
         public Task TeachingTip_ClosedInPanel_RendersNothingBeforeFirstOpenAsync()
         {
@@ -170,6 +178,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A teaching tip opens when declared as a border's child.
+        /// </summary>
         [Fact]
         public Task TeachingTip_DeclaredAsBorderChild_OpensWithoutThrowingAsync()
         {
@@ -205,6 +216,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Setting IsOpen opens the popup and displays the tip content.
+        /// </summary>
         [Fact]
         public Task TeachingTip_IsOpenTrue_OpensPopupAndRendersContentAsync()
         {
@@ -275,6 +289,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clearing IsOpen closes the popup and raises Closed.
+        /// </summary>
         [Fact]
         public Task TeachingTip_IsOpenFalse_ClosesPopupAndRaisesClosedAsync()
         {
@@ -319,6 +336,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The teaching tip's light-dismiss setting controls whether its popup stays open.
+        /// </summary>
         [Fact]
         public Task TeachingTip_IsLightDismissEnabled_MapsToPopupStaysOpenAsync()
         {
@@ -360,6 +380,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the close button raises CloseButtonClick and closes the teaching tip.
+        /// </summary>
         [Fact]
         public Task TeachingTip_CloseButton_RaisesCloseButtonClickAndClosesAsync()
         {
@@ -408,6 +431,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the teaching tip action button raises its event and executes its command.
+        /// </summary>
         [Fact]
         public Task TeachingTip_ActionButton_RaisesActionButtonClickAndInvokesCommandAsync()
         {
@@ -457,6 +483,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A tip without a target docks to the bottom right and hides its tail.
+        /// </summary>
         [Fact]
         public Task TeachingTip_NoTarget_DocksBottomRightAndHidesBeakAsync()
         {
@@ -510,6 +539,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The preferred tip placement selects the corresponding popup placement.
+        /// </summary>
         [Fact]
         public Task TeachingTip_PreferredPlacement_MapsToPopupPlacementAsync()
         {
@@ -583,6 +615,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The teaching tip chooses its close affordance from its button content and light-dismiss setting.
+        /// </summary>
         [Fact]
         public Task TeachingTip_CloseAffordance_FollowsCloseButtonContentAndLightDismissAsync()
         {
@@ -643,6 +678,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The alternate close button follows the same close sequence as the primary button.
+        /// </summary>
         [Fact]
         public Task TeachingTip_AlternateCloseButton_RunsCloseButtonPipelineAsync()
         {
@@ -694,6 +732,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Escape closes the teaching tip.
+        /// </summary>
         [Fact]
         public Task TeachingTip_Escape_ClosesTipAsync()
         {
@@ -744,6 +785,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The opening animation settles at its resting position for every placement.
+        /// </summary>
         [Fact]
         public Task TeachingTip_OpenReveal_SettlesAtRestForEachPlacementAsync()
         {
@@ -806,6 +850,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A centered teaching tip fades into place without sliding.
+        /// </summary>
         [Fact]
         public Task TeachingTip_OpenReveal_CenterTipFadesWithoutSlideAsync()
         {
@@ -854,6 +901,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The teaching tip scales from the tail edge during expansion and contraction.
+        /// </summary>
         [Fact]
         public Task TeachingTip_ExpandAndContract_ScaleFromTheTailEdgeAsync()
         {
@@ -911,6 +961,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The teaching tip surface brushes resolve after a theme cycle.
+        /// </summary>
         [Fact]
         public Task TeachingTip_ThemeCycle_SurfaceBrushesResolveAsync()
         {
@@ -941,6 +994,9 @@ namespace Fluence.Wpf.Tests.Control
         // Task 9 -- a11y: TeachingTip live-region metadata
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The teaching tip declares a polite live region for automation.
+        /// </summary>
         [Fact]
         public Task TeachingTip_HasPolite_LiveSettingAsync()
         {

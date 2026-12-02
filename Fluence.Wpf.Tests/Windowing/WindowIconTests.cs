@@ -39,13 +39,23 @@ namespace Fluence.Wpf.Tests.Windowing
     // FluenceWindow leaves Window.Icon unset for consumers and exposes an opt-in Fluence brand icon.
     // The square, no-background mark is an embedded 256x256 PNG because Window.Icon drives the Win32
     // taskbar HICON, which does not render a vector and would distort a non-square source.
+    /// <summary>
+    /// Tests window icon loading and presentation.
+    /// </summary>
     public sealed class WindowIconTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public WindowIconTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// A newly constructed window has no locally assigned icon.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_Icon_IsUnsetByDefaultAsync()
         {
@@ -64,6 +74,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// An icon supplied by a style remains effective without a local icon override.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_Icon_StyleSetterIsRespectedAsync()
         {
@@ -90,6 +103,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A consumer-assigned icon remains the window's icon.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_Icon_ConsumerAssignedValueIsPreservedAsync()
         {
@@ -115,6 +131,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The default brand icon supplied by the window is a square bitmap.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_DefaultIcon_IsSquareBitmapSourceAsync()
         {

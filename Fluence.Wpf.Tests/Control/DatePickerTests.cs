@@ -58,16 +58,21 @@ namespace Fluence.Wpf.Tests.Control
     {
         private static readonly string[] ExpectedSegmentOrder = ["month", "day", "year"];
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Resolves the required picker parts in the default date picker template.
+        /// </summary>
         [Fact]
         public Task DatePicker_DefaultStyle_AppliesTemplatePartsAsync()
         {
@@ -148,6 +153,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the date segments and placeholder when the selected date changes.
+        /// </summary>
         [Fact]
         public Task DatePicker_SelectedDate_UpdatesFieldSegmentsAndPlaceholderAsync()
         {
@@ -207,6 +215,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opens the popup and populates its date columns when the field is clicked.
+        /// </summary>
         [Fact]
         public Task DatePicker_FieldClick_OpensPopupAndPopulatesColumnsAsync()
         {
@@ -295,6 +306,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Commits the accepted date and raises SelectedDateChanged.
+        /// </summary>
         [Fact]
         public Task DatePicker_Accept_CommitsSelectionAndRaisesSelectedDateChangedAsync()
         {
@@ -352,6 +366,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Discards the pending date when the picker is canceled.
+        /// </summary>
         [Fact]
         public Task DatePicker_Cancel_RevertsPendingSelectionAsync()
         {
@@ -404,6 +421,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Adjusts the number of available days to the selected month.
+        /// </summary>
         [Fact]
         public Task DatePicker_DayColumn_AdjustsToMonthLengthAsync()
         {
@@ -454,6 +474,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Names the date picker for automation using its selected date or its placeholder.
+        /// </summary>
         [Fact]
         public Task DatePicker_AutomationPeer_ReportsNameFromDateOrPlaceholderAsync()
         {
@@ -488,6 +511,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Moves keyboard focus into the date flyout and cycles tab navigation within it.
+        /// </summary>
         [Fact]
         public Task DatePicker_FlyoutOpen_MovesKeyboardFocusIntoPopupAndCyclesTabAsync()
         {
@@ -530,6 +556,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the date flyout on Escape and preserves the previously committed value.
+        /// </summary>
         [Fact]
         public Task DatePicker_FlyoutEscape_ClosesWithoutCommittingAsync()
         {
@@ -581,6 +610,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Commits the pending date when Enter is pressed in the flyout.
+        /// </summary>
         [Fact]
         public Task DatePicker_FlyoutEnter_CommitsPendingSelectionAsync()
         {
@@ -629,6 +661,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves date picker surface brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task DatePicker_SurfaceBrushes_ResolveAfterThemeCycleAsync()
         {
@@ -649,6 +684,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses Gregorian month names when the default culture uses a different calendar.
+        /// </summary>
         [Fact]
         public Task DatePicker_NonGregorianDefaultCulture_UsesGregorianMonthNamesAsync()
         {
@@ -709,6 +747,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Prevents a field click from immediately reopening a light-dismissed date flyout.
+        /// </summary>
         [Fact]
         public Task DatePicker_FieldClickAfterLightDismiss_DoesNotImmediatelyReopenAsync()
         {

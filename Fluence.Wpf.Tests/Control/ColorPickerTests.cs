@@ -52,16 +52,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ColorPickerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Applies the default color picker style and resolves its named template parts.
+        /// </summary>
         [Fact]
         public Task ColorPicker_DefaultStyle_AppliesTemplatePartsAsync()
         {
@@ -108,6 +113,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Generates a 256 by 256 pixel spectrum bitmap when the template is applied.
+        /// </summary>
         [Fact]
         public Task ColorPicker_SpectrumBitmap_IsGenerated256x256AfterTemplateApplyAsync()
         {
@@ -137,6 +145,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Raises ColorChanged and refreshes the hexadecimal editor when code sets the color.
+        /// </summary>
         [Fact]
         public Task ColorPicker_SetColor_RaisesColorChangedAndUpdatesHexTextAsync()
         {
@@ -181,6 +192,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Commits valid hexadecimal input on Enter and restores the previous color for invalid input.
+        /// </summary>
         [Fact]
         public Task ColorPicker_HexEntry_CommitsOnEnterAndInvalidInputRevertsAsync()
         {
@@ -238,6 +252,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changes hue at full saturation and value when the hue slider moves.
+        /// </summary>
         [Fact]
         public Task ColorPicker_HueSlider_UpdatesColorAtFullSaturationAndValueAsync()
         {
@@ -302,6 +319,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Hides the alpha slider by default and changes opacity when the slider is enabled.
+        /// </summary>
         [Fact]
         public Task ColorPicker_AlphaSlider_CollapsedByDefaultAndFunctionalWhenEnabledAsync()
         {
@@ -350,6 +370,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates saturation and value at the selected spectrum point while retaining hue.
+        /// </summary>
         [Fact]
         public Task ColorPicker_SpectrumPoint_UpdatesSaturationAndValuePreservingHueAsync()
         {
@@ -402,6 +425,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows the comparison swatch when a previous color is supplied.
+        /// </summary>
         [Fact]
         public Task ColorPicker_PreviousColor_TogglesPreviousSwatchAsync()
         {
@@ -445,6 +471,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes the picker's automation class, control type and hexadecimal color name.
+        /// </summary>
         [Fact]
         public Task ColorPicker_AutomationPeer_ReportsClassTypeAndHexNameAsync()
         {
@@ -481,6 +510,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the picker's surface brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task ColorPicker_SurfaceBrushes_ResolveAfterThemeCycleAsync()
         {
@@ -497,6 +529,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the embedded editors' rounded focus border and layout stable.
+        /// </summary>
         [Fact]
         public Task ColorPicker_EmbeddedEditors_KeepRoundedFocusBorderAndEditorGeometryAsync()
         {
@@ -549,6 +584,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Refreshes the focused hexadecimal editor as the theme and selected color change.
+        /// </summary>
         [Fact]
         public Task ColorPicker_FocusedHexEditor_TracksLiveThemeAndColorChangesAsync()
         {
@@ -647,6 +685,9 @@ namespace Fluence.Wpf.Tests.Control
             return Assert.IsType<T>(template.FindName(name, picker), exactMatch: false);
         }
 
+        /// <summary>
+        /// Compares the picker's option defaults with the WinUI contract.
+        /// </summary>
         [Fact]
         public Task ColorPicker_OptionSurfaceDefaults_MatchWinUiAsync()
         {
@@ -663,6 +704,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Shows or hides the swatch section according to the color preview setting.
+        /// </summary>
         [Fact]
         public Task ColorPicker_IsColorPreviewVisible_TogglesSwatchSectionAsync()
         {
@@ -683,6 +727,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Shows or hides the hue slider section according to the color slider setting.
+        /// </summary>
         [Fact]
         public Task ColorPicker_IsColorSliderVisible_TogglesHueSectionAsync()
         {
@@ -703,6 +750,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Toggles only the hexadecimal editor when hexadecimal input visibility changes.
+        /// </summary>
         [Fact]
         public Task ColorPicker_IsHexInputVisible_TogglesHexTextBoxOnlyAsync()
         {
@@ -723,6 +773,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Requires both alpha support and the individual visibility flag to display each alpha editor.
+        /// </summary>
         [Fact]
         public Task ColorPicker_AlphaVisibilityFlags_AndWithIsAlphaEnabledAsync()
         {
@@ -755,6 +808,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Hides the More button by default and keeps the text editors visible.
+        /// </summary>
         [Fact]
         public Task ColorPicker_MoreButton_DefaultCollapsedWithTextEntryVisibleAsync()
         {
@@ -770,6 +826,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Updates the More button's label and toggles the text-entry grid.
+        /// </summary>
         [Fact]
         public Task ColorPicker_MoreButton_TogglesTextEntryGridAndLabelAsync()
         {
@@ -799,6 +858,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Switches between RGB and HSV editors when the representation changes.
+        /// </summary>
         [Fact]
         public Task ColorPicker_ColorRepresentationComboBox_SwapsRgbAndHsvPanelsAsync()
         {
@@ -822,6 +884,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Commits typed RGB channels without losing their exact byte values.
+        /// </summary>
         [Fact]
         public Task ColorPicker_RgbTextEntry_CommitsLivePreservingExactRgbAsync()
         {
@@ -849,6 +914,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Commits an HSV channel without rounding the other channels to their displayed precision.
+        /// </summary>
         [Fact]
         public Task ColorPicker_HsvTextEntry_GoesThroughHsvModelWithoutQuantizingSiblingsAsync()
         {
@@ -887,6 +955,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Restores the previous channel value when Enter commits invalid text.
+        /// </summary>
         [Fact]
         public Task ColorPicker_ChannelTextEntry_InvalidInputRestoredOnEnterAsync()
         {
@@ -908,6 +979,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Parses alpha percentages and normalizes the displayed value.
+        /// </summary>
         [Fact]
         public Task ColorPicker_AlphaTextEntry_ParsesPercentAndNormalizesAsync()
         {
@@ -947,6 +1021,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Hides the color-channel panel independently of the hexadecimal and alpha inputs.
+        /// </summary>
         [Fact]
         public Task ColorPicker_IsColorChannelTextInputVisible_CollapsesChannelPanelNotHexOrAlphaAsync()
         {
@@ -970,6 +1047,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Adjusts the hexadecimal input length when alpha support changes.
+        /// </summary>
         [Fact]
         public Task ColorPicker_HexMaxLength_TracksIsAlphaEnabledAsync()
         {
@@ -988,6 +1068,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Hides the hexadecimal character counter while preserving input limits and color commits.
+        /// </summary>
         [Fact]
         public Task ColorPicker_HexCounter_IsHiddenWithoutChangingLengthOrColorCommitAsync()
         {
@@ -1027,6 +1110,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Includes the spectrum area in keyboard tab navigation.
+        /// </summary>
         [Fact]
         public Task ColorPicker_SpectrumArea_IsFocusableTabStopAsync()
         {
@@ -1048,6 +1134,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Increases saturation when the focused spectrum receives the Right arrow key.
+        /// </summary>
         [Fact]
         public Task ColorPicker_SpectrumKeyboard_RightKeyIncreasesSaturationAsync()
         {
@@ -1082,6 +1171,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Increases value when the focused spectrum receives the Up arrow key.
+        /// </summary>
         [Fact]
         public Task ColorPicker_SpectrumKeyboard_UpKeyIncreasesValueAsync()
         {
@@ -1115,6 +1207,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Maps pointer and keyboard input through the selected spectrum axes and limits.
+        /// </summary>
         [Fact]
         public Task ColorPicker_AlternateSpectrumAxesAndLimits_MapPointerAndKeyboardAsync()
         {
@@ -1162,6 +1257,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Maps the hue-saturation ring's bitmap, pointer coordinates and third color channel.
+        /// </summary>
         [Fact]
         public Task ColorPicker_HueSaturationRing_MapsBitmapPointerAndThirdChannelAsync()
         {
@@ -1213,6 +1311,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Maps pointer input to value and hue and the remaining slider to saturation.
+        /// </summary>
         [Fact]
         public Task ColorPicker_ValueHueBox_MapsPointerAndSaturationSliderAsync()
         {
@@ -1241,6 +1342,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Publishes complete hexadecimal colors as the user types while preserving the caret position.
+        /// </summary>
         [Fact]
         public Task ColorPicker_LiveHex_PublishesOnlyCompleteTextAndPreservesCaretAsync()
         {

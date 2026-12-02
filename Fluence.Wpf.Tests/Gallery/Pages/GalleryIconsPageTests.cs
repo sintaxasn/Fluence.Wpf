@@ -60,16 +60,21 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             "IconXamlValueText", "IconCSharpValueText", "IconNoTagsText",
         ];
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
         }
 
+        /// <summary>
+        /// The Icons header and search field follow the WinUI Gallery's layout.
+        /// </summary>
         [Fact]
         public Task GalleryIconsPage_IconographyHeaderAndSearchFollowWinUiGalleryAsync()
         {
@@ -97,6 +102,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's icon search box, so it builds its own instance rather
         // than mutating the one the class shares.
+        /// <summary>
+        /// Searching the icon catalog filters the visible entries and selects the first match.
+        /// </summary>
         [Fact]
         public Task GalleryIconsPage_SearchFiltersCatalogAndSelectsFirstResultAsync()
         {
@@ -127,6 +135,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's icon catalog by clicking a tile, so it builds its own
         // instance rather than mutating the one the class shares.
+        /// <summary>
+        /// Selecting an icon tile updates the selection and populates its details sidebar.
+        /// </summary>
         [Fact]
         public Task GalleryIconsPage_ClickingTileSelectsIconAndPopulatesSidebarAsync()
         {
@@ -257,6 +268,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's icon search box, so it builds its own instance rather
         // than mutating the one the class shares.
+        /// <summary>
+        /// The sidebar presents the selected icon's name, glyph and code in the corresponding copy formats.
+        /// </summary>
         [Fact]
         public Task GalleryIconsPage_SidebarGlyphFieldsMatchWinUiGalleryFormatsAsync()
         {
@@ -278,6 +292,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test scrolls and realizes the page's virtualized icon catalog, so it builds its
         // own instance rather than mutating the one the class shares.
+        /// <summary>
+        /// The icon catalog scrolls through virtualized rows.
+        /// </summary>
         [Fact]
         public Task GalleryIconsPage_IconCatalogIsScrollableAndVirtualizedAsync()
         {
@@ -374,6 +391,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test measures the realized icon tile geometry against the WinUI 3 Gallery's
         // measured pitch, so it builds its own instance rather than mutating the shared one.
+        /// <summary>
+        /// The icon grid uses the tile size and spacing of the WinUI Gallery.
+        /// </summary>
         [Fact]
         public Task GalleryIconsPage_IconTileGeometryMatchesWinUiGalleryPitchAsync()
         {

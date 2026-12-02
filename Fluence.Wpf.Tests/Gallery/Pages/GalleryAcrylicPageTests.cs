@@ -40,18 +40,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
+    /// <summary>
+    /// Tests the live acrylic gallery samples and their fallback behavior.
+    /// </summary>
     public sealed class GalleryAcrylicPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
         }
 
+        /// <summary>
+        /// The gallery catalog registers the Acrylic page with backdrop search terms.
+        /// </summary>
         [Fact]
         public void DemoNavigationCatalog_RegistersAcrylicRoute()
         {
@@ -62,6 +70,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             Assert.False(string.IsNullOrWhiteSpace(item.Glyph));
         }
 
+        /// <summary>
+        /// The Acrylic page presents three material examples with source and links to the material documentation.
+        /// </summary>
         [Fact]
         public Task GalleryAcrylicPage_ShowsThreeMaterialSamplesAsync()
         {
@@ -112,6 +123,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Changing tint, fallback and luminosity options updates the acrylic recipes shown by the samples.
+        /// </summary>
         [Fact]
         public Task GalleryAcrylicPage_OptionsUpdateTheSampleRecipesAsync()
         {
@@ -153,6 +167,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Each copied Acrylic example has a single content root inside its UserControl.
+        /// </summary>
         [Fact]
         public Task DisplayedAcrylicSamplesHaveOneUserControlContentRootAsync()
         {
@@ -167,7 +184,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Assert.Equal(3, samples.Count);
                     foreach (DemoSampleControl sample in samples)
                     {
-                        XElement root = XDocument.Parse(sample.XamlSource).Root!;
+                        XElement root = Assert.IsType<XElement>(XDocument.Parse(sample.XamlSource).Root);
                         Assert.Equal("UserControl", root.Name.LocalName);
                         XElement content = Assert.Single(root.Elements(), static element =>
                             !element.Name.LocalName.Contains(".", System.StringComparison.Ordinal));

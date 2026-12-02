@@ -33,8 +33,17 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests conversion between source values and WPF visibility.
+    /// </summary>
     public sealed class VisibilityConverterTests
     {
+        /// <summary>
+        /// The boolean converter converts in both directions using the configured visibility states.
+        /// </summary>
+        /// <param name="value">The value supplied by the test case.</param>
+        /// <param name="invert">Whether the conversion is inverted.</param>
+        /// <param name="visible">The visibility used by the case.</param>
         [Theory]
         [InlineData(true, false, Visibility.Visible)]
         [InlineData(false, false, Visibility.Hidden)]
@@ -49,6 +58,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Same(Binding.DoNothing, converter.ConvertBack(value: Visibility.Collapsed, targetType: typeof(bool), parameter: null, culture: culture));
         }
 
+        /// <summary>
+        /// Missing and invalid values preserve binding fallback behavior.
+        /// </summary>
         [Fact]
         public void MissingAndInvalidValuesKeepBindingFallbacks()
         {
@@ -59,6 +71,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Same(Binding.DoNothing, converter.Convert(value: Binding.DoNothing, targetType: typeof(Visibility), parameter: null, culture: culture));
         }
 
+        /// <summary>
+        /// The visibility threshold includes its boundary value and parses using the binding's culture.
+        /// </summary>
         [Fact]
         public void ThresholdIsInclusiveAndParsesUsingTheBindingCulture()
         {

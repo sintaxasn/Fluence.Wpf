@@ -36,8 +36,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests item placement and column sizing in a staggered layout.
+    /// </summary>
     public sealed class StaggeredPanelTests
     {
+        /// <summary>
+        /// Children fill the shortest column with consistent tie-breaking and no trailing gap.
+        /// </summary>
         [Fact]
         public Task ChildrenFillShortestColumnWithStableTiesAndNoTrailingGapAsync()
         {
@@ -74,6 +80,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The first staggered column starts on the leading side for the current flow direction.
+        /// </summary>
         [Fact]
         public Task FirstColumnAppearsOnTheLogicalLeadingSideAsync()
         {
@@ -97,6 +106,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Collapsed children create no empty columns in a staggered layout.
+        /// </summary>
         [Fact]
         public Task CollapsedChildrenDoNotCreateEmptyColumnsAsync()
         {

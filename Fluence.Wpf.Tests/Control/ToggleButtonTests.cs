@@ -46,11 +46,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ToggleButtonTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -95,6 +97,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A new toggle button is unchecked and two-state, with the standard appearance, a 32-pixel minimum height, and a one-pixel border.
+        /// </summary>
         [Fact]
         public Task ToggleButton_Defaults_AreWinUiCanonAsync()
         {
@@ -115,6 +120,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The default toggle button template exposes its resting fill and backdrop.
+        /// </summary>
         [Fact]
         public Task ToggleButton_DefaultStyle_TemplateExposesRestFillAndBackdropAsync()
         {
@@ -132,6 +140,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// A checked toggle button uses an accent fill and backdrop with on-accent text.
+        /// </summary>
         [Fact]
         public Task ToggleButton_Checked_UsesAccentFillBackdropAndOnAccentTextAsync()
         {
@@ -153,6 +164,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Pressing a checked toggle button applies the tertiary accent fill.
+        /// </summary>
         [Fact]
         public Task ToggleButton_CheckedPressed_UsesAccentTertiaryFillAsync()
         {
@@ -177,6 +191,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// In high contrast, a pressed checked button uses the control-state foreground and background pair.
+        /// </summary>
         [Fact]
         public Task ToggleButton_HighContrast_CheckedPressedUsesControlStatePairAsync()
         {
@@ -209,6 +226,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// An indeterminate toggle button keeps the default fill at rest.
+        /// </summary>
         [Fact]
         public Task ToggleButton_Indeterminate_RestKeepsDefaultFillAsync()
         {
@@ -231,6 +251,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Pressing an indeterminate toggle button applies the tertiary control fill.
+        /// </summary>
         [Fact]
         public Task ToggleButton_IndeterminatePressed_UsesControlTertiaryFillAsync()
         {
@@ -256,6 +279,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// A disabled indeterminate toggle button uses disabled fill and text brushes.
+        /// </summary>
         [Fact]
         public Task ToggleButton_IndeterminateDisabled_UsesDisabledFillAndTextAsync()
         {
@@ -278,6 +304,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// A checked, disabled toggle button uses the disabled accent fill.
+        /// </summary>
         [Fact]
         public Task ToggleButton_CheckedDisabled_UsesAccentDisabledFillAsync()
         {
@@ -299,6 +328,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The accent toggle button retains its checked accent visuals.
+        /// </summary>
         [Fact]
         public Task ToggleButton_AppearanceAccent_StillRendersCheckedAccentVisualsAsync()
         {
@@ -321,6 +353,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Checked-state triggers apply in resting, hover, and pressed order.
+        /// </summary>
         [Fact]
         public Task ToggleButton_CheckedTriggers_OrderedRestHoverPressedAsync()
         {
@@ -356,6 +391,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Checked toggle button brushes resolve again when the theme changes.
+        /// </summary>
         [Fact]
         public Task ToggleButton_ThemeCycle_CheckedBrushesReResolveAsync()
         {

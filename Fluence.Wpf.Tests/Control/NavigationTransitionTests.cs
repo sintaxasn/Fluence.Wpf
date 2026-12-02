@@ -39,8 +39,12 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests selection and completion of navigation transitions.
+    /// </summary>
     public sealed class NavigationTransitionTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -50,6 +54,7 @@ namespace Fluence.Wpf.Tests.Control
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -65,6 +70,9 @@ namespace Fluence.Wpf.Tests.Control
             }));
         }
 
+        /// <summary>
+        /// Releases the outgoing content immediately when transitions are disabled.
+        /// </summary>
         [Fact]
         public Task NoneReleasesOutgoingContentImmediatelyAsync()
         {
@@ -89,6 +97,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Returns to the original visual and releases the displaced visual after a rapid fade reversal.
+        /// </summary>
         [Fact]
         public Task RapidFadeReturnsToTheOriginalVisualAndReleasesTheOutgoingVisualAsync()
         {
@@ -126,6 +137,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changes opacity during a fade and preserves horizontal position.
+        /// </summary>
         [Fact]
         public Task FadeUsesOpacityAndKeepsHorizontalPositionAsync()
         {
@@ -163,6 +177,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Fades between incoming and outgoing visual elements.
+        /// </summary>
         [Fact]
         public Task FadeTransitionsBetweenVisualElementsAsync()
         {

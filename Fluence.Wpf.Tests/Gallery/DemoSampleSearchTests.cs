@@ -40,18 +40,29 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery
 {
+    /// <summary>
+    /// Tests ranking and filtering of gallery sample search results.
+    /// </summary>
     public sealed class DemoSampleSearchTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <summary>
+        /// An exact sample query opens the matching page and moves focus to the requested card.
+        /// </summary>
+        /// <param name="query">The search input.</param>
+        /// <param name="route">The gallery navigation route.</param>
+        /// <param name="sampleId">The gallery sample identifier.</param>
         [Theory]
         [InlineData("RatingControl", "selection", "rating-control")]
         [InlineData("AutoSuggestBox", "inputs", "auto-suggest-box")]
@@ -72,8 +83,9 @@ namespace Fluence.Wpf.Tests.Gallery
                     _ = editor.Focus();
                     editor.Text = query;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Equal((route, sampleId), (Assert.IsType<DemoSampleSearchItem>(search.ItemsSource!.Cast<object>().First()).Route,
-                        Assert.IsType<DemoSampleSearchItem>(search.ItemsSource!.Cast<object>().First()).SampleId));
+                    Assert.NotNull(search.ItemsSource);
+                    Assert.Equal((route, sampleId), (Assert.IsType<DemoSampleSearchItem>(search.ItemsSource.Cast<object>().First()).Route,
+                        Assert.IsType<DemoSampleSearchItem>(search.ItemsSource.Cast<object>().First()).SampleId));
                     RaiseSearchKey(editor, window, Key.Down);
                     RaiseSearchKey(editor, window, Key.Enter);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -86,12 +98,19 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// A query containing only punctuation produces no sample suggestions.
+        /// </summary>
         [Fact]
         public void PunctuationOnlyQuery_HasNoSampleMatches()
         {
             Assert.Empty(DemoSampleSearchCatalog.Search("!!!"));
         }
 
+        /// <summary>
+        /// An exact Settings query puts the Settings footer destination first.
+        /// </summary>
+        /// <param name="query">The search input.</param>
         [Theory]
         [InlineData("Settings")]
         [InlineData("preferences")]
@@ -107,7 +126,8 @@ namespace Fluence.Wpf.Tests.Gallery
                     _ = editor.Focus();
                     editor.Text = query;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Equal("settings", Assert.IsType<DemoNavigationItem>(search.ItemsSource!.Cast<object>().First()).Route);
+                    Assert.NotNull(search.ItemsSource);
+                    Assert.Equal("settings", Assert.IsType<DemoNavigationItem>(search.ItemsSource.Cast<object>().First()).Route);
                     RaiseSearchKey(editor, window, Key.Down);
                     RaiseSearchKey(editor, window, Key.Enter);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -120,6 +140,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Links between samples reuse the current page, and Back restores the previous destination.
+        /// </summary>
         [Fact]
         public Task SampleLink_ReusesPageAndBackRestoresPreviousPageAsync()
         {
@@ -186,6 +209,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// A sample link focuses the card with the requested stable ID after the page changes its card order.
+        /// </summary>
         [Fact]
         public Task SampleLink_UsesStableIdAfterCardsAreReorderedAsync()
         {
@@ -212,6 +238,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The search index contains exactly one entry for every live sample.
+        /// </summary>
         [Fact]
         public Task SearchIndex_CoversEveryLiveSampleExactlyOnceAsync()
         {

@@ -41,18 +41,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
+    /// <summary>
+    /// Tests the interactive gallery examples for the additional controls.
+    /// </summary>
     public sealed class GalleryUpstreamPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <summary>
+        /// Toggling background updates or invoking the settings card keeps its detail text in sync.
+        /// </summary>
         [Fact]
         public Task SettingsCardToggleAndHeaderKeepDetailsCurrentAsync()
         {
@@ -87,6 +95,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The SplitView sample keeps its pane toggle available, and turning off Shimmer reveals the profile.
+        /// </summary>
         [Fact]
         public Task SplitViewKeepsItsToggleAvailableAndShimmerRevealsProfileAsync()
         {
@@ -159,6 +170,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Settings controls page loads both interactive examples in each supported theme.
+        /// </summary>
         [Fact]
         public Task ToolkitAdditionsPageLoadsAllSamplesAcrossThemesAsync()
         {

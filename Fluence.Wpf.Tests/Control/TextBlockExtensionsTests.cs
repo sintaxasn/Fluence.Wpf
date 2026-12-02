@@ -40,11 +40,18 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TextBlockExtensionsTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public TextBlockExtensionsTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Applying a typography role sets the corresponding font size on the text block.
+        /// </summary>
         [Fact]
         public Task TextBlockExtensions_Typography_SetsCorrectFontSizeAsync()
         {

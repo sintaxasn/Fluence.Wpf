@@ -48,6 +48,10 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class FluentStrokeTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public FluentStrokeTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -78,6 +82,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             }
         }
 
+        /// <summary>
+        /// The radio button's outer ring uses the strong control stroke brush.
+        /// </summary>
         [Fact]
         public Task RadioButton_OuterRing_UsesControlStrongStrokeBrushAsync()
         {
@@ -118,6 +125,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Disabling a radio button switches its outer ring to the disabled stroke.
+        /// </summary>
         [Fact]
         public Task RadioButton_OuterRing_SwitchesToDisabledStrokeWhenDisabledAsync()
         {
@@ -159,6 +169,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The check mark and indeterminate dash use the same stroke weight.
+        /// </summary>
         [Fact]
         public Task CheckBox_CheckedGlyph_UsesIndeterminateDashStrokeWeightAsync()
         {
@@ -205,6 +218,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Checking draws the check mark and unchecking erases it from the start of the path.
+        /// </summary>
         [Fact]
         public Task CheckBox_CheckIn_DrawsPathAndUncheckErasesFromStartAsync()
         {
@@ -298,6 +314,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The default check box uses WinUI's left alignment and minimum width.
+        /// </summary>
         [Fact]
         public Task CheckBox_DefaultStyle_UsesWinUiLeftAlignmentAndMinWidthAsync()
         {
@@ -364,6 +383,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A clickable card raises Click after a mouse press and release.
+        /// </summary>
         [Fact]
         public Task Card_Click_FiresOnMouseDownThenUp_WhenIsClickableAsync()
         {
@@ -410,6 +432,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A card with clicking disabled ignores a mouse click.
+        /// </summary>
         [Fact]
         public Task Card_Click_DoesNotFire_WhenNotClickableAsync()
         {
@@ -454,6 +479,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The expanded left pane's content border uses the WinUI corner radius and stroke.
+        /// </summary>
         [Fact]
         public Task NavigationView_Left_ContentBorder_HasWinUiCornerRadiusAndStrokeAsync()
         {
@@ -506,6 +534,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The compact left pane's content border uses the WinUI corner radius and stroke.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_ContentBorder_HasWinUiCornerRadiusAndStrokeAsync()
         {
@@ -557,6 +588,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// NavigationView applies the left-pane template by default.
+        /// </summary>
         [Fact]
         public Task NavigationView_DefaultStyle_AppliesLeftTemplateAsync()
         {

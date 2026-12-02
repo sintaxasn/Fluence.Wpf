@@ -52,16 +52,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ContentDialogTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Rejects a second dialog on the same owner until the first one closes.
+        /// </summary>
         [Fact]
         public Task ContentDialog_SecondInstanceOnSameOwnerIsRejectedUntilCloseAsync()
         {
@@ -95,6 +100,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Frees the owner and the dialog instance for reuse after showing fails.
+        /// </summary>
         [Fact]
         public Task ContentDialog_FailedShowReleasesOwnerAndInstanceAsync()
         {
@@ -124,6 +132,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Allows separate owner windows to show dialogs concurrently.
+        /// </summary>
         [Fact]
         public Task ContentDialog_DifferentOwnersCanEachShowADialogAsync()
         {
@@ -172,6 +183,9 @@ namespace Fluence.Wpf.Tests.Control
             return layer?.GetAdorners(root);
         }
 
+        /// <summary>
+        /// Applies the default dialog style and resolves its required template parts.
+        /// </summary>
         [Fact]
         public Task ContentDialog_DefaultStyle_AppliesAndTemplatePartsFoundAsync()
         {
@@ -234,6 +248,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps a dialog declared in window content collapsed until ShowAsync opens it.
+        /// </summary>
         [Fact]
         public Task ContentDialog_DeclaredAsWindowContentChild_CollapsedAtRestAndShowsViaShowAsync()
         {
@@ -280,6 +297,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Allows Enter in a multiline text box without invoking the dialog's default button.
+        /// </summary>
         [Fact]
         public Task ContentDialog_EnterInAcceptsReturnTextBox_DoesNotInvokeDefaultButtonAsync()
         {
@@ -328,6 +348,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Invokes the default dialog button when an Enter key event bubbles to it.
+        /// </summary>
         [Fact]
         public Task ContentDialog_EnterWithDefaultButton_InvokesDefaultViaBubblingAsync()
         {
@@ -373,6 +396,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Completes the dialog task with the None result when the owner closes.
+        /// </summary>
         [Fact]
         public async Task ContentDialog_OwnerWindowClose_CompletesPendingTaskWithNoneAsync()
         {
@@ -412,6 +438,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(ContentDialogResult.None, result);
         }
 
+        /// <summary>
+        /// Plays the exit animation before completing the pending dialog task.
+        /// </summary>
         [Fact]
         public Task ContentDialog_Hide_PlaysDialogHiddenExitThenCompletesTaskAsync()
         {
@@ -459,6 +488,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Completes the pending dialog task exactly once across repeated Hide calls.
+        /// </summary>
         [Fact]
         public async Task ContentDialog_DoubleHide_CompletesExactlyOnceAsync()
         {
@@ -504,6 +536,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(1, closedCount);
         }
 
+        /// <summary>
+        /// Adds the overlay adorner and returns a pending task when ShowAsync opens the dialog.
+        /// </summary>
         [Fact]
         public Task ContentDialog_ShowAsync_AddsOverlayAdornerAndReturnsPendingTaskAsync()
         {
@@ -551,6 +586,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Completes the task with the Primary result and removes the overlay after a primary click.
+        /// </summary>
         [Fact]
         public async Task ContentDialog_PrimaryButtonClick_CompletesTaskWithPrimaryAndRemovesOverlayAsync()
         {
@@ -602,6 +640,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(ContentDialogResult.Primary, result);
         }
 
+        /// <summary>
+        /// Completes the pending dialog task with the None result when Close is clicked.
+        /// </summary>
         [Fact]
         public async Task ContentDialog_CloseButtonClick_CompletesTaskWithNoneAsync()
         {
@@ -646,6 +687,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(ContentDialogResult.None, result);
         }
 
+        /// <summary>
+        /// Dismisses the dialog with the None result when Escape is pressed.
+        /// </summary>
         [Fact]
         public async Task ContentDialog_EscapeKey_CompletesTaskWithNoneAsync()
         {
@@ -695,6 +739,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(ContentDialogResult.None, result);
         }
 
+        /// <summary>
+        /// Keeps the dialog open when the primary button's click event is canceled.
+        /// </summary>
         [Fact]
         public Task ContentDialog_CancelingPrimaryButtonClick_KeepsDialogOpenAsync()
         {
@@ -738,6 +785,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the smoke-layer fill after cycling the theme.
+        /// </summary>
         [Fact]
         public Task ContentDialog_SmokeFillBrush_ResolvesAcrossThemeCycleAsync()
         {
@@ -754,6 +804,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the owner's layout for a stretched dialog with a transparent smoke layer.
+        /// </summary>
         [Fact]
         public Task ContentDialog_TransparentSmokeAndStretchUseOwnerLayoutAsync()
         {
@@ -792,6 +845,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Blocks pointer input from reaching elements outside an open dialog.
+        /// </summary>
         [Fact]
         public Task ContentDialog_WhileOpen_BlocksPointerInputOutsideDialogAsync()
         {
@@ -858,6 +914,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Blocks keyboard input from reaching elements outside an open dialog.
+        /// </summary>
         [Fact]
         public Task ContentDialog_WhileOpen_BlocksKeyInputOutsideDialogAsync()
         {
@@ -927,6 +986,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the dialog surface stroke and plays the entrance animation on open.
+        /// </summary>
         [Fact]
         public Task ContentDialog_Open_UsesSurfaceStrokeAndPlaysEntranceAnimationAsync()
         {
@@ -970,6 +1032,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Covers the entire FluenceWindow with the dialog overlay.
+        /// </summary>
         [Fact]
         public Task ContentDialog_OverFluenceWindow_HostsOverlayAboveTheWholeWindowAsync()
         {
@@ -1015,6 +1080,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Declares an assertive automation live setting for the dialog.
+        /// </summary>
         [Fact]
         public Task ContentDialog_DeclaresAssertiveLiveSettingAsync()
         {
@@ -1031,6 +1099,9 @@ namespace Fluence.Wpf.Tests.Control
         }
 
 #if NET8_0_OR_GREATER
+        /// <summary>
+        /// Checks that the default dialog automation semantic is set on modern WPF and preserves an explicit consumer value.
+        /// </summary>
         [Fact]
         public Task ContentDialog_UsesModernDialogSemanticWithoutOverridingConsumerValueAsync()
         {
@@ -1045,6 +1116,9 @@ namespace Fluence.Wpf.Tests.Control
         }
 #endif
 
+        /// <summary>
+        /// Reports the dialog's window role and derives its accessible name from the title.
+        /// </summary>
         [Fact]
         public Task ContentDialog_AutomationPeer_ReportsWindowRoleAndTitleNameAsync()
         {

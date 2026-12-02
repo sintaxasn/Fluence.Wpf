@@ -47,11 +47,13 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryStatusPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
@@ -59,6 +61,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's NumberBox, so it builds its own instance rather
         // than mutating the one the class shares.
+        /// <summary>
+        /// Changing the number box updates the determinate progress ring within its 1-to-100 range.
+        /// </summary>
         [Fact]
         public Task GalleryStatusPage_DeterminateProgressRingUsesNumberBoxBindingAsync()
         {
@@ -91,6 +96,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's NumberBox, so it builds its own instance rather
         // than mutating the one the class shares.
+        /// <summary>
+        /// The number box accepts zero and sets the progress bar to its minimum.
+        /// </summary>
         [Fact]
         public Task GalleryStatusPage_ProgressBarValueAllowsZeroAsync()
         {
@@ -125,6 +133,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The copied source matches the live step count, status text and ring values in the progress samples.
+        /// </summary>
         [Fact]
         public Task GalleryStatusPage_SourceMatchesLiveStepAndRingValuesAsync()
         {
@@ -164,6 +175,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's step ProgressBar buttons, so it builds its own instance
         // rather than mutating the one the class shares.
+        /// <summary>
+        /// Next and Back animate the step fill through the range, including transitions to and from the last step.
+        /// </summary>
         [Fact]
         public Task GalleryStatusPage_StepProgressBarAnimatesEdgeClicksAsync()
         {
@@ -206,6 +220,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test drives the page's NumberBox, so it builds its own instance rather
         // than mutating the one the class shares.
+        /// <summary>
+        /// Changing the number box updates the value displayed by the first progress bar sample.
+        /// </summary>
         [Fact]
         public Task GalleryStatusPage_NumberBoxDrivesFirstProgressBarAsync()
         {

@@ -35,18 +35,26 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests the native grid splitter grip across orientations and visual states.
+    /// </summary>
     public sealed class GridSplitterStyleTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Updates the native grip brush for theme changes and the disabled state.
+        /// </summary>
         [Fact]
         public Task NativeGripBrushFollowsThemeAndDisabledStateAsync()
         {
@@ -76,6 +84,14 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Orients the automatic grip to match the native splitter's resize direction.
+        /// </summary>
+        /// <param name="horizontal">The splitter's horizontal alignment.</param>
+        /// <param name="vertical">The splitter's vertical alignment.</param>
+        /// <param name="width">The arranged splitter width.</param>
+        /// <param name="height">The arranged splitter height.</param>
+        /// <param name="rows">Whether the automatic grip is expected to resize rows.</param>
         [Theory]
         [InlineData(HorizontalAlignment.Stretch, VerticalAlignment.Center, 160, 16, true)]
         [InlineData(HorizontalAlignment.Center, VerticalAlignment.Stretch, 16, 160, false)]
@@ -101,6 +117,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves native row resizing, preview and keyboard focus on a styled splitter.
+        /// </summary>
         [Fact]
         public Task NativeSplitterStyleAsync()
         {

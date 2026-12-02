@@ -39,13 +39,23 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests selection and presentation of matching cases.
+    /// </summary>
     public sealed class SwitchPresenterTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public SwitchPresenterTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// The presenter distinguishes a null case from a missing match and reevaluates changed cases.
+        /// </summary>
         [Fact]
         public Task Presenter_DistinguishesNullFromMissingAndReevaluatesCasesAsync()
         {
@@ -73,6 +83,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Each switch presenter instantiates a shared template independently.
+        /// </summary>
         [Fact]
         public Task Presenter_AppliesSharedTemplateIndependentlyAsync()
         {
@@ -111,6 +124,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A switch presenter preserves another owner's existing element ownership.
+        /// </summary>
         [Fact]
         public Task Presenter_CannotStealAnElementFromAnotherOwnerAsync()
         {
@@ -143,6 +159,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The converter selects the first matching case and preserves its input.
+        /// </summary>
         [Fact]
         public Task Converter_UsesFirstCaseAndLeavesSourceUntouchedAsync()
         {
