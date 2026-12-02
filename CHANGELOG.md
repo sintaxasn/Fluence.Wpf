@@ -48,6 +48,7 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 
 #### Input and accessibility
 
+- Dismissing a `TeachingTip` while it loads keeps its closing animation active. Reopening it during dismissal cancels that close and preserves the correct reason for the next `Closed` event.
 - `TokenizingTextBox` removes the clicked chip from sorted and filtered lists, including duplicate tokens. Its editor inherits the field's accessible name or label. `AutoSuggestBox` restores the typed query on Escape and leaves active IME input to WPF.
 - `RangeSelector` exposes each focused endpoint's value through UI Automation. `ColorPicker` draws the selectable hue interval on its slider. `ColorPickerButton` exposes its label, `ContentDialog` supplies dialog metadata on modern WPF, and `PipsPager` reports position and count where supported.
 - `NumberBox` preserves committed values across input-language changes and retains numeric coercion for plain input. Its compact spin buttons align with the field, follow it during scrolling and window movement, and close when the field leaves the viewport or unloads.
