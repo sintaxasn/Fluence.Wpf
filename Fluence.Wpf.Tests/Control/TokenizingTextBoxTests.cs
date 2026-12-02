@@ -147,8 +147,16 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal("Alpha", Assert.Single(items));
 
                     box.Text = string.Empty;
-                    InputSimulation.RaiseKeyEvent(textBox, Key.Back, Keyboard.PreviewKeyDownEvent);
-                    Assert.Empty(items);
+                    using (WpfTestSta.UseSyntheticKeyModifiers(ModifierKeys.Shift))
+                    {
+                        InputSimulation.RaiseKeyEvent(textBox, Key.Back, Keyboard.PreviewKeyDownEvent, ModifierKeys.Control);
+                        Assert.Equal("Alpha", Assert.Single(items));
+                        Assert.Equal(ModifierKeys.Shift, Keyboard.Modifiers);
+
+                        InputSimulation.RaiseKeyEvent(textBox, Key.Back, Keyboard.PreviewKeyDownEvent);
+                        Assert.Empty(items);
+                        Assert.Equal(ModifierKeys.Shift, Keyboard.Modifiers);
+                    }
                 }
                 finally
                 {

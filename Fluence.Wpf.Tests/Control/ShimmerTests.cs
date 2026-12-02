@@ -33,6 +33,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
 using static Fluence.Wpf.Tests.Infrastructure.DispatcherWaits;
@@ -231,10 +232,12 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(Visibility.Visible, content.Visibility);
                     Assert.Equal(Visibility.Visible, placeholder.Visibility);
                     Assert.True(content.HasAnimatedProperties);
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 1000,
-                        () => content.Opacity is > 0.01 and < 0.99).ConfigureAwait(true));
+                    SeekOpacityToMidpoint(content);
+                    SeekOpacityToMidpoint(placeholder);
                     double contentBeforeReverse = content.Opacity;
                     double placeholderBeforeReverse = placeholder.Opacity;
+                    Assert.True(contentBeforeReverse is > 0.01 and < 0.99);
+                    Assert.True(placeholderBeforeReverse is > 0.01 and < 0.99);
                     shimmer.IsActive = true;
                     Assert.Equal(contentBeforeReverse, content.Opacity, precision: 2);
                     Assert.Equal(placeholderBeforeReverse, placeholder.Opacity, precision: 2);
@@ -458,6 +461,23 @@ namespace Fluence.Wpf.Tests.Control
                     VisualTree.CloseWindowAndDrain(window);
                 }
             });
+        }
+
+        private static void SeekOpacityToMidpoint(UIElement element)
+        {
+            // WPF has no public getter for an applied animation clock. Seek the real fade
+            // before reversing it, even if the renderer would skip every intermediate frame.
+            Type storageType = Assert.IsType<Type>(typeof(AnimationClock).Assembly.GetType(
+                "System.Windows.Media.Animation.AnimationStorage"), exactMatch: false);
+            object? storage = storageType.GetMethod("GetStorage", BindingFlags.Static | BindingFlags.NonPublic)
+                ?.Invoke(null, [element, UIElement.OpacityProperty]);
+            Assert.NotNull(storage);
+            object? clocks = storageType.GetField("_animationClocks", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(storage);
+            Assert.NotNull(clocks);
+            Assert.Equal(1, Assert.IsType<int>(clocks.GetType().GetProperty("Count")?.GetValue(clocks)));
+            AnimationClock clock = Assert.IsType<AnimationClock>(clocks.GetType().GetProperty("Item")?.GetValue(clocks, [0]));
+            TimeSpan midpoint = TimeSpan.FromTicks(clock.Timeline.Duration.TimeSpan.Ticks / 2);
+            Assert.IsType<ClockController>(clock.Controller).SeekAlignedToLastTick(midpoint, TimeSeekOrigin.BeginTime);
         }
 
         private static PropertyInfo RequireProperty(Controls.Shimmer shimmer, string name)

@@ -27,13 +27,13 @@
  */
 
 using System;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Threading;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
@@ -191,7 +191,7 @@ namespace Fluence.Wpf.Tests.Control
         [Fact]
         public Task CompactOverlayClearsInterruptedRevealAndRespectsReducedMotionAsync()
         {
-            return WpfTestSta.RunOnStaAsync(static async () =>
+            return WpfTestSta.RunOnStaAsync(static () =>
             {
                 bool? previousMotion = MotionHelper.OverrideIsMotionEnabled;
                 MotionHelper.OverrideIsMotionEnabled = true;
@@ -213,16 +213,16 @@ namespace Fluence.Wpf.Tests.Control
 
                     split.IsPaneOpen = true;
                     Assert.True(clip.HasAnimatedProperties);
-                    Assert.True(await WaitForRenderedIntermediateAsync(window.Dispatcher,
-                        () => clip.Rect.Width is > 45.0 and < 190.0).ConfigureAwait(true));
+                    SeekPropertyClock<RectAnimationUsingKeyFrames>(clip, RectangleGeometry.RectProperty, 60);
                     Rect beforeClose = clip.Rect;
+                    Assert.True(beforeClose.Width is > 45.0 and < 190.0);
                     split.IsPaneOpen = false;
                     Assert.True(clip.HasAnimatedProperties);
                     Assert.InRange(Math.Abs(clip.Rect.Width - beforeClose.Width), 0.0, 2.0);
                     Assert.InRange(Math.Abs(clip.Rect.X - beforeClose.X), 0.0, 2.0);
-                    Assert.True(await WaitForRenderedIntermediateAsync(window.Dispatcher,
-                        () => clip.Rect.Width < beforeClose.Width - 4.0 && clip.Rect.Width > 32.0).ConfigureAwait(true));
+                    SeekPropertyClock<RectAnimationUsingKeyFrames>(clip, RectangleGeometry.RectProperty, 50);
                     Rect beforeReopen = clip.Rect;
+                    Assert.True(beforeReopen.Width < beforeClose.Width - 4.0 && beforeReopen.Width > 32.0);
                     split.IsPaneOpen = true;
                     Assert.InRange(Math.Abs(clip.Rect.Width - beforeReopen.Width), 0.0, 2.0);
                     Assert.InRange(Math.Abs(clip.Rect.X - beforeReopen.X), 0.0, 2.0);
@@ -412,7 +412,7 @@ namespace Fluence.Wpf.Tests.Control
         [InlineData(SplitViewDisplayMode.CompactInline)]
         public Task InlineReversesContentSpacingWithoutJumpingAsync(SplitViewDisplayMode mode)
         {
-            return WpfTestSta.RunOnStaAsync(async () =>
+            return WpfTestSta.RunOnStaAsync(() =>
             {
                 bool? previousMotion = MotionHelper.OverrideIsMotionEnabled;
                 MotionHelper.OverrideIsMotionEnabled = true;
@@ -432,17 +432,19 @@ namespace Fluence.Wpf.Tests.Control
                     FrameworkElement content = Assert.IsType<ContentPresenter>(split.Template.FindName("PART_ContentPresenter", split));
                     double closed = mode is SplitViewDisplayMode.CompactInline ? 32.0 : 0.0;
                     split.IsPaneOpen = true;
-                    Assert.True(await WaitForRenderedIntermediateAsync(window.Dispatcher,
-                        () => content.Margin.Left > closed + 8.0 && content.Margin.Left < 190.0).ConfigureAwait(true));
+                    SeekPropertyClock<ThicknessAnimation>(content, FrameworkElement.MarginProperty, 60);
                     double beforeClose = content.Margin.Left;
+                    Assert.True(beforeClose > closed + 8.0 && beforeClose < 190.0);
                     split.IsPaneOpen = false;
                     Assert.InRange(Math.Abs(content.Margin.Left - beforeClose), 0.0, 2.0);
 
-                    Assert.True(await WaitForRenderedIntermediateAsync(window.Dispatcher,
-                        () => content.Margin.Left < beforeClose - 2.0 && content.Margin.Left > closed).ConfigureAwait(true));
+                    SeekPropertyClock<ThicknessAnimation>(content, FrameworkElement.MarginProperty, 50);
                     double beforeReopen = content.Margin.Left;
+                    Assert.True(beforeReopen < beforeClose - 2.0 && beforeReopen > closed);
                     split.IsPaneOpen = true;
                     Assert.InRange(Math.Abs(content.Margin.Left - beforeReopen), 0.0, 2.0);
+                    SeekPropertyClock<ThicknessAnimation>(content, FrameworkElement.MarginProperty, 50);
+                    Assert.True(content.Margin.Left > beforeReopen + 2.0 && content.Margin.Left < 200.0);
                 }
                 finally
                 {
@@ -452,36 +454,39 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
-        private static async Task<bool> WaitForRenderedIntermediateAsync(Dispatcher dispatcher, Func<bool> condition)
-        {
-            bool observed = false;
-            void OnRendering(object? sender, EventArgs e)
-            {
-                observed |= condition();
-            }
-            CompositionTarget.Rendering += OnRendering;
-            try
-            {
-                return await DispatcherWaits.WaitUntilAsync(dispatcher, 2000, () => observed).ConfigureAwait(true);
-            }
-            finally
-            {
-                CompositionTarget.Rendering -= OnRendering;
-            }
-        }
-
         private static void SeekPaneOffsetClock(Controls.SplitView split, int milliseconds)
         {
             // Advance the same controllable clock that renders the pane. This samples the
             // effective WPF transform between frames without relying on wall-clock polling
             // during the control's 167 ms animation.
             object? clock = typeof(Controls.SplitView)
-                .GetField("_paneOffsetClock", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .GetField("_paneOffsetClock", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.GetValue(split);
             Assert.IsType<AnimationClock>(clock).Controller.SeekAlignedToLastTick(
                 TimeSpan.FromMilliseconds(milliseconds), TimeSeekOrigin.BeginTime);
         }
 
+        private static void SeekPropertyClock<TAnimation>(DependencyObject target, DependencyProperty property, int milliseconds)
+            where TAnimation : AnimationTimeline
+        {
+            // WPF exposes the animated value but has no public getter for its applied clock.
+            // Resolve the single local clock again after each reversal replaces the animation.
+            Type storageType = Assert.IsType<Type>(typeof(AnimationClock).Assembly.GetType(
+                "System.Windows.Media.Animation.AnimationStorage"), exactMatch: false);
+            object? storage = storageType.GetMethod("GetStorage", BindingFlags.Static | BindingFlags.NonPublic)
+                ?.Invoke(null, [target, property]);
+            Assert.NotNull(storage);
+            object? clocks = storageType.GetField("_animationClocks", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(storage);
+            Assert.NotNull(clocks);
+            Assert.Equal(1, Assert.IsType<int>(clocks.GetType().GetProperty("Count")?.GetValue(clocks)));
+            AnimationClock clock = Assert.IsType<AnimationClock>(clocks.GetType().GetProperty("Item")?.GetValue(clocks, [0]));
+            _ = Assert.IsType<TAnimation>(clock.Timeline);
+            clock.Controller.SeekAlignedToLastTick(TimeSpan.FromMilliseconds(milliseconds), TimeSeekOrigin.BeginTime);
+        }
+
+        /// <summary>
+        /// Closing the overlay returns focus to the sibling that opened it.
+        /// </summary>
         [Fact]
         public Task OverlayRestoresFocusToSiblingOpenerAsync()
         {

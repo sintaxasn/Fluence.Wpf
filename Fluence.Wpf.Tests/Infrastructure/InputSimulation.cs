@@ -43,9 +43,10 @@ namespace Fluence.Wpf.Tests.Infrastructure
     /// </summary>
     internal static class InputSimulation
     {
-        internal static void RaiseKeyEvent(UIElement target, Key key, RoutedEvent routedEvent)
+        internal static void RaiseKeyEvent(UIElement target, Key key, RoutedEvent routedEvent, ModifierKeys modifiers = ModifierKeys.None)
         {
             PresentationSource source = Assert.IsType<PresentationSource>(PresentationSource.FromVisual(target), exactMatch: false);
+            using IDisposable keyModifiers = WpfTestSta.UseSyntheticKeyModifiers(modifiers);
             target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key)
             {
                 RoutedEvent = routedEvent,

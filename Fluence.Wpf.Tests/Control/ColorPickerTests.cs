@@ -153,7 +153,8 @@ namespace Fluence.Wpf.Tests.Control
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Window window = new() { Width = 500, Height = 640 };
+                // Only the programmatic assignment should change Color in this test.
+                Window window = new() { Width = 500, Height = 640, ShowActivated = false, IsHitTestVisible = false };
                 Controls.ColorPicker picker = new();
 
                 try

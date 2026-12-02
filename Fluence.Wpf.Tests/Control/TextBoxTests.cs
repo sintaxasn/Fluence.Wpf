@@ -710,7 +710,7 @@ namespace Fluence.Wpf.Tests.Control
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Window window = new();
+                Window window = new() { Width = 320, Height = 140 };
                 Controls.TextBox textBox = new()
                 {
                     Width = 260,
@@ -734,7 +734,8 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.False(textBox.IsKeyboardFocusWithin);
                     Point borderPoint = mainBorder.TransformToAncestor(window).Transform(new Point(0.5, mainBorder.ActualHeight / 2));
                     Assert.Same(mainBorder, window.InputHitTest(borderPoint));
-                    Point editorBefore = contentHost.TransformToAncestor(window).Transform(new Point(0, 0));
+                    Point controlBefore = textBox.TranslatePoint(default, window);
+                    Point editorBefore = contentHost.TranslatePoint(default, textBox);
                     Size editorSizeBefore = new(contentHost.ActualWidth, contentHost.ActualHeight);
                     double heightBefore = textBox.ActualHeight;
 
@@ -748,7 +749,10 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     Assert.Null(textBox.Template.FindName("FocusAccentLine", textBox));
                     Assert.Equal(heightBefore, textBox.ActualHeight, 0.01);
-                    Point editorAfter = contentHost.TransformToAncestor(window).Transform(new Point(0, 0));
+                    Point controlAfter = textBox.TranslatePoint(default, window);
+                    Assert.Equal(controlBefore.X, controlAfter.X, 0.01);
+                    Assert.Equal(controlBefore.Y, controlAfter.Y, 0.01);
+                    Point editorAfter = contentHost.TranslatePoint(default, textBox);
                     Assert.Equal(editorBefore.X, editorAfter.X, 0.01);
                     Assert.Equal(editorBefore.Y, editorAfter.Y, 0.01);
                     Assert.Equal(editorSizeBefore.Width, contentHost.ActualWidth, 0.01);

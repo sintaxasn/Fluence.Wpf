@@ -30,6 +30,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
 using static Fluence.Wpf.Tests.Infrastructure.DispatcherWaits;
@@ -128,7 +129,6 @@ namespace Fluence.Wpf.Tests.Control
                     tabControl.SelectedIndex = 1;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
-                    await WaitForAnimationAndDrainAsync(window.Dispatcher, 250).ConfigureAwait(true);
 
                     FrameworkElement headerPanel = Assert.IsType<FrameworkElement>(tabControl.Template.FindName("HeaderPanel", tabControl), exactMatch: false);
                     TabItem selectedTab = Assert.IsType<TabItem>(tabControl.ItemContainerGenerator.ContainerFromIndex(1));
@@ -139,6 +139,9 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border selectedBackground = Assert.IsType<Border>(FindVisualChildByName<Border>(selectedTab, "SelectedBackground"), exactMatch: false);
                     Border selectionIndicator = Assert.IsType<Border>(FindVisualChildByName<Border>(selectedTab, "SelectionIndicator"), exactMatch: false);
+                    ScaleTransform indicatorScale = Assert.IsType<ScaleTransform>(selectionIndicator.RenderTransform);
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 3000, () => indicatorScale.ScaleX.Equals(1.0)).ConfigureAwait(true),
+                        "The selected tab indicator must reach its full width before measuring its final center.");
 
                     double backgroundX = selectedBackground.TransformToAncestor(selectedTab).Transform(new Point(0, 0)).X;
                     double indicatorX = selectionIndicator.TransformToAncestor(selectedTab).Transform(new Point(0, 0)).X;

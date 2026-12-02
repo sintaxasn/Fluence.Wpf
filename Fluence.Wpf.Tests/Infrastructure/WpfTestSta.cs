@@ -121,9 +121,17 @@ namespace Fluence.Wpf.Tests.Infrastructure
         /// any queued layout, render, and idle callbacks complete before the caller samples state.
         /// </summary>
         /// <param name="dispatcher">The dispatcher to drain.</param>
-        internal static void DrainDispatcher(Dispatcher dispatcher)
+        /// <param name="priority">The last priority to process before returning.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "Synchronous STA tests must pump the owning dispatcher's queue through the requested WPF priority.")]
+        internal static void DrainDispatcher(Dispatcher dispatcher, DispatcherPriority priority = DispatcherPriority.ApplicationIdle)
         {
-            _ = dispatcher?.Invoke(DispatcherPriority.ApplicationIdle, new Action(static delegate { }));
+            _ = dispatcher?.Invoke(priority, new Action(static delegate { }));
+        }
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "Layout and animation tests wait for a specific WPF priority on the owning dispatcher.")]
+        internal static Task WaitForDispatcherPriorityAsync(Dispatcher dispatcher, DispatcherPriority priority)
+        {
+            return dispatcher.InvokeAsync(static () => { }, priority, TestContext.Current.CancellationToken).Task;
         }
 
         /// <summary>
