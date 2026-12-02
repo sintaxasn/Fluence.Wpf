@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$ResultsDirectory = (Join-Path $PSScriptRoot '../artifacts/powershell-desktop'),
 

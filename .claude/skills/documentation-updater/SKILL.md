@@ -1,4 +1,4 @@
-﻿---
+---
 name: documentation-updater
 description: Update Fluence.Wpf documentation when public behavior, APIs, or PowerShell help change, or when a repository README, guide, reference, or changelog update is requested.
 ---

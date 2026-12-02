@@ -34,7 +34,7 @@ When a correction repeats a rule below, move its enforcement up a row: from guid
 | Skill entrypoints and agent definitions start with frontmatter that has `name:` and `description:` | post-tool-util.ps1 (edit hook and CI) |
 | Guidance names the owning file, never a numbered handbook section | post-tool-util.ps1 (edit hook and CI) |
 | A numbered section reference to another Markdown file matches a numbered heading there | post-tool-util.ps1 (edit hook and CI) |
-| UTF-8 BOM, LF, no em or en dashes, banned APIs, no hex in control templates | post-tool-util.ps1 (edit hook and CI) |
+| File-type encoding, LF, no em or en dashes, banned APIs, no hex in control templates | post-tool-util.ps1 (edit hook and CI) |
 | Local text checks include nonignored additions and report CLI failures without changing the index | hooks/tests/PostToolUtil.Tests.ps1 (PowerShell 7 and Windows PowerShell in CI) |
 | Generated design-time XAML is regenerated, not edited | DesignTimeResourceTests.DesignTimeResources_AreCurrentAsync |
 | New public symbols are declared | Public API analyzer through PublicAPI.Unshipped.txt (build) |

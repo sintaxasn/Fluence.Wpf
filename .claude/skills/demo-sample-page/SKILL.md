@@ -1,4 +1,4 @@
-﻿---
+---
 name: demo-sample-page
 description: Scaffold or extend a Fluence.Wpf.Demo gallery sample page against the DemoSampleControl contract in this skill's SPEC.md. Use when adding a demo page or a discrete control sample to the gallery. Produces a page with GalleryPageHeader, DemoSampleControl samples wired through page-owned hidden ContentControl slots and DemoSamplePageWiring.Apply, the surface-token brushes and corner pattern, copy-enabled XAML and C# source, no inline literals, and every catalog and test registration.
 disable-model-invocation: true

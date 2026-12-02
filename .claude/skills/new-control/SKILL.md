@@ -1,4 +1,4 @@
-﻿---
+---
 name: new-control
 description: Scaffold a new Fluence.Wpf public control end to end, from the CLR type and template to the gallery page and its catalog registrations, the xUnit tests with baselines and CI floors, the PowerShell module (controls tour example, plus a prompt input type or public function when scripts need one), screenshots, and the docs and CHANGELOG updates. Use when adding a new control to the library.
 disable-model-invocation: true

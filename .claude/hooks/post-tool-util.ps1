@@ -262,14 +262,12 @@ $projectRoot = Get-ProjectRoot
 
 # Extensions whose content this check inspects (line endings, banned APIs, dashes, hex).
 $extensions = New-Object "System.Collections.Generic.HashSet[string]" ([System.StringComparer]::OrdinalIgnoreCase)
-@(".cs", ".xaml", ".csproj", ".props", ".targets", ".sln", ".slnx", ".md", ".yml", ".yaml", ".json", ".ps1", ".psm1", ".psd1", ".ps1xml") | ForEach-Object { [void]$extensions.Add($_) }
+@(".cs", ".xaml", ".csproj", ".props", ".targets", ".sln", ".slnx", ".md", ".yml", ".yaml", ".json", ".bat", ".cmd", ".ps1", ".psm1", ".psd1", ".ps1xml") | ForEach-Object { [void]$extensions.Add($_) }
 
-# UTF-8 BOM is mandated for these source types except skill entrypoints, whose YAML
-# frontmatter must start at the first byte. Other tracked types
-# (.yml/.yaml/.json/.ps1/.psm1/.psd1/.sln/.slnx) are still checked for line endings and content,
-# but not for a BOM.
+# Windows PowerShell 5.1 needs the BOM to recognize UTF-8 source.
 $bomExtensions = New-Object "System.Collections.Generic.HashSet[string]" ([System.StringComparer]::OrdinalIgnoreCase)
-@(".cs", ".xaml", ".csproj", ".props", ".targets", ".md") | ForEach-Object { [void]$bomExtensions.Add($_) }
+@(".cs", ".xaml", ".csproj", ".props", ".targets", ".md", ".ps1", ".psm1", ".psd1", ".ps1xml") | ForEach-Object { [void]$bomExtensions.Add($_) }
+$strictUtf8 = [System.Text.UTF8Encoding]::new($false, $true)
 
 $fullPaths = New-Object "System.Collections.Generic.List[string]"
 $relativePaths = New-Object "System.Collections.Generic.List[string]"
@@ -369,11 +367,13 @@ for ($i = 0; $i -lt $fullPaths.Count; $i++) {
         $hasBom = $false
     }
 
-    $isSkillEntrypoint = $relativePath -cmatch '^skills/[^/]+/SKILL[.]md$'
-    if ($isSkillEntrypoint -and $hasBom) {
-        $violations.Add("$relativePath must be UTF-8 without BOM so YAML frontmatter starts at the first byte.")
+    $requiresBomFree = $extension -in '.json', '.yaml', '.yml', '.bat', '.cmd' -or
+        [System.IO.Path]::GetFileName($path) -ceq 'SKILL.md' -or
+        $relativePath -cmatch '^\.github/instructions/[^/]+[.]md$'
+    if ($requiresBomFree -and $hasBom) {
+        $violations.Add("$relativePath must be UTF-8 without BOM.")
     }
-    elseif (-not $isSkillEntrypoint -and -not $hasBom -and $bomExtensions.Contains($extension)) {
+    elseif (-not $requiresBomFree -and -not $hasBom -and $bomExtensions.Contains($extension)) {
         $violations.Add("$relativePath must be UTF-8 with BOM.")
     }
 
@@ -384,7 +384,13 @@ for ($i = 0; $i -lt $fullPaths.Count; $i++) {
         }
     }
 
-    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+    try {
+        $text = $strictUtf8.GetString($bytes)
+    }
+    catch [System.Text.DecoderFallbackException] {
+        $violations.Add("$relativePath contains invalid UTF-8 bytes.")
+        continue
+    }
     $isCSharp = [string]::Equals($extension, ".cs", [System.StringComparison]::OrdinalIgnoreCase)
     $isXaml = [string]::Equals($extension, ".xaml", [System.StringComparison]::OrdinalIgnoreCase)
     $isMarkdown = [string]::Equals($extension, ".md", [System.StringComparison]::OrdinalIgnoreCase)

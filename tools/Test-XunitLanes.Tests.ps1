@@ -1,4 +1,4 @@
-BeforeAll {
+﻿BeforeAll {
     $Verifier = Join-Path $PSScriptRoot 'Test-XunitLanes.ps1'
     $ClassA = 'Fluence.Wpf.Tests.Gallery.DemoShellTests'
     $ClassB = 'Fluence.Wpf.Tests.Control.ExampleTests'
