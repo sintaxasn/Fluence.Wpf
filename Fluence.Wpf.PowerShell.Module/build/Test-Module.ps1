@@ -35,9 +35,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     Two gates, in order:
 
       1. PSScriptAnalyzer 1.25.0 over src/, build/, examples/ and tests/ with the shipped
-         PSScriptAnalyzerSettings.psd1, plus a second pass for PSPlaceOpenBrace (a formatting rule,
-         which the default rule set leaves out) so the Allman brace style is enforced rather than
-         merely documented. Any Error or Warning finding from either pass fails the run.
+         PSScriptAnalyzerSettings.psd1, plus the CodeFormattingAllman preset with assignment
+         alignment excluded. A finding from either pass fails the run.
       2. The Pester 6.2.0 suite under tests/. By default the UI-tagged cases (real windows) are
          excluded; -IncludeUi sets FLUENCE_PS_UI=1 and runs them too.
 
@@ -116,26 +115,12 @@ if (-not $SkipAnalyzer)
     $targets = @('src', 'build', 'examples', 'tests') | ForEach-Object { Join-Path $moduleRoot $_ }
 
     Write-Output "PSScriptAnalyzer $((Get-Module PSScriptAnalyzer).Version) with $settings"
-    # The Allman brace requirement is a PSScriptAnalyzer FORMATTING rule, and formatting rules are
-    # not part of the default rule set. It cannot go in PSScriptAnalyzerSettings.psd1 either:
-    # IncludeRules there replaces the run set rather than adding to it, which would silence every
-    # default rule. A second pass with -IncludeRule is what makes the handbook's brace style a gate.
-    $braceRule = @{
-        Rules = @{
-            PSPlaceOpenBrace = @{
-                Enable             = $true
-                OnSameLine         = $false
-                NewLineAfter       = $true
-                IgnoreOneLineBlock = $true
-            }
-        }
-    }
-
     $findings = @()
     foreach ($target in $targets)
     {
         $findings += @(Invoke-ScriptAnalyzer -Path $target -Recurse -Settings $settings)
-        $findings += @(Invoke-ScriptAnalyzer -Path $target -Recurse -Settings $braceRule -IncludeRule 'PSPlaceOpenBrace')
+        # The preset selects formatting rules. Keep the default and compatibility checks in their own pass.
+        $findings += @(Invoke-ScriptAnalyzer -Path $target -Recurse -Settings CodeFormattingAllman -ExcludeRule PSAlignAssignmentStatement)
     }
 
     if ($findings.Count -gt 0)

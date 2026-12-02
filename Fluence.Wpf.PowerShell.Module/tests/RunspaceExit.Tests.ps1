@@ -53,11 +53,11 @@ Describe 'Terminal cleanup ownership' {
             $pipeline = [powershell]::Create()
             $pipeline.Runspace = $runspace
             $null = $pipeline.AddScript({
-                param($manifest)
-                Import-Module $manifest
-                & (Get-Module Fluence.Wpf.PowerShell) { Register-FluenceRunspaceExit }
-                return @(Get-EventSubscriber -Force | Where-Object { $_.SourceIdentifier -eq 'PowerShell.Exiting' }).Count
-            }).AddArgument($script:ModulePath)
+                    param($manifest)
+                    Import-Module $manifest
+                    & (Get-Module Fluence.Wpf.PowerShell) { Register-FluenceRunspaceExit }
+                    return @(Get-EventSubscriber -Force | Where-Object { $_.SourceIdentifier -eq 'PowerShell.Exiting' }).Count
+                }).AddArgument($script:ModulePath)
             $output = $pipeline.Invoke()
             $pipeline.HadErrors | Should -BeFalse
             $output.Count | Should -Be 1

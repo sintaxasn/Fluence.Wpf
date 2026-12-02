@@ -125,7 +125,7 @@ pwsh -NoProfile -File .\Fluence.Wpf.PowerShell.Module\build\Test-Module.ps1
 powershell.exe -NoProfile -STA -File .\Fluence.Wpf.PowerShell.Module\build\Test-Module.ps1
 ```
 
-Run `Test-Module.ps1 -IncludeUi` on an interactive desktop to include tests that open windows. The default gate checks source, build scripts, examples, and tests with PSScriptAnalyzer, then runs the Pester logic suite. It requires the library to have been staged first.
+Run `Test-Module.ps1 -IncludeUi` on an interactive desktop to include tests that open windows. The default gate checks source, build scripts, examples, and tests using the module's PSScriptAnalyzer settings and the `CodeFormattingAllman` preset. Assignment alignment is optional. The gate then runs the Pester logic suite against the staged library.
 
 ## Project layout
 

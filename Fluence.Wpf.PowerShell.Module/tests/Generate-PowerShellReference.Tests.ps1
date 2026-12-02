@@ -42,8 +42,8 @@ BeforeAll {
     {
         param([string]$Path)
         return @(Get-ChildItem -LiteralPath $Path -File | Sort-Object Name | ForEach-Object {
-            '{0}:{1}' -f $_.Name, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
-        }) -join '|'
+                '{0}:{1}' -f $_.Name, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+            }) -join '|'
     }
 }
 
@@ -114,9 +114,9 @@ Describe 'PowerShell reference check mode' {
     ) {
         $snapshotFixture = {
             @(Get-ChildItem -LiteralPath $script:docsFixture -Recurse | Sort-Object FullName | ForEach-Object {
-                if ($_.PSIsContainer) { 'directory:' + $_.FullName }
-                else { '{0}:{1}' -f $_.FullName, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
-            }) -join '|'
+                    if ($_.PSIsContainer) { 'directory:' + $_.FullName }
+                    else { '{0}:{1}' -f $_.FullName, (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
+                }) -join '|'
         }
         $before = & $snapshotFixture
         # Guard the staging boundary so a regression cannot reach an external output directory.

@@ -75,9 +75,9 @@ param
 
 $ErrorActionPreference = 'Stop'
 
-$repo   = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$repo = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $modSrc = Join-Path $repo 'Fluence.Wpf.PowerShell.Module\src\Fluence.Wpf.PowerShell'
-$psd1   = Join-Path $modSrc 'Fluence.Wpf.PowerShell.psd1'
+$psd1 = Join-Path $modSrc 'Fluence.Wpf.PowerShell.psd1'
 
 if ([string]::IsNullOrWhiteSpace($OutputPath))
 {
@@ -110,7 +110,7 @@ else
 
 # 2. Read the module version from the manifest
 $manifest = Import-PowerShellDataFile -Path $psd1
-$version  = $manifest.ModuleVersion
+$version = $manifest.ModuleVersion
 
 # A prerelease lives in PSData.Prerelease, not in ModuleVersion, so the manifest version alone
 # would omit the prerelease suffix while Publish-Module includes it. Fold it in

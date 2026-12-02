@@ -69,16 +69,16 @@ function Set-FluenceWindowPosition
     $window = $Window
     $position = $Position
     $window.add_Loaded({
-        $workArea = [System.Windows.SystemParameters]::WorkArea
-        $margin = 16
-        $window.Left = $workArea.Right - $window.ActualWidth - $margin
-        if ($position -eq 'TopRight')
-        {
-            $window.Top = $workArea.Top + $margin
-        }
-        else
-        {
-            $window.Top = $workArea.Bottom - $window.ActualHeight - $margin
-        }
-    }.GetNewClosure())
+            $workArea = [System.Windows.SystemParameters]::WorkArea
+            $margin = 16
+            $window.Left = $workArea.Right - $window.ActualWidth - $margin
+            if ($position -eq 'TopRight')
+            {
+                $window.Top = $workArea.Top + $margin
+            }
+            else
+            {
+                $window.Top = $workArea.Bottom - $window.ActualHeight - $margin
+            }
+        }.GetNewClosure())
 }

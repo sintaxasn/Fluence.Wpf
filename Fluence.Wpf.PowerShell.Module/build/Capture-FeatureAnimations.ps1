@@ -360,315 +360,315 @@ foreach ($variant in $variants)
     [System.IO.File]::WriteAllText($desktopStatePath, (($desktopState | ConvertTo-Json) + "`n"), [System.Text.UTF8Encoding]::new($false))
     try
     {
-    if ($variant.Kind -eq 'backdrops')
-    {
-        $wallpaperPngPath = Join-Path ([System.IO.Path]::GetTempPath()) ('fluence-feature-wallpaper-{0}.png' -f [guid]::NewGuid().ToString('N'))
-        & $ffmpeg -hide_banner -loglevel error -y -i $resolvedWallpaperPath -frames:v 1 $wallpaperPngPath
-        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $wallpaperPngPath -PathType Leaf))
+        if ($variant.Kind -eq 'backdrops')
         {
-            throw "ffmpeg could not decode the backdrop wallpaper: $resolvedWallpaperPath"
+            $wallpaperPngPath = Join-Path ([System.IO.Path]::GetTempPath()) ('fluence-feature-wallpaper-{0}.png' -f [guid]::NewGuid().ToString('N'))
+            & $ffmpeg -hide_banner -loglevel error -y -i $resolvedWallpaperPath -frames:v 1 $wallpaperPngPath
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $wallpaperPngPath -PathType Leaf))
+            {
+                throw "ffmpeg could not decode the backdrop wallpaper: $resolvedWallpaperPath"
+            }
         }
-    }
-    if (-not $KeepDesktop)
-    {
-        $desktopShell = New-Object -ComObject Shell.Application
-        $desktopState.minimizeAttempted = $true
-        $desktopShell.MinimizeAll()
-        $desktopState.minimized = $true
-    }
-    if ($variant.Kind -eq 'backdrops')
-    {
-        $screen = [System.Windows.Forms.Screen]::PrimaryScreen
-        if ($null -eq $screen) { throw 'No primary screen is available for the backdrop wallpaper host.' }
-        $bounds = $screen.Bounds
-        $wallpaperImage = [System.Drawing.Image]::FromFile($wallpaperPngPath)
-        try
+        if (-not $KeepDesktop)
         {
-            $coverScale = [Math]::Max([double]$bounds.Width / $wallpaperImage.Width,
-                [double]$bounds.Height / $wallpaperImage.Height)
-            $imageScale = $coverScale * $WallpaperOverscan
-            $drawWidth = [int][Math]::Ceiling($wallpaperImage.Width * $imageScale)
-            $drawHeight = [int][Math]::Ceiling($wallpaperImage.Height * $imageScale)
-            $drawX = [int][Math]::Floor(($bounds.Width - $drawWidth) / 2.0)
-            $drawY = [int][Math]::Floor(($bounds.Height - $drawHeight) / 2.0)
-            $wallpaperCanvas = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
-            $wallpaperGraphics = [System.Drawing.Graphics]::FromImage($wallpaperCanvas)
+            $desktopShell = New-Object -ComObject Shell.Application
+            $desktopState.minimizeAttempted = $true
+            $desktopShell.MinimizeAll()
+            $desktopState.minimized = $true
+        }
+        if ($variant.Kind -eq 'backdrops')
+        {
+            $screen = [System.Windows.Forms.Screen]::PrimaryScreen
+            if ($null -eq $screen) { throw 'No primary screen is available for the backdrop wallpaper host.' }
+            $bounds = $screen.Bounds
+            $wallpaperImage = [System.Drawing.Image]::FromFile($wallpaperPngPath)
             try
             {
-                $wallpaperGraphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
-                $wallpaperGraphics.DrawImage($wallpaperImage,
-                    [System.Drawing.Rectangle]::new($drawX, $drawY, $drawWidth, $drawHeight))
-            }
-            finally { $wallpaperGraphics.Dispose() }
-        }
-        finally { $wallpaperImage.Dispose() }
-
-        $wallpaperHost = [System.Windows.Forms.Form]::new()
-        $wallpaperHost.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
-        $wallpaperHost.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
-        $wallpaperHost.Bounds = $bounds
-        $wallpaperHost.ShowInTaskbar = $false
-        $wallpaperHost.TopMost = $false
-        $wallpaperHost.BackgroundImage = $wallpaperCanvas
-        $wallpaperHost.BackgroundImageLayout = [System.Windows.Forms.ImageLayout]::None
-        $wallpaperHost.Show()
-        $wallpaperHost.Refresh()
-        $desktopState.wallpaperHostShown = $wallpaperHost.Visible
-        $data.WallpaperHost = $wallpaperHost
-        $data.Wallpaper = [ordered]@{
-            sourceSha256 = Get-CaptureSha256 $resolvedWallpaperPath
-            sourcePath = $resolvedWallpaperPath
-            hostX = $bounds.X
-            hostY = $bounds.Y
-            hostWidth = $bounds.Width
-            hostHeight = $bounds.Height
-            coverScale = [Math]::Round($coverScale, 6)
-            overscan = $WallpaperOverscan
-            imageScale = [Math]::Round($imageScale, 6)
-            imageDrawX = $drawX
-            imageDrawY = $drawY
-            imageDrawWidth = $drawWidth
-            imageDrawHeight = $drawHeight
-            positioning = 'center center / cover'
-        }
-    }
-    $null = Show-FluenceWindow -Xaml $xaml -Theme $variant.Theme -Backdrop $initialBackdrop -TitleBarIcon $iconPath -Data $data -Initialize {
-        param($Window, $Data)
-
-        if ($Data.Variant.Kind -eq 'backdrops')
-        {
-            $Window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::Manual
-            $Window.Left = 0
-            $Window.Top = 0
-        }
-
-        $periodMilliseconds = 1000.0 / $Data.Fps
-        $frameCount = $Data.Variant.States.Count * $Data.FramesPerState
-        $captureFrame = {
-            param([int]$index)
-
-            if ($index -gt 0 -and ($index % $Data.FramesPerState) -eq 0)
-            {
-                $stateIndex = [int]($index / $Data.FramesPerState)
-                $state = $Data.Variant.States[$stateIndex]
-                switch ($Data.Variant.Kind)
+                $coverScale = [Math]::Max([double]$bounds.Width / $wallpaperImage.Width,
+                    [double]$bounds.Height / $wallpaperImage.Height)
+                $imageScale = $coverScale * $WallpaperOverscan
+                $drawWidth = [int][Math]::Ceiling($wallpaperImage.Width * $imageScale)
+                $drawHeight = [int][Math]::Ceiling($wallpaperImage.Height * $imageScale)
+                $drawX = [int][Math]::Floor(($bounds.Width - $drawWidth) / 2.0)
+                $drawY = [int][Math]::Floor(($bounds.Height - $drawHeight) / 2.0)
+                $wallpaperCanvas = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+                $wallpaperGraphics = [System.Drawing.Graphics]::FromImage($wallpaperCanvas)
+                try
                 {
-                    'themes' { Set-FluenceTheme -Theme $state }
-                    'accents' { Set-FluenceAccent -Color $state.Color }
-                    'backdrops'
-                    {
-                        switch ($stateIndex)
-                        {
-                            1 { Set-FluenceBackdrop -Backdrop Acrylic -Window $Window }
-                            2
-                            {
-                                $oppositeTheme = if ($Data.Variant.Theme -eq 'Light') { 'Dark' } else { 'Light' }
-                                Set-FluenceTheme -Theme $oppositeTheme
-                            }
-                            default { throw "Unknown backdrop stage index: $stateIndex" }
-                        }
-                    }
+                    $wallpaperGraphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+                    $wallpaperGraphics.DrawImage($wallpaperImage,
+                        [System.Drawing.Rectangle]::new($drawX, $drawY, $drawWidth, $drawHeight))
                 }
-                $Data.CurrentState = $state
+                finally { $wallpaperGraphics.Dispose() }
             }
-            $Window.UpdateLayout()
-            if (-not $Window.IsActive) { $null = $Window.Activate() }
+            finally { $wallpaperImage.Dispose() }
 
-            $nativeForeground = $null
-            $windowCloak = $null
-            $wallpaperHostCloak = $null
+            $wallpaperHost = [System.Windows.Forms.Form]::new()
+            $wallpaperHost.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+            $wallpaperHost.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
+            $wallpaperHost.Bounds = $bounds
+            $wallpaperHost.ShowInTaskbar = $false
+            $wallpaperHost.TopMost = $false
+            $wallpaperHost.BackgroundImage = $wallpaperCanvas
+            $wallpaperHost.BackgroundImageLayout = [System.Windows.Forms.ImageLayout]::None
+            $wallpaperHost.Show()
+            $wallpaperHost.Refresh()
+            $desktopState.wallpaperHostShown = $wallpaperHost.Visible
+            $data.WallpaperHost = $wallpaperHost
+            $data.Wallpaper = [ordered]@{
+                sourceSha256 = Get-CaptureSha256 $resolvedWallpaperPath
+                sourcePath = $resolvedWallpaperPath
+                hostX = $bounds.X
+                hostY = $bounds.Y
+                hostWidth = $bounds.Width
+                hostHeight = $bounds.Height
+                coverScale = [Math]::Round($coverScale, 6)
+                overscan = $WallpaperOverscan
+                imageScale = [Math]::Round($imageScale, 6)
+                imageDrawX = $drawX
+                imageDrawY = $drawY
+                imageDrawWidth = $drawWidth
+                imageDrawHeight = $drawHeight
+                positioning = 'center center / cover'
+            }
+        }
+        $null = Show-FluenceWindow -Xaml $xaml -Theme $variant.Theme -Backdrop $initialBackdrop -TitleBarIcon $iconPath -Data $data -Initialize {
+            param($Window, $Data)
+
             if ($Data.Variant.Kind -eq 'backdrops')
             {
-                $windowHandle = [System.Windows.Interop.WindowInteropHelper]::new($Window).Handle
-                $nativeForeground = [FluenceFeatureCaptureGuard]::GetForegroundWindow()
-                $windowCloak = [FluenceFeatureCaptureGuard]::GetCloakState($windowHandle)
-                $wallpaperHostCloak = [FluenceFeatureCaptureGuard]::GetCloakState($Data.WallpaperHost.Handle)
-                if (-not $Window.IsActive -or $nativeForeground -ne $windowHandle -or
-                    $windowCloak -ne 0 -or $wallpaperHostCloak -ne 0)
+                $Window.WindowStartupLocation = [System.Windows.WindowStartupLocation]::Manual
+                $Window.Left = 0
+                $Window.Top = 0
+            }
+
+            $periodMilliseconds = 1000.0 / $Data.Fps
+            $frameCount = $Data.Variant.States.Count * $Data.FramesPerState
+            $captureFrame = {
+                param([int]$index)
+
+                if ($index -gt 0 -and ($index % $Data.FramesPerState) -eq 0)
                 {
-                    $observed = $Window.PointToScreen([System.Windows.Point]::new(0, 0))
+                    $stateIndex = [int]($index / $Data.FramesPerState)
+                    $state = $Data.Variant.States[$stateIndex]
+                    switch ($Data.Variant.Kind)
+                    {
+                        'themes' { Set-FluenceTheme -Theme $state }
+                        'accents' { Set-FluenceAccent -Color $state.Color }
+                        'backdrops'
+                        {
+                            switch ($stateIndex)
+                            {
+                                1 { Set-FluenceBackdrop -Backdrop Acrylic -Window $Window }
+                                2
+                                {
+                                    $oppositeTheme = if ($Data.Variant.Theme -eq 'Light') { 'Dark' } else { 'Light' }
+                                    Set-FluenceTheme -Theme $oppositeTheme
+                                }
+                                default { throw "Unknown backdrop stage index: $stateIndex" }
+                            }
+                        }
+                    }
+                    $Data.CurrentState = $state
+                }
+                $Window.UpdateLayout()
+                if (-not $Window.IsActive) { $null = $Window.Activate() }
+
+                $nativeForeground = $null
+                $windowCloak = $null
+                $wallpaperHostCloak = $null
+                if ($Data.Variant.Kind -eq 'backdrops')
+                {
+                    $windowHandle = [System.Windows.Interop.WindowInteropHelper]::new($Window).Handle
+                    $nativeForeground = [FluenceFeatureCaptureGuard]::GetForegroundWindow()
+                    $windowCloak = [FluenceFeatureCaptureGuard]::GetCloakState($windowHandle)
+                    $wallpaperHostCloak = [FluenceFeatureCaptureGuard]::GetCloakState($Data.WallpaperHost.Handle)
+                    if (-not $Window.IsActive -or $nativeForeground -ne $windowHandle -or
+                        $windowCloak -ne 0 -or $wallpaperHostCloak -ne 0)
+                    {
+                        $observed = $Window.PointToScreen([System.Windows.Point]::new(0, 0))
+                        $requested = $Data.RequestedCapture
+                        throw "Backdrop capture requires a visible foreground window and wallpaper host (foreground $($nativeForeground.ToInt64()), window $($windowHandle.ToInt64()), active $($Window.IsActive), cloak $windowCloak, host cloak $wallpaperHostCloak, observed origin $([int][Math]::Round($observed.X)),$([int][Math]::Round($observed.Y)), requested origin $($requested.x),$($requested.y))."
+                    }
+                }
+
+                if ($index -eq 0)
+                {
+                    $progress = $Window.FindName('ProgressIndicator')
+                    if ($progress -isnot [System.Windows.FrameworkElement]) { throw 'ProgressIndicator was not found.' }
+                    $Data.ProgressTranslate = $progress.Template.FindName('PART_IndeterminateTranslate', $progress)
+                    $Data.ProgressTranslate2 = $progress.Template.FindName('PART_IndeterminateTranslate2', $progress)
+                    if ($Data.ProgressTranslate -isnot [System.Windows.Media.TranslateTransform] -or
+                        $Data.ProgressTranslate2 -isnot [System.Windows.Media.TranslateTransform])
+                    {
+                        throw 'Indeterminate ProgressBar animation transforms were not found.'
+                    }
+                }
+
+                $origin = $Window.PointToScreen([System.Windows.Point]::new(0, 0))
+                $end = $Window.PointToScreen([System.Windows.Point]::new($Window.ActualWidth, $Window.ActualHeight))
+                $captureX = [int][Math]::Round($origin.X)
+                $captureY = [int][Math]::Round($origin.Y)
+                $width = [Math]::Max(1, [int][Math]::Round($end.X - $origin.X))
+                $height = [Math]::Max(1, [int][Math]::Round($end.Y - $origin.Y))
+                if ($null -ne $Data.Wallpaper)
+                {
+                    $wallpaper = $Data.Wallpaper
                     $requested = $Data.RequestedCapture
-                    throw "Backdrop capture requires a visible foreground window and wallpaper host (foreground $($nativeForeground.ToInt64()), window $($windowHandle.ToInt64()), active $($Window.IsActive), cloak $windowCloak, host cloak $wallpaperHostCloak, observed origin $([int][Math]::Round($observed.X)),$([int][Math]::Round($observed.Y)), requested origin $($requested.x),$($requested.y))."
+                    if ($null -eq $requested -or $captureX -ne $requested.x -or $captureY -ne $requested.y -or
+                        $width -ne $requested.width -or $height -ne $requested.height)
+                    {
+                        throw "Backdrop capture geometry ($captureX, $captureY, $width, $height) differs from requested geometry ($($requested.x), $($requested.y), $($requested.width), $($requested.height))."
+                    }
+                    if ($captureX -lt $wallpaper.hostX -or $captureY -lt $wallpaper.hostY -or
+                        ($captureX + $width) -gt ($wallpaper.hostX + $wallpaper.hostWidth) -or
+                        ($captureY + $height) -gt ($wallpaper.hostY + $wallpaper.hostHeight))
+                    {
+                        throw "Backdrop capture rectangle ($captureX, $captureY, $width, $height) is outside wallpaper host ($($wallpaper.hostX), $($wallpaper.hostY), $($wallpaper.hostWidth), $($wallpaper.hostHeight))."
+                    }
                 }
-            }
-
-            if ($index -eq 0)
-            {
-                $progress = $Window.FindName('ProgressIndicator')
-                if ($progress -isnot [System.Windows.FrameworkElement]) { throw 'ProgressIndicator was not found.' }
-                $Data.ProgressTranslate = $progress.Template.FindName('PART_IndeterminateTranslate', $progress)
-                $Data.ProgressTranslate2 = $progress.Template.FindName('PART_IndeterminateTranslate2', $progress)
-                if ($Data.ProgressTranslate -isnot [System.Windows.Media.TranslateTransform] -or
-                    $Data.ProgressTranslate2 -isnot [System.Windows.Media.TranslateTransform])
-                {
-                    throw 'Indeterminate ProgressBar animation transforms were not found.'
-                }
-            }
-
-            $origin = $Window.PointToScreen([System.Windows.Point]::new(0, 0))
-            $end = $Window.PointToScreen([System.Windows.Point]::new($Window.ActualWidth, $Window.ActualHeight))
-            $captureX = [int][Math]::Round($origin.X)
-            $captureY = [int][Math]::Round($origin.Y)
-            $width = [Math]::Max(1, [int][Math]::Round($end.X - $origin.X))
-            $height = [Math]::Max(1, [int][Math]::Round($end.Y - $origin.Y))
-            if ($null -ne $Data.Wallpaper)
-            {
-                $wallpaper = $Data.Wallpaper
-                $requested = $Data.RequestedCapture
-                if ($null -eq $requested -or $captureX -ne $requested.x -or $captureY -ne $requested.y -or
-                    $width -ne $requested.width -or $height -ne $requested.height)
-                {
-                    throw "Backdrop capture geometry ($captureX, $captureY, $width, $height) differs from requested geometry ($($requested.x), $($requested.y), $($requested.width), $($requested.height))."
-                }
-                if ($captureX -lt $wallpaper.hostX -or $captureY -lt $wallpaper.hostY -or
-                    ($captureX + $width) -gt ($wallpaper.hostX + $wallpaper.hostWidth) -or
-                    ($captureY + $height) -gt ($wallpaper.hostY + $wallpaper.hostHeight))
-                {
-                    throw "Backdrop capture rectangle ($captureX, $captureY, $width, $height) is outside wallpaper host ($($wallpaper.hostX), $($wallpaper.hostY), $($wallpaper.hostWidth), $($wallpaper.hostHeight))."
-                }
-            }
-            $framePath = Join-Path $Data.FrameDirectory ('frame-{0:D4}.png' -f $index)
-            $bitmap = [System.Drawing.Bitmap]::new($width, $height)
-            try
-            {
-                $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+                $framePath = Join-Path $Data.FrameDirectory ('frame-{0:D4}.png' -f $index)
+                $bitmap = [System.Drawing.Bitmap]::new($width, $height)
                 try
                 {
-                    $graphics.CopyFromScreen($captureX, $captureY, 0, 0,
-                        [System.Drawing.Size]::new($width, $height))
-                }
-                finally { $graphics.Dispose() }
-                $bitmap.Save($framePath, [System.Drawing.Imaging.ImageFormat]::Png)
-            }
-            catch
-            {
-                throw "Screen capture failed at ($($origin.X), $($origin.Y)), size ${width}x${height}, virtual screen $([System.Windows.Forms.SystemInformation]::VirtualScreen): $($_.Exception.Message)"
-            }
-            finally { $bitmap.Dispose() }
-
-            $stateLabel = if ($Data.Variant.Kind -eq 'accents') { $Data.CurrentState.Name } else { [string]$Data.CurrentState }
-            $wallpaperHostVisible = if ($null -ne $Data.WallpaperHost) { [bool]$Data.WallpaperHost.Visible } else { $null }
-            $Data.Frames.Add([ordered]@{
-                index = $index
-                expectedMilliseconds = [Math]::Round($index * $periodMilliseconds, 2)
-                actualMilliseconds = [Math]::Round($Data.Clock.Elapsed.TotalMilliseconds, 2)
-                state = $stateLabel
-                progressX = [Math]::Round($Data.ProgressTranslate.X, 2)
-                progress2X = [Math]::Round($Data.ProgressTranslate2.X, 2)
-                captureX = $captureX
-                captureY = $captureY
-                windowActive = [bool]$Window.IsActive
-                nativeForeground = if ($null -ne $nativeForeground) { $nativeForeground.ToInt64() } else { $null }
-                windowCloak = $windowCloak
-                wallpaperHostCloak = $wallpaperHostCloak
-                windowBackdrop = [string]$Window.SystemBackdropType
-                applicationTheme = [string][Fluence.Wpf.ApplicationThemeManager]::CurrentTheme
-                wallpaperHostVisible = $wallpaperHostVisible
-                width = $width
-                height = $height
-            })
-        }.GetNewClosure()
-
-        $timer = [System.Windows.Threading.DispatcherTimer]::new()
-        $timer.Interval = [TimeSpan]::FromMilliseconds(5)
-        $timer.add_Tick({
-            try
-            {
-                if ($Data.NextFrame -lt $frameCount -and
-                    $Data.Clock.Elapsed.TotalMilliseconds -ge ($Data.NextFrame * $periodMilliseconds))
-                {
-                    & $captureFrame $Data.NextFrame
-                    $Data.NextFrame++
-                }
-                if ($Data.NextFrame -ge $frameCount)
-                {
-                    $timer.Stop()
-                    $Window.Close()
-                }
-            }
-            catch
-            {
-                $Data.Failure = $_.ToString()
-                $timer.Stop()
-                $Window.Close()
-            }
-        }.GetNewClosure())
-
-        $Window.add_Loaded({
-            $state = $Data
-            $renderFrame = $captureFrame
-            $samplingTimer = $timer
-            $hostWindow = $Window
-            if ($state.Variant.Kind -eq 'backdrops')
-            {
-                try
-                {
-                    $wallpaper = $state.Wallpaper
-                    $origin = $hostWindow.PointToScreen([System.Windows.Point]::new(0, 0))
-                    $end = $hostWindow.PointToScreen([System.Windows.Point]::new($hostWindow.ActualWidth, $hostWindow.ActualHeight))
-                    $width = [Math]::Max(1, [int][Math]::Round($end.X - $origin.X))
-                    $height = [Math]::Max(1, [int][Math]::Round($end.Y - $origin.Y))
-                    $relativeX = if ($null -ne $state.BackdropCaptureX) { [int]$state.BackdropCaptureX }
-                        else { [int][Math]::Floor(($wallpaper.hostWidth - $width) / 2.0) }
-                    $relativeY = if ($null -ne $state.BackdropCaptureY) { [int]$state.BackdropCaptureY }
-                        else { [int][Math]::Floor(($wallpaper.hostHeight - $height) / 2.0) }
-                    if ($relativeX -lt 0 -or $relativeY -lt 0 -or
-                        ($relativeX + $width) -gt $wallpaper.hostWidth -or
-                        ($relativeY + $height) -gt $wallpaper.hostHeight)
+                    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+                    try
                     {
-                        throw "Requested backdrop rectangle ($relativeX, $relativeY, $width, $height) does not fit wallpaper host $($wallpaper.hostWidth)x$($wallpaper.hostHeight)."
+                        $graphics.CopyFromScreen($captureX, $captureY, 0, 0,
+                            [System.Drawing.Size]::new($width, $height))
                     }
-                    $targetX = $wallpaper.hostX + $relativeX
-                    $targetY = $wallpaper.hostY + $relativeY
-                    $source = [System.Windows.PresentationSource]::FromVisual($hostWindow)
-                    if ($null -eq $source -or $null -eq $source.CompositionTarget)
-                    {
-                        throw 'WPF has no presentation source for backdrop window placement.'
-                    }
-                    $deviceDelta = [System.Windows.Vector]::new($targetX - $origin.X, $targetY - $origin.Y)
-                    $logicalDelta = $source.CompositionTarget.TransformFromDevice.Transform($deviceDelta)
-                    $hostWindow.Left += $logicalDelta.X
-                    $hostWindow.Top += $logicalDelta.Y
-                    $hostWindow.UpdateLayout()
-                    $null = $hostWindow.Activate()
-                    $state.RequestedCapture = [ordered]@{
-                        mode = if ($null -ne $state.BackdropCaptureX) { 'explicit host-relative physical pixels' }
-                            else { 'centered in wallpaper host' }
-                        hostRelativeX = $relativeX
-                        hostRelativeY = $relativeY
-                        x = $targetX
-                        y = $targetY
+                    finally { $graphics.Dispose() }
+                    $bitmap.Save($framePath, [System.Drawing.Imaging.ImageFormat]::Png)
+                }
+                catch
+                {
+                    throw "Screen capture failed at ($($origin.X), $($origin.Y)), size ${width}x${height}, virtual screen $([System.Windows.Forms.SystemInformation]::VirtualScreen): $($_.Exception.Message)"
+                }
+                finally { $bitmap.Dispose() }
+
+                $stateLabel = if ($Data.Variant.Kind -eq 'accents') { $Data.CurrentState.Name } else { [string]$Data.CurrentState }
+                $wallpaperHostVisible = if ($null -ne $Data.WallpaperHost) { [bool]$Data.WallpaperHost.Visible } else { $null }
+                $Data.Frames.Add([ordered]@{
+                        index = $index
+                        expectedMilliseconds = [Math]::Round($index * $periodMilliseconds, 2)
+                        actualMilliseconds = [Math]::Round($Data.Clock.Elapsed.TotalMilliseconds, 2)
+                        state = $stateLabel
+                        progressX = [Math]::Round($Data.ProgressTranslate.X, 2)
+                        progress2X = [Math]::Round($Data.ProgressTranslate2.X, 2)
+                        captureX = $captureX
+                        captureY = $captureY
+                        windowActive = [bool]$Window.IsActive
+                        nativeForeground = if ($null -ne $nativeForeground) { $nativeForeground.ToInt64() } else { $null }
+                        windowCloak = $windowCloak
+                        wallpaperHostCloak = $wallpaperHostCloak
+                        windowBackdrop = [string]$Window.SystemBackdropType
+                        applicationTheme = [string][Fluence.Wpf.ApplicationThemeManager]::CurrentTheme
+                        wallpaperHostVisible = $wallpaperHostVisible
                         width = $width
                         height = $height
+                    })
+            }.GetNewClosure()
+
+            $timer = [System.Windows.Threading.DispatcherTimer]::new()
+            $timer.Interval = [TimeSpan]::FromMilliseconds(5)
+            $timer.add_Tick({
+                    try
+                    {
+                        if ($Data.NextFrame -lt $frameCount -and
+                            $Data.Clock.Elapsed.TotalMilliseconds -ge ($Data.NextFrame * $periodMilliseconds))
+                        {
+                            & $captureFrame $Data.NextFrame
+                            $Data.NextFrame++
+                        }
+                        if ($Data.NextFrame -ge $frameCount)
+                        {
+                            $timer.Stop()
+                            $Window.Close()
+                        }
                     }
-                }
-                catch
-                {
-                    $state.Failure = $_.ToString()
-                    $hostWindow.Close()
-                    return
-                }
-            }
-            $warmup = [System.Windows.Threading.DispatcherTimer]::new()
-            $warmup.Interval = [TimeSpan]::FromMilliseconds(300)
-            $warmup.add_Tick({
-                $warmup.Stop()
-                try
-                {
-                    $state.Clock = [System.Diagnostics.Stopwatch]::StartNew()
-                    & $renderFrame 0
-                    $state.NextFrame = 1
-                    $samplingTimer.Start()
-                }
-                catch
-                {
-                    $state.Failure = $_.ToString()
-                    $hostWindow.Close()
-                }
-            }.GetNewClosure())
-            $warmup.Start()
-        }.GetNewClosure())
-    }
+                    catch
+                    {
+                        $Data.Failure = $_.ToString()
+                        $timer.Stop()
+                        $Window.Close()
+                    }
+                }.GetNewClosure())
+
+            $Window.add_Loaded({
+                    $state = $Data
+                    $renderFrame = $captureFrame
+                    $samplingTimer = $timer
+                    $hostWindow = $Window
+                    if ($state.Variant.Kind -eq 'backdrops')
+                    {
+                        try
+                        {
+                            $wallpaper = $state.Wallpaper
+                            $origin = $hostWindow.PointToScreen([System.Windows.Point]::new(0, 0))
+                            $end = $hostWindow.PointToScreen([System.Windows.Point]::new($hostWindow.ActualWidth, $hostWindow.ActualHeight))
+                            $width = [Math]::Max(1, [int][Math]::Round($end.X - $origin.X))
+                            $height = [Math]::Max(1, [int][Math]::Round($end.Y - $origin.Y))
+                            $relativeX = if ($null -ne $state.BackdropCaptureX) { [int]$state.BackdropCaptureX }
+                            else { [int][Math]::Floor(($wallpaper.hostWidth - $width) / 2.0) }
+                            $relativeY = if ($null -ne $state.BackdropCaptureY) { [int]$state.BackdropCaptureY }
+                            else { [int][Math]::Floor(($wallpaper.hostHeight - $height) / 2.0) }
+                            if ($relativeX -lt 0 -or $relativeY -lt 0 -or
+                                ($relativeX + $width) -gt $wallpaper.hostWidth -or
+                                ($relativeY + $height) -gt $wallpaper.hostHeight)
+                            {
+                                throw "Requested backdrop rectangle ($relativeX, $relativeY, $width, $height) does not fit wallpaper host $($wallpaper.hostWidth)x$($wallpaper.hostHeight)."
+                            }
+                            $targetX = $wallpaper.hostX + $relativeX
+                            $targetY = $wallpaper.hostY + $relativeY
+                            $source = [System.Windows.PresentationSource]::FromVisual($hostWindow)
+                            if ($null -eq $source -or $null -eq $source.CompositionTarget)
+                            {
+                                throw 'WPF has no presentation source for backdrop window placement.'
+                            }
+                            $deviceDelta = [System.Windows.Vector]::new($targetX - $origin.X, $targetY - $origin.Y)
+                            $logicalDelta = $source.CompositionTarget.TransformFromDevice.Transform($deviceDelta)
+                            $hostWindow.Left += $logicalDelta.X
+                            $hostWindow.Top += $logicalDelta.Y
+                            $hostWindow.UpdateLayout()
+                            $null = $hostWindow.Activate()
+                            $state.RequestedCapture = [ordered]@{
+                                mode = if ($null -ne $state.BackdropCaptureX) { 'explicit host-relative physical pixels' }
+                                else { 'centered in wallpaper host' }
+                                hostRelativeX = $relativeX
+                                hostRelativeY = $relativeY
+                                x = $targetX
+                                y = $targetY
+                                width = $width
+                                height = $height
+                            }
+                        }
+                        catch
+                        {
+                            $state.Failure = $_.ToString()
+                            $hostWindow.Close()
+                            return
+                        }
+                    }
+                    $warmup = [System.Windows.Threading.DispatcherTimer]::new()
+                    $warmup.Interval = [TimeSpan]::FromMilliseconds(300)
+                    $warmup.add_Tick({
+                            $warmup.Stop()
+                            try
+                            {
+                                $state.Clock = [System.Diagnostics.Stopwatch]::StartNew()
+                                & $renderFrame 0
+                                $state.NextFrame = 1
+                                $samplingTimer.Start()
+                            }
+                            catch
+                            {
+                                $state.Failure = $_.ToString()
+                                $hostWindow.Close()
+                            }
+                        }.GetNewClosure())
+                    $warmup.Start()
+                }.GetNewClosure())
+        }
     }
     catch
     {
@@ -747,9 +747,14 @@ foreach ($variant in $variants)
         requestedCapture = $data.RequestedCapture
         actualCapture = if ($variant.Kind -eq 'backdrops')
         {
-            [ordered]@{ x = $data.Frames[0].captureX; y = $data.Frames[0].captureY;
-                width = $data.Frames[0].width; height = $data.Frames[0].height }
-        } else { $null }
+            [ordered]@{
+                x = $data.Frames[0].captureX
+                y = $data.Frames[0].captureY
+                width = $data.Frames[0].width
+                height = $data.Frames[0].height
+            }
+        }
+        else { $null }
         frames = $data.Frames.ToArray()
     }
     [System.IO.File]::WriteAllText((Join-Path $frameDirectory 'timeline.json'),

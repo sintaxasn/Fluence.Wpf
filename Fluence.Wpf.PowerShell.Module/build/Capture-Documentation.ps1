@@ -115,7 +115,7 @@ if ($Scene -ne 'All')
         Add-Type -AssemblyName PresentationFramework
         if (-not $OutputDirectory) { throw 'WpfRender requires -OutputDirectory.' }
         $capturePath = Join-Path $OutputDirectory "$Scene.png"
-        $captureHandler = [System.Windows.RoutedEventHandler]{
+        $captureHandler = [System.Windows.RoutedEventHandler] {
             param($sourceWindow, $routedEventArgs)
             $null = $routedEventArgs
             if ($sourceWindow -isnot [System.Windows.Window]) { return }
@@ -123,32 +123,32 @@ if ($Scene -ne 'All')
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [TimeSpan]::FromMilliseconds(600)
             $timer.add_Tick({
-                $timer.Stop()
-                try
-                {
-                    $width = [Math]::Max(1, [int][Math]::Ceiling($window.ActualWidth))
-                    $height = [Math]::Max(1, [int][Math]::Ceiling($window.ActualHeight))
-                    $surface = [System.Windows.Media.DrawingVisual]::new()
-                    $drawing = $surface.RenderOpen()
-                    $background = $window.TryFindResource('ApplicationBackgroundBrush')
-                    if ($background -isnot [System.Windows.Media.Brush])
+                    $timer.Stop()
+                    try
                     {
-                        throw 'The application background brush was not published.'
+                        $width = [Math]::Max(1, [int][Math]::Ceiling($window.ActualWidth))
+                        $height = [Math]::Max(1, [int][Math]::Ceiling($window.ActualHeight))
+                        $surface = [System.Windows.Media.DrawingVisual]::new()
+                        $drawing = $surface.RenderOpen()
+                        $background = $window.TryFindResource('ApplicationBackgroundBrush')
+                        if ($background -isnot [System.Windows.Media.Brush])
+                        {
+                            throw 'The application background brush was not published.'
+                        }
+                        $drawing.DrawRectangle($background, $null, [System.Windows.Rect]::new(0, 0, $width, $height))
+                        $drawing.DrawRectangle([System.Windows.Media.VisualBrush]::new($window), $null,
+                            [System.Windows.Rect]::new(0, 0, $width, $height))
+                        $drawing.Close()
+                        $bitmap = [System.Windows.Media.Imaging.RenderTargetBitmap]::new(
+                            $width, $height, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
+                        $bitmap.Render($surface)
+                        $encoder = [System.Windows.Media.Imaging.PngBitmapEncoder]::new()
+                        $encoder.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
+                        $stream = [System.IO.File]::Create($capturePath)
+                        try { $encoder.Save($stream) } finally { $stream.Dispose() }
                     }
-                    $drawing.DrawRectangle($background, $null, [System.Windows.Rect]::new(0, 0, $width, $height))
-                    $drawing.DrawRectangle([System.Windows.Media.VisualBrush]::new($window), $null,
-                        [System.Windows.Rect]::new(0, 0, $width, $height))
-                    $drawing.Close()
-                    $bitmap = [System.Windows.Media.Imaging.RenderTargetBitmap]::new(
-                        $width, $height, 96, 96, [System.Windows.Media.PixelFormats]::Pbgra32)
-                    $bitmap.Render($surface)
-                    $encoder = [System.Windows.Media.Imaging.PngBitmapEncoder]::new()
-                    $encoder.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
-                    $stream = [System.IO.File]::Create($capturePath)
-                    try { $encoder.Save($stream) } finally { $stream.Dispose() }
-                }
-                finally { [System.Environment]::Exit(0) }
-            }.GetNewClosure())
+                    finally { [System.Environment]::Exit(0) }
+                }.GetNewClosure())
             $timer.Start()
         }.GetNewClosure()
         [System.Windows.EventManager]::RegisterClassHandler(
@@ -186,90 +186,90 @@ if ($Scene -ne 'All')
             $sceneShell.MinimizeAll()
             $sceneState.MinimizeSucceeded = $true
         }
-    switch ($Scene)
-    {
-        { $_ -in @('message-light', 'message-dark') }
+        switch ($Scene)
         {
-            $null = Show-FluenceMessage @common -TitleBarText 'Setup confirmation' -Message 'Ready to install Fluence.Wpf?' -Icon Question -Buttons YesNo
-            break
-        }
-        'message-warning-light'
-        {
-            $null = Show-FluenceMessage @common -TitleBarText 'Unsaved changes' -Message 'Save your changes before closing?' -Icon Warning -Buttons YesNoCancel
-            break
-        }
-        { $_ -in @('dialog-form-light', 'dialog-form-dark') }
-        {
-            $prompts = @(
-                New-FluencePrompt -Name FullName -Message 'Full name' -InputType Text -DefaultValue 'Alex Morgan' -ValidateNotEmpty
-                New-FluencePrompt -Name Age -Message 'Age' -InputType Number -DefaultValue 30
-                New-FluencePrompt -Name Country -Message 'Country' -InputType Choice -ValidateSet 'Australia', 'Canada', 'United Kingdom', 'United States' -DefaultValue 'Canada'
-                New-FluencePrompt -Name StartDate -Message 'Start date' -InputType Date
-                New-FluencePrompt -Name AcceptTerms -Message 'I accept the terms and conditions' -InputType Checkbox -DefaultValue $true
-            )
-            $null = Show-FluenceDialog @common -TitleBarText 'Registration' -Prompts $prompts -Buttons OK, Cancel
-            break
-        }
-        { $_ -in @('dialog-image-light', 'dialog-image-dark') }
-        {
-            $null = Show-FluenceMessage @common -TitleBarText 'Fluence.Wpf' -Message 'Fluent controls for WPF and PowerShell.' -Icon None -Image $imagePath -MessageAlignment Center -Buttons OK
-            break
-        }
-        { $_ -in @('list-selection-light', 'list-selection-dark') }
-        {
-            $null = Show-FluenceListSelection @common -TitleBarText 'Choose a region' -Message 'Deployment region' -Items 'Americas', 'Asia Pacific', 'Europe' -DefaultValue 'Americas'
-            break
-        }
-        'list-selection-multiple-dark'
-        {
-            $null = Show-FluenceListSelection @common -TitleBarText 'Select features' -Message 'Features to install' -Items 'Core library', 'Documentation', 'Samples' -MultiSelect -DefaultValue 'Core library', 'Samples'
-            break
-        }
-        { $_ -in @('progress-light', 'progress-dark') }
-        {
-            $handle = Show-FluenceProgress @common -TitleBarText 'Installation progress' -Message 'Installing components' -Detail 'Step 3 of 5' -PercentComplete 60 -NotTopmost
-            try
+            { $_ -in @('message-light', 'message-dark') }
             {
-                if ($CaptureMode -eq 'WpfRender') { [System.Windows.Threading.Dispatcher]::Run() }
-                else { Start-Sleep -Seconds 30 }
+                $null = Show-FluenceMessage @common -TitleBarText 'Setup confirmation' -Message 'Ready to install Fluence.Wpf?' -Icon Question -Buttons YesNo
+                break
             }
-            finally { Close-FluenceProgress -Handle $handle }
-            break
-        }
-        'progress-indeterminate-light'
-        {
-            $handle = Show-FluenceProgress @common -TitleBarText 'Preparing installation' -Message 'Checking prerequisites' -Detail 'This takes a moment.' -NotTopmost
-            try
+            'message-warning-light'
             {
-                if ($CaptureMode -eq 'WpfRender') { [System.Windows.Threading.Dispatcher]::Run() }
-                else { Start-Sleep -Seconds 30 }
+                $null = Show-FluenceMessage @common -TitleBarText 'Unsaved changes' -Message 'Save your changes before closing?' -Icon Warning -Buttons YesNoCancel
+                break
             }
-            finally { Close-FluenceProgress -Handle $handle }
-            break
+            { $_ -in @('dialog-form-light', 'dialog-form-dark') }
+            {
+                $prompts = @(
+                    New-FluencePrompt -Name FullName -Message 'Full name' -InputType Text -DefaultValue 'Alex Morgan' -ValidateNotEmpty
+                    New-FluencePrompt -Name Age -Message 'Age' -InputType Number -DefaultValue 30
+                    New-FluencePrompt -Name Country -Message 'Country' -InputType Choice -ValidateSet 'Australia', 'Canada', 'United Kingdom', 'United States' -DefaultValue 'Canada'
+                    New-FluencePrompt -Name StartDate -Message 'Start date' -InputType Date
+                    New-FluencePrompt -Name AcceptTerms -Message 'I accept the terms and conditions' -InputType Checkbox -DefaultValue $true
+                )
+                $null = Show-FluenceDialog @common -TitleBarText 'Registration' -Prompts $prompts -Buttons OK, Cancel
+                break
+            }
+            { $_ -in @('dialog-image-light', 'dialog-image-dark') }
+            {
+                $null = Show-FluenceMessage @common -TitleBarText 'Fluence.Wpf' -Message 'Fluent controls for WPF and PowerShell.' -Icon None -Image $imagePath -MessageAlignment Center -Buttons OK
+                break
+            }
+            { $_ -in @('list-selection-light', 'list-selection-dark') }
+            {
+                $null = Show-FluenceListSelection @common -TitleBarText 'Choose a region' -Message 'Deployment region' -Items 'Americas', 'Asia Pacific', 'Europe' -DefaultValue 'Americas'
+                break
+            }
+            'list-selection-multiple-dark'
+            {
+                $null = Show-FluenceListSelection @common -TitleBarText 'Select features' -Message 'Features to install' -Items 'Core library', 'Documentation', 'Samples' -MultiSelect -DefaultValue 'Core library', 'Samples'
+                break
+            }
+            { $_ -in @('progress-light', 'progress-dark') }
+            {
+                $handle = Show-FluenceProgress @common -TitleBarText 'Installation progress' -Message 'Installing components' -Detail 'Step 3 of 5' -PercentComplete 60 -NotTopmost
+                try
+                {
+                    if ($CaptureMode -eq 'WpfRender') { [System.Windows.Threading.Dispatcher]::Run() }
+                    else { Start-Sleep -Seconds 30 }
+                }
+                finally { Close-FluenceProgress -Handle $handle }
+                break
+            }
+            'progress-indeterminate-light'
+            {
+                $handle = Show-FluenceProgress @common -TitleBarText 'Preparing installation' -Message 'Checking prerequisites' -Detail 'This takes a moment.' -NotTopmost
+                try
+                {
+                    if ($CaptureMode -eq 'WpfRender') { [System.Windows.Threading.Dispatcher]::Run() }
+                    else { Start-Sleep -Seconds 30 }
+                }
+                finally { Close-FluenceProgress -Handle $handle }
+                break
+            }
+            { $_ -in @('restart-prompt-light', 'restart-prompt-dark') }
+            {
+                $null = Show-FluenceRestartPrompt @common -TitleBarText 'Restart required' -Message 'The installation requires a restart to finish.' -NoCountdown -NotTopmost
+                break
+            }
+            { $_ -in @('xaml-window-light', 'xaml-window-dark') }
+            {
+                $null = Show-FluenceWindow @common -XamlPath $xamlPath -TitleBarText 'PowerShell XAML gallery'
+                break
+            }
+            'accent-purple-light'
+            {
+                $buttons = @(New-FluenceButton -Text 'Continue' -IsDefault)
+                $null = Show-FluenceDialog @common -TitleBarText 'Purple accent' -Message 'Accent color changes the controls and window.' -Icon Info -Buttons $buttons -Accent ([System.Windows.Media.Color]::FromRgb(0x74, 0x37, 0xC9))
+                break
+            }
+            'accent-green-dark'
+            {
+                $buttons = @(New-FluenceButton -Text 'Continue' -IsDefault)
+                $null = Show-FluenceDialog @common -TitleBarText 'Green accent' -Message 'Accent color changes the controls and window.' -Icon Success -Buttons $buttons -Accent ([System.Windows.Media.Color]::FromRgb(0x10, 0x89, 0x3E))
+                break
+            }
         }
-        { $_ -in @('restart-prompt-light', 'restart-prompt-dark') }
-        {
-            $null = Show-FluenceRestartPrompt @common -TitleBarText 'Restart required' -Message 'The installation requires a restart to finish.' -NoCountdown -NotTopmost
-            break
-        }
-        { $_ -in @('xaml-window-light', 'xaml-window-dark') }
-        {
-            $null = Show-FluenceWindow @common -XamlPath $xamlPath -TitleBarText 'PowerShell XAML gallery'
-            break
-        }
-        'accent-purple-light'
-        {
-            $buttons = @(New-FluenceButton -Text 'Continue' -IsDefault)
-            $null = Show-FluenceDialog @common -TitleBarText 'Purple accent' -Message 'Accent color changes the controls and window.' -Icon Info -Buttons $buttons -Accent ([System.Windows.Media.Color]::FromRgb(0x74, 0x37, 0xC9))
-            break
-        }
-        'accent-green-dark'
-        {
-            $buttons = @(New-FluenceButton -Text 'Continue' -IsDefault)
-            $null = Show-FluenceDialog @common -TitleBarText 'Green accent' -Message 'Accent color changes the controls and window.' -Icon Success -Buttons $buttons -Accent ([System.Windows.Media.Color]::FromRgb(0x10, 0x89, 0x3E))
-            break
-        }
-    }
     }
     catch
     {
@@ -373,157 +373,157 @@ try
         $desktopShell.MinimizeAll()
         $desktopState.MinimizeSucceeded = $true
     }
-foreach ($item in $scenes)
-{
-    $output = Join-Path $OutputDirectory "$item.png"
-    $started = [DateTime]::UtcNow
-    $captureStage = 'starting child process'
-    $captureFailure = $null
-    $childKillRequested = $false
-    $windowsPowerShell = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $stdoutPath = [System.IO.Path]::GetTempFileName()
-    $stderrPath = [System.IO.Path]::GetTempFileName()
-    $childArguments = @(
-        '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'),
-        '-Scene', $item, '-CaptureMode', $CaptureMode, '-OutputDirectory', ('"' + $OutputDirectory + '"')
-    )
-    if ($KeepDesktop) { $childArguments += '-KeepDesktop' }
-    else { $childArguments += '-ParentDesktopIsolated' }
-    $child = Start-Process -FilePath $windowsPowerShell -ArgumentList $childArguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
-    $handle = [IntPtr]::Zero
-    try
+    foreach ($item in $scenes)
     {
-        if ($CaptureMode -eq 'WpfRender')
-        {
-            $captureStage = 'waiting for WPF render output'
-            $rendered = $false
-            for ($attempt = 0; $attempt -lt 360; $attempt++)
-            {
-                Start-Sleep -Milliseconds 250
-                if (Test-Path -LiteralPath $output)
-                {
-                    $file = Get-Item -LiteralPath $output
-                    if ($file.LastWriteTimeUtc -ge $started -and $file.Length -gt 1000)
-                    {
-                        $rendered = $true
-                        break
-                    }
-                }
-                $child.Refresh()
-                if ($child.HasExited) { break }
-            }
-            if (-not $rendered)
-            {
-                $detail = Get-Content -LiteralPath $stderrPath -Raw
-                throw "Scene '$item' failed to render within 90 seconds. $detail"
-            }
-            Stop-Process -Id $child.Id -Force -ErrorAction SilentlyContinue
-            Write-Output $output
-            continue
-        }
-        $captureStage = 'waiting for child window'
-        for ($attempt = 0; $attempt -lt 80; $attempt++)
-        {
-            Start-Sleep -Milliseconds 250
-            $child.Refresh()
-            if ($child.HasExited)
-            {
-                throw "Scene '$item' exited before a window appeared (exit code $($child.ExitCode))."
-            }
-            $handle = $child.MainWindowHandle
-            if ($handle -ne [IntPtr]::Zero) { break }
-        }
-        if ($handle -eq [IntPtr]::Zero) { throw "Scene '$item' did not display a window within 20 seconds." }
-        $null = [FluenceCaptureNative]::SetForegroundWindow($handle)
-        Start-Sleep -Milliseconds 700
-        $captureStage = 'reading child window bounds'
-        $bounds = [FluenceCaptureNative+RECT]::new()
-        if (-not [FluenceCaptureNative]::GetWindowRect($handle, [ref]$bounds))
-        {
-            throw "Could not read the window bounds for '$item'."
-        }
-        $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
-        $left = [Math]::Max($screen.Left, $bounds.Left - $ShadowMargin)
-        $top = [Math]::Max($screen.Top, $bounds.Top - $ShadowMargin)
-        $right = [Math]::Min($screen.Right, $bounds.Right + $ShadowMargin)
-        $bottom = [Math]::Min($screen.Bottom, $bounds.Bottom + $ShadowMargin)
-        $bitmap = [System.Drawing.Bitmap]::new($right - $left, $bottom - $top)
+        $output = Join-Path $OutputDirectory "$item.png"
+        $started = [DateTime]::UtcNow
+        $captureStage = 'starting child process'
+        $captureFailure = $null
+        $childKillRequested = $false
+        $windowsPowerShell = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $stdoutPath = [System.IO.Path]::GetTempFileName()
+        $stderrPath = [System.IO.Path]::GetTempFileName()
+        $childArguments = @(
+            '-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'),
+            '-Scene', $item, '-CaptureMode', $CaptureMode, '-OutputDirectory', ('"' + $OutputDirectory + '"')
+        )
+        if ($KeepDesktop) { $childArguments += '-KeepDesktop' }
+        else { $childArguments += '-ParentDesktopIsolated' }
+        $child = Start-Process -FilePath $windowsPowerShell -ArgumentList $childArguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+        $handle = [IntPtr]::Zero
         try
         {
-            $captureStage = 'copying desktop pixels'
-            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-            try
+            if ($CaptureMode -eq 'WpfRender')
             {
-                $graphics.CopyFromScreen($left, $top, 0, 0, $bitmap.Size)
-            }
-            finally { $graphics.Dispose() }
-            $bitmap.Save($output, [System.Drawing.Imaging.ImageFormat]::Png)
-            Write-Output $output
-        }
-        finally { $bitmap.Dispose() }
-    }
-    catch
-    {
-        $captureFailure = $_
-        throw
-    }
-    finally
-    {
-        if ($null -ne $child -and -not $child.HasExited)
-        {
-            if ($handle -ne [IntPtr]::Zero)
-            {
-                $null = [FluenceCaptureNative]::PostMessage($handle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
-            }
-            if (-not $child.WaitForExit(3000))
-            {
-                $childKillRequested = $true
-                $child.Kill()
-                $null = $child.WaitForExit(3000)
-            }
-        }
-        if ($null -ne $captureFailure)
-        {
-            try
-            {
-                $diagnosticDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ('fluence-documentation-failure-{0}-{1}' -f $item, [guid]::NewGuid().ToString('N'))
-                $null = [System.IO.Directory]::CreateDirectory($diagnosticDirectory)
-                $stdoutCopy = Join-Path $diagnosticDirectory 'child-stdout.log'
-                $stderrCopy = Join-Path $diagnosticDirectory 'child-stderr.log'
-                Copy-Item -LiteralPath $stdoutPath -Destination $stdoutCopy
-                Copy-Item -LiteralPath $stderrPath -Destination $stderrCopy
-                $child.Refresh()
-                $outputFile = if (Test-Path -LiteralPath $output) { Get-Item -LiteralPath $output } else { $null }
-                $diagnostic = [ordered]@{
-                    Scene = $item
-                    CaptureMode = $CaptureMode
-                    Stage = $captureStage
-                    StartedUtc = $started.ToString('o')
-                    FailedUtc = [DateTime]::UtcNow.ToString('o')
-                    Error = $captureFailure.Exception.Message
-                    ChildId = $child.Id
-                    ChildExited = $child.HasExited
-                    ChildExitCode = if ($child.HasExited) { $child.ExitCode } else { $null }
-                    ChildKillRequested = $childKillRequested
-                    ChildWindowHandle = $handle.ToInt64()
-                    OutputPath = $output
-                    OutputLastWriteUtc = if ($null -ne $outputFile) { $outputFile.LastWriteTimeUtc.ToString('o') } else { $null }
-                    OutputBytes = if ($null -ne $outputFile) { $outputFile.Length } else { $null }
-                    StdoutPath = $stdoutCopy
-                    StderrPath = $stderrCopy
+                $captureStage = 'waiting for WPF render output'
+                $rendered = $false
+                for ($attempt = 0; $attempt -lt 360; $attempt++)
+                {
+                    Start-Sleep -Milliseconds 250
+                    if (Test-Path -LiteralPath $output)
+                    {
+                        $file = Get-Item -LiteralPath $output
+                        if ($file.LastWriteTimeUtc -ge $started -and $file.Length -gt 1000)
+                        {
+                            $rendered = $true
+                            break
+                        }
+                    }
+                    $child.Refresh()
+                    if ($child.HasExited) { break }
                 }
-                $diagnostic | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $diagnosticDirectory 'failure.json') -Encoding UTF8
-                Write-Warning "Scene '$item' diagnostics preserved in $diagnosticDirectory"
+                if (-not $rendered)
+                {
+                    $detail = Get-Content -LiteralPath $stderrPath -Raw
+                    throw "Scene '$item' failed to render within 90 seconds. $detail"
+                }
+                Stop-Process -Id $child.Id -Force -ErrorAction SilentlyContinue
+                Write-Output $output
+                continue
             }
-            catch
+            $captureStage = 'waiting for child window'
+            for ($attempt = 0; $attempt -lt 80; $attempt++)
             {
-                Write-Warning "Scene '$item' diagnostics could not be preserved: $($_.Exception.Message)"
+                Start-Sleep -Milliseconds 250
+                $child.Refresh()
+                if ($child.HasExited)
+                {
+                    throw "Scene '$item' exited before a window appeared (exit code $($child.ExitCode))."
+                }
+                $handle = $child.MainWindowHandle
+                if ($handle -ne [IntPtr]::Zero) { break }
             }
+            if ($handle -eq [IntPtr]::Zero) { throw "Scene '$item' did not display a window within 20 seconds." }
+            $null = [FluenceCaptureNative]::SetForegroundWindow($handle)
+            Start-Sleep -Milliseconds 700
+            $captureStage = 'reading child window bounds'
+            $bounds = [FluenceCaptureNative+RECT]::new()
+            if (-not [FluenceCaptureNative]::GetWindowRect($handle, [ref]$bounds))
+            {
+                throw "Could not read the window bounds for '$item'."
+            }
+            $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $left = [Math]::Max($screen.Left, $bounds.Left - $ShadowMargin)
+            $top = [Math]::Max($screen.Top, $bounds.Top - $ShadowMargin)
+            $right = [Math]::Min($screen.Right, $bounds.Right + $ShadowMargin)
+            $bottom = [Math]::Min($screen.Bottom, $bounds.Bottom + $ShadowMargin)
+            $bitmap = [System.Drawing.Bitmap]::new($right - $left, $bottom - $top)
+            try
+            {
+                $captureStage = 'copying desktop pixels'
+                $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+                try
+                {
+                    $graphics.CopyFromScreen($left, $top, 0, 0, $bitmap.Size)
+                }
+                finally { $graphics.Dispose() }
+                $bitmap.Save($output, [System.Drawing.Imaging.ImageFormat]::Png)
+                Write-Output $output
+            }
+            finally { $bitmap.Dispose() }
         }
-        $child.Dispose()
-        Remove-Item -LiteralPath $stdoutPath, $stderrPath -Force -ErrorAction SilentlyContinue
+        catch
+        {
+            $captureFailure = $_
+            throw
+        }
+        finally
+        {
+            if ($null -ne $child -and -not $child.HasExited)
+            {
+                if ($handle -ne [IntPtr]::Zero)
+                {
+                    $null = [FluenceCaptureNative]::PostMessage($handle, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
+                }
+                if (-not $child.WaitForExit(3000))
+                {
+                    $childKillRequested = $true
+                    $child.Kill()
+                    $null = $child.WaitForExit(3000)
+                }
+            }
+            if ($null -ne $captureFailure)
+            {
+                try
+                {
+                    $diagnosticDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ('fluence-documentation-failure-{0}-{1}' -f $item, [guid]::NewGuid().ToString('N'))
+                    $null = [System.IO.Directory]::CreateDirectory($diagnosticDirectory)
+                    $stdoutCopy = Join-Path $diagnosticDirectory 'child-stdout.log'
+                    $stderrCopy = Join-Path $diagnosticDirectory 'child-stderr.log'
+                    Copy-Item -LiteralPath $stdoutPath -Destination $stdoutCopy
+                    Copy-Item -LiteralPath $stderrPath -Destination $stderrCopy
+                    $child.Refresh()
+                    $outputFile = if (Test-Path -LiteralPath $output) { Get-Item -LiteralPath $output } else { $null }
+                    $diagnostic = [ordered]@{
+                        Scene = $item
+                        CaptureMode = $CaptureMode
+                        Stage = $captureStage
+                        StartedUtc = $started.ToString('o')
+                        FailedUtc = [DateTime]::UtcNow.ToString('o')
+                        Error = $captureFailure.Exception.Message
+                        ChildId = $child.Id
+                        ChildExited = $child.HasExited
+                        ChildExitCode = if ($child.HasExited) { $child.ExitCode } else { $null }
+                        ChildKillRequested = $childKillRequested
+                        ChildWindowHandle = $handle.ToInt64()
+                        OutputPath = $output
+                        OutputLastWriteUtc = if ($null -ne $outputFile) { $outputFile.LastWriteTimeUtc.ToString('o') } else { $null }
+                        OutputBytes = if ($null -ne $outputFile) { $outputFile.Length } else { $null }
+                        StdoutPath = $stdoutCopy
+                        StderrPath = $stderrCopy
+                    }
+                    $diagnostic | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $diagnosticDirectory 'failure.json') -Encoding UTF8
+                    Write-Warning "Scene '$item' diagnostics preserved in $diagnosticDirectory"
+                }
+                catch
+                {
+                    Write-Warning "Scene '$item' diagnostics could not be preserved: $($_.Exception.Message)"
+                }
+            }
+            $child.Dispose()
+            Remove-Item -LiteralPath $stdoutPath, $stderrPath -Force -ErrorAction SilentlyContinue
+        }
     }
-}
 }
 catch
 {
