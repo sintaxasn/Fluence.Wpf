@@ -421,6 +421,7 @@ namespace Fluence.Wpf.Controls
             cropper.UpdateOverlay();
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         private void ScheduleSourceRefresh()
         {
             if (!_isInitializing && _sourceBounds.IsEmpty && Source is not null)

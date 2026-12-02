@@ -77,26 +77,76 @@ namespace Fluence.WindowProbe
             {
                 switch (item.Key)
                 {
-                    case "--mode": options.Mode = Pick(item.Value, "plain", "chrome-dwm", "fluence", "wpf-fluent"); break;
-                    case "--theme": options.Theme = Pick(item.Value, "Light", "Dark"); break;
-                    case "--render-mode": options.RenderMode = Pick(item.Value, "default", "software-only"); break;
-                    case "--size": options.Size = Pick(item.Value, "fixed", "content"); break;
-                    case "--backdrop": options.Backdrop = Pick(item.Value, "None", "Mica", "Acrylic", "Tabbed"); break;
-                    case "--output": options.Output = item.Value; break;
-                    case "--capture-pair": options.CapturePair = item.Value; break;
-                    case "--topmost": options.Topmost = OnOff(item.Value); break;
-                    case "--explicit-target-clear": options.ExplicitTargetClear = OnOff(item.Value); break;
-                    case "--full-glass": options.FullGlass = OnOff(item.Value); break;
-                    case "--dwm-attribute": options.DwmAttribute = OnOff(item.Value); break;
-                    case "--force-target-opaque": options.ForceTargetOpaque = OnOff(item.Value); break;
-                    case "--auto-close-ms":
-                        if (!int.TryParse(item.Value, NumberStyles.None, CultureInfo.InvariantCulture, out int milliseconds) || milliseconds < 0 || milliseconds > 600000)
+                    case "--mode":
                         {
-                            throw new ArgumentException("--auto-close-ms must be between 0 and 600000.", nameof(args));
+                            options.Mode = Pick(item.Value, "plain", "chrome-dwm", "fluence", "wpf-fluent");
+                            break;
                         }
+                    case "--theme":
+                        {
+                            options.Theme = Pick(item.Value, "Light", "Dark");
+                            break;
+                        }
+                    case "--render-mode":
+                        {
+                            options.RenderMode = Pick(item.Value, "default", "software-only");
+                            break;
+                        }
+                    case "--size":
+                        {
+                            options.Size = Pick(item.Value, "fixed", "content");
+                            break;
+                        }
+                    case "--backdrop":
+                        {
+                            options.Backdrop = Pick(item.Value, "None", "Mica", "Acrylic", "Tabbed");
+                            break;
+                        }
+                    case "--output":
+                        {
+                            options.Output = item.Value;
+                            break;
+                        }
+                    case "--capture-pair":
+                        {
+                            options.CapturePair = item.Value;
+                            break;
+                        }
+                    case "--topmost":
+                        {
+                            options.Topmost = OnOff(item.Value);
+                            break;
+                        }
+                    case "--explicit-target-clear":
+                        {
+                            options.ExplicitTargetClear = OnOff(item.Value);
+                            break;
+                        }
+                    case "--full-glass":
+                        {
+                            options.FullGlass = OnOff(item.Value);
+                            break;
+                        }
+                    case "--dwm-attribute":
+                        {
+                            options.DwmAttribute = OnOff(item.Value);
+                            break;
+                        }
+                    case "--force-target-opaque":
+                        {
+                            options.ForceTargetOpaque = OnOff(item.Value);
+                            break;
+                        }
+                    case "--auto-close-ms":
+                        {
+                            if (!int.TryParse(item.Value, NumberStyles.None, CultureInfo.InvariantCulture, out int milliseconds) || milliseconds < 0 || milliseconds > 600000)
+                            {
+                                throw new ArgumentException("--auto-close-ms must be between 0 and 600000.", nameof(args));
+                            }
 
-                        options.AutoCloseMs = milliseconds;
-                        break;
+                            options.AutoCloseMs = milliseconds;
+                            break;
+                        }
                     default: throw new ArgumentException("Unknown option: " + item.Key, nameof(args));
                 }
             }

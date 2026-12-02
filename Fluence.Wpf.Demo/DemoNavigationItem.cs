@@ -35,7 +35,7 @@ namespace Fluence.Wpf.Demo
     /// Metadata for a single gallery page: its navigation pane entry and the factory that creates
     /// the page when the shell first shows it.
     /// </summary>
-    public sealed class DemoNavigationItem
+    internal sealed class DemoNavigationItem
     {
         private readonly Func<MainWindow?, Page> _createPage;
 

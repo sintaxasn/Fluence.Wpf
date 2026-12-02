@@ -30,7 +30,6 @@ using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
-using System.Windows;
 using System.Windows.Threading;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
@@ -70,7 +69,6 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return ObserveRefreshesAsync(static () =>
             {
-                _ = Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(static () => { }));
                 SystemThemeWatcher.RequestRefresh();
                 DispatcherOperation first = Assert.IsType<DispatcherOperation>(GetPendingRefresh());
                 SystemThemeWatcher.RequestRefresh();
@@ -182,7 +180,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(() =>
             {
-                Dispatcher dispatcher = Application.Current.Dispatcher;
+                Dispatcher dispatcher = WpfTestSta.CurrentApplication.Dispatcher;
                 try
                 {
                     scenario();

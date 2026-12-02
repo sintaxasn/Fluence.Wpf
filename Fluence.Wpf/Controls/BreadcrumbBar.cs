@@ -39,6 +39,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
 {
@@ -60,6 +61,7 @@ namespace Fluence.Wpf.Controls
     /// <para>When width is constrained, an ellipsis button gives access to the trail and the
     /// current location remains in view.</para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_OverflowButton, Type = typeof(System.Windows.Controls.Button))]
     [TemplatePart(Name = PART_ItemsScrollViewer, Type = typeof(ScrollViewer))]
     public class BreadcrumbBar : ItemsControl
@@ -299,11 +301,11 @@ namespace Fluence.Wpf.Controls
             }
 
             _layoutQueued = true;
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            DispatcherCallbacks.Post(Dispatcher, () =>
             {
                 _layoutQueued = false;
                 UpdateOverflowLayout();
-            }));
+            }, DispatcherPriority.Loaded);
         }
 
         private void UpdateOverflowLayout()

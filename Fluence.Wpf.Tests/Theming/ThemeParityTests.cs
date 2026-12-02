@@ -44,7 +44,7 @@ namespace Fluence.Wpf.Tests.Theming
     /// Characterization (golden) snapshot tests that record the resolved Color and Brush values
     /// produced by the current theme engine for Light, Dark, and HighContrast with a pinned accent.
     /// </summary>
-    public class ThemeParityTests
+    public sealed class ThemeParityTests
     {
         private static void ApplyGeneratedBlue()
         {
@@ -211,7 +211,7 @@ namespace Fluence.Wpf.Tests.Theming
             Dictionary<string, (Color, Color)> map = new(StringComparer.Ordinal);
             await WpfTestSta.RunOnStaAsync(() =>
             {
-                ResourceDictionary res = Application.Current.Resources;
+                ResourceDictionary res = WpfTestSta.CurrentApplication.Resources;
                 foreach (object key in CollectKeys(res))
                 {
                     if (key is not string ks) { continue; }
@@ -510,7 +510,7 @@ namespace Fluence.Wpf.Tests.Theming
                 ApplyGeneratedBlue();
 
                 Color highlight = SystemColors.HighlightColor;
-                ResourceDictionary res = Application.Current.Resources;
+                ResourceDictionary res = WpfTestSta.CurrentApplication.Resources;
                 foreach (string key in HighContrastHighlightDerivedBrushKeys)
                 {
                     _ = Assert.IsType<SolidColorBrush>(res[key], exactMatch: false);
@@ -540,7 +540,7 @@ namespace Fluence.Wpf.Tests.Theming
                 ApplyGeneratedBlue();
 
                 Color highlightText = SystemColors.HighlightTextColor;
-                ResourceDictionary res = Application.Current.Resources;
+                ResourceDictionary res = WpfTestSta.CurrentApplication.Resources;
                 foreach (string key in HighContrastHighlightTextDerivedBrushKeys)
                 {
                     _ = Assert.IsType<SolidColorBrush>(res[key], exactMatch: false);
@@ -568,7 +568,7 @@ namespace Fluence.Wpf.Tests.Theming
                 ApplyGeneratedBlue();
 
                 Color grayText = SystemColors.GrayTextColor;
-                ResourceDictionary res = Application.Current.Resources;
+                ResourceDictionary res = WpfTestSta.CurrentApplication.Resources;
                 foreach (string key in HighContrastGrayTextDerivedKeys)
                 {
                     object? value = res[key];
@@ -595,13 +595,13 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(static () =>
             {
                 _ = WpfTestSta.EnsureApplication();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
                 ApplicationThemeManager.Apply(ApplicationTheme.Dark); // no ApplySystemAccent call
                 if (Helpers.RegistryHelper.TryGetAccentPalette(out Color[]? p) && p is not null)
                 {
-                    SolidColorBrush brush = (SolidColorBrush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+                    SolidColorBrush brush = (SolidColorBrush)WpfTestSta.CurrentApplication.Resources["AccentFillColorDefaultBrush"];
                     Assert.Equal(p[1], brush.Color);
                 }
             });
@@ -621,7 +621,7 @@ namespace Fluence.Wpf.Tests.Theming
             await WpfTestSta.RunOnStaAsync(() =>
             {
                 _ = WpfTestSta.EnsureApplication();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
 

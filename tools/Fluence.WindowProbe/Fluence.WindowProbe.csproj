@@ -7,7 +7,6 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>Fluence.WindowProbe</RootNamespace>
     <AssemblyName>Fluence.WindowProbe</AssemblyName>
-    <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>

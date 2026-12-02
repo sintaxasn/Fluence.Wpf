@@ -42,6 +42,8 @@ namespace Fluence.Wpf.Controls
     /// and WinUI 3-canonical background brush states.
     /// Authority: WinUI 3 TreeView_themeresources.xaml + TreeViewItem.xaml.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_Header, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = PART_ItemsHost, Type = typeof(ItemsPresenter))]
     public class TreeViewItem : System.Windows.Controls.TreeViewItem

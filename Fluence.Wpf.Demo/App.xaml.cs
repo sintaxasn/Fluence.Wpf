@@ -37,10 +37,11 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Fluence.Wpf.Demo.Pages;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Demo
 {
-    public partial class App : Application
+    internal sealed partial class App : Application
     {
         private const string SmokeTestArgument = "--smoke-test";
         private static readonly Uri DemoSharedStylesUri = new(
@@ -61,7 +62,7 @@ namespace Fluence.Wpf.Demo
             if (IsSmokeTest(e.Args))
             {
                 ShutdownMode = ShutdownMode.OnExplicitShutdown;
-                _ = Dispatcher.BeginInvoke(new Action(RunSmokeTest), DispatcherPriority.ApplicationIdle);
+                DispatcherCallbacks.Post(Dispatcher, RunSmokeTest, DispatcherPriority.ApplicationIdle);
                 return;
             }
 
@@ -200,9 +201,9 @@ namespace Fluence.Wpf.Demo
             DrainDispatcher(mainWindow.Dispatcher);
         }
 
-        private static void LoadDemoSharedStyles()
+        private void LoadDemoSharedStyles()
         {
-            Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DemoSharedStylesUri });
+            Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DemoSharedStylesUri });
         }
 
         private static void RealizeIconsList(DependencyObject root)
@@ -266,6 +267,7 @@ namespace Fluence.Wpf.Demo
             return null;
         }
 
+        [SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "The synchronous smoke host waits for queued layout and rendering work on its own WPF dispatcher.")]
         private static void DrainDispatcher(Dispatcher dispatcher)
         {
             _ = dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(static delegate { }));

@@ -33,7 +33,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryButtonsPage : Page
+    internal sealed partial class GalleryButtonsPage : Page
     {
         private static readonly string ButtonStandardXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Buttons.ButtonStandard",
@@ -665,7 +665,7 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void WrapToggleButton_CheckedChanged(object sender, RoutedEventArgs e)
         {
-            ToggleButtonStateText.Text = WrapToggleButton.IsChecked is true
+            ToggleButtonStateText.Text = WrapToggleButton.IsChecked.GetValueOrDefault()
                 ? "Wrap text: On"
                 : "Wrap text: Off";
         }

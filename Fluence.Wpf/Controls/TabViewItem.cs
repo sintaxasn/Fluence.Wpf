@@ -37,6 +37,7 @@ namespace Fluence.Wpf.Controls
     /// A <see cref="TabItem"/> container used by <see cref="TabView"/> that renders an icon, a header,
     /// and an optional close button aligned with the WinUI 3 TabView visual language.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_CloseButton, Type = typeof(ButtonBase))]
     public class TabViewItem : TabItem
     {

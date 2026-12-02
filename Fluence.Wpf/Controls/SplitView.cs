@@ -43,6 +43,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Presents primary content alongside an inline or overlay pane.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_Pane, Type = typeof(FrameworkElement))]
     [TemplatePart(Name = PART_ContentPresenter, Type = typeof(FrameworkElement))]
     [TemplatePart(Name = PART_Dismiss, Type = typeof(FrameworkElement))]
@@ -406,6 +407,8 @@ namespace Fluence.Wpf.Controls
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "MA0134", Justification = "This WPF notification schedules UI work and has no asynchronous caller to await its operation.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "UI callbacks must run on the owning WPF dispatcher at the specified priority.")]
         private void QueueOverlayFocus()
         {
             if (!IsDismissOverlayVisible || !IsVisible || _pane is not { IsKeyboardFocusWithin: false } pane || Dispatcher.HasShutdownStarted)

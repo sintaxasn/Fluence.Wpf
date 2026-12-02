@@ -38,6 +38,7 @@ namespace Fluence.Wpf
     /// Initializes a new instance of the <see cref="InfoBarClosingEventArgs"/> class.
     /// </remarks>
     /// <param name="reason">Why the info bar is closing.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The published API permits consumers to derive from this type.")]
     public class InfoBarClosingEventArgs(InfoBarCloseReason reason) : EventArgs
     {
         /// <summary>

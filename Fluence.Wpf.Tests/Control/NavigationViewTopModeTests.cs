@@ -235,10 +235,11 @@ namespace Fluence.Wpf.Tests.Control
                     bool hidden = await WaitUntilAsync(window.Dispatcher, 600, () => footerIndicator.Opacity <= 0.1).ConfigureAwait(true);
                     Assert.True(hidden, "The footer indicator should fade to hidden after the footer item is deselected.");
 
-                    Task<bool> IsFooterAnimatingAsync()
+                    async Task<bool> IsFooterAnimatingAsync()
                     {
-                        return window.Dispatcher.InvokeAsync(
-                            () => footerIndicator.HasAnimatedProperties, DispatcherPriority.Loaded, TestContext.Current.CancellationToken).Task;
+                        await Dispatcher.Yield(DispatcherPriority.Loaded);
+                        TestContext.Current.CancellationToken.ThrowIfCancellationRequested();
+                        return footerIndicator.HasAnimatedProperties;
                     }
                 }
                 finally

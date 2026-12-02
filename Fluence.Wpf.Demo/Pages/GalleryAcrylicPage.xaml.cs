@@ -35,7 +35,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// <summary>
     /// Demonstrates default in-app acrylic and the effect of tint and luminosity settings.
     /// </summary>
-    public partial class GalleryAcrylicPage : Page
+    internal sealed partial class GalleryAcrylicPage : Page
     {
         /// <summary>
         /// Initializes the acrylic previews and their copyable source.
@@ -137,7 +137,7 @@ namespace Fluence.Wpf.Demo.Pages
             "                TintColor = tint,\n" +
             "                TintOpacity = CustomTintOpacity.Value,\n" +
             "                FallbackColor = fallback,\n" +
-            "                AlwaysUseFallback = FallbackCheckBox?.IsChecked is true,\n" +
+            "                AlwaysUseFallback = (FallbackCheckBox?.IsChecked).GetValueOrDefault(),\n" +
             "            };\n" +
             "        }\n" +
             "    }\n" +
@@ -206,7 +206,7 @@ namespace Fluence.Wpf.Demo.Pages
                     TintColor = tint,
                     TintOpacity = CustomTintOpacity.Value,
                     FallbackColor = fallback,
-                    AlwaysUseFallback = FallbackCheckBox?.IsChecked is true,
+                    AlwaysUseFallback = (FallbackCheckBox?.IsChecked).GetValueOrDefault(),
                 };
             }
         }

@@ -35,6 +35,7 @@ using System.Windows.Automation.Provider;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
 {
@@ -44,6 +45,7 @@ namespace Fluence.Wpf.Controls
     /// hides on the last (current) crumb. Crumbs are keyboard focusable and activate through
     /// a mouse left-button release, Enter, or Space, raising <see cref="Click"/>.
     /// </summary>
+    [SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class BreadcrumbBarItem : System.Windows.Controls.ContentControl
     {
         private sealed class BreadcrumbBarItemAutomationPeer(BreadcrumbBarItem owner) : FrameworkElementAutomationPeer(owner), IInvokeProvider
@@ -77,13 +79,13 @@ namespace Fluence.Wpf.Controls
 
                 // Match WPF ButtonAutomationPeer: a navigation handler may open a dialog,
                 // so UIA Invoke must return before the click is dispatched.
-                _ = owner.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                DispatcherCallbacks.Post(owner.Dispatcher, () =>
                 {
                     if (owner.IsEnabled)
                     {
                         owner.RaiseEvent(new RoutedEventArgs(ClickEvent, owner));
                     }
-                }));
+                }, DispatcherPriority.Input);
             }
         }
 
@@ -233,7 +235,7 @@ namespace Fluence.Wpf.Controls
             string renderedText = FindRenderedText(this);
             return !string.IsNullOrWhiteSpace(renderedText)
                 ? renderedText
-                : Content?.ToString() ?? string.Empty;
+                : ContentText.GetDisplayString(Content) ?? string.Empty;
         }
 
         private static string? GetPeerName(AutomationPeer? peer)

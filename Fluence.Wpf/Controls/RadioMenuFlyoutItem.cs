@@ -40,6 +40,7 @@ namespace Fluence.Wpf.Controls
     /// The group is scoped to the immediate menu or submenu. Invoking the selected item keeps
     /// it selected and still executes its command. An application may clear a selection explicitly.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class RadioMenuFlyoutItem : MenuItem
     {
         /// <summary>

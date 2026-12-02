@@ -36,7 +36,10 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
-    public class TypographyResourceContractTests
+    /// <summary>
+    /// Tests the expected typography resource keys and values.
+    /// </summary>
+    public sealed class TypographyResourceContractTests
     {
         /// <summary>
         /// ControlFastOutSlowInKeySpline must match the WinUI 3 canonical decelerate curve

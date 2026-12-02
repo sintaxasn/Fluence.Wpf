@@ -42,7 +42,7 @@ namespace Fluence.Wpf.Tests.Theming
     /// <summary>
     /// Tests for <see cref="ThemeResourceExtension"/> and <see cref="ThemeDictionary"/>.
     /// </summary>
-    public class ThemeMarkupTests : IAsyncLifetime
+    public sealed class ThemeMarkupTests : IAsyncLifetime
     {
         private const string XamlNamespaces =
             "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" " +
@@ -57,14 +57,13 @@ namespace Fluence.Wpf.Tests.Theming
                 _ = WpfTestSta.EnsureApplication();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
             }));
         }
 
         /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
-            GC.SuppressFinalize(this);
             return default;
         }
 

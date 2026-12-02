@@ -34,6 +34,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 
+using Fluence.Wpf.Helpers;
+
 namespace Fluence.Wpf.Demo.Pages
 {
     /// <summary>
@@ -51,7 +53,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// The copy-link button copies the Documentation link when there is one, else the page XAML link.
     /// </para>
     /// </remarks>
-    public partial class GalleryPageHeader : UserControl
+    internal sealed partial class GalleryPageHeader : UserControl
     {
         /// <summary>
         /// Identifies the <see cref="Title"/> dependency property.
@@ -375,7 +377,7 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void GalleryPageHeader_Loaded(object sender, RoutedEventArgs e)
         {
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(UpdatePageSamples));
+            DispatcherCallbacks.Post(Dispatcher, UpdatePageSamples, DispatcherPriority.Loaded);
             UpdateThemeToggleEnabled();
             ResolvePageSourceLinks();
             ApplicationThemeManager.Changed -= ApplicationThemeManager_Changed;
@@ -472,7 +474,7 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            MainWindow? owner = Application.Current?.MainWindow as MainWindow;
+            MainWindow? owner = Window.GetWindow(this) as MainWindow;
             ApplicationTheme next = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.Dark
                 ? ApplicationTheme.Light
                 : ApplicationTheme.Dark;
@@ -481,7 +483,7 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void FavoriteToggleButton_CheckedChanged(object sender, RoutedEventArgs e)
         {
-            UpdateFavoriteState(FavoriteToggleButton.IsChecked is true);
+            UpdateFavoriteState(FavoriteToggleButton.IsChecked.GetValueOrDefault());
         }
 
         private void UpdateFavoriteState(bool isFavorite)

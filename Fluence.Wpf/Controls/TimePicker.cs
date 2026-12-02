@@ -54,6 +54,7 @@ namespace Fluence.Wpf.Controls
     /// selected hour, two-digit minute, and culture AM/PM designator; the flyout commits the
     /// pending column selection through its accept button and discards it through cancel.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_FlyoutButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_Popup, Type = typeof(Popup))]
     [TemplatePart(Name = PART_HourList, Type = typeof(Selector))]
@@ -388,7 +389,7 @@ defaultValue: null,
             // Item containers exist only after the popup child's first layout pass, so defer
             // the focus move to Loaded priority (below Render) like the other in-tree
             // post-layout callbacks.
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveFocusIntoPopup));
+            DispatcherCallbacks.Post(Dispatcher, MoveFocusIntoPopup, DispatcherPriority.Loaded);
         }
 
         /// <summary>

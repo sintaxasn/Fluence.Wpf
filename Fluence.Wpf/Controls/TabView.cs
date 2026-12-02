@@ -59,6 +59,7 @@ namespace Fluence.Wpf.Controls
     /// shown or hidden based on whether the tab strip overflows the available width.
     /// </para>
     /// </remarks>
+    [SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_AddTabButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_ScrollBackButton, Type = typeof(System.Windows.Controls.Primitives.RepeatButton))]
     [TemplatePart(Name = PART_ScrollForwardButton, Type = typeof(System.Windows.Controls.Primitives.RepeatButton))]
@@ -355,6 +356,7 @@ namespace Fluence.Wpf.Controls
             ItemContainerGenerator.StatusChanged -= OnSelectedContainerStatusChanged;
         }
 
+        [SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         private void ScheduleSelectedHeaderVisibility(bool preserveManualScroll = false)
         {
             if (preserveManualScroll && _manualStripScroll)

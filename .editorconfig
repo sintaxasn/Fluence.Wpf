@@ -12,6 +12,47 @@ indent_size = 4
 trim_trailing_whitespace = true
 insert_final_newline = true
 
+[*.{adml,admx,config,csproj,json,props,resx,runsettings,slnx,targets,XamlStyler,yaml,yml}]
+indent_size = 2
+
+# RFC 8259 forbids a BOM in JSON, and none of the YAML here has ever carried one.
+[*.{json,yaml,yml}]
+charset = utf-8
+
+# cmd.exe reads a BOM as part of the first command.
+[*.{bat,cmd}]
+charset = utf-8
+
+# Front matter has to open the file, so its opening --- cannot follow a BOM.
+[SKILL.md]
+charset = utf-8
+
+[.github/instructions/*.md]
+charset = utf-8
+
+# PEM certificates and license texts stay exactly as they were issued.
+[{*.cer,COPYING*}]
+charset = utf-8
+
+# NuGet writes these without a final newline.
+[packages.lock.json]
+insert_final_newline = unset
+
+# The WinForms designer writes trailing whitespace into these every time it saves.
+[*.Designer.cs]
+trim_trailing_whitespace = unset
+
+# The resource designer rewrites these wholesale, without a final newline.
+[*.resx]
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# Build output that the SDK rewrites on every build.
+[Fluence.Wpf.PowerShell.Module/src/Fluence.Wpf.PowerShell/lib/**]
+charset = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
 [*.cs]
 # System first, then everything else, alphabetical within each and no blank line between them.
 # IDE0055 is what enforces it, and it is on because category-Style below is an error.
@@ -36,23 +77,26 @@ dotnet_analyzer_diagnostic.category-Usage.severity = error
 dotnet_diagnostic.RS0030.severity = error
 
 # Explicitly enable what `latest-all` doesn't enable.
-dotnet_diagnostic.CA1017.severity = error
-dotnet_diagnostic.CA1045.severity = error
 dotnet_diagnostic.CA1005.severity = error
 dotnet_diagnostic.CA1014.severity = error
-dotnet_diagnostic.CA1060.severity = error
+dotnet_diagnostic.CA1017.severity = error
 dotnet_diagnostic.CA1021.severity = error
+dotnet_diagnostic.CA1045.severity = error
+dotnet_diagnostic.CA1051.severity = error
+dotnet_diagnostic.CA1060.severity = error
 dotnet_diagnostic.CA1501.severity = error
 dotnet_diagnostic.CA1509.severity = error
 
 # Disable Microsoft.Extensions.StaticAnalysis rules we don't want to deal with.
-dotnet_diagnostic.VSTHRD001.severity = none
 dotnet_diagnostic.S103.severity = none
 dotnet_diagnostic.S104.severity = none
 dotnet_diagnostic.S107.severity = none
 dotnet_diagnostic.S109.severity = none
 dotnet_diagnostic.S1067.severity = none
 dotnet_diagnostic.S1121.severity = none
+dotnet_diagnostic.S1128.severity = none
+dotnet_diagnostic.S1133.severity = none
+dotnet_diagnostic.S1192.severity = none
 dotnet_diagnostic.S1659.severity = none
 dotnet_diagnostic.S3358.severity = none
 dotnet_diagnostic.S3869.severity = none
@@ -63,23 +107,48 @@ roslynator_compiler_diagnostic_fixes.enabled = true
 roslynator_refactorings.enabled = true
 
 # Disable Roslynator rules we don't want to deal with.
-dotnet_diagnostic.RCS1111.severity = none
+dotnet_diagnostic.RCS1002.severity = none
+dotnet_diagnostic.RCS1004.severity = none
+dotnet_diagnostic.RCS1019.severity = none
+dotnet_diagnostic.RCS1031.severity = none
+dotnet_diagnostic.RCS1052.severity = none
+dotnet_diagnostic.RCS1069.severity = none
+dotnet_diagnostic.RCS1081.severity = none
+dotnet_diagnostic.RCS1162.severity = none
 dotnet_diagnostic.RCS1181.severity = none
+dotnet_diagnostic.RCS1198.severity = none
+dotnet_diagnostic.RCS1208.severity = none
+dotnet_diagnostic.RCS1223.severity = none
+dotnet_diagnostic.RCS1231.severity = none
 dotnet_diagnostic.RCS1238.severity = none
+dotnet_diagnostic.RCS1242.severity = none
 
-# Opt-in strictness beyond Meziantou.Analyzer defaults.
+# Report collection expressions ([]) for C#14 and lower
+# C# preview reports those diagnostics by default
 MA0002.report_collection_expressions = true
+MA0007.IgnoreCatchAllArm = false
+MA0011.exclude_tostring_methods = false
+MA0053.public_class_should_be_sealed = true
+MA0053.class_with_virtual_member_should_be_sealed = true
 MA0053.exceptions_should_be_sealed = true
+MA0075.exclude_tostring_methods = false
 MA0075.consider_nullable_types = true
+MA0076.exclude_tostring_methods = false
 MA0076.consider_nullable_types = true
+MA0099.exclude_enum_without_zero_member = true
+MA0107.exclude_tostring_methods = false
+MA0134.report_discarded = true
 MA0153.report_types_with_data_classification_attributes = true
 
 # Disable Meziantou.Analyzer rules we don't want to deal with.
 dotnet_diagnostic.MA0009.severity = none
+dotnet_diagnostic.MA0012.severity = none
+dotnet_diagnostic.MA0038.severity = none
 dotnet_diagnostic.MA0051.severity = none
-dotnet_diagnostic.MA0104.severity = none
-dotnet_diagnostic.MA0107.severity = none
 dotnet_diagnostic.MA0110.severity = none
+dotnet_diagnostic.MA0157.severity = none
+dotnet_diagnostic.MA0168.severity = none
+dotnet_diagnostic.MA0175.severity = none
 dotnet_diagnostic.MA0177.severity = none
 dotnet_diagnostic.MA0181.severity = none
 dotnet_diagnostic.MA0214.severity = none
@@ -358,9 +427,6 @@ dotnet_diagnostic.rcs1061.severity = error
 # Simplify logical negation
 dotnet_diagnostic.rcs1068.severity = error
 
-# Remove unnecessary case label
-dotnet_diagnostic.rcs1069.severity = error
-
 # Remove redundant default switch section
 dotnet_diagnostic.rcs1070.severity = error
 
@@ -441,6 +507,9 @@ dotnet_diagnostic.rcs1108.severity = error
 
 # Declare type inside namespace
 dotnet_diagnostic.rcs1110.severity = error
+
+# Add braces to switch section with multiple statements
+dotnet_diagnostic.rcs1111.severity = error
 
 # Combine 'Enumerable.Where' method chain
 dotnet_diagnostic.rcs1112.severity = error
@@ -852,11 +921,7 @@ dotnet_diagnostic.rcs9011.severity = error
 # Specific formatting skips for XAML files.
 [*.xaml.cs]
 dotnet_diagnostic.CA1822.severity = none
-dotnet_diagnostic.S1125.severity = none
-dotnet_diagnostic.S1192.severity = none
 dotnet_diagnostic.S2333.severity = none
-dotnet_diagnostic.MA0038.severity = none
-dotnet_diagnostic.MA0204.severity = none
 
 # IconSourceElement.xaml instantiates the bitmap opacity mask converter through compiled XAML.
 [Fluence.Wpf/Controls/BitmapIconOpacityMaskConverter.cs]
@@ -882,6 +947,6 @@ dotnet_diagnostic.MA0182.severity = none
 [Fluence.Wpf/Controls/RadioButtonsOptionPresenter.cs]
 dotnet_diagnostic.MA0182.severity = none
 
-# The Gallery's copy feedback uses this helper through InternalsVisibleTo.
-[Fluence.Wpf/Helpers/DispatcherDebouncer.cs]
-dotnet_diagnostic.MA0182.severity = none
+# WPF generates the other partial declaration from DemoSampleControl.xaml.
+[Fluence.Wpf.Demo/Pages/DemoSampleControl.xaml.cs]
+dotnet_diagnostic.MA0204.severity = none

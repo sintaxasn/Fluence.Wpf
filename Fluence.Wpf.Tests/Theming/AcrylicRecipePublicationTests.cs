@@ -79,7 +79,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(() =>
             {
                 ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
-                ResourceDictionary slotZero = Application.Current.Resources.MergedDictionaries[0];
+                ResourceDictionary slotZero = WpfTestSta.CurrentApplication.Resources.MergedDictionaries[0];
                 AcrylicMaterialRecipe recipe = Assert.IsType<AcrylicMaterialRecipe>(slotZero[key]);
                 Assert.True(recipe.IsFrozen);
                 Assert.Equal(Color.FromRgb(tintR, tintG, tintB), recipe.TintColor);
@@ -107,7 +107,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 Collection<ResourceDictionary> dictionaries = app.Resources.MergedDictionaries;
                 ResourceDictionary light = dictionaries[0];
@@ -144,7 +144,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(static () =>
             {
                 ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, WindowBackdropType.None);
-                ResourceDictionary computed = Application.Current.Resources.MergedDictionaries[0];
+                ResourceDictionary computed = WpfTestSta.CurrentApplication.Resources.MergedDictionaries[0];
                 Color window = SystemColors.WindowColor;
                 Color opaqueWindow = Color.FromRgb(window.R, window.G, window.B);
                 foreach (string key in RecipeKeys)
@@ -174,7 +174,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(() =>
             {
                 ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
-                ResourceDictionary computed = Application.Current.Resources.MergedDictionaries[0];
+                ResourceDictionary computed = WpfTestSta.CurrentApplication.Resources.MergedDictionaries[0];
                 SolidColorBrush defaultBrush = Assert.IsType<SolidColorBrush>(computed["AcrylicBackgroundFillColorDefaultBrush"]);
                 SolidColorBrush baseBrush = Assert.IsType<SolidColorBrush>(computed["AcrylicBackgroundFillColorBaseBrush"]);
                 Assert.True(defaultBrush.IsFrozen);
@@ -262,7 +262,7 @@ namespace Fluence.Wpf.Tests.Theming
 
         private static void AssertAccentRecipeUpdates(AcrylicElement host)
         {
-            Application app = Application.Current;
+            Application app = WpfTestSta.CurrentApplication;
             host.SetResourceReference(AcrylicElement.RecipeProperty, AccentDefaultRecipeKey);
             WpfTestSta.DrainDispatcher(host.Dispatcher);
 

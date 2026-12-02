@@ -43,6 +43,7 @@ namespace Fluence.Wpf.Controls
     /// (flyout background fill, flyout stroke, overlay corner radius). The themed template
     /// lives in <c language="text">Themes/Controls/FlyoutPresenter.xaml</c>.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_PresenterRoot, Type = typeof(Panel))]
     [TemplatePart(Name = PresenterSurfacePart, Type = typeof(Border))]
     [TemplatePart(Name = PresenterTranslatePart, Type = typeof(TranslateTransform))]

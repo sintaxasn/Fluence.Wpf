@@ -39,6 +39,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A slider with two independently adjustable endpoints.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_Canvas, Type = typeof(Canvas))]
     [TemplatePart(Name = PART_Rail, Type = typeof(System.Windows.Controls.Border))]
     [TemplatePart(Name = PART_Selection, Type = typeof(System.Windows.Controls.Border))]

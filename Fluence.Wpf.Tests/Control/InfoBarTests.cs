@@ -341,7 +341,7 @@ namespace Fluence.Wpf.Tests.Control
                     InfoBar.GetSeverityBrushKey(InfoBarSeverity.Warning), InfoBar.GetSeverityBrushKey(InfoBarSeverity.Error),
                 })
                 {
-                    _ = Assert.IsType<Brush>(Application.Current.TryFindResource(key), exactMatch: false);
+                    _ = Assert.IsType<Brush>(WpfTestSta.CurrentApplication.TryFindResource(key), exactMatch: false);
                 }
             });
         }

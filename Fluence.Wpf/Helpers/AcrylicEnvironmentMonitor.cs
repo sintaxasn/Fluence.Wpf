@@ -356,7 +356,7 @@ namespace Fluence.Wpf.Helpers
 
                 _deliveryQueued = true;
                 int generation = _generation;
-                _ = Source.Dispatcher.BeginInvoke(DispatcherPriority.DataBind, new Action(() =>
+                DispatcherCallbacks.Post(Source.Dispatcher, () =>
                 {
                     _deliveryQueued = false;
                     if (_closed || generation != _generation)
@@ -373,7 +373,7 @@ namespace Fluence.Wpf.Helpers
                             subscription.Changed();
                         }
                     }
-                }));
+                }, DispatcherPriority.DataBind);
             }
 
             internal IntPtr WndProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -467,13 +467,13 @@ namespace Fluence.Wpf.Helpers
                 else
                 {
                     int generation = _generation;
-                    _ = Source.Dispatcher.BeginInvoke(DispatcherPriority.DataBind, new Action(() =>
+                    DispatcherCallbacks.Post(Source.Dispatcher, () =>
                     {
                         if (!_closed && generation == _generation)
                         {
                             RefreshEnvironment();
                         }
-                    }));
+                    }, DispatcherPriority.DataBind);
                 }
             }
 

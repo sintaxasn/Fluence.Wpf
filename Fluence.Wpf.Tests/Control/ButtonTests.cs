@@ -800,7 +800,7 @@ namespace Fluence.Wpf.Tests.Control
 
         private static void AssertBrushMatchesResource(Brush actual, string resourceKey)
         {
-            Brush expected = Assert.IsType<Brush>(Application.Current.TryFindResource(resourceKey), exactMatch: false);
+            Brush expected = Assert.IsType<Brush>(WpfTestSta.CurrentApplication.TryFindResource(resourceKey), exactMatch: false);
 
             if (actual is SolidColorBrush actualSolid && expected is SolidColorBrush expectedSolid)
             {

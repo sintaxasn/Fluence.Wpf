@@ -33,7 +33,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryLayoutPage : Page
+    internal sealed partial class GalleryLayoutPage : Page
     {
         private static readonly string[] ProjectFileNames =
         [

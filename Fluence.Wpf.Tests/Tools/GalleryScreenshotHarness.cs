@@ -67,7 +67,7 @@ namespace Fluence.Wpf.Tests.Tools
     /// native Acrylic scene opt-in reads the foreground desktop with ownership checks.
     /// </remarks>
     [Trait("Category", "Screenshots")]
-    public class GalleryScreenshotHarness
+    public sealed class GalleryScreenshotHarness
     {
         private const string OptInEnvironmentVariable = "FLUENCE_CAPTURE_SCREENSHOTS";
         private const string ControlsOnlyEnvironmentVariable = "FLUENCE_CAPTURE_CONTROLS_ONLY";
@@ -205,7 +205,7 @@ namespace Fluence.Wpf.Tests.Tools
         {
             get
             {
-                string? flag = Environment.GetEnvironmentVariable(OptInEnvironmentVariable);
+                string? flag = TestEnvironment.GetVariable(OptInEnvironmentVariable);
                 return string.Equals(flag, "1", StringComparison.Ordinal)
                     || string.Equals(flag, "true", StringComparison.OrdinalIgnoreCase);
             }
@@ -215,17 +215,17 @@ namespace Fluence.Wpf.Tests.Tools
         /// Native acrylic capture requires an explicit foreground desktop opt-in.
         /// </summary>
         public static bool NativeAcrylicCaptureEnabled => ScreenshotCaptureEnabled &&
-            string.Equals(Environment.GetEnvironmentVariable(NativeAcrylicEnvironmentVariable), "1", StringComparison.Ordinal);
+            string.Equals(TestEnvironment.GetVariable(NativeAcrylicEnvironmentVariable), "1", StringComparison.Ordinal);
 
         private static bool ControlsOnlyCaptureEnabled =>
-            string.Equals(Environment.GetEnvironmentVariable(ControlsOnlyEnvironmentVariable), "1", StringComparison.Ordinal);
+            string.Equals(TestEnvironment.GetVariable(ControlsOnlyEnvironmentVariable), "1", StringComparison.Ordinal);
 
         private static readonly Lazy<HashSet<string>?> IncludedCaptureIds = new(ParseIncludedCaptureIds);
 
         private static HashSet<string>? ParseIncludedCaptureIds()
         {
-            string? include = Environment.GetEnvironmentVariable(IncludeEnvironmentVariable);
-            if (string.IsNullOrWhiteSpace(include))
+            string? include = TestEnvironment.GetVariable(IncludeEnvironmentVariable);
+            if (include is null)
             {
                 return null;
             }
@@ -350,7 +350,7 @@ namespace Fluence.Wpf.Tests.Tools
 
         private static string EnsureOutputDirectory()
         {
-            string? outputOverride = Environment.GetEnvironmentVariable(OutputDirectoryEnvironmentVariable);
+            string? outputOverride = TestEnvironment.GetVariable(OutputDirectoryEnvironmentVariable);
             string path = string.IsNullOrWhiteSpace(outputOverride)
                 ? Path.Join(FindRepoRoot(), "artifacts", "docs", "screenshots")
                 : Path.GetFullPath(outputOverride);
@@ -980,7 +980,7 @@ namespace Fluence.Wpf.Tests.Tools
             WpfTestSta.DrainDispatcher(window.Dispatcher);
             PumpDispatcher(window.Dispatcher, AnimationSettleDelay);
             window.UpdateLayout();
-            await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
             await SaveElementPngAsync(window, ReferenceScale, fullPath).ConfigureAwait(true);
         }
@@ -1144,7 +1144,7 @@ namespace Fluence.Wpf.Tests.Tools
             WpfTestSta.DrainDispatcher(window.Dispatcher);
             PumpDispatcher(window.Dispatcher, AnimationSettleDelay);
             window.UpdateLayout();
-            await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
         }
 
         private static CaptureState ObserveGalleryState(Demo.MainWindow window, Demo.Pages.DemoSampleControl? card = null)
@@ -1159,7 +1159,7 @@ namespace Fluence.Wpf.Tests.Tools
                 ? nav.GetSelectionIndicatorForTesting() : nav.GetFooterSelectionIndicatorForTesting();
             if (item is not null)
             {
-                state.SelectedItem = item.Content?.ToString() ?? string.Empty;
+                state.SelectedItem = Convert.ToString(item.Content, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
             }
             if (item is { IsVisible: true, ActualWidth: > 0, ActualHeight: > 0 } &&
                 indicator is { IsVisible: true, Opacity: >= 0.99 })
@@ -1230,7 +1230,7 @@ namespace Fluence.Wpf.Tests.Tools
                 state = ObserveGalleryState(window);
                 Controls.NavigationViewItem? selected = window.DemoNav.SelectedFooterItem ??
                     window.DemoNav.SelectedItem as Controls.NavigationViewItem;
-                tag = selected?.Tag?.ToString() ?? string.Empty;
+                tag = Convert.ToString(selected?.Tag, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
                 routeSelected = string.Equals(tag, route, StringComparison.Ordinal) ||
                     tag.StartsWith(route + " ", StringComparison.Ordinal);
                 transitionSettled = window.PageFrame.Content is FrameworkElement
@@ -1510,7 +1510,7 @@ namespace Fluence.Wpf.Tests.Tools
                 CloseButtonText = "Cancel",
                 DefaultButton = ContentDialogButton.Close,
             };
-            Application application = Application.Current ?? throw new InvalidOperationException("No WPF Application is running.");
+            Application application = WpfTestSta.CurrentApplication ?? throw new InvalidOperationException("No WPF Application is running.");
             application.MainWindow = window;
             Task dialogCompletion = dialog.ShowAsync();
             await SettleGalleryAsync(window).ConfigureAwait(true);
@@ -2104,7 +2104,7 @@ namespace Fluence.Wpf.Tests.Tools
                 CloseButtonText = "Cancel",
                 DefaultButton = ContentDialogButton.Close,
             };
-            Application application = Application.Current ?? throw new InvalidOperationException("No WPF Application is running.");
+            Application application = WpfTestSta.CurrentApplication ?? throw new InvalidOperationException("No WPF Application is running.");
             application.MainWindow = window;
             _ = dialog.ShowAsync();
             await SettleGalleryAsync(window).ConfigureAwait(true);

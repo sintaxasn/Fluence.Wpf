@@ -33,6 +33,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A Fluent Design styled ListBox with rounded corners and selection indicator.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class ListBox : System.Windows.Controls.ListBox
     {
         /// <summary>

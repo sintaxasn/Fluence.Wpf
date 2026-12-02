@@ -40,7 +40,10 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
-    public class TextRenderingPolicyTests
+    /// <summary>
+    /// Tests inheritance of text rendering settings across the WPF visual tree.
+    /// </summary>
+    public sealed class TextRenderingPolicyTests
     {
         /// <summary>
         /// The default window style enables layout rounding and device-pixel snapping at the root.

@@ -33,6 +33,7 @@ namespace Fluence.Wpf.Tests.Control
     /// <summary>
     /// Exposes native press state to ComboBox template tests.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "The loose XAML control template resolves this probe from the test assembly by its public type name.")]
     public sealed class PressableComboBoxToggleButtonProbe : ToggleButton
     {
         /// <summary>

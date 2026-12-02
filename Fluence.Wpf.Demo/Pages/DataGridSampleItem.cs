@@ -39,7 +39,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// <summary>
     /// A product row for the DataGrid gallery samples, with change notification and validation.
     /// </summary>
-    public sealed class DataGridSampleItem : INotifyPropertyChanged, INotifyDataErrorInfo
+    internal sealed class DataGridSampleItem : INotifyPropertyChanged, INotifyDataErrorInfo
     {
         private static readonly string[] Categories = ["Hardware", "Software", "Services", "Accessories"];
         private static readonly string[] Suppliers = ["Contoso", "Fabrikam", "Northwind", "Tailspin", "Wingtip"];

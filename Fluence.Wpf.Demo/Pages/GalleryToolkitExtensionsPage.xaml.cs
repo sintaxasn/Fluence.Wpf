@@ -31,7 +31,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryToolkitExtensionsPage : Page
+    internal sealed partial class GalleryToolkitExtensionsPage : Page
     {
         public GalleryToolkitExtensionsPage()
         {

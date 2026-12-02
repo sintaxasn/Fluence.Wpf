@@ -55,6 +55,7 @@ namespace Fluence.Wpf.Controls
     /// by handling <see cref="TextChanged"/> and updating <see cref="ItemsSource"/>; the
     /// control opens the suggestion list while it has keyboard focus and suggestions exist.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_TextBox, Type = typeof(System.Windows.Controls.TextBox))]
     [TemplatePart(Name = PART_SuggestionsPopup, Type = typeof(Popup))]
     [TemplatePart(Name = PART_SuggestionsList, Type = typeof(Selector))]

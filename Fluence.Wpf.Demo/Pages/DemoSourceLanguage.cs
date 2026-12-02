@@ -31,7 +31,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// <summary>
     /// The languages the demo source viewers know how to colorize.
     /// </summary>
-    public enum DemoSourceLanguage
+    internal enum DemoSourceLanguage
     {
         /// <summary>
         /// Plain text with no token coloring.

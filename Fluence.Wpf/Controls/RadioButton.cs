@@ -39,6 +39,7 @@ namespace Fluence.Wpf.Controls
     /// A Fluent Design styled radio button with optional description text.
     /// </summary>
     /// <remarks>Inspired by WInUI's RadioButton.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_CheckGlyph, Type = typeof(Ellipse))]
     [TemplatePart(Name = PART_PressedCheckGlyph, Type = typeof(System.Windows.Controls.Border))]
     public class RadioButton : System.Windows.Controls.RadioButton
@@ -183,7 +184,7 @@ namespace Fluence.Wpf.Controls
                 : state is CommonState.Normal ? RestGlyphSize : PointerOverGlyphSize;
             int duration = state is CommonState.Disabled ? FastAnimationMilliseconds : NormalAnimationMilliseconds;
 
-            if (!useAnimation || targetSize == RestGlyphSize)
+            if (!useAnimation || state is CommonState.Normal)
             {
                 SetCheckGlyphSize(targetSize);
             }

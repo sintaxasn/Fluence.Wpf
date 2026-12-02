@@ -574,7 +574,7 @@ namespace Fluence.Wpf.Tests.Control
                         Assert.True(editor.IsKeyboardFocused, editorNames[index]);
                         Assert.Equal(new CornerRadius(4), border.CornerRadius);
                         Assert.Equal(new Thickness(1, 1, 1, 2), border.BorderThickness);
-                        Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), border.BorderBrush);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), border.BorderBrush);
                         Assert.Equal(fieldHeight, editor.ActualHeight, 0.01);
                         Assert.Equal(fieldWidth, editor.ActualWidth, 0.01);
                         Point focusedOrigin = contentHost.TransformToAncestor(window).Transform(new Point());
@@ -623,14 +623,14 @@ namespace Fluence.Wpf.Tests.Control
                             WpfTestSta.DrainDispatcher(window.Dispatcher);
                             Color newAccent = Assert.IsType<LinearGradientBrush>(border.BorderBrush).GradientStops[0].Color;
                             Assert.NotEqual(priorAccent, newAccent);
-                            Assert.Equal(Assert.IsType<Color>(Application.Current.TryFindResource("SystemAccentColorPrimary")), newAccent);
+                            Assert.Equal(Assert.IsType<Color>(WpfTestSta.CurrentApplication.TryFindResource("SystemAccentColorPrimary")), newAccent);
                         }
 
                         WpfTestSta.DrainDispatcher(window.Dispatcher);
                         window.UpdateLayout();
                         Assert.True(hex.IsKeyboardFocused, theme.ToString());
                         Assert.Equal(theme is ApplicationTheme.HighContrast ? new Thickness(2) : new Thickness(1, 1, 1, 2), border.BorderThickness);
-                        Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), border.BorderBrush);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), border.BorderBrush);
 
                         hex.Text = hexValue;
                         RaiseEnterKey(hex);

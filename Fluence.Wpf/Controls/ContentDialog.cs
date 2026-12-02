@@ -53,6 +53,7 @@ namespace Fluence.Wpf.Controls
     /// dialog. The owner's visual tree is never restructured. The body uses the inherited
     /// <see cref="ContentControl.Content"/> and <see cref="ContentControl.ContentTemplate"/>.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_PrimaryButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_SecondaryButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_CloseButton, Type = typeof(ButtonBase))]
@@ -516,7 +517,7 @@ namespace Fluence.Wpf.Controls
 
                 // The template (and with it the command buttons) is applied during the layout
                 // pass that realizes the adorner, so move initial focus once layout has run.
-                _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveInitialFocus));
+                DispatcherCallbacks.Post(Dispatcher, MoveInitialFocus, DispatcherPriority.Loaded);
 
                 BeginOpenAnimation();
                 Opened?.Invoke(this, new ContentDialogOpenedEventArgs());
@@ -770,6 +771,7 @@ namespace Fluence.Wpf.Controls
         /// the application main window.
         /// </summary>
         /// <exception cref="InvalidOperationException">Thrown when no active or main window can be resolved.</exception>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030", Justification = "An ownerless dialog resolves the active or main window of the running WPF application.")]
         private static Window ResolveOwnerWindow()
         {
             Application application = Application.Current

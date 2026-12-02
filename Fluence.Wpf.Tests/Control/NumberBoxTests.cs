@@ -1131,7 +1131,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(editor.IsKeyboardFocused);
                     Assert.True(numberBox.IsKeyboardFocusWithin);
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     Assert.Null(numberBox.Template.FindName("FocusLine", numberBox));
                     Assert.Equal(heightBefore, numberBox.ActualHeight, 0.01);
                     Point editorAfter = editor.TransformToAncestor(window).Transform(new Point(0, 0));
@@ -1198,7 +1198,7 @@ namespace Fluence.Wpf.Tests.Control
                             ? new Thickness(2)
                             : new Thickness(1, 1, 1, 2);
                         Assert.Equal(expected, mainBorder.BorderThickness);
-                        Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     }
                 }
                 finally
@@ -1238,8 +1238,8 @@ namespace Fluence.Wpf.Tests.Control
 
                     ContentPresenter header = Assert.IsType<ContentPresenter>(numberBox.Template.FindName("HeaderPresenter", numberBox));
                     SolidColorBrush actual = Assert.IsType<SolidColorBrush>(header.GetValue(TextElement.ForegroundProperty));
-                    SolidColorBrush expected = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorDisabledBrush"));
-                    SolidColorBrush primary = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorPrimaryBrush"));
+                    SolidColorBrush expected = Assert.IsType<SolidColorBrush>(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorDisabledBrush"));
+                    SolidColorBrush primary = Assert.IsType<SolidColorBrush>(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorPrimaryBrush"));
 
                     Assert.Equal(expected.Color, actual.Color);
                     TextBlock indicator = Assert.IsType<TextBlock>(numberBox.Template.FindName("PopupIndicator", numberBox));

@@ -263,12 +263,10 @@ namespace Fluence.Wpf.Tests.Control.Rules
                         segmentProgressProperty.GetMetadata(typeof(Controls.CheckBox)).PropertyChangedCallback);
 
                     checkBox.IsChecked = true;
-                    await window.Dispatcher.InvokeAsync(static () => { },
-                        System.Windows.Threading.DispatcherPriority.Loaded,
-                        TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, System.Windows.Threading.DispatcherPriority.Loaded).ConfigureAwait(true);
                     Assert.True(Assert.IsType<bool>(segmentActiveField.GetValue(checkBox)),
                         "Check-in must start an active segment.");
-                    Assert.Equal("Draw", segmentKindField.GetValue(checkBox)?.ToString());
+                    Assert.Equal("Draw", Assert.IsType<System.Enum>(segmentKindField.GetValue(checkBox), exactMatch: false).ToString());
                     Assert.True(DependencyPropertyHelper.GetValueSource(checkBox, segmentProgressProperty).IsAnimated,
                         "Check-in must animate the registered progress property.");
 
@@ -286,12 +284,10 @@ namespace Fluence.Wpf.Tests.Control.Rules
                             && !Assert.IsType<bool>(segmentActiveField.GetValue(checkBox))).ConfigureAwait(true));
 
                     checkBox.IsChecked = false;
-                    await window.Dispatcher.InvokeAsync(static () => { },
-                        System.Windows.Threading.DispatcherPriority.Loaded,
-                        TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, System.Windows.Threading.DispatcherPriority.Loaded).ConfigureAwait(true);
                     Assert.True(Assert.IsType<bool>(segmentActiveField.GetValue(checkBox)),
                         "Uncheck must start an active segment.");
-                    Assert.Equal("Erase", segmentKindField.GetValue(checkBox)?.ToString());
+                    Assert.Equal("Erase", Assert.IsType<System.Enum>(segmentKindField.GetValue(checkBox), exactMatch: false).ToString());
 
                     // The short erase may finish between software-rendered frames. Verify the
                     // visual mapping at a controlled midpoint, then let the real route finish.

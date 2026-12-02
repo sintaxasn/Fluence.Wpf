@@ -43,7 +43,8 @@ namespace Fluence.Wpf.Demo.Pages
     /// the <c language="xaml">DemoCodePresenterLineHeight</c> and <c language="xaml">DemoCodePresenterPadding</c>
     /// demo tokens.
     /// </remarks>
-    public partial class DemoCodePresenter : UserControl
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "MA0182:Use or remove unused types", Justification = "GalleryColorsPage.xaml instantiates this presenter from compiled markup.")]
+    internal sealed partial class DemoCodePresenter : UserControl
     {
         /// <summary>
         /// Identifies the <see cref="Code"/> dependency property.

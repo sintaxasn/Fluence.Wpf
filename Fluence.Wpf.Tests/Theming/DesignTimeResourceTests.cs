@@ -42,7 +42,7 @@ namespace Fluence.Wpf.Tests.Theming
     /// engine, and verifies they are valid loadable XAML. The snapshot is produced by
     /// <see cref="DesignTimeResourceWriter"/> from <c language="csharp">FluenceThemeEngine.BuildStandalone</c>.
     /// </summary>
-    public class DesignTimeResourceTests
+    public sealed class DesignTimeResourceTests
     {
         /// <summary>
         /// The design-time resource dictionaries load with the expected acrylic recipe values.

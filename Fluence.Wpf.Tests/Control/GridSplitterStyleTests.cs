@@ -60,7 +60,7 @@ namespace Fluence.Wpf.Tests.Control
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Style style = Assert.IsType<Style>(Application.Current.TryFindResource("FluentGridSplitterStyle"));
+                Style style = Assert.IsType<Style>(WpfTestSta.CurrentApplication.TryFindResource("FluentGridSplitterStyle"));
                 GridSplitter splitter = new() { Style = style, Width = 16, Height = 100 };
                 Window window = new() { Content = splitter, Width = 100, Height = 180, ShowActivated = false };
                 try
@@ -101,7 +101,7 @@ namespace Fluence.Wpf.Tests.Control
         {
             return WpfTestSta.RunOnStaAsync(() =>
             {
-                Style style = Assert.IsType<Style>(Application.Current.TryFindResource("FluentGridSplitterStyle"));
+                Style style = Assert.IsType<Style>(WpfTestSta.CurrentApplication.TryFindResource("FluentGridSplitterStyle"));
                 GridSplitter splitter = new() { Style = style, HorizontalAlignment = horizontal, VerticalAlignment = vertical, Width = width, Height = height };
                 Grid grid = new() { Children = { splitter } };
                 Size size = new(width, height);
@@ -125,14 +125,14 @@ namespace Fluence.Wpf.Tests.Control
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Style style = Assert.IsType<Style>(Application.Current.TryFindResource("FluentGridSplitterStyle"));
+                Style style = Assert.IsType<Style>(WpfTestSta.CurrentApplication.TryFindResource("FluentGridSplitterStyle"));
                 GridSplitter splitter = new() { Style = style, ResizeDirection = GridResizeDirection.Rows, ShowsPreview = true };
                 _ = splitter.ApplyTemplate();
                 Assert.Equal(GridResizeDirection.Rows, splitter.ResizeDirection);
                 Assert.True(splitter.ShowsPreview);
                 Assert.True(splitter.Focusable);
                 Assert.NotNull(splitter.FocusVisualStyle);
-                _ = Assert.IsType<Brush>(Application.Current.TryFindResource("TextFillColorSecondaryBrush"), exactMatch: false);
+                _ = Assert.IsType<Brush>(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorSecondaryBrush"), exactMatch: false);
             });
         }
     }

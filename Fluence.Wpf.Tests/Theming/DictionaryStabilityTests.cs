@@ -39,7 +39,10 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
-    public class DictionaryStabilityTests : IAsyncLifetime
+    /// <summary>
+    /// Tests identity, ordering, and replacement of theme resource dictionaries.
+    /// </summary>
+    public sealed class DictionaryStabilityTests : IAsyncLifetime
     {
         /// <summary>
         /// Applying a theme after the merged dictionaries are cleared restores the three library-owned slots.
@@ -50,11 +53,11 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(static () =>
             {
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
 
                 ApplicationThemeManager.Apply(ApplicationTheme.Dark, WindowBackdropType.None);
 
-                AssertOwnedSlots(Application.Current.Resources.MergedDictionaries, expectedCount: 3);
+                AssertOwnedSlots(WpfTestSta.CurrentApplication.Resources.MergedDictionaries, expectedCount: 3);
             });
         }
 
@@ -67,11 +70,11 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(static () =>
             {
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
-                Application.Current.Resources = [];
+                WpfTestSta.CurrentApplication.Resources = [];
 
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
 
-                AssertOwnedSlots(Application.Current.Resources.MergedDictionaries, expectedCount: 3);
+                AssertOwnedSlots(WpfTestSta.CurrentApplication.Resources.MergedDictionaries, expectedCount: 3);
             });
         }
 
@@ -84,7 +87,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(static () =>
             {
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 object oldColor = app.Resources["SolidBackgroundFillColorBase"];
                 ResourceDictionary foreign = new() { ["ConsumerKey"] = "preserved" };
                 app.Resources.MergedDictionaries.Insert(0, foreign);
@@ -115,7 +118,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(() =>
             {
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
-                Collection<ResourceDictionary> dictionaries = Application.Current.Resources.MergedDictionaries;
+                Collection<ResourceDictionary> dictionaries = WpfTestSta.CurrentApplication.Resources.MergedDictionaries;
                 ResourceDictionary foreign = new() { ["ConsumerKey"] = "preserved" };
                 if (replace)
                 {
@@ -148,7 +151,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(() =>
             {
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
-                Collection<ResourceDictionary> dictionaries = Application.Current.Resources.MergedDictionaries;
+                Collection<ResourceDictionary> dictionaries = WpfTestSta.CurrentApplication.Resources.MergedDictionaries;
                 string prefix = absolute ? "pack://application:,,,/" : "/";
                 dictionaries.Add(new ResourceDictionary { Source = new Uri(prefix + "Fluence.Wpf;component/Themes/Typography/Typography.xaml", UriKind.RelativeOrAbsolute) });
                 dictionaries.Add(new ResourceDictionary { Source = new Uri(prefix + "Fluence.Wpf;component/Themes/Generic.xaml", UriKind.RelativeOrAbsolute) });
@@ -182,14 +185,13 @@ namespace Fluence.Wpf.Tests.Theming
                 _ = WpfTestSta.EnsureApplication();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
             }));
         }
 
         /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
-            GC.SuppressFinalize(this);
             return default;
         }
 
@@ -208,7 +210,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(() =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 if (pinDistinctAccentFirst)
                 {
@@ -245,7 +247,7 @@ namespace Fluence.Wpf.Tests.Theming
             // resolved opaque high contrast tokens.
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
 
                 ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, WindowBackdropType.None);
                 ApplicationThemeManager.ResetForTesting();
@@ -308,7 +310,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 int countAfterFirst = app.Resources.MergedDictionaries.Count;
 
@@ -327,7 +329,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 int lightCount = app.Resources.MergedDictionaries.Count;
 
@@ -350,7 +352,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
 
                 Assert.Equal(3, app.Resources.MergedDictionaries.Count);
@@ -365,7 +367,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 Collection<ResourceDictionary> dicts = app.Resources.MergedDictionaries;
                 Assert.Equal(3, dicts.Count);
@@ -390,7 +392,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 int countBefore = app.Resources.MergedDictionaries.Count;
 
@@ -409,7 +411,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 ApplicationThemeManager.Apply(ApplicationTheme.Dark, WindowBackdropType.None);
                 ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, WindowBackdropType.None);
@@ -438,7 +440,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 Collection<ResourceDictionary> dictionaries = app.Resources.MergedDictionaries;
 

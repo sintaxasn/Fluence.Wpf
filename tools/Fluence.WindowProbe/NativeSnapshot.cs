@@ -53,7 +53,7 @@ namespace Fluence.WindowProbe
         {
             ProbeRecord record = new()
             {
-                UtcTimestamp = DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+                UtcTimestamp = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
                 Phase = phase,
                 Mode = _options.Mode,
                 RequestedTheme = _options.Theme,
@@ -95,7 +95,7 @@ namespace Fluence.WindowProbe
             record.TargetBackground = source?.CompositionTarget?.BackgroundColor.ToString(CultureInfo.InvariantCulture) ?? "not available";
             NativeMethods.SetLastError(0);
             long style = IntPtr.Size is 8 ? NativeMethods.GetWindowLongPtr64(hwnd, -16).ToInt64() : NativeMethods.GetWindowLong32(hwnd, -16);
-            int styleError = Marshal.GetLastWin32Error();
+            int styleError = NativeMethods.GetLastErrorCode();
             record.HwndStyleWin32Error = styleError;
             if (style is 0 && styleError is not 0)
             {
@@ -123,7 +123,7 @@ namespace Fluence.WindowProbe
             }
             else
             {
-                record.HwndStatus = "GetWindowRect failed: " + Marshal.GetLastWin32Error().ToString(CultureInfo.InvariantCulture);
+                record.HwndStatus = "GetWindowRect failed: " + NativeMethods.GetLastErrorCode().ToString(CultureInfo.InvariantCulture);
             }
 
             try
@@ -190,6 +190,17 @@ namespace Fluence.WindowProbe
 #pragma warning disable SYSLIB1054
         private static class NativeMethods
         {
+            internal static int GetLastErrorCode()
+            {
+#if NETFRAMEWORK
+#pragma warning disable RS0030 // .NET Framework exposes the cached P/Invoke error only under its legacy name.
+                return Marshal.GetLastWin32Error();
+#pragma warning restore RS0030
+#else
+                return Marshal.GetLastPInvokeError();
+#endif
+            }
+
             [DllImport("dwmapi.dll", PreserveSig = true)]
             internal static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
 

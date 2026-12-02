@@ -43,7 +43,10 @@ namespace Fluence.Wpf.Tests.Windowing
     // and a template frame plan. These tests pin those mappings so a future OS-caps
     // refactor cannot silently regress the downgrade behaviour WPF hosts rely on for
     // Windows 10 1809+ baseline support.
-    public class WindowPolicyTests
+    /// <summary>
+    /// Tests platform, theme, and capability decisions for window chrome.
+    /// </summary>
+    public sealed class WindowPolicyTests
     {
         private static WindowCapabilities Caps(
             bool systemBackdrop = false,

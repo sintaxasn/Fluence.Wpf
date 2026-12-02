@@ -1,1 +1,14 @@
-﻿M:System.String.IsNullOrEmpty(System.String);Use string.IsNullOrWhiteSpace() instead.
+﻿M:System.Environment.GetEnvironmentVariable(System.String);Read through the environment boundary so missing and blank settings are handled consistently.
+M:System.Environment.GetEnvironmentVariable(System.String,System.EnvironmentVariableTarget);Read through an environment boundary that preserves the requested scope and normalizes blank settings.
+M:System.Environment.GetEnvironmentVariables;Use an environment boundary that returns a case-insensitive snapshot and normalizes blank values.
+M:System.Environment.GetEnvironmentVariables(System.EnvironmentVariableTarget);Use an environment boundary that preserves the requested scope and returns a case-insensitive snapshot.
+M:System.Environment.SetEnvironmentVariable(System.String,System.String);Write through an environment boundary that validates names and defines blank and missing values.
+M:System.Environment.SetEnvironmentVariable(System.String,System.String,System.EnvironmentVariableTarget);Write through an environment boundary that validates names and preserves the requested scope.
+M:System.Environment.ExpandEnvironmentVariables(System.String);Expand variables through an environment boundary that defines how blank input is handled.
+M:System.IO.Path.Combine(System.String,System.String);Use Path.Join for relative components. Handle any intentionally rooted input explicitly.
+M:System.IO.Path.Combine(System.String,System.String,System.String);Use Path.Join for relative components. Handle any intentionally rooted input explicitly.
+M:System.Runtime.InteropServices.Marshal.GetLastWin32Error();Capture the cached P/Invoke error immediately using Win32Exception or the target's interop error boundary.
+M:System.String.IsNullOrEmpty(System.String);Use string.IsNullOrWhiteSpace() instead.
+M:Windows.Win32.Foundation.HRESULT.ThrowOnFailure(System.IntPtr);Use an interop error boundary that preserves the HRESULT and the caller's error contract.
+P:System.Diagnostics.Process.HasExited;Use the owned process handle or an exit notification so observation is safe across disposal and process exit.
+P:System.Windows.Application.Current;Use the owning element's resources or dispatcher. Access the WPF singleton only at an application lifetime boundary.

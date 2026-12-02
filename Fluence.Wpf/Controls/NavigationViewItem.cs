@@ -39,6 +39,7 @@ namespace Fluence.Wpf.Controls
     /// Represents an entry inside a <see cref="NavigationView"/> pane.
     /// </summary>
     /// <remarks>Inspired by WinUI3's NavigationView.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class NavigationViewItem : ListBoxItem
     {
         private static readonly DependencyPropertyDescriptor TextPropertyDescriptor =

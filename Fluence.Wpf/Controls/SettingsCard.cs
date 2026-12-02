@@ -35,6 +35,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Presents a setting with an icon, label, secondary text, and independent content or action.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class SettingsCard : ContentControl
     {
         static SettingsCard()

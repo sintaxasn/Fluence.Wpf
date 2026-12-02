@@ -34,6 +34,7 @@ namespace Fluence.Wpf
     /// <summary>
     /// Provides data for the <see cref="AutoSuggestBox.TextChanged"/> event.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The published API permits consumers to derive from this type.")]
     public class AutoSuggestBoxTextChangedEventArgs : EventArgs
     {
         /// <summary>

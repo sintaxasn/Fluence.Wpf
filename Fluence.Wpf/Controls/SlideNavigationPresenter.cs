@@ -68,6 +68,7 @@ namespace Fluence.Wpf.Controls
     /// When motion is disabled the content is swapped with no animation at all.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_CurrentPresenter, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = PART_PreviousPresenter, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = PART_CurrentTranslate, Type = typeof(TranslateTransform))]
@@ -187,6 +188,7 @@ namespace Fluence.Wpf.Controls
         }
 
         /// <inheritdoc />
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         protected override void OnContentChanged(object oldContent, object newContent)
         {
             bool hadFocus = _currentPresenter?.IsKeyboardFocusWithin is true

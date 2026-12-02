@@ -40,6 +40,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A scroll viewer that animates scrolling with easing for a smooth experience.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = "PART_ScrollContentPresenter", Type = typeof(ScrollContentPresenter))]
     [TemplatePart(Name = "PART_VerticalScrollBar", Type = typeof(ScrollBar))]
     [TemplatePart(Name = "PART_HorizontalScrollBar", Type = typeof(ScrollBar))]
@@ -87,6 +88,7 @@ namespace Fluence.Wpf.Controls
         }
 
         /// <inheritdoc />
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1244", Justification = "The scroll destination is clamped. Wheel input bubbles to the parent precisely when that destination cannot move.")]
         protected override void OnMouseWheel(MouseWheelEventArgs e)
         {
             if (e.Handled || e.Delta is 0 || ScrollInfo is not { } scrollInfo)
@@ -246,6 +248,7 @@ namespace Fluence.Wpf.Controls
             ((SmoothScrollViewer)d).QueueAnimatedOffset(CurrentHorizontalOffsetProperty, (double)e.NewValue);
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         private void QueueAnimatedOffset(DependencyProperty property, double offset)
         {
             // The WPF scroll command queue replaces consecutive offset commands on the

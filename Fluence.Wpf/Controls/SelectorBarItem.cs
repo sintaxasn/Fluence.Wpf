@@ -61,6 +61,7 @@ namespace Fluence.Wpf.Controls
     /// unselected.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_SelectionVisual, Type = typeof(FrameworkElement))]
     [TemplatePart(Name = PART_SelectionVisualScale, Type = typeof(ScaleTransform))]
     [TemplatePart(Name = PART_Segment, Type = typeof(System.Windows.Controls.Border))]

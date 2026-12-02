@@ -34,6 +34,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Associates an equality value with content and an optional content template.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The XAML name describes a case in a Fluence SwitchPresenter.")]
     [ContentProperty(nameof(Content))]
     public sealed class SwitchCase : Freezable
     {

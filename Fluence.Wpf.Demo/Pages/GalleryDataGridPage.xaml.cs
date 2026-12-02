@@ -37,7 +37,7 @@ using System.Windows.Threading;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryDataGridPage : Page
+    internal sealed partial class GalleryDataGridPage : Page
     {
         // Below this card width, the rail leaves less than the editing grid's column floor.
         private const double EditingRailBreakWidth = 760;
@@ -191,13 +191,18 @@ namespace Fluence.Wpf.Demo.Pages
                                                     "\n" +
                                                     "            // The row model reports validation errors to the grid.\n" +
                                                     "            EditableGrid.ItemsSource = _rows;\n" +
-                                                    "            foreach (DataGridSampleItem row in _rows) row.PropertyChanged += Row_PropertyChanged;\n" +
+                                                    "            foreach (DataGridSampleItem row in _rows)\n" +
+                                                    "            {\n" +
+                                                    "                row.PropertyChanged += Row_PropertyChanged;\n" +
+                                                    "            }\n" +
                                                     "        }\n" +
                                                     "\n" +
                                                     "        private void Row_PropertyChanged(object? sender, PropertyChangedEventArgs e)\n" +
                                                     "        {\n" +
                                                     "            if (string.Equals(e.PropertyName, nameof(DataGridSampleItem.Rating), StringComparison.Ordinal) && sender is DataGridSampleItem row)\n" +
+                                                    "            {\n" +
                                                     "                EditResultText.Text = row.Name + \" rating: \" + row.Rating.ToString(CultureInfo.CurrentCulture);\n" +
+                                                    "            }\n" +
                                                     "        }\n" +
                                                     "\n" +
                                                     "        private void EditableGrid_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)\n" +
@@ -211,7 +216,7 @@ namespace Fluence.Wpf.Demo.Pages
                                                     "            string column = e.Column.Header as string ?? string.Empty;\n" +
                                                     "            DataGridCell? cell = e.EditingElement.Parent as DataGridCell;\n" +
                                                     "            object row = e.Row.Item;\n" +
-                                                    "            _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => OnCellCommitSettled(cell, column, row)));\n" +
+                                                    "            new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Background).Post(_ => OnCellCommitSettled(cell, column, row), state: null);\n" +
                                                     "        }\n" +
                                                     "\n" +
                                                     "        private void EditableGrid_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e)\n" +
@@ -219,7 +224,7 @@ namespace Fluence.Wpf.Demo.Pages
                                                     "            if (e.EditAction == DataGridEditAction.Commit)\n" +
                                                     "            {\n" +
                                                     "                object row = e.Row.Item;\n" +
-                                                    "                _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => ReportEditResult(row)));\n" +
+                                                    "                new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Background).Post(_ => ReportEditResult(row), state: null);\n" +
                                                     "            }\n" +
                                                     "            else\n" +
                                                     "            {\n" +
@@ -230,7 +235,10 @@ namespace Fluence.Wpf.Demo.Pages
                                                     "\n" +
                                                     "        private void OnCellCommitSettled(DataGridCell? cell, string column, object row)\n" +
                                                     "        {\n" +
-                                                    "            if (cell?.IsEditing == true) return;\n" +
+                                                    "            if (cell?.IsEditing == true)\n" +
+                                                    "            {\n" +
+                                                    "                return;\n" +
+                                                    "            }\n" +
                                                     "            _rowEditColumn ??= column;\n" +
                                                     "            ReportEditResult(row);\n" +
                                                     "        }\n" +
@@ -238,7 +246,10 @@ namespace Fluence.Wpf.Demo.Pages
                                                     "        private void ReportEditResult(object row)\n" +
                                                     "        {\n" +
                                                     "            if (_rowEditColumn is not string column || row is not DataGridSampleItem item\n" +
-                                                    "                || EditableGrid.ItemContainerGenerator.ContainerFromItem(item) is DataGridRow { IsEditing: true }) return;\n" +
+                                                    "                || EditableGrid.ItemContainerGenerator.ContainerFromItem(item) is DataGridRow { IsEditing: true })\n" +
+                                                    "            {\n" +
+                                                    "                return;\n" +
+                                                    "            }\n" +
                                                     "\n" +
                                                     "            _rowEditColumn = null;\n" +
                                                     "            string? error = item.GetErrors(nameof(DataGridSampleItem.Name)).Cast<string>()\n" +
@@ -252,7 +263,10 @@ namespace Fluence.Wpf.Demo.Pages
                                                     "\n" +
                                                     "        private void RestoreRows_Click(object sender, System.Windows.RoutedEventArgs e)\n" +
                                                     "        {\n" +
-                                                    "            foreach (DataGridSampleItem row in _rows) row.PropertyChanged -= Row_PropertyChanged;\n" +
+                                                    "            foreach (DataGridSampleItem row in _rows)\n" +
+                                                    "            {\n" +
+                                                    "                row.PropertyChanged -= Row_PropertyChanged;\n" +
+                                                    "            }\n" +
                                                     "            _rows.Clear();\n" +
                                                     "            foreach (DataGridSampleItem row in DataGridSampleItem.CreateCatalog(8))\n" +
                                                     "            {\n" +
@@ -264,7 +278,10 @@ namespace Fluence.Wpf.Demo.Pages
                                                     "        // EmptyContent shows when the rows are cleared.\n" +
                                                     "        public void ClearRows()\n" +
                                                     "        {\n" +
-                                                    "            foreach (DataGridSampleItem row in _rows) row.PropertyChanged -= Row_PropertyChanged;\n" +
+                                                    "            foreach (DataGridSampleItem row in _rows)\n" +
+                                                    "            {\n" +
+                                                    "                row.PropertyChanged -= Row_PropertyChanged;\n" +
+                                                    "            }\n" +
                                                     "            _rows.Clear();\n" +
                                                     "        }\n" +
                                                     SampleRowSource +
@@ -422,7 +439,7 @@ namespace Fluence.Wpf.Demo.Pages
             string column = e.Column.Header as string ?? string.Empty;
             DataGridCell? cell = e.EditingElement.Parent as DataGridCell;
             object row = e.Row.Item;
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => OnCellCommitSettled(cell, column, row)));
+            new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Background).Post(_ => OnCellCommitSettled(cell, column, row), state: null);
         }
 
         private void EditableDataGrid_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e)
@@ -430,7 +447,7 @@ namespace Fluence.Wpf.Demo.Pages
             if (e.EditAction is DataGridEditAction.Commit)
             {
                 object row = e.Row.Item;
-                _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => ReportEditResult(row)));
+                new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Background).Post(_ => ReportEditResult(row), state: null);
             }
             else
             {

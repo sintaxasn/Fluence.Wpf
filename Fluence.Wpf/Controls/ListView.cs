@@ -39,6 +39,8 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A Fluent Design styled list view with animated item states.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class ListView : System.Windows.Controls.ListView
     {
         // Animation durations for item insertions and removals:

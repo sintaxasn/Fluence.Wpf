@@ -40,6 +40,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A compact color swatch button that edits a bindable color in a light-dismiss flyout.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class ColorPickerButton : Button
     {
         /// <summary>

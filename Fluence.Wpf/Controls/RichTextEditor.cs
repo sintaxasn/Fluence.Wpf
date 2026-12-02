@@ -35,6 +35,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Hosts a WPF rich text document and a toolbar for selection formatting.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_Editor, Type = typeof(System.Windows.Controls.RichTextBox))]
     public class RichTextEditor : System.Windows.Controls.Control
     {

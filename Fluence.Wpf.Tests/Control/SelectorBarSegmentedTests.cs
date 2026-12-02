@@ -63,7 +63,7 @@ namespace Fluence.Wpf.Tests.Control
             {
                 Controls.SelectorBar bar = new()
                 {
-                    Style = Assert.IsType<Style>(Application.Current.TryFindResource("SegmentedSelectorBarStyle")),
+                    Style = Assert.IsType<Style>(WpfTestSta.CurrentApplication.TryFindResource("SegmentedSelectorBarStyle")),
                 };
                 _ = bar.Items.Add(new Controls.SelectorBarItem { Text = "List" });
                 _ = bar.Items.Add(new Controls.SelectorBarItem { Text = "Grid" });
@@ -80,8 +80,8 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(new Thickness(3), bar.Padding);
                     Assert.Equal(new Thickness(12, 8, 12, 8), selected.Padding);
                     Assert.Equal(new CornerRadius(6, 0, 0, 6), plate.CornerRadius);
-                    Assert.Same(Application.Current.TryFindResource("SystemControlHighlightAccentBrush"), plate.Background);
-                    Assert.Same(Application.Current.TryFindResource("PickerSelectedForegroundBrush"), selected.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("SystemControlHighlightAccentBrush"), plate.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("PickerSelectedForegroundBrush"), selected.Foreground);
                 }
                 finally
                 {
@@ -111,7 +111,7 @@ namespace Fluence.Wpf.Tests.Control
             {
                 Controls.SelectorBar bar = new()
                 {
-                    Style = Assert.IsType<Style>(Application.Current.TryFindResource(styleKey)),
+                    Style = Assert.IsType<Style>(WpfTestSta.CurrentApplication.TryFindResource(styleKey)),
                     FlowDirection = flowDirection,
                     ItemsSource = SegmentLabels,
                     SelectedIndex = 1,

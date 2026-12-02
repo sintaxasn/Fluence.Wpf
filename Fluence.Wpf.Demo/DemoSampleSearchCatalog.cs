@@ -37,7 +37,7 @@ namespace Fluence.Wpf.Demo
     /// Search index for live cards. This metadata does not construct pages, so the gallery
     /// retains lazy page creation until a result is chosen.
     /// </summary>
-    public static class DemoSampleSearchCatalog
+    internal static class DemoSampleSearchCatalog
     {
         private const string InputsRoute = "inputs";
         private const string SelectionRoute = "selection";

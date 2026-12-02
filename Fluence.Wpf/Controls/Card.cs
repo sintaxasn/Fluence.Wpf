@@ -37,6 +37,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Fluent-styled card container with optional header, footer, and icon.
     /// </summary>
+    [SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class Card : ContentControl
     {
         /// <summary>

@@ -326,7 +326,7 @@ namespace Fluence.Wpf.Tests.Control
                             : new Thickness(1, 1, 1, 2);
                         Assert.True(textBox.IsKeyboardFocused);
                         Assert.Equal(expected, mainBorder.BorderThickness);
-                        Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                         Assert.Equal(fieldHeightBefore, fieldRoot.ActualHeight, 0.01);
                         Assert.Equal(boxHeightBefore, box.ActualHeight, 0.01);
                     }
@@ -792,7 +792,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => popup.IsOpen).ConfigureAwait(true),
                         "The suggestion popup must open before the navigation scenario.");
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
 
                     List<AutoSuggestionBoxTextChangeReason> reasons = [];
                     box.TextChanged += (_, args) => reasons.Add(args.Reason);
@@ -830,7 +830,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(popup.IsOpen, "Arrow-key navigation must keep the suggestion list open.");
                     Assert.True(textBox.IsKeyboardFocused, "Suggestion navigation must retain editor focus.");
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                 }
                 finally
                 {

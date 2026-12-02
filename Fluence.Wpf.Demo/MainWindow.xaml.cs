@@ -55,7 +55,7 @@ namespace Fluence.Wpf.Demo
     /// layout, search suggestions, the back-navigation stack, and the page cache; each page is
     /// created by its catalog entry's factory the first time it is shown.
     /// </summary>
-    public partial class MainWindow : FluenceWindow
+    internal sealed partial class MainWindow : FluenceWindow
     {
         internal const string GalleryWindowTitle = "Fluence.Wpf \u2014 Control Gallery";
 
@@ -1028,7 +1028,7 @@ namespace Fluence.Wpf.Demo
                 if (previousSampleId is null && previousScrollOffset is double offset)
                 {
                     object page = PageFrame.Content;
-                    _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+                    DispatcherCallbacks.Post(Dispatcher, () =>
                     {
                         if (ReferenceEquals(PageFrame.Content, page)
                             && ReferenceEquals(_currentNavigationItem, previousItem)
@@ -1036,7 +1036,7 @@ namespace Fluence.Wpf.Demo
                         {
                             FindPageScrollViewer(page)?.ScrollToVerticalOffset(offset);
                         }
-                    }));
+                    }, DispatcherPriority.Loaded);
                 }
                 return;
             }
@@ -1058,7 +1058,7 @@ namespace Fluence.Wpf.Demo
 
         private void ScheduleExtendedTitleOverlapCheck()
         {
-            _ = Dispatcher.BeginInvoke(new Action(UpdateTitleBarLayout), DispatcherPriority.Loaded);
+            DispatcherCallbacks.Post(Dispatcher, UpdateTitleBarLayout, DispatcherPriority.Loaded);
         }
 
         private void UpdateTitleBarLayout()

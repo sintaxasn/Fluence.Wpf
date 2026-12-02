@@ -41,6 +41,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Presents an item with opt-in selection state and a distinct invocation action.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class ItemContainer : ContentControl
     {
         private static readonly DependencyPropertyKey IsPressedPropertyKey =

@@ -40,6 +40,7 @@ namespace Fluence.Wpf.Automation
     /// </summary>
     /// <remarks>Initializes a new instance of the <see cref="RatingControlAutomationPeer"/> class.</remarks>
     /// <param name="owner">The <see cref="RatingControl"/> control represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class RatingControlAutomationPeer(RatingControl owner) : FrameworkElementAutomationPeer(owner), IRangeValueProvider
     {
         /// <inheritdoc />

@@ -47,6 +47,7 @@ namespace Fluence.Wpf.Controls
     /// that disables input while <see cref="IsActive"/> is true to opt into the crossfade.
     /// Without that gate, loading changes switch immediately so content cannot receive input.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_Content, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = PART_ContentGate, Type = typeof(Grid))]
     [TemplatePart(Name = PART_Placeholder, Type = typeof(System.Windows.Controls.Border))]
@@ -243,13 +244,13 @@ namespace Fluence.Wpf.Controls
             {
                 // A collapsed placeholder may not have a usable width until the next layout,
                 // even when the outer Shimmer keeps the same size for a second load.
-                _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+                DispatcherCallbacks.Post(Dispatcher, () =>
                 {
                     if (ReferenceEquals(placeholder, _placeholder))
                     {
                         RefreshAnimation();
                     }
-                }));
+                }, DispatcherPriority.Loaded);
             }
         }
 
@@ -373,6 +374,8 @@ namespace Fluence.Wpf.Controls
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "MA0134", Justification = "This WPF notification schedules UI work and has no asynchronous caller to await its operation.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "UI callbacks must run on the owning WPF dispatcher at the specified priority.")]
         private void ReevaluateOnDispatcher()
         {
             if (Dispatcher.CheckAccess())

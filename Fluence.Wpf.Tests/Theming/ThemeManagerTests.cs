@@ -26,7 +26,6 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-using System;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
@@ -35,7 +34,10 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
-    public class ThemeManagerTests : IAsyncLifetime
+    /// <summary>
+    /// Tests theme, accent, and resource updates.
+    /// </summary>
+    public sealed class ThemeManagerTests : IAsyncLifetime
     {
         /// <inheritdoc/>
         public ValueTask InitializeAsync()
@@ -45,14 +47,13 @@ namespace Fluence.Wpf.Tests.Theming
                 _ = WpfTestSta.EnsureApplication();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
             }));
         }
 
         /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
-            GC.SuppressFinalize(this);
             return default;
         }
 
@@ -71,7 +72,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(() =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
 
                 Color textColor = Assert.IsType<Color>(app.Resources["TextFillColorPrimary"]);
@@ -91,7 +92,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, WindowBackdropType.None);
 
                 SolidColorBrush brush = Assert.IsType<SolidColorBrush>(app.Resources["TextFillColorPrimaryBrush"]);
@@ -106,7 +107,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, WindowBackdropType.None);
 
                 SolidColorBrush pointerOver = Assert.IsType<SolidColorBrush>(app.Resources["WindowCloseButtonBackgroundPointerOverBrush"]);

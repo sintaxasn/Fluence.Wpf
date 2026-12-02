@@ -53,7 +53,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// corners to sit flush inside the rounded tile-grid surface, which WPF's <c language="csharp">Border</c>
     /// does not clip for them.
     /// </remarks>
-    public partial class ColorTile : UserControl
+    internal sealed partial class ColorTile : UserControl
     {
         /// <summary>
         /// Identifies the <see cref="ColorName"/> dependency property.

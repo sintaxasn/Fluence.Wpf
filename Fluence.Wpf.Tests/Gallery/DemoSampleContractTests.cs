@@ -266,7 +266,7 @@ namespace Fluence.Wpf.Tests.Gallery
         {
             return WpfTestSta.RunOnStaAsync(static delegate
             {
-                string exportPath = Environment.GetEnvironmentVariable("FLUENCE_GALLERY_SOURCE_EXPORT") ?? string.Empty;
+                string exportPath = TestEnvironment.GetVariable("FLUENCE_GALLERY_SOURCE_EXPORT") ?? string.Empty;
                 XElement? export = string.IsNullOrWhiteSpace(exportPath) ? null : new XElement("samples");
                 foreach (DemoSampleControl sample in CreateVisibleSamples())
                 {
@@ -356,7 +356,7 @@ namespace Fluence.Wpf.Tests.Gallery
         public void NewFeaturePages_UseSharedSpacingResources(string pageFileName)
         {
             DirectoryInfo? directory = new(AppContext.BaseDirectory);
-            while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "Fluence.Wpf.Demo", "Pages")))
+            while (directory is not null && !Directory.Exists(Path.Join(directory.FullName, "Fluence.Wpf.Demo", "Pages")))
             {
                 directory = directory.Parent;
             }

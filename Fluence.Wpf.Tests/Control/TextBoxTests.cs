@@ -746,7 +746,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(textBox.IsKeyboardFocused);
                     Assert.Equal(new CornerRadius(12), mainBorder.CornerRadius);
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     Assert.Null(textBox.Template.FindName("FocusAccentLine", textBox));
                     Assert.Equal(heightBefore, textBox.ActualHeight, 0.01);
                     Point controlAfter = textBox.TranslatePoint(default, window);
@@ -792,8 +792,8 @@ namespace Fluence.Wpf.Tests.Control
                     Border validationLine = Assert.IsType<Border>(textBox.Template.FindName("PART_ValidationLine", textBox));
                     Assert.True(textBox.IsKeyboardFocused);
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource(brushKey), mainBorder.BorderBrush);
-                    Assert.Same(Application.Current.TryFindResource(brushKey), validationLine.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource(brushKey), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource(brushKey), validationLine.Background);
                     Assert.Equal(1.0, validationLine.Opacity);
                 }
                 finally
@@ -832,8 +832,8 @@ namespace Fluence.Wpf.Tests.Control
                             ? new Thickness(2)
                             : new Thickness(1, 1, 1, 2);
                         Assert.Equal(expected, mainBorder.BorderThickness);
-                        Assert.Equal(expected, Assert.IsType<Thickness>(Application.Current.TryFindResource("TextControlBorderThemeThicknessFocused")));
-                        Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                        Assert.Equal(expected, Assert.IsType<Thickness>(WpfTestSta.CurrentApplication.TryFindResource("TextControlBorderThemeThicknessFocused")));
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     }
                 }
                 finally

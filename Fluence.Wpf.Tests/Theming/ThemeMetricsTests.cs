@@ -38,7 +38,7 @@ namespace Fluence.Wpf.Tests.Theming
     /// Step 3.0 stability tests: CornerRadius tokens, FlyoutShadowEffect, and
     /// DefaultControlFocusVisualStyle must resolve in every theme.
     /// </summary>
-    public class ThemeMetricsTests
+    public sealed class ThemeMetricsTests
     {
         private static void ResetAndApply(ApplicationTheme theme, Application app)
         {

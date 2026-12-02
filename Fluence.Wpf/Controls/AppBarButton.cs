@@ -42,6 +42,7 @@ namespace Fluence.Wpf.Controls
     /// <c language="xaml">CommandBarFlyoutSecondaryAppBarButtonStyle</c> resource, which renders the icon and
     /// label side by side in a full-width menu-item row.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class AppBarButton : System.Windows.Controls.Button
     {
         /// <summary>

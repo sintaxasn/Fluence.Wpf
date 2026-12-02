@@ -126,10 +126,10 @@ namespace Fluence.Wpf.Tests.Control
                     toggle.SetPressed(value: true);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.True(toggle.IsPressed);
-                    Assert.Same(Application.Current.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
-                    Assert.Same(Application.Current.TryFindResource("ControlStrokeColorDefaultBrush"), border.BorderBrush);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorSecondaryBrush"), combo.Foreground);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorTertiaryBrush"), placeholder.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlStrokeColorDefaultBrush"), border.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorSecondaryBrush"), combo.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorTertiaryBrush"), placeholder.Foreground);
 
                     toggle.SetPressed(value: false);
                     combo.IsEnabled = false;
@@ -142,8 +142,8 @@ namespace Fluence.Wpf.Tests.Control
                     toggle.SetPressed(value: true);
                     combo.IsEnabled = false;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Same(Application.Current.TryFindResource("ControlFillColorDisabledBrush"), border.Background);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorDisabledBrush"), combo.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorDisabledBrush"), border.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorDisabledBrush"), combo.Foreground);
                     Assert.Same(disabledPlaceholder, placeholder.Foreground);
                     Assert.Same(disabledChevron, chevron.Foreground);
                     Assert.Equal(disabledChevronOpacity, chevron.Opacity);
@@ -152,7 +152,7 @@ namespace Fluence.Wpf.Tests.Control
                     toggle.SetPressed(value: false);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.False(toggle.IsPressed);
-                    Assert.Same(Application.Current.TryFindResource("ControlFillColorDefaultBrush"), border.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorDefaultBrush"), border.Background);
                 }
                 finally
                 {
@@ -186,16 +186,16 @@ namespace Fluence.Wpf.Tests.Control
                     toggle.SetPressed(value: true);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.True(toggle.IsPressed);
-                    Assert.Same(Application.Current.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorPrimaryBrush"), combo.Foreground);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorSecondaryBrush"), chevron.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorPrimaryBrush"), combo.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorSecondaryBrush"), chevron.Foreground);
                     Assert.Equal(new Thickness(1), border.BorderThickness);
                     foreach (ApplicationTheme theme in new[] { ApplicationTheme.Light, ApplicationTheme.Dark, ApplicationTheme.HighContrast, ApplicationTheme.Light })
                     {
                         ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
                         WpfTestSta.DrainDispatcher(window.Dispatcher);
-                        Assert.Same(Application.Current.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
-                        Assert.Same(Application.Current.TryFindResource("TextFillColorPrimaryBrush"), combo.Foreground);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorPrimaryBrush"), combo.Foreground);
                     }
                     toggle.SetPressed(value: false);
                 }
@@ -406,7 +406,7 @@ namespace Fluence.Wpf.Tests.Control
                     window.Width = 200;
                     window.Height = 80;
                     window.Show();
-                    await WpfTestSta.Dispatcher.InvokeAsync(static () => { }, priority: System.Windows.Threading.DispatcherPriority.Background, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(WpfTestSta.Dispatcher, System.Windows.Threading.DispatcherPriority.Background).ConfigureAwait(true);
                     window.UpdateLayout();
                     _ = comboBox.ApplyTemplate();
 
@@ -818,7 +818,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(combo.IsKeyboardFocusWithin);
                     Assert.Equal(new CornerRadius(12), mainBorder.CornerRadius);
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     Assert.Equal(new Thickness(3), layoutBorder.BorderThickness);
                     Assert.Equal(height, combo.ActualHeight, 0.01);
                     Point afterFocus = editor.TransformToAncestor(window).Transform(new Point(0, 0));
@@ -871,7 +871,7 @@ namespace Fluence.Wpf.Tests.Control
                             : new Thickness(1, 1, 1, 2);
                         Assert.True(combo.IsKeyboardFocusWithin);
                         Assert.Equal(expected, mainBorder.BorderThickness);
-                        Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     }
                 }
                 finally
@@ -1413,7 +1413,7 @@ namespace Fluence.Wpf.Tests.Control
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
 
-                    Assert.Equal(new CornerRadius(3), Assert.IsType<CornerRadius>(Application.Current.TryFindResource("ComboBoxItemCornerRadius")));
+                    Assert.Equal(new CornerRadius(3), Assert.IsType<CornerRadius>(WpfTestSta.CurrentApplication.TryFindResource("ComboBoxItemCornerRadius")));
 
                     comboBox.SetCurrentValue(ComboBox.IsDropDownOpenProperty, value: true);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -1425,14 +1425,14 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(new CornerRadius(3), outer.CornerRadius);
 
                     // The key is the single source: overriding it reaches the realized item.
-                    Application.Current.Resources["ComboBoxItemCornerRadius"] = new CornerRadius(1);
+                    WpfTestSta.CurrentApplication.Resources["ComboBoxItemCornerRadius"] = new CornerRadius(1);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
                     Assert.Equal(new CornerRadius(1), outer.CornerRadius);
                 }
                 finally
                 {
-                    Application.Current.Resources.Remove("ComboBoxItemCornerRadius");
+                    WpfTestSta.CurrentApplication.Resources.Remove("ComboBoxItemCornerRadius");
                     comboBox.SetCurrentValue(ComboBox.IsDropDownOpenProperty, value: false);
                     window.Close();
                 }

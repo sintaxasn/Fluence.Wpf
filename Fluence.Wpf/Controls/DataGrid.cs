@@ -33,6 +33,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
 {
@@ -58,6 +59,8 @@ namespace Fluence.Wpf.Controls
     /// with the same color.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class DataGrid : System.Windows.Controls.DataGrid
     {
         private const string GroupExpanderName = "GroupExpander";
@@ -135,7 +138,7 @@ namespace Fluence.Wpf.Controls
                     _defaultGroupStyle = null;
                     // WPF is also listening to this ObservableCollection. Removing it inside
                     // CollectionChanged violates its reentrancy guard, so finish this add first.
-                    _ = Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => _ = GroupStyle.Remove(fallback)));
+                    DispatcherCallbacks.Post(Dispatcher, () => _ = GroupStyle.Remove(fallback), DispatcherPriority.Send);
                     break;
                 }
             }
@@ -397,7 +400,7 @@ namespace Fluence.Wpf.Controls
             }
 
             _clearSelectionPending = true;
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(ClearPendingSelection));
+            DispatcherCallbacks.Post(Dispatcher, ClearPendingSelection, DispatcherPriority.Send);
         }
 
         private void ClearPendingSelection()

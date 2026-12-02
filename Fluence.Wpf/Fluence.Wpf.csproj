@@ -8,7 +8,7 @@
     <!-- The module stager reads this value from the PE version resource without loading the DLL. -->
     <AssemblyTitle Condition="'$(TargetFramework)' != ''">Fluence.Wpf ($(TargetFramework))</AssemblyTitle>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <NoWarn>$(NoWarn);SYSLIB1045;SYSLIB1054;S1244</NoWarn>
+    <NoWarn>$(NoWarn);SYSLIB1045;SYSLIB1054</NoWarn>
     <DocumentationFile Condition="'$(TargetFramework)' != ''">bin/$(Configuration)/$(TargetFramework)/Fluence.Wpf.xml</DocumentationFile>
     <Description>Windows 11 Fluent Design controls and theming for WPF (.NET Framework 4.7.2, .NET 8, and .NET 10)</Description>
     <Product>Fluence.Wpf</Product>

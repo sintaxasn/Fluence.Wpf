@@ -55,7 +55,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
             timer.Start();
             Dispatcher.PushFrame(frame);
             timer.Stop();
-            await dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ApplicationIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(dispatcher, DispatcherPriority.ApplicationIdle).ConfigureAwait(true);
         }
 
         internal static async Task<bool> WaitUntilAsync(Dispatcher dispatcher, int milliseconds, Func<bool> condition)
@@ -65,7 +65,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
 
             do
             {
-                await dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ApplicationIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(dispatcher, DispatcherPriority.ApplicationIdle).ConfigureAwait(true);
                 if (condition())
                 {
                     return true;
@@ -83,7 +83,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
             }
             while (DateTime.UtcNow < deadline && !cancellationToken.IsCancellationRequested);
 
-            await dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ApplicationIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(dispatcher, DispatcherPriority.ApplicationIdle).ConfigureAwait(true);
             return condition();
         }
     }

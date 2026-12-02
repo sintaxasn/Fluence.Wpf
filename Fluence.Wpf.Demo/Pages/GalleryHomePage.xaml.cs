@@ -39,7 +39,7 @@ using Fluence.Wpf.Demo.Helpers;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryHomePage : Page
+    internal sealed partial class GalleryHomePage : Page
     {
         // The rounded cards in the brand vector meet at this normalized coordinate.
         private static readonly Point BrandFanCenter = new(0.50, 0.713);

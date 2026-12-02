@@ -87,13 +87,13 @@ namespace Fluence.WindowProbe
             {
                 Record("before-action:" + name);
                 action();
-                _ = window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+                new DispatcherSynchronizationContext(window.Dispatcher, DispatcherPriority.Loaded).Post(_ =>
                 {
                     if (hwnd != IntPtr.Zero)
                     {
                         Record("after-action:" + name);
                     }
-                }));
+                }, state: null);
             };
             window.SourceInitialized += (_, _) =>
             {
@@ -115,7 +115,7 @@ namespace Fluence.WindowProbe
                 Record("ContentRendered");
                 if (options.CapturePair is not null)
                 {
-                    _ = window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
+                    new DispatcherSynchronizationContext(window.Dispatcher, DispatcherPriority.ApplicationIdle).Post(_ =>
                     {
                         if (hwnd != IntPtr.Zero)
                         {
@@ -123,7 +123,7 @@ namespace Fluence.WindowProbe
                             Console.WriteLine("Paired capture: " + result);
                             Record("paired-capture:" + result);
                         }
-                    }));
+                    }, state: null);
                 }
             };
             window.Activated += (_, _) => Record("Activated");

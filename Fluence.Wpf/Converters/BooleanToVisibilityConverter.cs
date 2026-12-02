@@ -36,6 +36,7 @@ namespace Fluence.Wpf.Converters
     /// <summary>
     /// Converts a Boolean to a visible, hidden, or collapsed state.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The published XAML converter name is part of the Fluence namespace contract.")]
     public sealed class BooleanToVisibilityConverter : IValueConverter
     {
         /// <summary>

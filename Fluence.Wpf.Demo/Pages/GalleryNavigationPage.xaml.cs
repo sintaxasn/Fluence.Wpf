@@ -31,7 +31,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryNavigationPage : Page
+    internal sealed partial class GalleryNavigationPage : Page
     {
         private static readonly string LeftNavigationViewXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Navigation.LeftNavigationView",

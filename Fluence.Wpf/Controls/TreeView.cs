@@ -46,6 +46,8 @@ namespace Fluence.Wpf.Controls
     /// Items are represented by <see cref="TreeViewItem"/> containers.
     /// Authority: WinUI 3 TreeView_themeresources.xaml.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class TreeView : System.Windows.Controls.TreeView
     {
         private sealed class DataReferenceComparer : IEqualityComparer<object>
@@ -578,6 +580,7 @@ namespace Fluence.Wpf.Controls
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         private void ScheduleChildSelectionRefresh()
         {
             if (!_updatingSelectionChecks && _parentsWithGeneratedChildren.Count > 0)
@@ -674,6 +677,7 @@ namespace Fluence.Wpf.Controls
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         private void OnContainerStatusChanged(object? sender, EventArgs e)
         {
             // A checked-state binding can be evaluated before its new container has an

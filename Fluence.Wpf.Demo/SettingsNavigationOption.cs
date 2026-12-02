@@ -32,7 +32,7 @@ namespace Fluence.Wpf.Demo
     /// <summary>
     /// Navigation layout choices shown on the demo Settings page.
     /// </summary>
-    public enum SettingsNavigationOption
+    internal enum SettingsNavigationOption
     {
         /// <summary>
         /// Use a horizontal top navigation strip.

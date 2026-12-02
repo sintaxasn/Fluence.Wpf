@@ -461,7 +461,7 @@ namespace Fluence.Wpf.Tests.Control
                 or AcrylicFallbackReason.PowerSaving;
             if (gated)
             {
-                Assert.False(string.Equals("1", Environment.GetEnvironmentVariable("FLUENCE_REQUIRE_BUDGET_MATERIAL"),
+                Assert.False(string.Equals("1", TestEnvironment.GetVariable("FLUENCE_REQUIRE_BUDGET_MATERIAL"),
                     StringComparison.Ordinal), "This local verification requires a material-capable Windows session.");
             }
 

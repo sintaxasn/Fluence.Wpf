@@ -42,6 +42,7 @@ namespace Fluence.Wpf.Automation
     /// </summary>
     /// <remarks>Initializes a new instance.</remarks>
     /// <param name="owner">The <see cref="ToggleSplitButton"/> control represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class ToggleSplitButtonAutomationPeer(ToggleSplitButton owner) : FrameworkElementAutomationPeer(owner), IToggleProvider, IExpandCollapseProvider
     {
         /// <inheritdoc />

@@ -543,7 +543,7 @@ namespace Fluence.Wpf.Tests.Control.Rules
 
         private static void AssertBrushResolves(string resourceKey)
         {
-            _ = Assert.IsType<SolidColorBrush>(Application.Current?.TryFindResource(resourceKey));
+            _ = Assert.IsType<SolidColorBrush>(WpfTestSta.CurrentApplication?.TryFindResource(resourceKey));
         }
 
         private static string[] GetNativeDemoSurfaceBrushKeys()

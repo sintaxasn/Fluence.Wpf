@@ -51,7 +51,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// into this card by <c language="csharp">DemoSamplePageWiring.Apply</c>.
     /// </para>
     /// </remarks>
-    public partial class DemoSampleControl : ContentControl
+    internal sealed partial class DemoSampleControl : ContentControl
     {
         private const double SourceFontSize = 12;
         private const double SourceLineHeight = 18;
@@ -349,7 +349,7 @@ namespace Fluence.Wpf.Demo.Pages
             SourceContentHost?.SetCurrentValue(ContentProperty, value: null);
 
             UpdateSourceVisibility();
-            if ((SourceExpander?.IsExpanded) is true)
+            if ((SourceExpander?.IsExpanded).GetValueOrDefault())
             {
                 LoadSourceTabs();
             }
@@ -403,7 +403,7 @@ namespace Fluence.Wpf.Demo.Pages
             SourceContentHost.SetCurrentValue(ContentProperty, pane);
         }
 
-        private static Grid CreateSourcePane(string source, DemoSourceLanguage language)
+        private Grid CreateSourcePane(string source, DemoSourceLanguage language)
         {
             Grid panel = new();
 
@@ -418,7 +418,7 @@ namespace Fluence.Wpf.Demo.Pages
             return panel;
         }
 
-        private static Border CreateCopyButtonHost(Controls.Button copyButton)
+        private Border CreateCopyButtonHost(Controls.Button copyButton)
         {
             Border border = new()
             {
@@ -435,7 +435,7 @@ namespace Fluence.Wpf.Demo.Pages
             return border;
         }
 
-        private static Controls.Button CreateCopyButton(string source, DemoSourceLanguage language)
+        private Controls.Button CreateCopyButton(string source, DemoSourceLanguage language)
         {
             string label = language is DemoSourceLanguage.Xaml ? "Copy XAML source" : "Copy C# source";
             Controls.Button button = new()
@@ -463,9 +463,9 @@ namespace Fluence.Wpf.Demo.Pages
             }
         }
 
-        private static Thickness GetThicknessResource(string key, Thickness fallback)
+        private Thickness GetThicknessResource(string key, Thickness fallback)
         {
-            return Application.Current?.TryFindResource(key) is Thickness value ? value : fallback;
+            return TryFindResource(key) is Thickness value ? value : fallback;
         }
     }
 }

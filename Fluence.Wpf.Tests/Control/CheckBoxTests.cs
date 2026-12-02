@@ -381,7 +381,7 @@ namespace Fluence.Wpf.Tests.Control
         {
             // CheckBox commits a state at Loaded priority. ApplicationIdle can wait
             // past the 317 ms draw and invalidate the overlap these tests exercise.
-            _ = window.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(static () => { }));
+            WpfTestSta.DrainDispatcher(window.Dispatcher, DispatcherPriority.Loaded);
         }
 
         private static object ResourceKey(MultiTrigger trigger, string targetName, DependencyProperty property)

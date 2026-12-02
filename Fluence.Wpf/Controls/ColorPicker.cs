@@ -61,6 +61,7 @@ namespace Fluence.Wpf.Controls
     /// The default spectrum places saturation on the x axis and value on the y axis.
     /// Alternate axis order and live hex publication are opt-in.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_SpectrumImage, Type = typeof(System.Windows.Controls.Image))]
     [TemplatePart(Name = PART_SpectrumArea, Type = typeof(FrameworkElement))]
     [TemplatePart(Name = PART_SpectrumThumb, Type = typeof(FrameworkElement))]
@@ -767,6 +768,7 @@ namespace Fluence.Wpf.Controls
             return value is double number && number is >= 0 and <= 360;
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1244", Justification = "Only the exact full 0-to-360 range uses the shared rainbow brush. A narrower range needs its own gradient.")]
         private static void OnSpectrumOptionsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             ColorPicker picker = (ColorPicker)d;
@@ -1007,6 +1009,7 @@ namespace Fluence.Wpf.Controls
         /// channel = V * (255 - S * (255 - hueChannel)).
         /// Skipped when the cached bitmap already matches the fixed channel.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1244", Justification = "The bitmap cache key must distinguish changes in the fixed spectrum channel.")]
         private void UpdateSpectrumBitmap()
         {
             if (_spectrumImage is null)

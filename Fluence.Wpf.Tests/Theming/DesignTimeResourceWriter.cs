@@ -89,23 +89,35 @@ namespace Fluence.Wpf.Tests.Theming
                 switch (dict[key])
                 {
                     case Color c:
-                        colors.Add(new KeyValuePair<string, Color>(key, c));
-                        break;
+                        {
+                            colors.Add(new KeyValuePair<string, Color>(key, c));
+                            break;
+                        }
                     case CornerRadius r:
-                        radii.Add(new KeyValuePair<string, CornerRadius>(key, r));
-                        break;
+                        {
+                            radii.Add(new KeyValuePair<string, CornerRadius>(key, r));
+                            break;
+                        }
                     case Thickness t:
-                        thicknesses.Add(new KeyValuePair<string, Thickness>(key, t));
-                        break;
+                        {
+                            thicknesses.Add(new KeyValuePair<string, Thickness>(key, t));
+                            break;
+                        }
                     case AcrylicMaterialRecipe recipe:
-                        recipes.Add(new KeyValuePair<string, AcrylicMaterialRecipe>(key, recipe));
-                        break;
+                        {
+                            recipes.Add(new KeyValuePair<string, AcrylicMaterialRecipe>(key, recipe));
+                            break;
+                        }
                     case LinearGradientBrush g:
-                        gradients.Add(new KeyValuePair<string, LinearGradientBrush>(key, g));
-                        break;
+                        {
+                            gradients.Add(new KeyValuePair<string, LinearGradientBrush>(key, g));
+                            break;
+                        }
                     case SolidColorBrush b when !IsExcludedBrushKey(key):
-                        brushes.Add(new KeyValuePair<string, SolidColorBrush>(key, b));
-                        break;
+                        {
+                            brushes.Add(new KeyValuePair<string, SolidColorBrush>(key, b));
+                            break;
+                        }
                     default:
                         // ImageBrush / DropShadowEffect / Style and the excluded SystemColor*
                         // aliases are intentionally not serialized.

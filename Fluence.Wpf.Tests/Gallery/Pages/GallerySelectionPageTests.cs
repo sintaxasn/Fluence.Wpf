@@ -74,7 +74,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 Assert.Contains("private void EditableDemoCombo_DropDownClosed", sample.CSharpSource, System.StringComparison.Ordinal);
                 Assert.Contains("private void EditableDemoCombo_LostKeyboardFocus", sample.CSharpSource, System.StringComparison.Ordinal);
                 Assert.Contains("private void EditableDemoCombo_KeyDown", sample.CSharpSource, System.StringComparison.Ordinal);
-                Assert.Contains("Dispatcher.BeginInvoke", sample.CSharpSource, System.StringComparison.Ordinal);
+                Assert.Contains("new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(", sample.CSharpSource, System.StringComparison.Ordinal);
             });
         }
 

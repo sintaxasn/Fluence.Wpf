@@ -307,30 +307,40 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                         switch (example.Title)
                         {
                             case "Mica Background":
-                                Assert.Contains("Inline previews use solid fallback colors", example.Description, StringComparison.Ordinal);
-                                Assert.Same(application.TryFindResource("SolidBackgroundFillColorBaseBrush"),
-                                    Assert.IsType<Controls.Border>(example.ExampleContent, exactMatch: false).Background);
-                                break;
+                                {
+                                    Assert.Contains("Inline previews use solid fallback colors", example.Description, StringComparison.Ordinal);
+                                    Assert.Same(application.TryFindResource("SolidBackgroundFillColorBaseBrush"),
+                                        Assert.IsType<Controls.Border>(example.ExampleContent, exactMatch: false).Background);
+                                    break;
+                                }
                             case "Acrylic Background":
                             case "Accent Acrylic Background":
-                                Assert.Null(example.ExampleContent);
-                                break;
+                                {
+                                    Assert.Null(example.ExampleContent);
+                                    break;
+                                }
                             case "Layer":
                             case "Surface Stroke":
                             case "Divider Stroke":
-                                Grid layering = Assert.IsType<Grid>(example.ExampleContent);
-                                Controls.Border surface = Assert.IsType<Controls.Border>(layering.Children[1]);
-                                _ = AssertAcrylicSurface(surface, "AcrylicInAppBaseRecipe");
-                                acrylicSurfaces.Add(surface);
-                                break;
+                                {
+                                    Grid layering = Assert.IsType<Grid>(example.ExampleContent);
+                                    Controls.Border surface = Assert.IsType<Controls.Border>(layering.Children[1]);
+                                    _ = AssertAcrylicSurface(surface, "AcrylicInAppBaseRecipe");
+                                    acrylicSurfaces.Add(surface);
+                                    break;
+                                }
                             case "Layer on Acrylic":
-                                Assert.Contains("desktop acrylic", example.Description, StringComparison.Ordinal);
-                                Assert.Same(application.TryFindResource("AcrylicBackgroundFillColorBaseBrush"),
-                                    Assert.IsType<Controls.Border>(example.ExampleContent).Background);
-                                break;
+                                {
+                                    Assert.Contains("desktop acrylic", example.Description, StringComparison.Ordinal);
+                                    Assert.Same(application.TryFindResource("AcrylicBackgroundFillColorBaseBrush"),
+                                        Assert.IsType<Controls.Border>(example.ExampleContent).Background);
+                                    break;
+                                }
                             default:
-                                Assert.NotNull(example.ExampleContent);
-                                break;
+                                {
+                                    Assert.NotNull(example.ExampleContent);
+                                    break;
+                                }
                         }
                     }
 

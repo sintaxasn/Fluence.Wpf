@@ -34,7 +34,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryStatusPage : Page
+    internal sealed partial class GalleryStatusPage : Page
     {
         private static readonly string ProgressBarValueXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Status.ProgressBarValue",
@@ -200,7 +200,7 @@ namespace Fluence.Wpf.Demo.Pages
                                                             "\n" +
                                                             "        private void ProgressStep_Click(object sender, RoutedEventArgs e)\n" +
                                                             "        {\n" +
-                                                            "            string tag = (sender as FrameworkElement)?.Tag?.ToString() ?? string.Empty;\n" +
+                                                            "            string tag = (sender as FrameworkElement)?.Tag as string ?? string.Empty;\n" +
                                                             "\n" +
                                                             "            if (string.Equals(tag, \"Next\", StringComparison.OrdinalIgnoreCase))\n" +
                                                             "            {\n" +
@@ -483,7 +483,7 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            IndeterminateProgressBar.ProgressMode = IndeterminateToggle.IsChecked is true
+            IndeterminateProgressBar.ProgressMode = IndeterminateToggle.IsChecked.GetValueOrDefault()
                 ? ProgressBarMode.Indeterminate
                 : ProgressBarMode.Standard;
         }
@@ -497,7 +497,7 @@ namespace Fluence.Wpf.Demo.Pages
 
             FrameworkElement? button = sender as FrameworkElement;
 
-            string tag = button?.Tag?.ToString() ?? string.Empty;
+            string tag = button?.Tag as string ?? string.Empty;
             if (string.Equals(tag, "Next", StringComparison.OrdinalIgnoreCase))
             {
                 if (StepProgressBar.CurrentStep < StepProgressBar.Steps)

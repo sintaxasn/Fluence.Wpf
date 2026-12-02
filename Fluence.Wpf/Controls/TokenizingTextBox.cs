@@ -40,6 +40,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Edits pending text and displays accepted values as removable tokens.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_Input, Type = typeof(AutoSuggestBox))]
     [TemplatePart(Name = PART_Tokens, Type = typeof(ItemsControl))]
     public class TokenizingTextBox : Control

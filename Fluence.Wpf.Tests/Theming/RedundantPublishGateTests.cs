@@ -46,7 +46,7 @@ namespace Fluence.Wpf.Tests.Theming
     /// replace it, and must not raise the publish events, while an Apply that changes anything the
     /// caller can observe still does.
     /// </summary>
-    public class RedundantPublishGateTests : IAsyncLifetime
+    public sealed class RedundantPublishGateTests : IAsyncLifetime
     {
         private static readonly Color PinnedAccent = Color.FromRgb(0x00, 0x78, 0xD4);
         private static readonly Color OtherAccent = Color.FromRgb(0xFF, 0x88, 0x00);
@@ -59,14 +59,13 @@ namespace Fluence.Wpf.Tests.Theming
                 _ = WpfTestSta.EnsureApplication();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
             }));
         }
 
         /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
-            GC.SuppressFinalize(this);
             return default;
         }
 
@@ -292,11 +291,11 @@ namespace Fluence.Wpf.Tests.Theming
 
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
 
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
 
-                Collection<ResourceDictionary> after = Application.Current.Resources.MergedDictionaries;
+                Collection<ResourceDictionary> after = WpfTestSta.CurrentApplication.Resources.MergedDictionaries;
                 Assert.Equal(3, after.Count);
                 Assert.NotSame(before, after[0]);
                 _ = Assert.IsType<Color>(after[0]["TextFillColorPrimary"]);
@@ -505,7 +504,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
             ApplicationAccentColorManager.ApplyCustomAccent(PinnedAccent);
-            return Application.Current.Resources.MergedDictionaries;
+            return WpfTestSta.CurrentApplication.Resources.MergedDictionaries;
         }
     }
 }

@@ -40,6 +40,8 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Fluent-styled check box with optional description and rounded indicator.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_CheckGlyph, Type = typeof(Path))]
     [TemplatePart(Name = PART_IndeterminateGlyph, Type = typeof(Path))]
     public class CheckBox : System.Windows.Controls.CheckBox
@@ -123,6 +125,7 @@ namespace Fluence.Wpf.Controls
         }
 
         /// <inheritdoc />
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
         {
             base.OnPropertyChanged(e);
@@ -268,20 +271,29 @@ namespace Fluence.Wpf.Controls
                 case (IconState.PointerOverOff, IconState.PointerOverOn):
                 case (IconState.PressedOff, IconState.PointerOverOn):
                 case (IconState.PressedOff, IconState.NormalOn):
-                    kind = SegmentKind.Draw;
-                    duration = DrawMilliseconds;
-                    return true;
+                    {
+                        kind = SegmentKind.Draw;
+                        duration = DrawMilliseconds;
+                        return true;
+                    }
+
                 case (IconState.PressedOff, IconState.PressedOn):
-                    kind = SegmentKind.Draw;
-                    duration = PressedDrawMilliseconds;
-                    return true;
+                    {
+                        kind = SegmentKind.Draw;
+                        duration = PressedDrawMilliseconds;
+                        return true;
+                    }
+
                 case (IconState.NormalOn, IconState.NormalOff):
                 case (IconState.PointerOverOn, IconState.PointerOverOff):
                 case (IconState.PressedOn, IconState.PressedOff):
                 case (IconState.PressedOn, IconState.PointerOverOff):
                 case (IconState.PressedOn, IconState.NormalOff):
-                    kind = SegmentKind.Erase;
-                    return true;
+                    {
+                        kind = SegmentKind.Erase;
+                        return true;
+                    }
+
                 case (IconState.NormalOn, IconState.PointerOverOn):
                 case (IconState.NormalOn, IconState.PressedOn):
                 case (IconState.PointerOverOn, IconState.NormalOn):

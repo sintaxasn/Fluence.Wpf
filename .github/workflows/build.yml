@@ -92,6 +92,8 @@ jobs:
       # dotnet format is the tidiness gate: whitespace, code style (IDE####), and any analyzer
       # diagnostic at info severity or above that ships a working Fix All provider.
       - name: Check formatting (dotnet format)
+        env:
+          Configuration: Release
         run: dotnet format Fluence.Wpf.sln --verify-no-changes --severity info --no-restore
 
       # Use one class split for both runtimes and check the identities and outcomes from TRX.

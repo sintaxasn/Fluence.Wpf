@@ -42,6 +42,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Displays a single page from a selectable collection.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_PreviousButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_NextButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_ContentPresenter, Type = typeof(ContentPresenter))]

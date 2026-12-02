@@ -186,11 +186,11 @@ namespace Fluence.Wpf.Tests.Control
                 {
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    AcrylicMaterialRecipe light = Assert.IsType<AcrylicMaterialRecipe>(Application.Current.TryFindResource("AcrylicInAppDefaultRecipe"));
+                    AcrylicMaterialRecipe light = Assert.IsType<AcrylicMaterialRecipe>(WpfTestSta.CurrentApplication.TryFindResource("AcrylicInAppDefaultRecipe"));
                     Assert.Same(light, host.Recipe);
                     ApplicationThemeManager.Apply(ApplicationTheme.Dark);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    AcrylicMaterialRecipe dark = Assert.IsType<AcrylicMaterialRecipe>(Application.Current.TryFindResource("AcrylicInAppDefaultRecipe"));
+                    AcrylicMaterialRecipe dark = Assert.IsType<AcrylicMaterialRecipe>(WpfTestSta.CurrentApplication.TryFindResource("AcrylicInAppDefaultRecipe"));
                     Assert.Same(dark, host.Recipe);
                     Assert.NotSame(light, dark);
                 }

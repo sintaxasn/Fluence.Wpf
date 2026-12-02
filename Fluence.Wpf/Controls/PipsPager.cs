@@ -73,6 +73,7 @@ namespace Fluence.Wpf.Controls
     /// mode collapse when the pointer leaves, so the pager's desired size changes with hover.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_PreviousButton, Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
     [TemplatePart(Name = PART_NextButton, Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
     [TemplatePart(Name = PART_PipsHost, Type = typeof(Panel))]

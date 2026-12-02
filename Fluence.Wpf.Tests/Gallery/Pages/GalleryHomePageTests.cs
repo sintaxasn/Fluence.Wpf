@@ -83,7 +83,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Image mark = Find<Image>(page, "BrandHeroImage");
                     Rectangle lockupMark = Find<Rectangle>(page, "HeroLockupMark");
                     DrawingImage drawing = Assert.IsType<DrawingImage>(
-                        Application.Current.TryFindResource("FluenceIconBrandDrawingImage"));
+                        WpfTestSta.CurrentApplication.TryFindResource("FluenceIconBrandDrawingImage"));
                     FrameworkElement source = Find<FrameworkElement>(page, "HeroBackdropSource");
                     FrameworkElement artwork = Find<FrameworkElement>(page, "HeroArtwork");
                     UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");

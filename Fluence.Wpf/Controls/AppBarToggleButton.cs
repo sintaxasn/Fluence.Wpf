@@ -33,6 +33,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Represents a compact toggle command with an icon and accessible label.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class AppBarToggleButton : ToggleButton
     {
         /// <summary>

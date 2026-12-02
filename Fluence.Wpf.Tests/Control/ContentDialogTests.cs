@@ -79,7 +79,13 @@ namespace Fluence.Wpf.Tests.Control
                 {
                     Task<ContentDialogResult> firstTask = first.ShowAsync();
                     WpfTestSta.DrainDispatcher(owner.Dispatcher);
-                    _ = Assert.Throws<InvalidOperationException>((Action)(() => _ = second.ShowAsync()));
+                    Task<ContentDialogResult>? unexpectedTask = null;
+                    void AttemptShow()
+                    {
+                        unexpectedTask = second.ShowAsync();
+                    }
+                    _ = Assert.Throws<InvalidOperationException>(AttemptShow);
+                    Assert.Null(unexpectedTask);
                     Assert.Null(second.Parent);
                     Assert.Equal(Visibility.Collapsed, second.Visibility);
                     Assert.False(firstTask.IsCompleted);
@@ -117,7 +123,13 @@ namespace Fluence.Wpf.Tests.Control
                 dialog.Opened += FailOpening;
                 try
                 {
-                    _ = Assert.Throws<InvalidOperationException>((Action)(() => _ = dialog.ShowAsync()));
+                    Task<ContentDialogResult>? unexpectedTask = null;
+                    void AttemptShow()
+                    {
+                        unexpectedTask = dialog.ShowAsync();
+                    }
+                    _ = Assert.Throws<InvalidOperationException>(AttemptShow);
+                    Assert.Null(unexpectedTask);
                     Assert.True(GetContentDialogOverlayAdorners(owner) is null or { Length: 0 });
                     dialog.Opened -= FailOpening;
                     Task<ContentDialogResult> task = dialog.ShowAsync();

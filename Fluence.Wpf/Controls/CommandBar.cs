@@ -45,6 +45,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Displays primary commands in a compact row and moves commands that do not fit into a menu.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_PrimaryCommands, Type = typeof(Panel))]
     [TemplatePart(Name = PART_MoreButton, Type = typeof(ButtonBase))]
     public class CommandBar : Control
@@ -322,6 +323,8 @@ namespace Fluence.Wpf.Controls
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "MA0134", Justification = "This WPF notification schedules UI work and has no asynchronous caller to await its operation.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "UI callbacks must run on the owning WPF dispatcher at the specified priority.")]
         private void QueueFocusIfLost(FrameworkElement target, IInputElement? previousFocus)
         {
             _ = Dispatcher.InvokeAsync(() =>

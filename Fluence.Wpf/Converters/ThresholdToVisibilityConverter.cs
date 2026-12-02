@@ -77,13 +77,18 @@ namespace Fluence.Wpf.Converters
             switch (value)
             {
                 case sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal:
-                    result = System.Convert.ToDouble(value, culture);
-                    break;
+                    {
+                        result = System.Convert.ToDouble(value, culture);
+                        break;
+                    }
+
                 case string text when double.TryParse(text, NumberStyles.Float, culture, out result):
                     break;
                 default:
-                    result = 0;
-                    return false;
+                    {
+                        result = 0;
+                        return false;
+                    }
             }
 
             return !double.IsNaN(result) && !double.IsInfinity(result);

@@ -45,6 +45,7 @@ namespace Fluence.Wpf.Controls
     /// matching the WinUI command-dismiss behavior. The WinUI <c language="csharp">AlwaysExpanded</c> option is
     /// omitted for v1, so the overflow collapses again whenever the flyout closes.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_PrimaryItemsControl, Type = typeof(System.Windows.Controls.ItemsControl))]
     [TemplatePart(Name = PART_MoreButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_SecondaryItemsControl, Type = typeof(System.Windows.Controls.ItemsControl))]

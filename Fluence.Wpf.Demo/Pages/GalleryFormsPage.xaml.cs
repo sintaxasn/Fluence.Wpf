@@ -31,7 +31,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryFormsPage : Page
+    internal sealed partial class GalleryFormsPage : Page
     {
         private static readonly string DatePickerXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Forms.DueDateForm",

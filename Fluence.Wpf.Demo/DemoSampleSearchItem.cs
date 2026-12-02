@@ -31,7 +31,7 @@ namespace Fluence.Wpf.Demo
     /// <summary>
     /// A searchable link to one live gallery sample.
     /// </summary>
-    public sealed class DemoSampleSearchItem
+    internal sealed class DemoSampleSearchItem
     {
         internal DemoSampleSearchItem(string route, string sampleId, string displayTitle, string pageTitle, string keywords)
         {

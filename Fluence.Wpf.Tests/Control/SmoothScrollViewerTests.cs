@@ -272,7 +272,8 @@ namespace Fluence.Wpf.Tests.Control
                     System.Diagnostics.Stopwatch timeout = System.Diagnostics.Stopwatch.StartNew();
                     System.Windows.Threading.DispatcherFrame frame = new();
 
-                    void ProcessInput()
+                    System.Windows.Threading.DispatcherSynchronizationContext input = new(viewer.Dispatcher, System.Windows.Threading.DispatcherPriority.Input);
+                    void ProcessInput(object? _)
                     {
                         if (viewer.VerticalOffset > 1 || timeout.ElapsedMilliseconds >= 1000)
                         {
@@ -280,12 +281,10 @@ namespace Fluence.Wpf.Tests.Control
                             return;
                         }
 
-                        _ = viewer.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input,
-                            new System.Action(ProcessInput));
+                        input.Post(ProcessInput, state: null);
                     }
 
-                    _ = viewer.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input,
-                        new System.Action(ProcessInput));
+                    input.Post(ProcessInput, state: null);
                     System.Windows.Threading.Dispatcher.PushFrame(frame);
                     Assert.True(viewer.VerticalOffset > 1,
                         "Wheel animation should progress before the queued input workload ends.");

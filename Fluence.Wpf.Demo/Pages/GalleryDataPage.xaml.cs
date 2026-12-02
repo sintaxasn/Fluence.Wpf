@@ -35,7 +35,7 @@ using System.Windows.Input;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryDataPage : Page
+    internal sealed partial class GalleryDataPage : Page
     {
         private static readonly string BoundListViewXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Data.BoundCollection",
@@ -320,7 +320,10 @@ namespace Fluence.Wpf.Demo.Pages
                                                             "\n" +
                                                             "        private void ListBoxSelectionModeOption_SelectionChanged(object sender, SelectionChangedEventArgs e)\n" +
                                                             "        {\n" +
-                                                            "            if (SelectionListBox is null) return;\n" +
+                                                            "            if (SelectionListBox is null)\n" +
+                                                            "            {\n" +
+                                                            "                return;\n" +
+                                                            "            }\n" +
                                                             "            SelectionListBox.SelectionMode = ListBoxSelectionModeOption.SelectedIndex switch\n" +
                                                             "            {\n" +
                                                             "                1 => SelectionMode.Multiple,\n" +
@@ -331,7 +334,10 @@ namespace Fluence.Wpf.Demo.Pages
                                                             "\n" +
                                                             "        private void SelectionListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)\n" +
                                                             "        {\n" +
-                                                            "            if (ListBoxSelectionCountLabel is null) return;\n" +
+                                                            "            if (ListBoxSelectionCountLabel is null)\n" +
+                                                            "            {\n" +
+                                                            "                return;\n" +
+                                                            "            }\n" +
                                                             "            ListBoxSelectionCountLabel.Text = string.Format(CultureInfo.CurrentCulture, \"Selected: {0} item(s)\", SelectionListBox.SelectedItems.Count);\n" +
                                                             "        }\n" +
                                                             "    }\n" +

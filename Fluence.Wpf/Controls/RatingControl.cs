@@ -43,6 +43,7 @@ namespace Fluence.Wpf.Controls
     /// (U+E734 StarEmpty / U+E735 StarFilled).
     /// Authority: WinUI 3 RatingControl_themeresources.xaml + RatingControl.xaml.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_StarsPanel, Type = typeof(System.Windows.Controls.StackPanel))]
     [TemplatePart(Name = PART_Caption, Type = typeof(System.Windows.Controls.TextBlock))]
     public class RatingControl : Control
@@ -364,6 +365,7 @@ namespace Fluence.Wpf.Controls
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1244", Justification = "Only clicking the exact current rating clears it. A nearby fractional rating selects the clicked value.")]
         private void OnStarsPointerReleased(object sender, MouseButtonEventArgs e)
         {
             if (_starsPanel is null || !_isPointerPressed)

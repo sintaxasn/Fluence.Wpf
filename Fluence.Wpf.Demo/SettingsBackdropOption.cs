@@ -32,7 +32,7 @@ namespace Fluence.Wpf.Demo
     /// <summary>
     /// Backdrop choices shown on the demo Settings page.
     /// </summary>
-    public enum SettingsBackdropOption
+    internal enum SettingsBackdropOption
     {
         /// <summary>
         /// Let Fluence choose the best available backdrop.

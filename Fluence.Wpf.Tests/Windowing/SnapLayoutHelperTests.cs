@@ -33,7 +33,10 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Windowing
 {
-    public class SnapLayoutHelperTests
+    /// <summary>
+    /// Tests window hit testing and snap layout eligibility.
+    /// </summary>
+    public sealed class SnapLayoutHelperTests
     {
         // The helper reads HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\EnableSnapAssistFlyout.
         // We save the live user value, exercise each fixture path, then restore. Cleanup is in the finally

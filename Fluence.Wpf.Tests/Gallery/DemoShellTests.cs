@@ -1812,10 +1812,10 @@ namespace Fluence.Wpf.Tests.Gallery
         {
             return WpfTestSta.RunOnStaAsync(static delegate
             {
-                Style scrollStyle = Assert.IsType<Style>(Application.Current?.TryFindResource("GalleryPageScrollViewerStyle"));
-                Style fluentScrollStyle = Assert.IsType<Style>(Application.Current?.TryFindResource("ScrollViewerStyle"));
-                Style contentStyle = Assert.IsType<Style>(Application.Current?.TryFindResource("GalleryPageContentStackStyle"));
-                Style contentGridStyle = Assert.IsType<Style>(Application.Current?.TryFindResource("GalleryPageContentGridStyle"));
+                Style scrollStyle = Assert.IsType<Style>(WpfTestSta.CurrentApplication?.TryFindResource("GalleryPageScrollViewerStyle"));
+                Style fluentScrollStyle = Assert.IsType<Style>(WpfTestSta.CurrentApplication?.TryFindResource("ScrollViewerStyle"));
+                Style contentStyle = Assert.IsType<Style>(WpfTestSta.CurrentApplication?.TryFindResource("GalleryPageContentStackStyle"));
+                Style contentGridStyle = Assert.IsType<Style>(WpfTestSta.CurrentApplication?.TryFindResource("GalleryPageContentGridStyle"));
                 Assert.Same(fluentScrollStyle, scrollStyle.BasedOn);
                 Thickness scrollHostMargin = new(-45, 0, -44, 0);
                 Thickness scrollContentMargin = new(45, 0, 44, 48);
@@ -2812,8 +2812,8 @@ namespace Fluence.Wpf.Tests.Gallery
 
             window.NavigateTo(itemContent);
             WpfTestSta.DrainDispatcher(dispatcher);
-            await dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
-            await dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ContextIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(dispatcher, DispatcherPriority.ContextIdle).ConfigureAwait(true);
             window.UpdateLayout();
             WpfTestSta.DrainDispatcher(dispatcher);
 

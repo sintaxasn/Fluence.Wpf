@@ -36,6 +36,7 @@ namespace Fluence.Wpf
     /// <see cref="ContentDialog.SecondaryButtonClick"/>, and
     /// <see cref="ContentDialog.CloseButtonClick"/> events.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The published API permits consumers to derive from this type.")]
     public class ContentDialogButtonClickEventArgs : EventArgs
     {
         /// <summary>

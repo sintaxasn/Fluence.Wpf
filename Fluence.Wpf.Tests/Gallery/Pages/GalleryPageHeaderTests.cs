@@ -321,11 +321,8 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 Application application = DemoTestHost.EnsureDemoTheme();
                 Assert.Equal(ApplicationTheme.Light, ApplicationThemeManager.ResolvedTheme);
 
-                // ThemeToggleButton_Click resolves its owner through Application.Current.MainWindow
-                // (see GalleryPageHeader.xaml.cs), exactly as App.xaml.cs assigns it at startup
-                // (MainWindow = mainWindow;). The backdrop is preserved only when a real MainWindow
-                // occupies that property, so this test hosts the header inside one instead of the
-                // plain Window the other tests in this file use.
+                Window? previousMainWindow = application.MainWindow;
+                MainWindow otherShell = new() { SystemBackdropType = WindowBackdropType.None };
                 MainWindow window = new()
                 {
                     Left = -20000,
@@ -335,19 +332,21 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     WindowStartupLocation = WindowStartupLocation.Manual,
                     ShowInTaskbar = false,
                 };
-                application.MainWindow = window;
-                window.Show();
-                WpfTestSta.DrainDispatcher(window.Dispatcher);
-                window.UpdateLayout();
-                WpfTestSta.DrainDispatcher(window.Dispatcher);
-
                 try
                 {
+                    // The header belongs to the acrylic window while the application points at another shell.
+                    application.MainWindow = otherShell;
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
                     // Mirror GallerySettingsPage.BackdropComboBox_SelectionChanged: set the shell's
                     // backdrop DP and apply it through the theme manager together.
                     window.SystemBackdropType = WindowBackdropType.Acrylic;
                     ApplicationThemeManager.Apply(ApplicationThemeManager.CurrentTheme, WindowBackdropType.Acrylic);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Same(otherShell, application.MainWindow);
+                    Assert.Equal(WindowBackdropType.None, otherShell.SystemBackdropType);
 
                     window.NavigateTo("buttons");
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -367,7 +366,8 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 {
                     window.Close();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    application.MainWindow = null;
+                    application.MainWindow = previousMainWindow;
+                    otherShell.Close();
 
                     ApplicationThemeManager.ResetForTesting();
                     ApplicationAccentColorManager.ResetForTesting();

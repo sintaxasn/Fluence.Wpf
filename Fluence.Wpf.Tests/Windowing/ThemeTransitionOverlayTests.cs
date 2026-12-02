@@ -303,8 +303,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 try
                 {
                     window.Show();
-                    await window.Dispatcher.InvokeAsync(static () => { },
-                        DispatcherPriority.Loaded, TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
                     await body(window, FindPart(window, "PART_ThemeTransitionRoot"),
                         FindPart(window, "PART_ThemeTransitionOverlayHost")).ConfigureAwait(true);
                 }

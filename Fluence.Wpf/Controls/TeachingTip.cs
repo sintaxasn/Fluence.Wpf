@@ -50,6 +50,7 @@ namespace Fluence.Wpf.Controls
     /// uses the inherited <see cref="ContentControl.Content"/> and
     /// <see cref="ContentControl.ContentTemplate"/>.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_ActionButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_CloseButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_AlternateCloseButton, Type = typeof(ButtonBase))]
@@ -695,6 +696,7 @@ namespace Fluence.Wpf.Controls
         /// Resolves the placement target for an untargeted tip: the content of the active
         /// window first, then the active window itself, then the application main window.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030", Justification = "A tip without a placement target anchors to the active or main window of the WPF application.")]
         private static UIElement? ResolveFallbackPlacementTarget()
         {
             Application application = Application.Current;

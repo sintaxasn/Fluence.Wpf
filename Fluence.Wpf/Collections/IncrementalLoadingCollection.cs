@@ -76,6 +76,7 @@ namespace Fluence.Wpf.Collections
         /// </summary>
         /// <param name="cancellationToken">Cancels the request or discards its result.</param>
         /// <returns>The number of items appended, or zero if no page was needed or the request was invalidated.</returns>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The collection awaits work on its owning dispatcher with the caller's cancellation token.")]
         public async Task<int> LoadMoreAsync(CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();

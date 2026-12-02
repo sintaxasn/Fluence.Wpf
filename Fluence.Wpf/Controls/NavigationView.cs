@@ -51,6 +51,7 @@ namespace Fluence.Wpf.Controls
     /// A navigation control with a collapsible pane and content area, similar to WinUI NavigationView.
     /// Uses a single shared selection indicator that animates between items.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_BackButton, Type = typeof(System.Windows.Controls.Button))]
     [TemplatePart(Name = PART_ContentPresenter, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = PART_PaneItemsScrollViewer, Type = typeof(ScrollViewer))]
@@ -631,7 +632,7 @@ defaultValue: null,
                 SelectedFooterItem.IsSelected = false;
                 SelectedFooterItem = null;
             }
-            _ = Dispatcher.BeginInvoke(new Action(() => RefreshIndicators(animate: true)), DispatcherPriority.Loaded);
+            DispatcherCallbacks.Post(Dispatcher, () => RefreshIndicators(animate: true), DispatcherPriority.Loaded);
         }
 
         /// <inheritdoc />
@@ -1345,7 +1346,7 @@ defaultValue: null,
 
         private void ScheduleIndicatorPosition(bool animate)
         {
-            _ = Dispatcher.BeginInvoke(new Action(() => RefreshIndicators(animate)), DispatcherPriority.Loaded);
+            DispatcherCallbacks.Post(Dispatcher, () => RefreshIndicators(animate), DispatcherPriority.Loaded);
         }
 
         /// <summary>
@@ -1937,9 +1938,7 @@ defaultValue: null,
             }
 
             _topOverflowUpdateScheduled = true;
-            _ = Dispatcher.BeginInvoke(
-                new Action(UpdateTopOverflow),
-                DispatcherPriority.Loaded);
+            DispatcherCallbacks.Post(Dispatcher, UpdateTopOverflow, DispatcherPriority.Loaded);
         }
 
         private void UpdateTopOverflow()
@@ -2260,7 +2259,7 @@ defaultValue: null,
                     : textBlock.Text,
                 DependencyObject contentElement => AutomationProperties.GetName(contentElement),
                 null => null,
-                object content => content.ToString(),
+                object content => ContentText.GetDisplayString(content),
             };
 
             if (string.IsNullOrWhiteSpace(text))

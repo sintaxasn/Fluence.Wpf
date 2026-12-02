@@ -54,6 +54,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A numeric input control with optional spin buttons and min/max clamping.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_TextBox, Type = typeof(System.Windows.Controls.TextBox))]
     [TemplatePart(Name = PART_UpButton, Type = typeof(System.Windows.Controls.Primitives.RepeatButton))]
     [TemplatePart(Name = PART_DownButton, Type = typeof(System.Windows.Controls.Primitives.RepeatButton))]

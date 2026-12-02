@@ -34,6 +34,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// An expandable setting group with a templated collection of child settings.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_ToggleButton, Type = typeof(System.Windows.Controls.Primitives.ToggleButton))]
     public class SettingsExpander : Expander
     {

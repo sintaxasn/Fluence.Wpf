@@ -49,6 +49,7 @@ namespace Fluence.Wpf.Controls
     /// Authored radio options use this control's selection while they belong to it. Their
     /// <see cref="System.Windows.Controls.RadioButton.GroupName"/> becomes effective again after removal.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class RadioButtons : ListBox
     {
         private static readonly StringAnimationUsingKeyFrames IgnoreAuthoredGroupName = CreateGroupNameOverride();

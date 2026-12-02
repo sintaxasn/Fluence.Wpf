@@ -36,7 +36,7 @@ using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryTypographyPage : Page
+    internal sealed partial class GalleryTypographyPage : Page
     {
         private const string CopyGlyph = "\uE8C8";
 

@@ -73,7 +73,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 ShowInTaskbar = false,
             };
             window.Show();
-            await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
             return window;
         }
 
@@ -264,7 +264,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     // WM_SYSCOMMAND/SC_CLOSE via PostMessage. Block at Background priority
                     // so the Win32 message pump processes the queued message and close
                     // flow runs before we assert.
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Background, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Background).ConfigureAwait(true);
 
                     Assert.True(closingFired,
                         "CloseWindowCommand must raise Window.Closing via SystemCommands.CloseWindow -> WM_SYSCOMMAND/SC_CLOSE.");

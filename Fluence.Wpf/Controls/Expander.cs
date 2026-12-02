@@ -43,6 +43,7 @@ namespace Fluence.Wpf.Controls
     /// The content border and its contents slide together behind a stationary clip, as in WinUI 3.
     /// The content row takes its space at expand start and releases it after the border has slid out.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_ContentBorder, Type = typeof(System.Windows.Controls.Border))]
     [TemplatePart(Name = PART_ContentClip, Type = typeof(FrameworkElement))]
     public class Expander : System.Windows.Controls.Expander

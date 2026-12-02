@@ -709,7 +709,7 @@ namespace Fluence.Wpf.Tests.Control
                         "Focus must land on the password box itself, not on an inner field.");
                     Assert.Equal(new CornerRadius(12), mainBorder.CornerRadius);
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     Assert.Null(box.Template.FindName("FocusAccentLine", box));
                     Assert.Equal(heightBefore, box.ActualHeight, 0.01);
                     Point editorAfter = contentHost.TransformToAncestor(window).Transform(new Point(0, 0));

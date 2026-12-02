@@ -506,14 +506,14 @@ namespace Fluence.Wpf.Tests.Control
             byte[] keyboardState = new byte[256];
             if (!NativeMethods.GetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             byte originalLeftButtonState = keyboardState[VirtualKeyLeftButton];
             keyboardState[VirtualKeyLeftButton] &= 0x7F;
             if (!NativeMethods.SetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             try
@@ -532,19 +532,19 @@ namespace Fluence.Wpf.Tests.Control
             // Read again so any other key states changed during the gesture survive.
             if (!NativeMethods.GetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             keyboardState[VirtualKeyLeftButton] = (byte)((keyboardState[VirtualKeyLeftButton] & 0x7F)
                 | (originalLeftButtonState & 0x80));
             if (!NativeMethods.SetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             if (!NativeMethods.GetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             Assert.Equal(originalLeftButtonState & 0x80, keyboardState[VirtualKeyLeftButton] & 0x80);

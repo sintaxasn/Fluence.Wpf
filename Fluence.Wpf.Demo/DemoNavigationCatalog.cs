@@ -48,7 +48,7 @@ namespace Fluence.Wpf.Demo
     /// <c language="xaml">NavigationView.FooterMenuItems</c> slot. Its entry is <see cref="SettingsItem"/>.
     /// </para>
     /// </remarks>
-    public static class DemoNavigationCatalog
+    internal static class DemoNavigationCatalog
     {
         private static readonly (GalleryControlFamily Family, string Title, string Description)[] FamilyDescriptors =
         [

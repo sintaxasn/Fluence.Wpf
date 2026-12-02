@@ -542,7 +542,7 @@ namespace Fluence.Wpf.Tests.Control.Rules
                 {
                     Label = "Share",
                     Icon = new Controls.FontIcon { Glyph = "\uE72A" },
-                    Style = (Style)Application.Current.TryFindResource("CommandBarFlyoutSecondaryAppBarButtonStyle"),
+                    Style = (Style)WpfTestSta.CurrentApplication.TryFindResource("CommandBarFlyoutSecondaryAppBarButtonStyle"),
                 };
                 Window secondaryWindow = new()
                 {

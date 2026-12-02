@@ -36,7 +36,7 @@ using System.Windows.Threading;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GallerySelectionPage : Page
+    internal sealed partial class GallerySelectionPage : Page
     {
         private bool _updatingSelectAll;
         private readonly ObservableCollection<string> _comboBoxOptions = ["Alpha", "Beta", "Gamma"];
@@ -300,13 +300,16 @@ namespace Fluence.Wpf.Demo.Pages
                                                          "    }\n" +
                                                          "\n" +
                                                          "    private void EditableDemoCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)\n" +
-                                                         "        => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(Commit));\n" +
+                                                         "        => new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(_ => Commit(), state: null);\n" +
                                                          "    private void EditableDemoCombo_DropDownClosed(object sender, EventArgs e)\n" +
-                                                         "        => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(Commit));\n" +
+                                                         "        => new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(_ => Commit(), state: null);\n" +
                                                          "    private void EditableDemoCombo_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => Commit();\n" +
                                                          "    private void EditableDemoCombo_KeyDown(object sender, KeyEventArgs e)\n" +
                                                          "    {\n" +
-                                                         "        if (e.Key == Key.Return) Commit();\n" +
+                                                         "        if (e.Key == Key.Return)\n" +
+                                                         "        {\n" +
+                                                         "            Commit();\n" +
+                                                         "        }\n" +
                                                          "    }\n" +
                                                          "\n" +
                                                          "    private void Commit()\n" +
@@ -345,7 +348,7 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            bool isChecked = SelectAllCheckBox.IsChecked is true;
+            bool isChecked = SelectAllCheckBox.IsChecked.GetValueOrDefault();
             _updatingSelectAll = true;
             OptionOneCheckBox.IsChecked = isChecked;
             OptionTwoCheckBox.IsChecked = isChecked;
@@ -361,9 +364,9 @@ namespace Fluence.Wpf.Demo.Pages
             }
 
             int selectedCount = 0;
-            selectedCount += OptionOneCheckBox.IsChecked is true ? 1 : 0;
-            selectedCount += OptionTwoCheckBox.IsChecked is true ? 1 : 0;
-            selectedCount += OptionThreeCheckBox.IsChecked is true ? 1 : 0;
+            selectedCount += OptionOneCheckBox.IsChecked.GetValueOrDefault() ? 1 : 0;
+            selectedCount += OptionTwoCheckBox.IsChecked.GetValueOrDefault() ? 1 : 0;
+            selectedCount += OptionThreeCheckBox.IsChecked.GetValueOrDefault() ? 1 : 0;
 
             _updatingSelectAll = true;
             SelectAllCheckBox.IsChecked = selectedCount switch
@@ -407,12 +410,12 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void EditableDemoCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(CommitEditableComboState));
+            new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(_ => CommitEditableComboState(), state: null);
         }
 
         private void EditableDemoCombo_DropDownClosed(object sender, EventArgs e)
         {
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(CommitEditableComboState));
+            new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(_ => CommitEditableComboState(), state: null);
         }
 
         private void EditableDemoCombo_KeyDown(object sender, KeyEventArgs e)

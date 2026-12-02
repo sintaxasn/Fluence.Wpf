@@ -35,6 +35,8 @@ namespace Fluence.Wpf.Controls
     /// Fluent-styled slider control.
     /// </summary>
     /// <remarks>Inspired by WInUI's Slider.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = "PART_Track", Type = typeof(Track))]
     public class Slider : System.Windows.Controls.Slider
     {

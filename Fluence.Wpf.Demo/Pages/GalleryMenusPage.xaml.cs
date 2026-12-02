@@ -33,7 +33,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryMenusPage : Page
+    internal sealed partial class GalleryMenusPage : Page
     {
         private static readonly string MenuBarXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Menus.MenuBar",
@@ -302,7 +302,8 @@ namespace Fluence.Wpf.Demo.Pages
             "Fluence.Wpf.Demo.Pages.Menus.ContentDialogSample",
                                                        "    <fluence:Button Click=\"ShowDialogButton_Click\" Content=\"Show dialog\" />\n");
 
-        private const string ContentDialogCSharpSource = "using System.Threading.Tasks;\n" +
+        private const string ContentDialogCSharpSource = "using System.Diagnostics.CodeAnalysis;\n" +
+                                                         "using System.Threading.Tasks;\n" +
                                                          "using System.Windows;\n" +
                                                          "using System.Windows.Controls;\n" +
                                                          "using Fluence.Wpf;\n" +
@@ -317,9 +318,12 @@ namespace Fluence.Wpf.Demo.Pages
                                                          "            InitializeComponent();\n" +
                                                          "        }\n" +
                                                          "\n" +
-                                                         "        private void ShowDialogButton_Click(object sender, RoutedEventArgs e)\n" +
+                                                         "        [SuppressMessage(\"Naming\", \"RCS1046:Add Async suffix\", Justification = \"The routed event handler returns void to WPF. The awaitable operation has the Async suffix.\")]\n" +
+                                                         "        [SuppressMessage(\"Design\", \"MA0155:Do not use async void methods\", Justification = \"WPF requires a void event handler. Await the task here so exceptions reach the owning dispatcher.\")]\n" +
+                                                         "        [SuppressMessage(\"Usage\", \"VSTHRD100:Avoid async void methods\", Justification = \"This is the WPF routed event boundary for the awaited operation.\")]\n" +
+                                                         "        private async void ShowDialogButton_Click(object sender, RoutedEventArgs e)\n" +
                                                          "        {\n" +
-                                                         "            _ = ShowDialogAsync();\n" +
+                                                         "            await ShowDialogAsync();\n" +
                                                          "        }\n" +
                                                          "\n" +
                                                          "        private async Task ShowDialogAsync()\n" +
@@ -420,9 +424,12 @@ namespace Fluence.Wpf.Demo.Pages
             }
         }
 
-        private void ShowDialogButton_Click(object sender, RoutedEventArgs e)
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "RCS1046:Add Async suffix", Justification = "The routed event handler returns void to WPF. The awaitable operation has the Async suffix.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0155:Do not use async void methods", Justification = "WPF requires a void event handler. Await the task here so exceptions reach the owning dispatcher.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "This is the WPF routed event boundary for the awaited operation.")]
+        private async void ShowDialogButton_Click(object sender, RoutedEventArgs e)
         {
-            _ = ShowDialogAsync();
+            await ShowDialogAsync();
         }
 
         private async Task ShowDialogAsync()

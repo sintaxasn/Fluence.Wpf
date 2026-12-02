@@ -299,6 +299,8 @@ namespace Fluence.Wpf.Controls
             ReevaluateMotion();
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "MA0134", Justification = "This WPF notification schedules UI work and has no asynchronous caller to await its operation.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "UI callbacks must run on the owning WPF dispatcher at the specified priority.")]
         private void ReevaluateMotion()
         {
             if (Dispatcher.CheckAccess())

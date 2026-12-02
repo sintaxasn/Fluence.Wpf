@@ -52,15 +52,15 @@ namespace Fluence.Wpf.Tests.Smoke
         [Fact]
         public Task ThemePipeline_AppliesEveryThemeAndKeepsTheThreeSlotsAsync()
         {
-            return RunOnStaAsync(static () =>
+            return RunOnStaAsync(static application =>
             {
                 foreach (ApplicationTheme theme in new[] { ApplicationTheme.Light, ApplicationTheme.Dark, ApplicationTheme.HighContrast })
                 {
                     ApplicationThemeManager.Apply(theme);
                     Assert.Equal(theme, ApplicationThemeManager.CurrentTheme);
-                    Assert.Equal(3, Application.Current.Resources.MergedDictionaries.Count);
+                    Assert.Equal(3, application.Resources.MergedDictionaries.Count);
 
-                    object? brush = Application.Current.TryFindResource("TextFillColorPrimaryBrush");
+                    object? brush = application.TryFindResource("TextFillColorPrimaryBrush");
                     _ = Assert.IsType<Brush>(brush, exactMatch: false);
                 }
             });
@@ -72,25 +72,25 @@ namespace Fluence.Wpf.Tests.Smoke
         [Fact]
         public Task Accent_AppliesCalculatedAndExactAccentsAsync()
         {
-            return RunOnStaAsync(static () =>
+            return RunOnStaAsync(static application =>
             {
                 ApplicationThemeManager.Apply(ApplicationTheme.Light);
                 ApplicationAccentColorManager.ApplyCustomAccent(Color.FromRgb(0xC5, 0x0F, 0x1F));
 
-                object? accent = Application.Current.TryFindResource("AccentFillColorDefaultBrush");
+                object? accent = application.TryFindResource("AccentFillColorDefaultBrush");
                 SolidColorBrush resolved = Assert.IsType<SolidColorBrush>(accent, exactMatch: false);
                 Assert.NotEqual(default, resolved.Color);
 
                 Color exactLight = Color.FromRgb(0x87, 0xAB, 0xC8);
                 ApplicationAccentColorManager.ApplyCustomAccent(exactLight, exact: true);
-                Assert.Equal(exactLight, Assert.IsType<Color>(Application.Current.TryFindResource("AccentFillColorDefault")));
+                Assert.Equal(exactLight, Assert.IsType<Color>(application.TryFindResource("AccentFillColorDefault")));
 
                 ApplicationThemeManager.Apply(ApplicationTheme.Dark);
                 Assert.Equal(ApplicationAccentColorManager.SystemAccentColorLight2,
-                    Assert.IsType<Color>(Application.Current.TryFindResource("AccentFillColorDefault")));
+                    Assert.IsType<Color>(application.TryFindResource("AccentFillColorDefault")));
 
                 ApplicationThemeManager.Apply(ApplicationTheme.Light);
-                Assert.Equal(exactLight, Assert.IsType<Color>(Application.Current.TryFindResource("AccentFillColorDefault")));
+                Assert.Equal(exactLight, Assert.IsType<Color>(application.TryFindResource("AccentFillColorDefault")));
 
                 ApplicationAccentColorManager.ApplySystemAccent();
             });
@@ -200,6 +200,11 @@ namespace Fluence.Wpf.Tests.Smoke
             });
         }
 
+        private static Task RunOnStaAsync(Action body)
+        {
+            return RunOnStaAsync(_ => body());
+        }
+
         /// <summary>
         /// Runs the test body on the lane's STA dispatcher, the way Fluence.Wpf.Tests does through
         /// its own WpfTestSta helper. That helper lives in a project targeting the other two
@@ -207,32 +212,30 @@ namespace Fluence.Wpf.Tests.Smoke
         /// </summary>
         /// <param name="body">The test body.</param>
         /// <returns>A task that completes when the body has run.</returns>
-        private static Task RunOnStaAsync(Action body)
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "The test host owns a dedicated WPF STA and propagates callback exceptions through its dispatcher operation.")]
+        private static async Task RunOnStaAsync(Action<Application> body)
         {
-            return EnsureDispatcher().InvokeAsync(body).Task;
+            CancellationToken cancellation = TestContext.Current.CancellationToken;
+            Application application = await SharedApplication.WaitAsync(cancellation).ConfigureAwait(false);
+            await application.Dispatcher.InvokeAsync(() => body(application), DispatcherPriority.Normal, cancellation).Task.ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Returns the lane's STA dispatcher, starting its thread and the application on first use.
-        /// </summary>
-        /// <returns>The dispatcher every test body runs on.</returns>
-        private static Dispatcher EnsureDispatcher()
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Any STA startup exception is rethrown to the awaiting test through the completion source.")]
+        private static Task<Application> StartApplicationAsync()
         {
-            if (_dispatcher is not null)
-            {
-                return _dispatcher;
-            }
-
-            using ManualResetEventSlim ready = new(initialState: false);
+            TaskCompletionSource<Application> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
             Thread thread = new(() =>
             {
-                _dispatcher = Dispatcher.CurrentDispatcher;
-                if (Application.Current is null)
+                try
                 {
-                    _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                    Application application = new() { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                    ready.SetResult(application);
                 }
-
-                ready.Set();
+                catch (Exception ex)
+                {
+                    ready.SetException(ex);
+                    return;
+                }
                 Dispatcher.Run();
             })
             {
@@ -241,22 +244,19 @@ namespace Fluence.Wpf.Tests.Smoke
 
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
-            ready.Wait(TestContext.Current.CancellationToken);
-            return _dispatcher!;
+            return ready.Task;
         }
 
         /// <summary>
         /// Drains the dispatcher queue so a shown window has laid out before the test samples it.
         /// </summary>
         /// <param name="dispatcher">The dispatcher to drain.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "The STA smoke test must complete queued WPF layout work before measuring its window.")]
         private static void Drain(Dispatcher dispatcher)
         {
             _ = dispatcher.Invoke(DispatcherPriority.ApplicationIdle, new Action(static delegate { }));
         }
 
-        /// <summary>
-        /// The lane's STA dispatcher, created once for the whole assembly.
-        /// </summary>
-        private static Dispatcher? _dispatcher;
+        private static readonly Task<Application> SharedApplication = StartApplicationAsync();
     }
 }

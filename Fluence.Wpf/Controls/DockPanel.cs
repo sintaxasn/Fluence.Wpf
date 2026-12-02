@@ -35,6 +35,8 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Dock panel with uniform spacing between consecutive docked children.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class DockPanel : Panel
     {
         /// <summary>
@@ -106,16 +108,22 @@ namespace Fluence.Wpf.Controls
                 {
                     case Dock.Left:
                     case Dock.Right:
-                        maxHeight = Math.Max(maxHeight, accumulatedHeight + desired.Height);
-                        accumulatedWidth += desired.Width;
-                        available = new Size(Math.Max(0, available.Width - desired.Width - Spacing), available.Height);
-                        break;
+                        {
+                            maxHeight = Math.Max(maxHeight, accumulatedHeight + desired.Height);
+                            accumulatedWidth += desired.Width;
+                            available = new Size(Math.Max(0, available.Width - desired.Width - Spacing), available.Height);
+                            break;
+                        }
+
                     case Dock.Top:
                     case Dock.Bottom:
-                        maxWidth = Math.Max(maxWidth, accumulatedWidth + desired.Width);
-                        accumulatedHeight += desired.Height;
-                        available = new Size(available.Width, Math.Max(0, available.Height - desired.Height - Spacing));
-                        break;
+                        {
+                            maxWidth = Math.Max(maxWidth, accumulatedWidth + desired.Width);
+                            accumulatedHeight += desired.Height;
+                            available = new Size(available.Width, Math.Max(0, available.Height - desired.Height - Spacing));
+                            break;
+                        }
+
                     default:
                         continue;
                 }

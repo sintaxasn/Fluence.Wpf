@@ -783,19 +783,31 @@ namespace Fluence.Wpf.Native
             switch (edge)
             {
                 case PInvoke.ABE_LEFT:
-                    mmi.ptMaxPosition.X += 2;
-                    mmi.ptMaxSize.X -= 2;
-                    break;
+                    {
+                        mmi.ptMaxPosition.X += 2;
+                        mmi.ptMaxSize.X -= 2;
+                        break;
+                    }
+
                 case PInvoke.ABE_TOP:
-                    mmi.ptMaxPosition.Y += 2;
-                    mmi.ptMaxSize.Y -= 2;
-                    break;
+                    {
+                        mmi.ptMaxPosition.Y += 2;
+                        mmi.ptMaxSize.Y -= 2;
+                        break;
+                    }
+
                 case PInvoke.ABE_RIGHT:
-                    mmi.ptMaxSize.X -= 2;
-                    break;
+                    {
+                        mmi.ptMaxSize.X -= 2;
+                        break;
+                    }
+
                 case PInvoke.ABE_BOTTOM:
-                    mmi.ptMaxSize.Y -= 2;
-                    break;
+                    {
+                        mmi.ptMaxSize.Y -= 2;
+                        break;
+                    }
+
                 default:
                     break;
             }

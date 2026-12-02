@@ -51,7 +51,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// Each tile takes its text brush from the Gallery's per-tile pairing. Every brush, size, margin
     /// and radius is a resource reference, so the whole page follows theme, accent and high contrast changes.
     /// </remarks>
-    public partial class GalleryColorsPage : Page
+    internal sealed partial class GalleryColorsPage : Page
     {
         private const string PrimaryText = "TextFillColorPrimaryBrush";
         private const string InverseText = "TextFillColorInverseBrush";

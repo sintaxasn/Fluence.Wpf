@@ -106,7 +106,7 @@ namespace Fluence.Wpf.Tests.Windowing
                         ShowInTaskbar = false,
                     };
                     window.Show();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
                     await testBody(window).ConfigureAwait(true);
                 }
                 finally
@@ -596,7 +596,7 @@ namespace Fluence.Wpf.Tests.Windowing
             return RunWithShownWindowAsync(async static w =>
             {
                 w.IsMaximizeButtonVisible = Visibility.Hidden;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button btn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Hidden, btn.Visibility);
@@ -616,7 +616,7 @@ namespace Fluence.Wpf.Tests.Windowing
             return RunWithShownWindowAsync(async static w =>
             {
                 w.IsMaximizable = false;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button btn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Visible, btn.Visibility);
@@ -637,7 +637,7 @@ namespace Fluence.Wpf.Tests.Windowing
             return RunWithShownWindowAsync(async static w =>
             {
                 w.WindowState = WindowState.Maximized;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button maximize = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
                 System.Windows.Controls.Button restore = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_restoreButton"), exactMatch: false);
@@ -664,7 +664,7 @@ namespace Fluence.Wpf.Tests.Windowing
             {
                 w.WindowState = WindowState.Maximized;
                 w.IsMaximizeButtonVisible = Visibility.Hidden;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button restore = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_restoreButton"), exactMatch: false);
                 Assert.Equal(Visibility.Hidden, restore.Visibility);
@@ -797,7 +797,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     new IntPtr(PInvoke.HTMAXBUTTON),
                     IntPtr.Zero,
                     out bool handled);
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.True(handled,
                     "WM_NCLBUTTONUP/HTMAXBUTTON should be handled by FluenceWindow.");
@@ -820,7 +820,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     new IntPtr(PInvoke.HTMAXBUTTON),
                     IntPtr.Zero,
                     out handled);
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.True(handled,
                     "Second WM_NCLBUTTONUP/HTMAXBUTTON should be handled by FluenceWindow.");
@@ -832,13 +832,13 @@ namespace Fluence.Wpf.Tests.Windowing
                 Assert.False(otherHitHandled, "A non-max caption press must remain with the default window handler.");
 
                 w.IsMaximizable = false;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
                 _ = InvokeWndProc(w, PInvoke.WM_NCLBUTTONDOWN, new IntPtr(PInvoke.HTMAXBUTTON), IntPtr.Zero, out bool disabledHandled);
                 Assert.False(disabledHandled, "A disabled maximize button must not consume the native press.");
 
                 w.IsMaximizable = true;
                 w.IsMaximizeButtonVisible = Visibility.Hidden;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
                 _ = InvokeWndProc(w, PInvoke.WM_NCLBUTTONDOWN, new IntPtr(PInvoke.HTMAXBUTTON), IntPtr.Zero, out bool hiddenHandled);
                 Assert.False(hiddenHandled, "A hidden maximize button must not consume the native press.");
             });
@@ -877,7 +877,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     "SetSnapHover",
                     BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
                 _ = setSnapHover.Invoke(w, [max]);
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Same(expectedBackground, max.Background);
                 Assert.Same(expectedForeground, max.Foreground);
@@ -889,7 +889,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     "ClearSnapHover",
                     BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
                 _ = clearSnapHover.Invoke(w, parameters: null);
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(DependencyProperty.UnsetValue, max.ReadLocalValue(System.Windows.Controls.Control.BackgroundProperty));
                 Assert.Equal(DependencyProperty.UnsetValue, max.ReadLocalValue(System.Windows.Controls.Control.ForegroundProperty));
@@ -913,14 +913,14 @@ namespace Fluence.Wpf.Tests.Windowing
                 // DialogAllowMinimize is honoured (IsMinimizeButtonVisible=Visibility.Visible).
                 w.IsMinimizeButtonVisible = Visibility.Collapsed;
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button btn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_minimizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Collapsed, btn.Visibility);
 
                 w.IsMinimizeButtonVisible = Visibility.Visible;
                 w.IsMinimizable = true;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(Visibility.Visible, btn.Visibility);
                 Assert.True(btn.IsEnabled,
@@ -938,7 +938,7 @@ namespace Fluence.Wpf.Tests.Windowing
             {
                 w.ResizeMode = ResizeMode.CanResize;
                 w.IsMinimizeButtonVisible = Visibility.Collapsed;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button btn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_minimizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Collapsed, btn?.Visibility);
@@ -957,14 +957,14 @@ namespace Fluence.Wpf.Tests.Windowing
             {
                 w.IsMaximizeButtonVisible = Visibility.Collapsed;
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button max = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Collapsed, max.Visibility);
 
                 w.IsMaximizeButtonVisible = Visibility.Visible;
                 w.IsMaximizable = true;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(Visibility.Visible, max.Visibility);
                 Assert.Equal(WindowState.Normal, w.WindowState);
@@ -982,7 +982,7 @@ namespace Fluence.Wpf.Tests.Windowing
             return RunWithShownWindowAsync(async static w =>
             {
                 w.IsMaximizeButtonVisible = Visibility.Hidden;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button? max = GetCaptionButtonField(w, "_maximizeButton");
                 System.Windows.Controls.Button? restore = GetCaptionButtonField(w, "_restoreButton");
@@ -992,7 +992,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 Assert.False(restore?.IsEnabled ?? false);
 
                 w.WindowState = WindowState.Maximized;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(Visibility.Collapsed, max?.Visibility);
                 Assert.Equal(Visibility.Hidden, restore?.Visibility);
@@ -1040,7 +1040,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     w.IsMinimizeButtonVisible = value;
                     w.IsMaximizeButtonVisible = value;
                     w.IsCloseButtonVisible = value;
-                    await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                     Assert.Equal(value, minimize.Visibility);
                     Assert.Equal(value, close.Visibility);
@@ -1151,7 +1151,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 consumerStyle.Setters.Add(new Setter(FluenceWindow.IsMaximizeButtonVisibleProperty, Visibility.Visible));
                 w.Style = consumerStyle;
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(BaseValueSource.Style,
                     DependencyPropertyHelper.GetValueSource(w, FluenceWindow.IsMinimizeButtonVisibleProperty).BaseValueSource);
@@ -1181,7 +1181,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 _ = w.SetBinding(FluenceWindow.IsMinimizeButtonVisibleProperty, new Binding(nameof(FrameworkElement.Tag)) { Source = w });
                 _ = w.SetBinding(FluenceWindow.IsMaximizeButtonVisibleProperty, new Binding(nameof(FrameworkElement.Tag)) { Source = w });
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 ValueSource minimizeSource = DependencyPropertyHelper.GetValueSource(w, FluenceWindow.IsMinimizeButtonVisibleProperty);
                 ValueSource maximizeSource = DependencyPropertyHelper.GetValueSource(w, FluenceWindow.IsMaximizeButtonVisibleProperty);
@@ -1215,7 +1215,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 w.ResizeMode = ResizeMode.CanResize;
                 w.IsMinimizeButtonVisible = visibility;
                 w.IsMaximizeButtonVisible = visibility;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button minimize = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_minimizeButton"), exactMatch: false);
                 System.Windows.Controls.Button maximize = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
@@ -1247,7 +1247,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 Assert.Equal(Visibility.Visible, closeBtn?.Visibility);
 
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(Visibility.Collapsed, minBtn?.Visibility);
                 Assert.Equal(Visibility.Collapsed, maxBtn?.Visibility);
@@ -1277,7 +1277,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     "OnMinimizeWindow",
                     CreateExecutedArgs(SystemCommands.MinimizeWindowCommand));
 
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(WindowState.Minimized, w.WindowState);
             });
@@ -1298,7 +1298,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     "OnMaximizeWindow",
                     CreateExecutedArgs(SystemCommands.MaximizeWindowCommand));
 
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(WindowState.Maximized, w.WindowState);
             });
@@ -1313,7 +1313,7 @@ namespace Fluence.Wpf.Tests.Windowing
             return RunWithShownWindowAsync(async static w =>
             {
                 w.WindowState = WindowState.Maximized;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
                 Assert.Equal(WindowState.Maximized, w.WindowState);
 
                 InvokeExecutedHandler(
@@ -1321,7 +1321,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     "OnRestoreWindow",
                     CreateExecutedArgs(SystemCommands.RestoreWindowCommand));
 
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(WindowState.Normal, w.WindowState);
             });
@@ -1365,14 +1365,14 @@ namespace Fluence.Wpf.Tests.Windowing
                     };
 
                     window.Show();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
 
                     // Flip visibility after Show() to match the host's IsMinimizeButtonVisible=Visibility.Visible setting.
                     window.IsMinimizeButtonVisible = Visibility.Visible;
                     window.IsMinimizable = true;
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
                     CommandManager.InvalidateRequerySuggested();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ApplicationIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.ApplicationIdle).ConfigureAwait(true);
 
                     System.Windows.Controls.Button minBtn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(window, "_minimizeButton"), exactMatch: false);
                     Assert.Equal(Visibility.Visible, minBtn.Visibility);
@@ -1389,8 +1389,8 @@ namespace Fluence.Wpf.Tests.Windowing
                     // on its own DataContext (the button is the command target, the window is
                     // the CommandBinding host via routed-command bubbling).
                     SystemCommands.MinimizeWindowCommand.Execute(parameter: null, minBtn);
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ApplicationIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.ApplicationIdle).ConfigureAwait(true);
 
                     Assert.Equal(WindowState.Minimized, window.WindowState);
                 }
@@ -1410,7 +1410,7 @@ namespace Fluence.Wpf.Tests.Windowing
             // Same topology as the Show() variant above, but uses ShowDialog() to cover a modal host.
             // Modal WPF windows push a nested Dispatcher frame, disable their owner, and in the
             // hosted case are also Topmost - a combination that can mask bugs a Show() test misses.
-            // We schedule the click via Dispatcher.BeginInvoke(ApplicationIdle) from Loaded so
+            // We schedule the click at ApplicationIdle priority from Loaded so
             // the command fires after the modal frame is pumping, then verify WindowState.
             return WpfTestSta.RunOnStaAsync(static () =>
             {
@@ -1441,9 +1441,10 @@ namespace Fluence.Wpf.Tests.Windowing
                     };
 
                     FluenceWindow capturedWindow = window;
+                    DispatcherSynchronizationContext idle = new(capturedWindow.Dispatcher, DispatcherPriority.ApplicationIdle);
                     capturedWindow.Loaded += (loadedSender, loadedArgs) =>
                     {
-                        _ = capturedWindow.Dispatcher.BeginInvoke(() =>
+                        idle.Post(_ =>
                         {
                             try
                             {
@@ -1451,7 +1452,7 @@ namespace Fluence.Wpf.Tests.Windowing
                                 capturedWindow.IsMinimizable = true;
                                 CommandManager.InvalidateRequerySuggested();
 
-                                _ = capturedWindow.Dispatcher.BeginInvoke(() =>
+                                idle.Post(_ =>
                                 {
                                     try
                                     {
@@ -1462,25 +1463,25 @@ namespace Fluence.Wpf.Tests.Windowing
 
                                         SystemCommands.MinimizeWindowCommand.Execute(parameter: null, minBtn);
 
-                                        _ = capturedWindow.Dispatcher.BeginInvoke(() =>
+                                        idle.Post(_ =>
                                         {
                                             observedStateAfterMinimize = capturedWindow.WindowState;
                                             capturedWindow.Close();
-                                        }, DispatcherPriority.ApplicationIdle);
+                                        }, state: null);
                                     }
                                     catch (Exception exInner) when (exInner.Message is not null)
                                     {
                                         scenarioExceptionInfo = ExceptionDispatchInfo.Capture(exInner);
                                         capturedWindow.Close();
                                     }
-                                }, DispatcherPriority.ApplicationIdle);
+                                }, state: null);
                             }
                             catch (Exception exOuter) when (exOuter.Message is not null)
                             {
                                 scenarioExceptionInfo = ExceptionDispatchInfo.Capture(exOuter);
                                 capturedWindow.Close();
                             }
-                        }, DispatcherPriority.ApplicationIdle);
+                        }, state: null);
                     };
 
                     _ = window.ShowDialog();
@@ -1549,9 +1550,9 @@ namespace Fluence.Wpf.Tests.Windowing
                     };
 
                     window.Show();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
                     window.UpdateLayout();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                     foreach (string? fieldName in (IReadOnlyList<string>)["_minimizeButton", "_maximizeButton", "_closeButton"])
                     {
@@ -1679,13 +1680,18 @@ namespace Fluence.Wpf.Tests.Windowing
                     companion.Owner = window;
                     // ShowDialog restores the previously active window on close. Run the
                     // inactive checks in its dispatcher frame, then return to the owner.
-                    DispatcherOperation inactiveCheck = window.Dispatcher.InvokeAsync(() =>
+                    Task inactiveCheck = CheckWhileInactiveAsync();
+                    _ = companion.ShowDialog();
+                    await inactiveCheck.ConfigureAwait(true);
+
+                    async Task CheckWhileInactiveAsync()
                     {
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                         try
                         {
                             Assert.True(companion.IsActive);
                             Assert.False(window.IsActive);
-                            SolidColorBrush inactive = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorTertiaryBrush"));
+                            SolidColorBrush inactive = Assert.IsType<SolidColorBrush>(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorTertiaryBrush"));
                             Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(title.Foreground).Color);
                             Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(subtitle.Foreground).Color);
                             Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_BackButton").Foreground).Color);
@@ -1702,11 +1708,10 @@ namespace Fluence.Wpf.Tests.Windowing
                         {
                             companion.Close();
                         }
-                    }, DispatcherPriority.ApplicationIdle, System.Threading.CancellationToken.None);
-                    _ = companion.ShowDialog();
-                    await inactiveCheck.Task.ConfigureAwait(true);
+                    }
+
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 1000, () => window.IsActive).ConfigureAwait(true));
-                    SolidColorBrush active = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorPrimaryBrush"));
+                    SolidColorBrush active = Assert.IsType<SolidColorBrush>(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorPrimaryBrush"));
                     Assert.Equal(active.Color, Assert.IsType<SolidColorBrush>(title.Foreground).Color);
                     foreach (string name in slotNames)
                     {

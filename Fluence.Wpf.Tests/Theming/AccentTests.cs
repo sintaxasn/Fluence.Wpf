@@ -90,7 +90,7 @@ namespace Fluence.Wpf.Tests.Theming
                 _ = WpfTestSta.EnsureApplication();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
             }));
         }
 
@@ -108,7 +108,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 ApplicationAccentColorManager.ApplySystemAccent();
 
@@ -399,7 +399,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(static () =>
             {
                 Color exactLight = Color.FromRgb(0x87, 0xAB, 0xC8);
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 ApplicationAccentColorManager.ApplyCustomAccent(exactLight, exact: true);
 
@@ -456,7 +456,7 @@ namespace Fluence.Wpf.Tests.Theming
             {
                 Color exactLight = Color.FromRgb(0x87, 0xAB, 0xC8);
                 Color exactDark = Color.FromRgb(0x24, 0x36, 0x4B);
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 ApplicationAccentColorManager.ApplyCustomAccent(
                     lightThemeAccent: exactLight, darkThemeAccent: exactDark, exact: true);
@@ -500,7 +500,7 @@ namespace Fluence.Wpf.Tests.Theming
                 ApplicationAccentColorManager.ApplyCustomAccent(exact, exact, exact: true);
 
                 Assert.Equal(exact, ApplicationAccentColorManager.SystemAccentColorPrimary);
-                Assert.Equal(exact, Assert.IsType<Color>(Application.Current.TryFindResource("AccentFillColorDefault")));
+                Assert.Equal(exact, Assert.IsType<Color>(WpfTestSta.CurrentApplication.TryFindResource("AccentFillColorDefault")));
 
                 int eventCount = 0;
                 void OnAccentColorChanged(object? sender, EventArgs e)

@@ -33,7 +33,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// <summary>
     /// Points to accessibility documentation and controls that can be used to check accessible interactions.
     /// </summary>
-    public partial class GalleryAccessibilityPage : Page
+    internal sealed partial class GalleryAccessibilityPage : Page
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="GalleryAccessibilityPage"/> class.

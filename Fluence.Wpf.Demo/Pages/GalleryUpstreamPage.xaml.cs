@@ -35,7 +35,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// <summary>
     /// Displays additional selection and content controls.
     /// </summary>
-    public partial class GalleryUpstreamPage : Page
+    internal sealed partial class GalleryUpstreamPage : Page
     {
         /// <summary>
         /// Initializes the control samples.
@@ -78,8 +78,11 @@ namespace Fluence.Wpf.Demo.Pages
                     "        }\n\n" +
                     "        private void UpdateStatus()\n" +
                     "        {\n" +
-                    "            if (UpdateDetails is null || BackgroundUpdates is null) return;\n" +
-                    "            UpdateDetails.Text = BackgroundUpdates.IsChecked is true\n" +
+                    "            if (UpdateDetails is null || BackgroundUpdates is null)\n" +
+                    "            {\n" +
+                    "                return;\n" +
+                    "            }\n" +
+                    "            UpdateDetails.Text = BackgroundUpdates.IsChecked.GetValueOrDefault()\n" +
                     "                ? \"Background updates are on.\" : \"Background updates are off.\";\n" +
                     "        }\n" +
                     "    }\n" +
@@ -120,7 +123,7 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            UpdateDetails.Text = BackgroundUpdates.IsChecked is true
+            UpdateDetails.Text = BackgroundUpdates.IsChecked.GetValueOrDefault()
                 ? "Background updates are on."
                 : "Background updates are off.";
         }

@@ -33,7 +33,10 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
-    public class ThemeTestHelpersTests
+    /// <summary>
+    /// Tests the theme setup and assertions shared by test cases.
+    /// </summary>
+    public sealed class ThemeTestHelpersTests
     {
         /// <summary>
         /// The shared theme-cycle helper resolves the key brushes in each standard theme.
@@ -67,7 +70,7 @@ namespace Fluence.Wpf.Tests.Theming
                 _ = WpfTestSta.EnsureApplication();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
 
                 Window window = new() { Width = 200, Height = 120 };
@@ -76,7 +79,7 @@ namespace Fluence.Wpf.Tests.Theming
                     Controls.Border panel = new() { Width = 10, Height = 10 };
                     window.Content = panel;
                     window.Show();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: System.Windows.Threading.DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, System.Windows.Threading.DispatcherPriority.Loaded).ConfigureAwait(true);
                     DpiScale dpi = System.Windows.Media.VisualTreeHelper.GetDpi(panel);
                     Assert.True(dpi.PixelsPerDip > 0, "DpiScale.PixelsPerDip should be positive.");
                 }

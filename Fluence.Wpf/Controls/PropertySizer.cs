@@ -42,6 +42,7 @@ namespace Fluence.Wpf.Controls
     /// Bind <see cref="RangeBase.Value"/> to a width, height, or other numeric property.
     /// Each device-independent pixel of pointer travel changes the value by one.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_Thumb, Type = typeof(Thumb))]
     public class PropertySizer : RangeBase
     {

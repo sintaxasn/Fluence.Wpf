@@ -28,6 +28,7 @@
 
 using System.Windows.Automation.Peers;
 using Fluence.Wpf.Controls;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Automation
 {
@@ -42,6 +43,7 @@ namespace Fluence.Wpf.Automation
     /// this peer a text-only item announces nothing.
     /// </remarks>
     /// <param name="owner">The <see cref="SelectorBarItem"/> represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class SelectorBarItemAutomationPeer(SelectorBarItem owner) : ListBoxItemWrapperAutomationPeer(owner)
     {
         /// <summary>
@@ -77,7 +79,7 @@ namespace Fluence.Wpf.Automation
                 return text;
             }
 
-            string? content = item.Content?.ToString();
+            string? content = ContentText.GetDisplayString(item.Content);
             return content is not null && !string.IsNullOrWhiteSpace(content) ? content : SelectorBarItemControlType;
         }
 
