@@ -40,7 +40,9 @@ jobs:
           # Keep the .NET 8 desktop runtime available for compatibility tests.
           dotnet-version: '8.0.428'
           cache: true
-          cache-dependency-path: '**/packages.lock.json'
+          cache-dependency-path: |
+            **/packages.lock.json
+            **/packages.psadt.lock.json
 
       - name: Record the build SDK version
         id: sdk
@@ -81,7 +83,44 @@ jobs:
         run: dotnet restore Fluence.Wpf.sln
 
       - name: Build solution (Release)
-        run: dotnet build Fluence.Wpf.sln -c Release --no-restore -v minimal
+        run: dotnet build Fluence.Wpf.sln -c Release --no-restore -v minimal -warnaserror
+
+      - name: Read the reviewed PSADT revision
+        id: psadt
+        run: |
+          $revision = (Import-PowerShellDataFile tools/PSADTPackagePolicy.psd1).Revision
+          if ($revision -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full PSADT commit SHA.' }
+          "revision=$revision" >> $env:GITHUB_OUTPUT
+
+      - name: Check out upstream policy files
+        uses: actions/checkout@v7
+        with:
+          repository: PSAppDeployToolkit/PSAppDeployToolkit
+          ref: ${{ steps.psadt.outputs.revision }}
+          path: artifacts/psadt-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.editorconfig
+            /BannedSymbols.txt
+            /Directory.Packages.props
+            /vendor/Fluence.Wpf/Directory.Packages.props
+            /vendor/Fluence.Wpf/Fluence.Wpf/packages.lock.json
+
+      - name: Verify standalone tools and effective PSADT coding rules
+        env:
+          Configuration: Release
+        run: |
+          $projects = 'tools/BannerDrawingGenerator/BannerDrawingGenerator.csproj', 'tools/Fluence.WindowProbe/Fluence.WindowProbe.csproj'
+          foreach ($project in $projects) {
+            dotnet restore $project --locked-mode &&
+              dotnet build $project -c Release --no-restore -v minimal -warnaserror &&
+              dotnet format $project --verify-no-changes --severity info --no-restore
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $reference = 'artifacts/psadt-reference'
+          ./tools/Test-CodePolicy.ps1 -IncludeTools -RestorePSADTPackages -ReferencePSADTRoot $reference `
+            -ReferenceEditorConfig "$reference/.editorconfig" -ReferenceBannedSymbols "$reference/BannedSymbols.txt"
 
       - name: Generate API references in ignored staging
         run: pwsh -NoProfile -File tools/ApiDocs/Generate-ApiDocs.ps1 -Configuration Release -OutputRoot artifacts/docs/api -CoveragePath artifacts/docs/coverage.md
@@ -173,7 +212,7 @@ jobs:
         run: |
           $package = @(Get-ChildItem -LiteralPath nupkg -File -Filter 'Fluence.Wpf.*.nupkg')
           if ($package.Count -ne 1) { throw "Expected one packed Fluence.Wpf library, found $($package.Count)." }
-          ./tools/Check-ConsumerTemplates.ps1 -Template fluence-window -LibraryPackagePath $package[0].FullName `
+          ./tools/Check-ConsumerTemplates.ps1 -Template fluence-window,fluence-nav-mvvm -LibraryPackagePath $package[0].FullName `
             -GalleryTestExecutable Fluence.Wpf.Tests/bin/Release/net10.0-windows10.0.26100.0/Fluence.Wpf.Tests.exe `
             -ReportPath TestResults/package-consumer.json
 

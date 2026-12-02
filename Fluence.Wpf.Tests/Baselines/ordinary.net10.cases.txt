@@ -3,8 +3,8 @@ Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledDirectBorderRectangl
 Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledDirectBrushPrefersNearestNamescopeSourceAsync
 Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledMissingSourceRetargetsAndReloadsWithTheSameBrushAsync
 Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledPathFillRejectsUnsupportedTargetAsync
-Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledSharedContextsRejectWithoutSharedMutableBrushAsync(file: \"ExtensionResourceProbe.xaml\", key: \"SharedConsumer\")
-Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledSharedContextsRejectWithoutSharedMutableBrushAsync(file: \"StyleProbe.xaml\", key: \"ProbeStyle\")
+Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledSharedContextsRejectWithoutSharedMutableBrushAsync(file: "ExtensionResourceProbe.xaml", key: "SharedConsumer")
+Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledSharedContextsRejectWithoutSharedMutableBrushAsync(file: "StyleProbe.xaml", key: "ProbeStyle")
 Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.CompiledTemplateCreatesOneBrushPerInstanceAsync
 Fluence.Wpf.Tests.Control.AcrylicBrushContractTests.NestedBindingIntoClrRecipeIsRejectedByCompiledXamlAsync
 Fluence.Wpf.Tests.Control.AcrylicElementTests.DynamicRecipeReplacementAndReadOnlyStateAsync
@@ -264,9 +264,9 @@ Fluence.Wpf.Tests.Control.CommandBarTests.InlineCommandItems_InheritCommandBarDa
 Fluence.Wpf.Tests.Control.CommandBarTests.Overflow_MenuInvokesItsCommandOnceAndKeepsDisabledItemsDisabledAsync
 Fluence.Wpf.Tests.Control.CommandBarTests.Partition_UsesPriorityAndPreservesAuthoredOrderAsync
 Fluence.Wpf.Tests.Control.CommandBarTests.ToggleDescriptor_AndItsCollectionRemainWritableAsync
-Fluence.Wpf.Tests.Control.ContentDialogTests.Closed_EachClosePath_ReportsMatchingResultAsync(buttonPart: \"PART_CloseButton\", expected: None)
-Fluence.Wpf.Tests.Control.ContentDialogTests.Closed_EachClosePath_ReportsMatchingResultAsync(buttonPart: \"PART_PrimaryButton\", expected: Primary)
-Fluence.Wpf.Tests.Control.ContentDialogTests.Closed_EachClosePath_ReportsMatchingResultAsync(buttonPart: \"PART_SecondaryButton\", expected: Secondary)
+Fluence.Wpf.Tests.Control.ContentDialogTests.Closed_EachClosePath_ReportsMatchingResultAsync(buttonPart: "PART_CloseButton", expected: None)
+Fluence.Wpf.Tests.Control.ContentDialogTests.Closed_EachClosePath_ReportsMatchingResultAsync(buttonPart: "PART_PrimaryButton", expected: Primary)
+Fluence.Wpf.Tests.Control.ContentDialogTests.Closed_EachClosePath_ReportsMatchingResultAsync(buttonPart: "PART_SecondaryButton", expected: Secondary)
 Fluence.Wpf.Tests.Control.ContentDialogTests.Closed_EachClosePath_ReportsMatchingResultAsync(buttonPart: null, expected: None)
 Fluence.Wpf.Tests.Control.ContentDialogTests.ContentDialog_AutomationPeer_ReportsWindowRoleAndTitleNameAsync
 Fluence.Wpf.Tests.Control.ContentDialogTests.ContentDialog_CancelingPrimaryButtonClick_KeepsDialogOpenAsync
@@ -638,17 +638,17 @@ Fluence.Wpf.Tests.Control.NavigationViewTopModeTests.NavigationView_TopMode_Shri
 Fluence.Wpf.Tests.Control.NavigationViewTopModeTests.NavigationView_TopMode_TemplatedModelKeepsOverflowPresentationAndNameAsync
 Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.DisabledExpressionsPreserveThePlainNumberPathAsync
 Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseTheInputLanguageForNumbersAsync
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: \" -(2 + 3) * +2 \", expected: -10)
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: \"(2+3)*4\", expected: 20)
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: \"1e-2+3\", expected: 3.0099999999999998)
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: \"2+3*4\", expected: 14)
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: \"2^3^2\", expected: 64)
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: \"(2+3\")
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: \"1/0\")
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: \"1\\0+2\")
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: \"2(3)\")
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: \"2^1024\")
-Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: \"NaN\")
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: " -(2 + 3) * +2 ", expected: -10)
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: "(2+3)*4", expected: 20)
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: "1e-2+3", expected: 3.0099999999999998)
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: "2+3*4", expected: 14)
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.ExpressionsUseWinUiOperatorPrecedenceAsync(expression: "2^3^2", expected: 64)
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: "(2+3")
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: "1/0")
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: "1\0+2")
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: "2(3)")
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: "2^1024")
+Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.InvalidExpressionsKeepTheCommittedValueAsync(expression: "NaN")
 Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.LongOrDeepExpressionsLeaveValueIntactAsync
 Fluence.Wpf.Tests.Control.NumberBoxExpressionTests.SameValueIsFormattedAndValueBindingSurvivesCommitAsync
 Fluence.Wpf.Tests.Control.NumberBoxTests.NumberBox_Click_ClampsToMaximumAsync
@@ -858,9 +858,9 @@ Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.AutoSuggestBox_Disabled_Valu
 Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.DropDownButton_AutomationPeer_ReportsButtonControlTypeAsync
 Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.DropDownButton_Disabled_ExpandCollapse_ThrowElementNotEnabledExceptionAsync
 Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.FlyoutPresenter_AutomationPeer_ReportsGroupControlTypeAsync
-Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.InfoBadge_AutomationPeer_ReportsValueAsNameAsync(value: -1, expectedName: \"\")
-Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.InfoBadge_AutomationPeer_ReportsValueAsNameAsync(value: 0, expectedName: \"0\")
-Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.InfoBadge_AutomationPeer_ReportsValueAsNameAsync(value: 5, expectedName: \"5\")
+Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.InfoBadge_AutomationPeer_ReportsValueAsNameAsync(value: -1, expectedName: "")
+Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.InfoBadge_AutomationPeer_ReportsValueAsNameAsync(value: 0, expectedName: "0")
+Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.InfoBadge_AutomationPeer_ReportsValueAsNameAsync(value: 5, expectedName: "5")
 Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.NavigationViewItem_Disabled_InvokeAndSelect_ThrowElementNotEnabledExceptionAsync
 Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.NumberBox_Disabled_RangeValueProvider_IsReadOnly_ReturnsFalseAsync
 Fluence.Wpf.Tests.Control.Rules.AutomationPeerTests.NumberBox_Disabled_RangeValueProvider_SetValue_ThrowsElementNotEnabledExceptionAsync
@@ -967,9 +967,9 @@ Fluence.Wpf.Tests.Control.ScrollBarTests.ScrollBar_VSM_NoIndicator_HidesAndDisab
 Fluence.Wpf.Tests.Control.ScrollBarTests.ScrollViewer_Background_ReachesTheTemplateAsync
 Fluence.Wpf.Tests.Control.ScrollBarTests.ScrollViewer_FlyoutPresenter_UsesTheFluentScrollViewerStyleAsync
 Fluence.Wpf.Tests.Control.SelectorBarSegmentedTests.SegmentedSelectionUsesAnInsetRoundedPlateAsync
-Fluence.Wpf.Tests.Control.SelectorBarSegmentedTests.SegmentedStylesUseUniformJoinedGroupsAsync(styleKey: \"SegmentedSelectorBarStyle\", vertical: False, flowDirection: LeftToRight, nextDirection: Right)
-Fluence.Wpf.Tests.Control.SelectorBarSegmentedTests.SegmentedStylesUseUniformJoinedGroupsAsync(styleKey: \"SegmentedSelectorBarStyle\", vertical: False, flowDirection: RightToLeft, nextDirection: Left)
-Fluence.Wpf.Tests.Control.SelectorBarSegmentedTests.SegmentedStylesUseUniformJoinedGroupsAsync(styleKey: \"VerticalSegmentedSelectorBarStyle\", vertical: True, flowDirection: LeftToRight, nextDirection: Down)
+Fluence.Wpf.Tests.Control.SelectorBarSegmentedTests.SegmentedStylesUseUniformJoinedGroupsAsync(styleKey: "SegmentedSelectorBarStyle", vertical: False, flowDirection: LeftToRight, nextDirection: Right)
+Fluence.Wpf.Tests.Control.SelectorBarSegmentedTests.SegmentedStylesUseUniformJoinedGroupsAsync(styleKey: "SegmentedSelectorBarStyle", vertical: False, flowDirection: RightToLeft, nextDirection: Left)
+Fluence.Wpf.Tests.Control.SelectorBarSegmentedTests.SegmentedStylesUseUniformJoinedGroupsAsync(styleKey: "VerticalSegmentedSelectorBarStyle", vertical: True, flowDirection: LeftToRight, nextDirection: Down)
 Fluence.Wpf.Tests.Control.SelectorBarTests.SelectorBarItem_AutomationPeer_ReportsTextAsNameAsync
 Fluence.Wpf.Tests.Control.SelectorBarTests.SelectorBarItem_DeclaredInline_KeepsItsOwnTextAsync
 Fluence.Wpf.Tests.Control.SelectorBarTests.SelectorBarItem_ReducedMotion_StampsPillWithoutAnimatingAsync
@@ -1117,16 +1117,16 @@ Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_HiddenOrDisable
 Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_HiddenOrDisabledAddIsSkippedAsync(flow: LeftToRight, hide: True)
 Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_HiddenOrDisabledAddIsSkippedAsync(flow: RightToLeft, hide: False)
 Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_HiddenOrDisabledAddIsSkippedAsync(flow: RightToLeft, hide: True)
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: \"disabled\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: \"empty\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: \"hidden\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: \"not-focusable\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: \"removed\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: \"disabled\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: \"empty\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: \"hidden\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: \"not-focusable\")
-Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: \"removed\")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: "disabled")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: "empty")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: "hidden")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: "not-focusable")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: LeftToRight, state: "removed")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: "disabled")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: "empty")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: "hidden")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: "not-focusable")
+Fluence.Wpf.Tests.Control.TabViewTests.TabView_NoAvailableHeader_TabReachesAddAndEnterRequestsOnceAsync(flow: RightToLeft, state: "removed")
 Fluence.Wpf.Tests.Control.TabViewTests.TabView_OverflowScrollButtons_VisibilityAndClickFollowOffsetAsync(flow: LeftToRight)
 Fluence.Wpf.Tests.Control.TabViewTests.TabView_OverflowScrollButtons_VisibilityAndClickFollowOffsetAsync(flow: RightToLeft)
 Fluence.Wpf.Tests.Control.TabViewTests.TabView_OversizedHeader_AlignsLeadingEdgeWithoutOscillationAsync(flow: LeftToRight)
@@ -1180,9 +1180,9 @@ Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_ControlOwnedValidationHelpText_Do
 Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_DefaultChrome_UsesWinUiReferenceValuesAsync
 Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_FocusState_UsesRoundedFocusedBorderWithoutMovingEditorAsync
 Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_FocusedBorder_FollowsLiveThemeChangesAsync
-Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_FocusedValidation_UsesStatusBorderWithoutAccentAsync(state: Error, brushKey: \"SystemFillColorCriticalBrush\")
-Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_FocusedValidation_UsesStatusBorderWithoutAccentAsync(state: Success, brushKey: \"SystemFillColorSuccessBrush\")
-Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_FocusedValidation_UsesStatusBorderWithoutAccentAsync(state: Warning, brushKey: \"SystemFillColorCautionBrush\")
+Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_FocusedValidation_UsesStatusBorderWithoutAccentAsync(state: Error, brushKey: "SystemFillColorCriticalBrush")
+Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_FocusedValidation_UsesStatusBorderWithoutAccentAsync(state: Success, brushKey: "SystemFillColorSuccessBrush")
+Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_FocusedValidation_UsesStatusBorderWithoutAccentAsync(state: Warning, brushKey: "SystemFillColorCautionBrush")
 Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_HelperAndValidationText_UsesNinePixelTopMarginAndCenteredContentAsync
 Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_PlaceholderTextBlock_Disabled_UsesDisabledBrushAsync
 Fluence.Wpf.Tests.Control.TextBoxTests.TextBox_PlaceholderTextBlock_ThemeCycle_StillSecondaryBrushAsync
@@ -1338,16 +1338,16 @@ Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.GallerySamplePages_AllVisibleD
 Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.GallerySamplePages_CSharpSourcesUseReleaseReadySnippetStyleAsync
 Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.GallerySamplePages_SourceContractsMatchDisplayedClassesAsync
 Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.NewFeaturePages_ExposeCompleteSourceForEveryLiveSampleAsync
-Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.NewFeaturePages_UseSharedSpacingResources(pageFileName: \"GalleryToolkitExtensionsPage.xaml\")
-Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.NewFeaturePages_UseSharedSpacingResources(pageFileName: \"GalleryUpstreamPage.xaml\")
-Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: \"AutoSuggestBox\", route: \"inputs\", sampleId: \"auto-suggest-box\")
-Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: \"CommandBarFlyout\", route: \"menus\", sampleId: \"command-bar-flyout\")
-Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: \"FlipView\", route: \"data\", sampleId: \"flip-view\")
-Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: \"Image\", route: \"data\", sampleId: \"image\")
-Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: \"RatingControl\", route: \"selection\", sampleId: \"rating-control\")
-Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: \"SettingsCard\", route: \"upstream\", sampleId: \"settings-card\")
-Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSettingsSearch_PrefersFooterPageAsync(query: \"Settings\")
-Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSettingsSearch_PrefersFooterPageAsync(query: \"preferences\")
+Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.NewFeaturePages_UseSharedSpacingResources(pageFileName: "GalleryToolkitExtensionsPage.xaml")
+Fluence.Wpf.Tests.Gallery.DemoSampleContractTests.NewFeaturePages_UseSharedSpacingResources(pageFileName: "GalleryUpstreamPage.xaml")
+Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: "AutoSuggestBox", route: "inputs", sampleId: "auto-suggest-box")
+Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: "CommandBarFlyout", route: "menus", sampleId: "command-bar-flyout")
+Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: "FlipView", route: "data", sampleId: "flip-view")
+Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: "Image", route: "data", sampleId: "image")
+Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: "RatingControl", route: "selection", sampleId: "rating-control")
+Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSampleSearch_OpensAndFocusesCardAsync(query: "SettingsCard", route: "upstream", sampleId: "settings-card")
+Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSettingsSearch_PrefersFooterPageAsync(query: "Settings")
+Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.ExactSettingsSearch_PrefersFooterPageAsync(query: "preferences")
 Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.PunctuationOnlyQuery_HasNoSampleMatches
 Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.SampleLink_ReusesPageAndBackRestoresPreviousPageAsync
 Fluence.Wpf.Tests.Gallery.DemoSampleSearchTests.SampleLink_UsesStableIdAfterCardsAreReorderedAsync
@@ -1403,15 +1403,15 @@ Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_InitialSelection_LoadsHomePa
 Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_NavigationCatalog_RemovesWindowingPage
 Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_NavigationView_UsesFlatGalleryTaxonomyAsync
 Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_NonHomePagesExposeInlineSourceSamplesAsync
-Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_RapidNavigation_UsesTheFinalPageAndSettledHistoryAsync(finalRoute: \"home\", finalPageType: typeof(Fluence.Wpf.Demo.Pages.GalleryHomePage))
-Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_RapidNavigation_UsesTheFinalPageAndSettledHistoryAsync(finalRoute: \"menus\", finalPageType: typeof(Fluence.Wpf.Demo.Pages.GalleryMenusPage))
+Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_RapidNavigation_UsesTheFinalPageAndSettledHistoryAsync(finalRoute: "home", finalPageType: typeof(Fluence.Wpf.Demo.Pages.GalleryHomePage))
+Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_RapidNavigation_UsesTheFinalPageAndSettledHistoryAsync(finalRoute: "menus", finalPageType: typeof(Fluence.Wpf.Demo.Pages.GalleryMenusPage))
 Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_ChosenSettingsSuggestionSelectsFooterAsync
-Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EmptyAndUnmatchedEnter_PreservesCurrentPageAsync(query: \"  \")
-Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EmptyAndUnmatchedEnter_PreservesCurrentPageAsync(query: \"\")
-Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EmptyAndUnmatchedEnter_PreservesCurrentPageAsync(query: \"no such gallery route\")
-Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EnterSettingsAndPreferencesSelectsFooterAsync(query: \"  SeTtInGs  \")
-Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EnterSettingsAndPreferencesSelectsFooterAsync(query: \"preferences\")
-Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EnterSettingsAndPreferencesSelectsFooterAsync(query: \"settings\")
+Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EmptyAndUnmatchedEnter_PreservesCurrentPageAsync(query: "  ")
+Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EmptyAndUnmatchedEnter_PreservesCurrentPageAsync(query: "")
+Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EmptyAndUnmatchedEnter_PreservesCurrentPageAsync(query: "no such gallery route")
+Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EnterSettingsAndPreferencesSelectsFooterAsync(query: "  SeTtInGs  ")
+Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EnterSettingsAndPreferencesSelectsFooterAsync(query: "preferences")
+Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_EnterSettingsAndPreferencesSelectsFooterAsync(query: "settings")
 Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_MatchesEachWordWithoutHidingPagesAsync
 Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_Search_NavigatesToGroupedConcretePageAsync
 Fluence.Wpf.Tests.Gallery.DemoShellTests.MainWindow_SelectionDemoCombo_SelectionUpdatesIndexAsync
@@ -1637,18 +1637,18 @@ Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_ChangedThemeReplac
 Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_HighContrastRecipesUseOpaqueLiveWindowColorAndFallbackAsync
 Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PreservesLegacySolidAcrylicBrushesAndNoiseAsync(theme: Dark, expectedDefault: 44, expectedBase: 28)
 Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PreservesLegacySolidAcrylicBrushesAndNoiseAsync(theme: Light, expectedDefault: 249, expectedBase: 238)
-Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PublishesFrozenInAppRecipeWithPinnedValuesAsync(theme: Dark, key: \"AcrylicInAppBaseRecipe\", tintR: 32, tintG: 32, tintB: 32, opacity: 0.5, fallbackR: 28, fallbackG: 28, fallbackB: 28, luminosity: 0.95999999999999996)
-Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PublishesFrozenInAppRecipeWithPinnedValuesAsync(theme: Dark, key: \"AcrylicInAppDefaultRecipe\", tintR: 44, tintG: 44, tintB: 44, opacity: 0.14999999999999999, fallbackR: 44, fallbackG: 44, fallbackB: 44, luminosity: 0.95999999999999996)
-Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PublishesFrozenInAppRecipeWithPinnedValuesAsync(theme: Light, key: \"AcrylicInAppBaseRecipe\", tintR: 243, tintG: 243, tintB: 243, opacity: 0, fallbackR: 238, fallbackG: 238, fallbackB: 238, luminosity: 0.90000000000000002)
-Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PublishesFrozenInAppRecipeWithPinnedValuesAsync(theme: Light, key: \"AcrylicInAppDefaultRecipe\", tintR: 252, tintG: 252, tintB: 252, opacity: 0, fallbackR: 249, fallbackG: 249, fallbackB: 249, luminosity: 0.84999999999999998)
+Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PublishesFrozenInAppRecipeWithPinnedValuesAsync(theme: Dark, key: "AcrylicInAppBaseRecipe", tintR: 32, tintG: 32, tintB: 32, opacity: 0.5, fallbackR: 28, fallbackG: 28, fallbackB: 28, luminosity: 0.95999999999999996)
+Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PublishesFrozenInAppRecipeWithPinnedValuesAsync(theme: Dark, key: "AcrylicInAppDefaultRecipe", tintR: 44, tintG: 44, tintB: 44, opacity: 0.14999999999999999, fallbackR: 44, fallbackG: 44, fallbackB: 44, luminosity: 0.95999999999999996)
+Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PublishesFrozenInAppRecipeWithPinnedValuesAsync(theme: Light, key: "AcrylicInAppBaseRecipe", tintR: 243, tintG: 243, tintB: 243, opacity: 0, fallbackR: 238, fallbackG: 238, fallbackB: 238, luminosity: 0.90000000000000002)
+Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_PublishesFrozenInAppRecipeWithPinnedValuesAsync(theme: Light, key: "AcrylicInAppDefaultRecipe", tintR: 252, tintG: 252, tintB: 252, opacity: 0, fallbackR: 249, fallbackG: 249, fallbackB: 249, luminosity: 0.84999999999999998)
 Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.Apply_UpdatesRealizedHostDynamicRecipeAsync
 Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.BuildStandalone_ContainsIndependentFrozenRecipeValuesAsync(theme: Dark)
 Fluence.Wpf.Tests.Theming.AcrylicRecipePublicationTests.BuildStandalone_ContainsIndependentFrozenRecipeValuesAsync(theme: Light)
 Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_AreCurrentAsync
-Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RecipesWithPinnedValuesAsync(fileName: \"DesignTime.Dark.xaml\", key: \"AcrylicInAppBaseRecipe\", tint: 32, opacity: 0.5, fallback: 28, luminosity: 0.95999999999999996)
-Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RecipesWithPinnedValuesAsync(fileName: \"DesignTime.Dark.xaml\", key: \"AcrylicInAppDefaultRecipe\", tint: 44, opacity: 0.14999999999999999, fallback: 44, luminosity: 0.95999999999999996)
-Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RecipesWithPinnedValuesAsync(fileName: \"DesignTime.Light.xaml\", key: \"AcrylicInAppBaseRecipe\", tint: 243, opacity: 0, fallback: 238, luminosity: 0.90000000000000002)
-Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RecipesWithPinnedValuesAsync(fileName: \"DesignTime.Light.xaml\", key: \"AcrylicInAppDefaultRecipe\", tint: 252, opacity: 0, fallback: 249, luminosity: 0.84999999999999998)
+Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RecipesWithPinnedValuesAsync(fileName: "DesignTime.Dark.xaml", key: "AcrylicInAppBaseRecipe", tint: 32, opacity: 0.5, fallback: 28, luminosity: 0.95999999999999996)
+Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RecipesWithPinnedValuesAsync(fileName: "DesignTime.Dark.xaml", key: "AcrylicInAppDefaultRecipe", tint: 44, opacity: 0.14999999999999999, fallback: 44, luminosity: 0.95999999999999996)
+Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RecipesWithPinnedValuesAsync(fileName: "DesignTime.Light.xaml", key: "AcrylicInAppBaseRecipe", tint: 243, opacity: 0, fallback: 238, luminosity: 0.90000000000000002)
+Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RecipesWithPinnedValuesAsync(fileName: "DesignTime.Light.xaml", key: "AcrylicInAppDefaultRecipe", tint: 252, opacity: 0, fallback: 249, luminosity: 0.84999999999999998)
 Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.DesignTimeResources_Load_RepresentativeKeysResolveAsync
 Fluence.Wpf.Tests.Theming.DesignTimeResourceTests.RegenerateDesignTimeResourcesAsync
 Fluence.Wpf.Tests.Theming.DictionaryStabilityTests.AccentUpdate_DoesNotChangeDictionaryCountAsync
@@ -1697,8 +1697,8 @@ Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.RequestRefresh_AfterAbortedOpe
 Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.RequestRefresh_AfterDrain_QueuesAnotherRefreshAsync
 Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.RequestRefresh_BurstBeforeDrain_QueuesOneRefreshAsync
 Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.WndProc_RelevantMessagesReachRefreshQueue_UnrelatedSettingDoesNotAsync(message: 21, setting: null, expectedCount: 1)
-Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.WndProc_RelevantMessagesReachRefreshQueue_UnrelatedSettingDoesNotAsync(message: 26, setting: \"UnrelatedSetting\", expectedCount: 0)
-Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.WndProc_RelevantMessagesReachRefreshQueue_UnrelatedSettingDoesNotAsync(message: 26, setting: \"iMmErSiVeCoLoRsEt\", expectedCount: 1)
+Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.WndProc_RelevantMessagesReachRefreshQueue_UnrelatedSettingDoesNotAsync(message: 26, setting: "UnrelatedSetting", expectedCount: 0)
+Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.WndProc_RelevantMessagesReachRefreshQueue_UnrelatedSettingDoesNotAsync(message: 26, setting: "iMmErSiVeCoLoRsEt", expectedCount: 1)
 Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.WndProc_RelevantMessagesReachRefreshQueue_UnrelatedSettingDoesNotAsync(message: 794, setting: null, expectedCount: 1)
 Fluence.Wpf.Tests.Theming.SystemThemeWatcherTests.WndProc_RelevantMessagesReachRefreshQueue_UnrelatedSettingDoesNotAsync(message: 800, setting: null, expectedCount: 1)
 Fluence.Wpf.Tests.Theming.TextRenderingPolicyTests.ComboBoxDropdownSurface_EnablesClearTypeAsync
@@ -1774,33 +1774,33 @@ Fluence.Wpf.Tests.Theming.ThemeParityTests.Rebuilt_MatchesGoldenResolvedValuesAs
 Fluence.Wpf.Tests.Theming.ThemeParityTests.TextControlElevationBorderBrushes_MatchWinUiGradientShapeAsync(theme: Dark)
 Fluence.Wpf.Tests.Theming.ThemeParityTests.TextControlElevationBorderBrushes_MatchWinUiGradientShapeAsync(theme: Light)
 Fluence.Wpf.Tests.Theming.ThemeParityTests.TitleBarGlyphButtonStyle_IsIncludedInPublicKeyInventoryAsync
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: \"hc1\", appLight: False)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: \"hc1\", appLight: True)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: \"hc2\", appLight: False)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: \"hc2\", appLight: True)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: \"hcblack\", appLight: False)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: \"hcblack\", appLight: True)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: \"hcwhite\", appLight: False)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: \"hcwhite\", appLight: True)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: \"aero\", appLight: False)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: \"aero\", appLight: True)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: \"dark\", appLight: False)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: \"dark\", appLight: True)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: "hc1", appLight: False)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: "hc1", appLight: True)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: "hc2", appLight: False)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: "hc2", appLight: True)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: "hcblack", appLight: False)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: "hcblack", appLight: True)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: "hcwhite", appLight: False)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: False, filename: "hcwhite", appLight: True)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: "aero", appLight: False)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: "aero", appLight: True)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: "dark", appLight: False)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: "dark", appLight: True)
 Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: null, appLight: False)
 Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_HighContrastAlwaysWins(highContrast: True, filename: null, appLight: True)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"\", appLight: False, expected: Dark)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"\", appLight: True, expected: Light)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"aero\", appLight: False, expected: Dark)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"aerolite\", appLight: False, expected: Dark)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"basic\", appLight: False, expected: Dark)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"custom\", appLight: False, expected: Dark)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"custom\", appLight: True, expected: Light)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"customdark\", appLight: True, expected: Light)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"dark\", appLight: True, expected: Light)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"themea\", appLight: False, expected: Dark)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"themeb\", appLight: False, expected: Dark)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"themec\", appLight: False, expected: Dark)
-Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: \"themed\", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "", appLight: True, expected: Light)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "aero", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "aerolite", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "basic", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "custom", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "custom", appLight: True, expected: Light)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "customdark", appLight: True, expected: Light)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "dark", appLight: True, expected: Light)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "themea", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "themeb", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "themec", appLight: False, expected: Dark)
+Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: "themed", appLight: False, expected: Dark)
 Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: null, appLight: False, expected: Dark)
 Fluence.Wpf.Tests.Theming.ThemeResolverTests.ResolveAuto_UsesAppModeRegardlessOfOrdinaryThemeFilename(filename: null, appLight: True, expected: Light)
 Fluence.Wpf.Tests.Theming.ThemeResolverTests.Resolve_ExplicitRequestIsPreserved(theme: Dark)

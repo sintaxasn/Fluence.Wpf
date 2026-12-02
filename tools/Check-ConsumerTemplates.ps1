@@ -286,8 +286,12 @@ function Assert-GeneratedStructure {
     if ($references.Count -ne $expectedCount) { throw "Unexpected generated PackageReference set: $projectPath" }
     Assert-NoAppSdkComponents $Output
     if ($ShortName -eq 'fluence-nav-mvvm') {
-        $toolkit = @($references | Where-Object { $_.Include -eq 'CommunityToolkit.Mvvm' -and $_.Version -eq '8.4.2' })
-        if ($toolkit.Count -ne 1) { throw "CommunityToolkit.Mvvm 8.4.2 reference missing: $projectPath" }
+        $central = [xml](Get-Content -Raw -LiteralPath (Join-Path $repo 'Directory.Packages.props'))
+        $expectedVersion = $central.SelectSingleNode('/Project/ItemGroup/PackageVersion[@Include="CommunityToolkit.Mvvm"]/@Version').Value
+        $toolkit = @($references | Where-Object Include -eq 'CommunityToolkit.Mvvm')
+        if (!$expectedVersion -or $toolkit.Count -ne 1 -or $toolkit[0].Version -ne $expectedVersion) {
+            throw "Expected the central CommunityToolkit.Mvvm version '$expectedVersion' in $projectPath."
+        }
     }
     $appXaml = Get-Content -Raw -LiteralPath (Join-Path $Output 'App.xaml')
     $startup = Get-Content -Raw -LiteralPath (Join-Path $Output 'App.xaml.cs')

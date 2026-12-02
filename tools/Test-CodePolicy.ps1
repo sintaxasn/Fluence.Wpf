@@ -3,6 +3,8 @@
 param(
     [string]$ReferenceEditorConfig,
     [string]$ReferenceBannedSymbols,
+    [string]$ReferencePSADTRoot,
+    [switch]$RestorePSADTPackages,
     # The two tools are outside the solution. Restore them before requesting their compiler checks.
     [switch]$IncludeTools
 )
@@ -167,6 +169,7 @@ if ($settingsHash -cne '5213E74F11866D0101F119E0642768C471A81BCFD5155864B3C8D610
     throw "EditorConfig policy changed ($settingsHash). Review the shared scopes, nested files and file-specific exceptions."
 }
 
+& (Join-Path $PSScriptRoot 'Test-PackagePolicy.ps1') -ReferencePSADTRoot $ReferencePSADTRoot -RestorePSADTPackages:$RestorePSADTPackages
 
 $projects = @($solution)
 if ($IncludeTools)

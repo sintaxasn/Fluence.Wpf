@@ -42,6 +42,7 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 - Gallery layouts now group range inputs, collection browsing, pane sizing, and editing controls with their related examples. Pickers demonstrates a US date and 12-hour time. Acrylic demonstrates the default material, tint, fallback, and luminosity. The PowerShell Controls Tour adds Workflows, Editing, and Panels pages.
 - Compact `NumberBox` shows stacked chevrons at rest. Focusing the field opens its spin popup. `RatingControl` uses 16-DIP stars with 8-DIP spacing, and `TreeView` uses a 28-DIP minimum row height. Empty date and time pickers display individual segments unless a custom `PlaceholderText` is supplied.
 - CI checks the exact cases assigned to each test lane. The ordinary suite now covers 2,126 cases on .NET 10 and 2,119 on .NET Framework 4.7.2. The collapsed-column regression adds one case on each target.
+- The .NET Framework 4.7.2 package now accepts `Microsoft.Bcl.Memory` 10.0.12, so applications using PSADT's dependency version can restore Fluence without upgrading it.
 - Release retries reuse verified artifacts, and PowerShell packaging checks both library builds for the target framework, version, and source revision. The window diagnostic probe can save paired WPF and composed-screen captures.
 
 ### Fixed
