@@ -89,6 +89,7 @@ namespace Fluence.Wpf.Demo
         private string? _currentSampleId;
         private (string Route, string SampleId)? _pendingSampleTarget;
         private object? _pendingPageContent;
+        private bool _pageContentRendered;
         private System.Windows.Controls.Image? _titleBarIconView;
         private DependencyPropertyDescriptor? _extendsDpd;
         private DependencyPropertyDescriptor? _paneModeDpd;
@@ -337,7 +338,7 @@ namespace Fluence.Wpf.Demo
             }
 
             NavigateToItem(item);
-            if (ReferenceEquals(PageFrame.Content, EnsurePageContent(item)))
+            if (isSamePage)
             {
                 SchedulePendingSampleFocus();
             }
@@ -577,6 +578,12 @@ namespace Fluence.Wpf.Demo
                 return;
             }
 
+            if (_pendingSampleTarget is { } target && _navigationItemByContainer.TryGetValue(item, out DemoNavigationItem? requested)
+                && !string.Equals(requested.Route, target.Route, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingSampleTarget = null;
+            }
+
             if (ReferenceEquals(PageFrame.Content, page))
             {
                 if (_pendingPageContent is not null)
@@ -596,6 +603,7 @@ namespace Fluence.Wpf.Demo
 
         private void PageFrame_Navigated(object sender, NavigationEventArgs e)
         {
+            _pageContentRendered = false;
             while (PageFrame.CanGoBack)
             {
                 _ = PageFrame.RemoveBackEntry();
@@ -635,39 +643,49 @@ namespace Fluence.Wpf.Demo
 
             AnimatePageIn(e.Content);
             UpdateBackNavigationState();
+        }
+
+        private void PageFrame_ContentRendered(object sender, EventArgs e)
+        {
+            // Frame restores the page's logical focus before raising ContentRendered.
+            // Its visual descendants are ready for an explicit sample link at this point.
+            _pageContentRendered = true;
+            FocusPendingSample();
+        }
+
+        /// <inheritdoc />
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
             SchedulePendingSampleFocus();
         }
 
         private void SchedulePendingSampleFocus()
         {
-            if (_pendingSampleTarget is not (string route, string sampleId) target)
+            if (_pageContentRendered && _pendingSampleTarget is not null)
+            {
+                DispatcherCallbacks.Post(Dispatcher, FocusPendingSample, DispatcherPriority.Input);
+            }
+        }
+
+        private void FocusPendingSample()
+        {
+            if (!_pageContentRendered || !IsActive || _pendingSampleTarget is not (string route, string sampleId) target
+                || PageFrame.Content is not DependencyObject page || _currentNavigationItem is null
+                || !_navigationItemByContainer.TryGetValue(_currentNavigationItem, out DemoNavigationItem? metadata)
+                || !string.Equals(metadata.Route, route, StringComparison.OrdinalIgnoreCase)
+                || FindSample(page, sampleId) is not DemoSampleControl sample)
             {
                 return;
             }
 
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            sample.Focusable = true;
+            AutomationProperties.SetName(sample, sample.SampleDescription);
+            sample.BringIntoView(new Rect(0, 0, Math.Max(1, sample.ActualWidth), Math.Min(40, Math.Max(1, sample.ActualHeight))));
+            if (sample.Focus() && _pendingSampleTarget == target)
             {
-                if (_pendingSampleTarget != target || PageFrame.Content is not DependencyObject page
-                    || _currentNavigationItem is null
-                    || !_navigationItemByContainer.TryGetValue(_currentNavigationItem, out DemoNavigationItem? metadata)
-                    || !string.Equals(metadata.Route, route, StringComparison.OrdinalIgnoreCase))
-                {
-                    return;
-                }
-
-                DemoSampleControl? sample = FindSample(page, sampleId);
-                if (sample is null)
-                {
-                    return;
-                }
-
-                sample.UpdateLayout();
-                sample.Focusable = true;
-                AutomationProperties.SetName(sample, sample.SampleDescription);
-                _ = sample.Focus();
-                sample.BringIntoView(new Rect(0, 0, Math.Max(1, sample.ActualWidth), Math.Min(40, Math.Max(1, sample.ActualHeight))));
                 _pendingSampleTarget = null;
-            }));
+            }
         }
 
         private static DemoSampleControl? FindSample(DependencyObject parent, string sampleId)

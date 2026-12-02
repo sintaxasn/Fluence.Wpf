@@ -67,6 +67,7 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 
 #### Gallery
 
+- Keyboard search now moves focus to the selected sample card after the destination page renders, including when returning to a previously visited page.
 - Back restores the position held before opening the first sample on a page. Selecting a sample closes **On this page**. The shell fits the startup monitor, chooses compact or expanded navigation automatically, and permits an override in Settings. Scrolling works from either page margin, and source panels move as a single surface.
 - Home artwork follows the rounded content corner and hover borders remain visible over featured tiles. The four Default and Base acrylic swatches render their own materials within the capture budget. Color tiles compare WCAG contrast ratios when choosing foregrounds.
 - The editable `DataGrid` example commits rating changes to its row and includes C# 12-compatible source. List rows keep their alignment during reparenting, the bound list suggests an editable name, and `ListBox` exposes its selection mode. The `FlipView` pager is centered and top-level menus open below their headers.

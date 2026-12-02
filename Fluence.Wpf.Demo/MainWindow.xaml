@@ -85,6 +85,7 @@
             <fluence:NavigationView.Content>
                 <Frame
                     x:Name="PageFrame"
+                    ContentRendered="PageFrame_ContentRendered"
                     Focusable="False"
                     Navigated="PageFrame_Navigated"
                     NavigationUIVisibility="Hidden" />

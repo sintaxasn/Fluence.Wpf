@@ -471,7 +471,7 @@ namespace Fluence.Wpf.Controls
         {
             if (!Dispatcher.CheckAccess())
             {
-                _ = Dispatcher.BeginInvoke(new Action(() => OnSuggestionsCollectionChanged(sender, e)));
+                DispatcherCallbacks.Post(Dispatcher, () => OnSuggestionsCollectionChanged(sender, e));
                 return;
             }
 
