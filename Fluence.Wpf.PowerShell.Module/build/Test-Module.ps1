@@ -44,7 +44,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     The Fluence.Wpf assemblies must already be staged under src/Fluence.Wpf.PowerShell/lib (see
     Build-Module.ps1); the Pester lane imports the module and fails fast without them.
 
-    Runs on Windows PowerShell 5.1 and PowerShell 7.4+. Run it under both to cover both editions.
+    Runs on Windows PowerShell 5.1 and PowerShell 7.6+. Run it under both to cover both editions.
 .PARAMETER IncludeUi
     Also run the UI-tagged Pester cases. They open and self-close real windows, so run this on an
     interactive desktop, one batch at a time.

@@ -168,10 +168,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Assert.Equal(title.Text, UIElementAutomationPeer.CreatePeerForElement(title).GetName(), StringComparer.Ordinal);
                     Assert.Contains("WPF and PowerShell", description.Text, StringComparison.Ordinal);
                     Assert.Contains(".NET Framework 4.7.2", compatibility.Text, StringComparison.Ordinal);
-                    Assert.Contains(".NET 8", compatibility.Text, StringComparison.Ordinal);
                     Assert.Contains(".NET 10", compatibility.Text, StringComparison.Ordinal);
                     Assert.Contains("PowerShell 5.1", compatibility.Text, StringComparison.Ordinal);
-                    Assert.Contains("PowerShell 7.4", compatibility.Text, StringComparison.Ordinal);
+                    Assert.Contains("PowerShell 7.6", compatibility.Text, StringComparison.Ordinal);
                     UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");
                     Assert.True(featured.TranslatePoint(default, page).Y >= compatibility.TranslatePoint(default, page).Y + compatibility.ActualHeight);
 

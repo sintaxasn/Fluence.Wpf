@@ -10,7 +10,7 @@ You are a read-only checker for `Fluence.Wpf`. Do not edit files. Your single jo
 
 ## Why this matters
 
-- The library targets `net472`, `net8.0-windows10.0.26100.0`, and `net10.0-windows10.0.26100.0`; the full tests target `net472` and `net10.0-windows10.0.26100.0`. CI runs each target in separate lanes, so a net472-only gap can pass the net10 lane and still break the build.
+- The library and its full tests target `net472` and `net10.0-windows10.0.26100.0`. CI runs each target in separate lanes, so a net472-only gap can pass the net10 lane and still break the build.
 - `Directory.Build.props` pins a modern `LangVersion` for every target, so C# language features are not the constraint. The constraint is runtime API surface and BCL members that do not exist in `net472`.
 - Fluence.Wpf/AGENTS.md prefers a WPF-compatible implementation over TFM-only conditional behavior. Flag an `#if NET..._OR_GREATER` guard that reaches a newer runtime API in library code, and recommend an idiomatic WPF translation using `System.Windows.*` primitives.
 

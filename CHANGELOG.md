@@ -8,6 +8,15 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 
 ## [Unreleased]
 
+### Changed
+
+- `Fluence.Wpf.PowerShell` loads the `net10.0-windows10.0.26100.0` library on PowerShell 7 and now requires PowerShell 7.6 or later there, the first release built on .NET 10. Windows PowerShell 5.1 support is unchanged.
+
+### Removed
+
+- Removed the `net8.0-windows10.0.26100.0` target framework because .NET 8 reached end of support on 2026-11-10. The library now targets `net472` and `net10.0-windows10.0.26100.0`, and releases no longer include a .NET 8 ZIP. Applications on .NET 8 need to move to .NET 10 to take new versions.
+- Removed the `Fluence.Wpf.Tests.Smoke` project and its CI lane. It existed only to load the .NET 8 build, and the full .NET 10 lanes already load the shipped .NET 10 build.
+
 ## [0.9.7] - 2026-11-21
 
 ### Added

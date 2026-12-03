@@ -11,7 +11,7 @@ dotnet restore Fluence.Wpf.sln
 dotnet build Fluence.Wpf.sln -c Debug
 ```
 
-The library targets .NET Framework 4.7.2, .NET 8 for Windows, and .NET 10 for Windows. The gallery targets .NET Framework 4.7.2 and .NET 10; the MVVM demo targets .NET 10. The PowerShell module is outside the solution and has its own build and verification scripts.
+The library targets .NET Framework 4.7.2 and .NET 10 for Windows. The gallery targets .NET Framework 4.7.2 and .NET 10; the MVVM demo targets .NET 10. The PowerShell module is outside the solution and has its own build and verification scripts.
 
 ## Run the .NET tests
 
@@ -21,7 +21,7 @@ The xunit.v3 suite uses Microsoft Testing Platform. Build the solution, then run
 Fluence.Wpf.Tests/bin/Debug/net10.0-windows10.0.26100.0/Fluence.Wpf.Tests.exe --filter-not-trait "Category=Screenshots" --no-ansi --progress off
 ```
 
-The .NET 8 smoke suite is a separate project. Run tests relevant to a change across each affected target framework. UI tests need Windows and an interactive desktop.
+Run tests relevant to a change across each affected target framework. UI tests need Windows and an interactive desktop.
 
 ## Verify the PowerShell module
 

@@ -58,8 +58,8 @@ as well as a removal.
 
 **Status: Done.** `Fluence.Wpf.PowerShell` is the primary scripting interface for
 Fluence.Wpf. The script module lives in `Fluence.Wpf.PowerShell.Module/` and
-supports Windows PowerShell 5.1 and PowerShell 7.4 or later. Its loader selects
-the library's `net472` or `net8.0-windows10.0.26100.0` build for the host.
+supports Windows PowerShell 5.1 and PowerShell 7.6 or later. Its loader selects
+the library's `net472` or `net10.0-windows10.0.26100.0` build for the host.
 
 The module provides dialogs, validated prompts, progress windows, full windows
 from XAML or a content scriptblock, and theme, accent and backdrop cmdlets.
@@ -105,7 +105,7 @@ For the owner to accept or strike. Each line gives the value, then the cost.
 | `ContentDialog.Closed` ordering | `Closed` is raised after the `ShowAsync` task completes, so an `await ShowAsync()` continuation can run before `Closed` handlers. Raising `Closed` first would give handlers and awaiters one consistent order. | The typed event args froze the signature, not the order, so the change is behavioural only. It needs a test that pins the order and a migration note for consumers that depend on the current one. |
 | `TabView` close aggregation coverage | `TabView` forwards each child `TabViewItem.CloseRequested` as one `TabCloseRequested` and then marks the child event handled, and no test pins the handled half of that contract. | One test in `Fluence.Wpf.Tests/Control/TabViewTests.cs`. |
 | `InfoBadgeAutomationPeer` name change notification | A `Value` change updates the badge text but never raises `RaisePropertyChangedEvent` for the automation name, so a screen reader hears the old value until the tree refreshes. | Additive to fix and no consumer has reported it. It belongs with the accessibility audit above. |
-| Drop the `Microsoft.SourceLink.GitHub` pin | The .NET 8 and later SDKs ship SourceLink in box, so the explicit package reference is redundant on two of the three target frameworks. | `net472` still needs the package, so removing the pin means conditioning it per target framework and regenerating three lock files. |
+| Drop the `Microsoft.SourceLink.GitHub` pin | The .NET SDK ships SourceLink in box, so the explicit package reference is redundant on the .NET 10 target. | `net472` still needs the package, so removing the pin means conditioning it per target framework and regenerating the affected lock files. |
 | Suite wall-clock baseline | The consolidated suite has never been timed against the pre-consolidation 3 min 29 s, so the `LightThemeFixture` win is asserted, not measured. | One timed two-lane run per target framework on a quiet machine, recorded in `KNOWN_ISSUES.md` or the test README. |
 
 ## 7. Out of scope for 1.0
