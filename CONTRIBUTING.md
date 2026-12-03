@@ -4,7 +4,7 @@ Fluence.Wpf welcomes bug fixes and focused control work. Read the [developer han
 
 ## Build
 
-Build on Windows with the .NET 10 SDK. The repository selects the newest installed stable .NET 10 SDK through `global.json`. Run these commands from the repository root.
+Build on Windows with a stable .NET 10 SDK at or above the version in `global.json`. When none is installed, `global.json` rolls forward to a later stable SDK such as .NET 11. Run these commands from the repository root.
 
 ```powershell
 dotnet restore Fluence.Wpf.sln
