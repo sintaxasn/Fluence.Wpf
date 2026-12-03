@@ -4,15 +4,15 @@
     ".NETFramework,Version=v4.7.2": {
       "Meziantou.Analyzer": {
         "type": "Direct",
-        "requested": "[3.0.341, )",
-        "resolved": "3.0.341",
-        "contentHash": "zpogT6IwYBgNRa9+oETzs7aTU6Te3M/Osdkk/HN1TlJTDjz9dZwoUgh/yWqovT3jTofQGGLB1JqEK8I4uA6+yA=="
+        "requested": "[3.0.344, )",
+        "resolved": "3.0.344",
+        "contentHash": "SoujFQ4sDV+tx0NzVKq6mfjpguPJHySmylKoSJvh/FlHc38Dd4R43a9kNF1zH8inxtB40pzkbgUuk5Sk2l3PWA=="
       },
       "Meziantou.Polyfill": {
         "type": "Direct",
-        "requested": "[1.0.173, )",
-        "resolved": "1.0.173",
-        "contentHash": "u0ZEDKlpNT8pgQ6kk0I49Tf/qRs6GPWd3JJHgVzQp1sRVRmEaahcrVfcgIIkZrzkyHAv24jijrfzrzYI1rfy6Q=="
+        "requested": "[1.0.174, )",
+        "resolved": "1.0.174",
+        "contentHash": "F4h4mgLwA4SM5qlUw8pS/ghjULA42oW2R8+NqG5DdoG8rcZ+JRbW8p5/Cyxd3cw0bnHtwizxE7gGROvWp+4cQw=="
       },
       "Microsoft.CodeAnalysis.BannedApiAnalyzers": {
         "type": "Direct",
@@ -336,9 +336,9 @@
     "net10.0-windows10.0.26100": {
       "Meziantou.Analyzer": {
         "type": "Direct",
-        "requested": "[3.0.341, )",
-        "resolved": "3.0.341",
-        "contentHash": "zpogT6IwYBgNRa9+oETzs7aTU6Te3M/Osdkk/HN1TlJTDjz9dZwoUgh/yWqovT3jTofQGGLB1JqEK8I4uA6+yA=="
+        "requested": "[3.0.344, )",
+        "resolved": "3.0.344",
+        "contentHash": "SoujFQ4sDV+tx0NzVKq6mfjpguPJHySmylKoSJvh/FlHc38Dd4R43a9kNF1zH8inxtB40pzkbgUuk5Sk2l3PWA=="
       },
       "Microsoft.CodeAnalysis.BannedApiAnalyzers": {
         "type": "Direct",
