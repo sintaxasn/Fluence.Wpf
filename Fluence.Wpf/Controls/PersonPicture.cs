@@ -44,6 +44,7 @@ namespace Fluence.Wpf.Controls
     /// Visual states: Photo, Initials, NoPhotoOrInitials, Group (CommonStates);
     /// NoBadge, BadgeWithoutImageSource (BadgeStates).
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_InitialsText, Type = typeof(System.Windows.Controls.TextBlock))]
     [TemplatePart(Name = PART_ImageEllipse, Type = typeof(Ellipse))]
     [TemplatePart(Name = PART_BadgeGrid, Type = typeof(Grid))]

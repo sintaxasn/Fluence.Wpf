@@ -46,6 +46,10 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ExpanderTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public ExpanderTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -55,6 +59,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 B13  Expander chevron rotation easing
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Resolves the root border from the applied Fluent expander style.
+        /// </summary>
         [Fact]
         public Task Expander_StyleApplies_RootBorderFoundAsync()
         {
@@ -77,6 +84,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Provides the chevron path with a rotation transform on its parent.
+        /// </summary>
         [Fact]
         public Task Expander_ChevronPath_ExistsWithRotateTransformOnParentAsync()
         {
@@ -104,6 +114,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows the content after the expander opens.
+        /// </summary>
         [Fact]
         public Task Expander_Expanded_ContentVisibilityIsVisibleAsync()
         {
@@ -126,6 +139,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves all header corners until the expander opens.
+        /// </summary>
         [Fact]
         public Task Expander_HeaderBorder_KeepsTheWholeRadiusUntilItOpensAsync()
         {
@@ -166,6 +182,9 @@ namespace Fluence.Wpf.Tests.Control
         // WinUI content slide: expand/collapse translate the content behind the clip
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Clips the sliding content and supplies its local translation transform.
+        /// </summary>
         [Fact]
         public Task Expander_ContentSlideParts_PresentWithClipAndInlineTranslateAsync()
         {
@@ -179,14 +198,16 @@ namespace Fluence.Wpf.Tests.Control
                     WpfTestSta.DrainDispatcher(w.Dispatcher);
 
                     Border contentBorder = Assert.IsType<Border>(FindVisualChildByName<Border>(expander, "PART_ContentBorder"), exactMatch: false);
-                    Assert.True(contentBorder.ClipToBounds,
-                        "PART_ContentBorder must clip its bounds so the content slides behind the clip.");
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Assert.True(clip.ClipToBounds,
+                        "The stationary viewport must clip the moving border and its contents.");
 
-                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
                     Assert.Equal(2, grid.RowDefinitions.Count);
 
                     ContentPresenter site = Assert.IsType<ContentPresenter>(FindVisualChildByName<ContentPresenter>(expander, "ExpandSite"), exactMatch: false);
-                    _ = Assert.IsType<TranslateTransform>(site.RenderTransform, exactMatch: false);
+                    Assert.True(site.RenderTransform.Value.IsIdentity);
+                    _ = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
                 }
                 finally
                 {
@@ -195,6 +216,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Settles the expanded content at zero translation in a star-sized row.
+        /// </summary>
         [Fact]
         public Task Expander_ExpandSlide_RestsAtZeroWithStarContentRowAsync()
         {
@@ -209,12 +233,12 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border contentBorder = FindVisualChildByName<Border>(expander, "PART_ContentBorder")
                         ?? throw new Xunit.Sdk.XunitException("PART_ContentBorder must exist.");
-                    Grid grid = (Grid)VisualTreeHelper.GetParent(contentBorder);
-                    ContentPresenter site = FindVisualChildByName<ContentPresenter>(expander, "ExpandSite")
-                        ?? throw new Xunit.Sdk.XunitException("ExpandSite must exist.");
-                    TranslateTransform translate = (TranslateTransform)site.RenderTransform;
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
 
                     Assert.Equal(0.0, grid.RowDefinitions[1].Height.Value, 0.001);
+                    Assert.Equal(Visibility.Collapsed, clip.Visibility);
 
                     expander.IsExpanded = true;
                     Assert.True(await WaitUntilAsync(w.Dispatcher, 2000, () => translate.Y < 0).ConfigureAwait(true),
@@ -231,6 +255,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the content row and resets its translation when collapse finishes.
+        /// </summary>
         [Fact]
         public Task Expander_CollapseSlide_ClosesRowAndResetsTranslateAsync()
         {
@@ -245,21 +272,23 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border contentBorder = FindVisualChildByName<Border>(expander, "PART_ContentBorder")
                         ?? throw new Xunit.Sdk.XunitException("PART_ContentBorder must exist.");
-                    Grid grid = (Grid)VisualTreeHelper.GetParent(contentBorder);
-                    ContentPresenter site = FindVisualChildByName<ContentPresenter>(expander, "ExpandSite")
-                        ?? throw new Xunit.Sdk.XunitException("ExpandSite must exist.");
-                    TranslateTransform translate = (TranslateTransform)site.RenderTransform;
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
 
                     Assert.True(grid.RowDefinitions[1].Height.IsStar,
                         "Initial IsExpanded=true must open the content row without animation.");
 
                     expander.IsExpanded = false;
+                    Assert.True(translate.HasAnimatedProperties);
+                    Assert.Equal(Visibility.Visible, clip.Visibility);
                     Assert.True(
                         await WaitUntilAsync(w.Dispatcher, 4000,
                             () => !grid.RowDefinitions[1].Height.IsStar
                                 && grid.RowDefinitions[1].Height.Value < 0.001
                                 && Math.Abs(translate.Y) < 0.001).ConfigureAwait(true),
                         "Collapse must close the content row at slide completion and reset the translate.");
+                    Assert.Equal(Visibility.Collapsed, clip.Visibility);
                 }
                 finally
                 {
@@ -268,6 +297,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Settles collapsed with no residual translation after a rapid mid-animation reversal.
+        /// </summary>
         [Fact]
         public Task Expander_RapidToggleMidFlight_SettlesCollapsedWithoutStuckOffsetAsync()
         {
@@ -282,10 +314,9 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border contentBorder = FindVisualChildByName<Border>(expander, "PART_ContentBorder")
                         ?? throw new Xunit.Sdk.XunitException("PART_ContentBorder must exist.");
-                    Grid grid = (Grid)VisualTreeHelper.GetParent(contentBorder);
-                    ContentPresenter site = FindVisualChildByName<ContentPresenter>(expander, "ExpandSite")
-                        ?? throw new Xunit.Sdk.XunitException("ExpandSite must exist.");
-                    TranslateTransform translate = (TranslateTransform)site.RenderTransform;
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
 
                     // Interrupt the 333 ms expand slide mid-flight with a collapse.
                     expander.IsExpanded = true;
@@ -307,6 +338,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Slides the content up from below into the upper content row.
+        /// </summary>
         [Fact]
         public Task Expander_ExpandUp_SlidesFromBelowIntoTopContentRowAsync()
         {
@@ -327,12 +361,11 @@ namespace Fluence.Wpf.Tests.Control
 
                     Border contentBorder = FindVisualChildByName<Border>(expander, "PART_ContentBorder")
                         ?? throw new Xunit.Sdk.XunitException("PART_ContentBorder must exist.");
-                    Grid grid = (Grid)VisualTreeHelper.GetParent(contentBorder);
-                    ContentPresenter site = FindVisualChildByName<ContentPresenter>(expander, "ExpandSite")
-                        ?? throw new Xunit.Sdk.XunitException("ExpandSite must exist.");
-                    TranslateTransform translate = (TranslateTransform)site.RenderTransform;
+                    Border clip = Assert.IsType<Border>(VisualTreeHelper.GetParent(contentBorder));
+                    Grid grid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(clip));
+                    TranslateTransform translate = Assert.IsType<TranslateTransform>(contentBorder.RenderTransform);
 
-                    Assert.Equal(0, Grid.GetRow(contentBorder));
+                    Assert.Equal(0, Grid.GetRow(clip));
                     Assert.Equal(0.0, grid.RowDefinitions[0].Height.Value, 0.001);
 
                     expander.IsExpanded = true;
@@ -355,6 +388,9 @@ namespace Fluence.Wpf.Tests.Control
         // fill and CardStroke border instead of relying on a single outer card border.
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Paints the content with the secondary card fill and applies the seam border thickness.
+        /// </summary>
         [Fact]
         public Task Expander_ContentBorder_CardSecondaryFillAndSeamBorderThicknessAsync()
         {
@@ -391,6 +427,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Limits the header background to the header portion of the expander.
+        /// </summary>
         [Fact]
         public Task Expander_HeaderBackground_PaintsTheHeaderTierOnlyAsync()
         {
@@ -431,6 +470,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Mirrors the seam and corner treatment when expanding upward.
+        /// </summary>
         [Fact]
         public Task Expander_ExpandUp_ContentBorderMirrorsSeamAndCornersAsync()
         {
@@ -473,6 +515,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves the card fill and stroke on a disabled expander header.
+        /// </summary>
         [Fact]
         public Task Expander_Disabled_HeaderKeepsCardFillAndStrokeAsync()
         {
@@ -502,6 +547,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Limits hover and pressed tinting to the chevron plate.
+        /// </summary>
         [Fact]
         public Task Expander_ChevronPlate_HoverAndPressedTintOnlyThePlateAsync()
         {
@@ -531,6 +579,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses a four-unit default corner radius on the expander.
+        /// </summary>
         [Fact]
         public Task Expander_CornerRadius_DefaultAsync()
         {
@@ -541,6 +592,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the expander template to a newly constructed control.
+        /// </summary>
         [Fact]
         public Task Expander_Template_AppliesAsync()
         {

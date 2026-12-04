@@ -55,6 +55,10 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ToggleSwitchTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public ToggleSwitchTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -64,6 +68,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 B12  ToggleSwitch knob easing
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Applying the switch style creates the named thumb part.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_StyleApplies_SwitchThumbFoundAsync()
         {
@@ -86,6 +93,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The switch thumb's resting width is 12 device-independent pixels.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_DefaultState_ThumbWidth12Async()
         {
@@ -113,6 +123,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A checked switch positions its thumb 20 device-independent pixels from the starting offset.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_Checked_ThumbTranslateIs20Async()
         {
@@ -135,6 +148,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An unchecked switch positions its thumb at zero offset.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_Unchecked_ThumbTranslateIsZeroAsync()
         {
@@ -157,6 +173,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Setting IsChecked in code animates the knob to the checked side.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_ProgrammaticToggle_AnimatesKnobToCheckedSideAsync()
         {
@@ -188,6 +207,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Dragging expands the switch thumb and commits the chosen checked state.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_DragInput_ExpandsThumbAndCommitsCheckedStateAsync()
         {
@@ -249,6 +271,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pressing the switch scales the thumb visually while preserving its layout dimensions.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_PressedCodePath_ScalesThumbWithoutLayoutSizeChangeAsync()
         {
@@ -298,6 +323,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Releasing a switch click commits its checked state through pointer capture loss.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_ClickReleaseThroughCaptureLoss_CommitsCheckedStateAsync()
         {
@@ -361,6 +389,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Releasing a dragged thumb through capture loss commits the nearest switch state.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_DragReleaseThroughCaptureLoss_CommitsNearestStateAsync()
         {
@@ -430,6 +461,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The switch header supplies the control's accessible name.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_HeaderContent_BecomesAccessibleNameAsync()
         {
@@ -472,14 +506,14 @@ namespace Fluence.Wpf.Tests.Control
             byte[] keyboardState = new byte[256];
             if (!NativeMethods.GetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             byte originalLeftButtonState = keyboardState[VirtualKeyLeftButton];
             keyboardState[VirtualKeyLeftButton] &= 0x7F;
             if (!NativeMethods.SetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             try
@@ -498,19 +532,19 @@ namespace Fluence.Wpf.Tests.Control
             // Read again so any other key states changed during the gesture survive.
             if (!NativeMethods.GetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             keyboardState[VirtualKeyLeftButton] = (byte)((keyboardState[VirtualKeyLeftButton] & 0x7F)
                 | (originalLeftButtonState & 0x80));
             if (!NativeMethods.SetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             if (!NativeMethods.GetKeyboardState(keyboardState))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
+                throw new Win32Exception();
             }
 
             Assert.Equal(originalLeftButtonState & 0x80, keyboardState[VirtualKeyLeftButton] & 0x80);
@@ -537,6 +571,9 @@ namespace Fluence.Wpf.Tests.Control
             return Assert.IsType<ScaleTransform>(thumb.RenderTransform);
         }
 
+        /// <summary>
+        /// Toggling the switch exchanges its on and off content.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_OnOffContent_SwapsOnCheckAsync()
         {
@@ -577,6 +614,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the switch toggles IsChecked.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_IsChecked_TogglesOnClickAsync()
         {

@@ -47,7 +47,7 @@ namespace Fluence.Wpf.Demo.Mvvm.ViewModels
     ///   <item><description>Derived properties via <c language="csharp">OnPropertyChanged</c></description></item>
     /// </list>
     /// </summary>
-    public partial class MainViewModel : ObservableObject
+    internal sealed partial class MainViewModel : ObservableObject
     {
         // The full unfiltered source list - never bound to directly.
         private readonly ObservableCollection<TaskItemViewModel> _allTasks = [];
@@ -199,7 +199,7 @@ namespace Fluence.Wpf.Demo.Mvvm.ViewModels
         }
 
         // Propagate IsCompleted change on any item → rebuild filter + derived props.
-        private void OnItemPropertyChanged(object sender, PropertyChangedEventArgs e)
+        private void OnItemPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (nameof(TaskItemViewModel.IsCompleted).Equals(e.PropertyName, StringComparison.Ordinal))
             {

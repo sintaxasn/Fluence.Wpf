@@ -73,6 +73,7 @@ namespace Fluence.Wpf.Controls
     /// mode collapse when the pointer leaves, so the pager's desired size changes with hover.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_PreviousButton, Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
     [TemplatePart(Name = PART_NextButton, Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
     [TemplatePart(Name = PART_PipsHost, Type = typeof(Panel))]
@@ -97,6 +98,17 @@ namespace Fluence.Wpf.Controls
         // Typography.xaml ControlFastAnimationDuration, mirrored by value because a code-built
         // animation cannot reference the resource (the ContentDialog and ComboBox precedent).
         private const double ScrollAnimationMilliseconds = 167.0;
+
+#if NETFRAMEWORK
+        // The library compiles against 4.7.2, but these properties exist when an app runs on 4.8.
+        private static readonly DependencyProperty? PipPositionProperty =
+            typeof(AutomationProperties).GetField("PositionInSetProperty")?.GetValue(null) as DependencyProperty;
+        private static readonly DependencyProperty? PipSetSizeProperty =
+            typeof(AutomationProperties).GetField("SizeOfSetProperty")?.GetValue(null) as DependencyProperty;
+#else
+        private static readonly DependencyProperty PipPositionProperty = AutomationProperties.PositionInSetProperty;
+        private static readonly DependencyProperty PipSetSizeProperty = AutomationProperties.SizeOfSetProperty;
+#endif
 
         private System.Windows.Controls.Primitives.ButtonBase? _previousButton;
         private System.Windows.Controls.Primitives.ButtonBase? _nextButton;
@@ -503,8 +515,21 @@ namespace Fluence.Wpf.Controls
                 AutomationProperties.SetName(
                     pip,
                     string.Format(CultureInfo.InvariantCulture, "Page {0}", pageIndex + 1));
+                if (PipPositionProperty is { } positionProperty)
+                {
+                    pip.SetValue(positionProperty, pageIndex + 1);
+                }
+
                 pip.Click += OnPipClick;
                 _ = pips.Add(pip);
+            }
+
+            if (PipSetSizeProperty is { } setSizeProperty)
+            {
+                foreach (UIElement pip in pips)
+                {
+                    pip.SetValue(setSizeProperty, pageCount);
+                }
             }
 
             RefreshPipStates();

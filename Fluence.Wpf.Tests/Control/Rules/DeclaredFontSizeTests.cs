@@ -50,11 +50,18 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </remarks>
     public sealed class DeclaredFontSizeTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public DeclaredFontSizeTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// An info badge renders its value text at the specified font size.
+        /// </summary>
         [Fact]
         public Task InfoBadge_ValueText_RendersAtTheDeclaredSizeAsync()
         {
@@ -65,6 +72,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A navigation item header renders text at its specified font size.
+        /// </summary>
         [Fact]
         public Task NavigationViewItemHeader_RendersAtTheDeclaredSizeAsync()
         {
@@ -75,6 +85,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A tab header renders text at the tab item's specified font size.
+        /// </summary>
         [Fact]
         public Task TabViewItem_Header_RendersAtTheDeclaredSizeAsync()
         {
@@ -85,6 +98,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A tooltip renders text at its specified font size.
+        /// </summary>
         [Fact]
         public Task ToolTip_RendersAtTheDeclaredSizeAsync()
         {

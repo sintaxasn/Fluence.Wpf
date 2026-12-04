@@ -327,28 +327,28 @@ function New-FluenceDialogWindow
         if ($button.IsCancel)
         {
             $wpfButton.add_Click({
-                # Cancel closes without validating; the Closed handler marks Cancelled.
-                $State.Window.Close()
-            }.GetNewClosure())
+                    # Cancel closes without validating; the Closed handler marks Cancelled.
+                    $State.Window.Close()
+                }.GetNewClosure())
         }
         else
         {
             $wpfButton.add_Click({
-                $validation = @{ IsValid = $true; Message = '' }
-                if ($Spec.Prompts.Count -gt 0)
-                {
-                    $validation = & $validateInput -Prompts $Spec.Prompts -Values $State.Result
-                }
-                if (-not $validation.IsValid)
-                {
-                    $State.InfoBar.Message = $validation.Message
-                    $State.InfoBar.Severity = [Fluence.Wpf.InfoBarSeverity]::Error
-                    $State.InfoBar.IsOpen = $true
-                    return
-                }
-                $State.Result[$button.Name] = $true
-                $State.Window.Close()
-            }.GetNewClosure())
+                    $validation = @{ IsValid = $true; Message = '' }
+                    if ($Spec.Prompts.Count -gt 0)
+                    {
+                        $validation = & $validateInput -Prompts $Spec.Prompts -Values $State.Result
+                    }
+                    if (-not $validation.IsValid)
+                    {
+                        $State.InfoBar.Message = $validation.Message
+                        $State.InfoBar.Severity = [Fluence.Wpf.InfoBarSeverity]::Error
+                        $State.InfoBar.IsOpen = $true
+                        return
+                    }
+                    $State.Result[$button.Name] = $true
+                    $State.Window.Close()
+                }.GetNewClosure())
         }
 
         if ($i -eq 0)
@@ -364,13 +364,13 @@ function New-FluenceDialogWindow
     if (@($Spec.Buttons | Where-Object { $_.IsCancel }).Count -eq 0)
     {
         $window.add_KeyDown({
-            param($sourceWindow, $closeEvent)
-            if ($closeEvent.Key -eq [System.Windows.Input.Key]::Escape)
-            {
-                $closeEvent.Handled = $true
-                $sourceWindow.Close()
-            }
-        })
+                param($sourceWindow, $closeEvent)
+                if ($closeEvent.Key -eq [System.Windows.Input.Key]::Escape)
+                {
+                    $closeEvent.Handled = $true
+                    $sourceWindow.Close()
+                }
+            })
     }
 
     # Optional timeout. A DispatcherTimer created here, on the UI thread, ticks once a second, so it
@@ -393,45 +393,45 @@ function New-FluenceDialogWindow
         $timer.Interval = [timespan]::FromSeconds(1)
         $State.Timer = $timer
         $timer.add_Tick({
-            $State.Remaining = $State.Remaining - 1
-            if ($State.Remaining -le 0)
-            {
-                $timer.Stop()
-                $State.Result['TimedOut'] = $true
-                if ($State.Window.IsVisible)
+                $State.Remaining = $State.Remaining - 1
+                if ($State.Remaining -le 0)
                 {
-                    $State.Window.Close()
+                    $timer.Stop()
+                    $State.Result['TimedOut'] = $true
+                    if ($State.Window.IsVisible)
+                    {
+                        $State.Window.Close()
+                    }
+                    return
                 }
-                return
-            }
-            if ($null -ne $captionBase)
-            {
-                $countdownButton.Content = "$captionBase ($($State.Remaining))"
-            }
-        }.GetNewClosure())
+                if ($null -ne $captionBase)
+                {
+                    $countdownButton.Content = "$captionBase ($($State.Remaining))"
+                }
+            }.GetNewClosure())
         $window.add_Loaded({ $timer.Start() }.GetNewClosure())
     }
 
     # When the window closes by any path, stop the timeout timer and mark Cancelled unless a button
     # reported success or the timeout elapsed (a timeout is neither a click nor a user dismissal).
     $window.add_Closed({
-        if ($null -ne $State.Timer)
-        {
-            $State.Timer.Stop()
-        }
-        $anySuccess = $false
-        foreach ($button in $Spec.Buttons)
-        {
-            if ($State.Result[$button.Name] -eq $true)
+            if ($null -ne $State.Timer)
             {
-                $anySuccess = $true
+                $State.Timer.Stop()
             }
-        }
-        if (-not $anySuccess -and $State.Result['TimedOut'] -ne $true)
-        {
-            $State.Result['Cancelled'] = $true
-        }
-    }.GetNewClosure())
+            $anySuccess = $false
+            foreach ($button in $Spec.Buttons)
+            {
+                if ($State.Result[$button.Name] -eq $true)
+                {
+                    $anySuccess = $true
+                }
+            }
+            if (-not $anySuccess -and $State.Result['TimedOut'] -ne $true)
+            {
+                $State.Result['Cancelled'] = $true
+            }
+        }.GetNewClosure())
 
     return $window
 }

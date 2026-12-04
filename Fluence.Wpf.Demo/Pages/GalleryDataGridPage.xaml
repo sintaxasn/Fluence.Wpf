@@ -1,5 +1,6 @@
 ﻿<Page
     x:Class="Fluence.Wpf.Demo.Pages.GalleryDataGridPage"
+    x:ClassModifier="internal"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:fluence="http://schemas.fluencewpf.com"
@@ -19,7 +20,7 @@
             </Grid.RowDefinitions>
 
             <local:GalleryPageHeader DocsAnchor="data-collections-and-people" Title="DataGrid" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="DataGrid shows rows and columns of data with sorting, resizing, grouping, filtering, editing, and validation. It is the Fluence counterpart of the WinUI TableView and keeps the WPF DataGrid API." />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Sort and resize columns, filter and group rows, then edit a cell to inspect validation. DataGrid is the Fluence counterpart of WinUI TableView and keeps the WPF DataGrid API." />
 
             <fluence:SmoothScrollViewer
                 Grid.Row="2"
@@ -85,7 +86,7 @@
                             </fluence:ComboBox>
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="A DataGrid with 1,000 rows. Click a header to sort, drag a header edge to resize, and scroll sideways: the first column stays frozen." />
+                    <local:DemoSampleControl SampleId="data-grid-basic" SampleDescription="A DataGrid with 1,000 rows. Click a header to sort, drag a header edge to resize, and scroll sideways: the first column stays frozen." />
 
 
                     <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
@@ -130,7 +131,7 @@
                                 Content="Collapse all" />
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Group rows through an ICollectionView and filter them as you type. Group headers collapse and expand." />
+                    <local:DemoSampleControl SampleId="data-grid-grouping" SampleDescription="Group rows through an ICollectionView and filter them as you type. Group headers collapse and expand." />
 
 
                     <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
@@ -145,28 +146,28 @@
                                 <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="No products. Select Restore rows to add them back." />
                             </fluence:DataGrid.EmptyContent>
                             <!--
-                                Star widths share the grid's width between the columns, so the grid fits without horizontal
-                                scrolling at the gallery's minimum window width. Each MinWidth keeps its header readable, and
-                                the Rating column sizes to its stars.
+                                Product takes the remaining width. The other columns reserve space for their
+                                contents, including all five rating stars when the grid scrolls.
                             -->
                             <fluence:DataGrid.Columns>
                                 <DataGridTextColumn
-                                    Width="2*"
+                                    Width="*"
                                     MinWidth="88"
                                     Binding="{Binding Name}"
                                     Header="Product" />
                                 <DataGridTextColumn
-                                    Width="*"
+                                    Width="90"
                                     MinWidth="90"
                                     Binding="{Binding Quantity}"
                                     Header="Quantity" />
                                 <DataGridCheckBoxColumn
-                                    Width="*"
+                                    Width="84"
                                     MinWidth="84"
                                     Binding="{Binding InStock}"
                                     Header="In stock" />
                                 <DataGridTemplateColumn
                                     Width="Auto"
+                                    MinWidth="136"
                                     Header="Rating"
                                     SortMemberPath="Rating">
                                     <DataGridTemplateColumn.CellTemplate>
@@ -174,13 +175,12 @@
                                             <fluence:RatingControl
                                                 Margin="{DynamicResource DemoDataGridCellContentMargin}"
                                                 VerticalAlignment="Center"
-                                                IsReadOnly="True"
-                                                Value="{Binding Rating}" />
+                                                Value="{Binding Rating, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
                                 <DataGridTemplateColumn
-                                    Width="*"
+                                    Width="100"
                                     MinWidth="100"
                                     Header="Fulfilment"
                                     SortMemberPath="Progress">
@@ -199,7 +199,7 @@
                     </ContentControl>
                     <ContentControl x:Name="DemoSampleSlot03RightRailContentHost" Visibility="Collapsed">
                         <StackPanel>
-                            <StackPanel x:Name="EditActionsPanel">
+                            <StackPanel x:Name="EditActionsPanel" HorizontalAlignment="Left">
                                 <fluence:Button
                                     MinWidth="140"
                                     Click="ClearRows_Click"
@@ -219,7 +219,7 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Edit text, check box, and validated cells: double-click a Product or Quantity cell, then clear the name or enter a negative quantity to see a validation error. Template columns host a RatingControl and a ProgressBar, and EmptyContent shows when the rows are cleared." />
+                    <local:DemoSampleControl x:Name="EditingSample" SampleId="data-grid-editing" SampleDescription="Select stars to update a product's rating. Double-click a Product or Quantity cell, then clear the name or enter a negative quantity to see a validation error. Clear rows to see the empty state." SizeChanged="EditingSample_SizeChanged" />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

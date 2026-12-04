@@ -119,7 +119,11 @@ LayerOnMicaBaseAltFillColorTransparent|#00000000|#00000000
 LayerOnMicaBaseAltFillColorTransparentBrush|#00000000|#00FFFFFF
 NavigationViewContentBackground|#FF000000|#00000000
 NavigationViewContentBackgroundBrush|#00000000|#FFFFFFFF
+RatingControlPointerOverUnselectedForeground|#00000000|#FF000000
+RatingControlUnselectedForeground|#00000000|#FF000000
 ScrollBarTrackFillBrush|#00000000|#FFFFFFFF
+ShimmerHighlightColor|#00000000|#00000000
+ShimmerHighlightColorBrush|#00000000|#00000000
 SmokeFillColorDefault|#FF000000|#00000000
 SmokeFillColorDefaultBrush|#00000000|#FFFFFFFF
 SolidBackgroundFillColorBase|#FF000000|#00000000

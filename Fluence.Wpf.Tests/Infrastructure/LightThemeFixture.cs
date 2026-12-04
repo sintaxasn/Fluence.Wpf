@@ -37,6 +37,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
     /// once instead of once per test. A class that mutates any of that state keeps its own
     /// per-test <see cref="IAsyncLifetime"/> and must not take this fixture.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "Public xUnit test classes expose this fixture through IClassFixture<T>.")]
     public sealed class LightThemeFixture : IAsyncLifetime
     {
         /// <summary>

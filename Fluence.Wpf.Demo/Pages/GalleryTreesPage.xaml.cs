@@ -32,7 +32,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryTreesPage : Page
+    internal sealed partial class GalleryTreesPage : Page
     {
         private static readonly string TreeViewHierarchyXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Trees.TreeViewHierarchy",

@@ -48,7 +48,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
         /// <c language="xaml">ControlStrongStrokeColorDefaultBrush</c>.</param>
         internal static void AssertBrushColor(Brush? actual, string expectedResourceKey)
         {
-            Color expected = SolidColor(Application.Current?.TryFindResource(expectedResourceKey));
+            Color expected = SolidColor(WpfTestSta.CurrentApplication?.TryFindResource(expectedResourceKey));
             Assert.Equal(expected, SolidColor(actual));
         }
 

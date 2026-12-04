@@ -47,11 +47,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class SlideNavigationPresenterTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -61,6 +63,9 @@ namespace Fluence.Wpf.Tests.Control
             }));
         }
 
+        /// <summary>
+        /// The slide presenter's default style creates its named template parts.
+        /// </summary>
         [Fact]
         public Task SlideNavigationPresenter_DefaultStyle_AppliesTemplatePartsAsync()
         {
@@ -97,6 +102,11 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Replacing the slide presenter's content brings the new content in from the requested side.
+        /// </summary>
+        /// <param name="effect">The requested navigation transition.</param>
+        /// <param name="direction">The direction used by this case.</param>
         [Theory]
         [InlineData(SlideNavigationTransitionEffect.FromRight, -1.0)]
         [InlineData(SlideNavigationTransitionEffect.FromLeft, 1.0)]
@@ -233,6 +243,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Under reduced motion the presenter swaps content immediately.
+        /// </summary>
         [Fact]
         public Task SlideNavigationPresenter_ReducedMotion_SwapsWithoutSlidingAsync()
         {
@@ -270,6 +283,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// After rapid content replacements, only the latest content remains.
+        /// </summary>
         [Fact]
         public Task SlideNavigationPresenter_RapidChanges_KeepOnlyTheNewestContentAsync()
         {
@@ -305,6 +321,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The outgoing slide keeps its content template while the transition runs.
+        /// </summary>
         [Fact]
         public Task SlideNavigationPresenter_OutgoingContent_KeepsTheContentTemplateAsync()
         {
@@ -355,6 +374,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Assigning an undefined transition effect is rejected.
+        /// </summary>
         [Fact]
         public Task SlideNavigationPresenter_TransitionEffect_RejectsAnUndeclaredValueAsync()
         {

@@ -67,6 +67,39 @@
                             CornerRadius="8,8,0,0"
                             Opacity="0" />
 
+                        <!--  Selected tab joins the content plate through two passive 8 DIP lower arcs.  -->
+                        <Path
+                            x:Name="LeftSelectedJoin"
+                            Width="8"
+                            Height="8"
+                            Margin="-8,0,0,-1"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom"
+                            Data="M 8,0 C 8,4.4 4.4,8 0,8 L 8,8 Z"
+                            Fill="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                            IsHitTestVisible="False"
+                            Opacity="0"
+                            Stretch="None" />
+                        <Path
+                            x:Name="RightSelectedJoin"
+                            Width="8"
+                            Height="8"
+                            Margin="0,0,-8,-1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            Data="M 0,0 C 0,4.4 3.6,8 8,8 L 0,8 Z"
+                            Fill="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
+                            IsHitTestVisible="False"
+                            Opacity="0"
+                            Stretch="None" />
+
+                        <Border
+                            x:Name="PressedOverlay"
+                            Background="{DynamicResource ControlAltFillColorQuarternaryBrush}"
+                            CornerRadius="8,8,0,0"
+                            IsHitTestVisible="False"
+                            Opacity="0" />
+
                         <Grid Margin="{TemplateBinding Padding}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -156,7 +189,7 @@
                                                 <Setter TargetName="ButtonRoot" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
                                                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                                             </Trigger>
-                                            <Trigger Property="IsEnabled" Value="False">
+                        <Trigger Property="IsEnabled" Value="False">
                                                 <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
@@ -174,9 +207,15 @@
                         <Trigger Property="IsSelected" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                             <Setter TargetName="SelectedBackground" Property="Opacity" Value="1" />
+                            <Setter TargetName="LeftSelectedJoin" Property="Opacity" Value="1" />
+                            <Setter TargetName="RightSelectedJoin" Property="Opacity" Value="1" />
                             <Setter Property="Panel.ZIndex" Value="1" />
                         </Trigger>
 
+                        <DataTrigger Binding="{Binding Path=(controls:ItemPressState.IsPressed), RelativeSource={RelativeSource Self}}" Value="True">
+                            <Setter TargetName="HoverBackground" Property="Opacity" Value="1" />
+                            <Setter TargetName="PressedOverlay" Property="Opacity" Value="1" />
+                        </DataTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                         </Trigger>

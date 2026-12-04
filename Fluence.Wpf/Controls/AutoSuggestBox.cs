@@ -37,6 +37,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Fluence.Wpf.Automation;
+using Fluence.Wpf.Helpers;
 
 // IMPORTANT: every reference to TextBox / ListBox / ListBoxItem in this file MUST be
 // fully qualified (System.Windows.Controls.TextBox, System.Windows.Controls.ListBox,
@@ -54,12 +55,26 @@ namespace Fluence.Wpf.Controls
     /// by handling <see cref="TextChanged"/> and updating <see cref="ItemsSource"/>; the
     /// control opens the suggestion list while it has keyboard focus and suggestions exist.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_TextBox, Type = typeof(System.Windows.Controls.TextBox))]
     [TemplatePart(Name = PART_SuggestionsPopup, Type = typeof(Popup))]
     [TemplatePart(Name = PART_SuggestionsList, Type = typeof(Selector))]
     [TemplatePart(Name = PART_QueryButton, Type = typeof(ButtonBase))]
     public class AutoSuggestBox : Control
     {
+        private DispatcherDebouncer? _lookupDebouncer;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AutoSuggestBox"/> class.
+        /// </summary>
+        public AutoSuggestBox()
+        {
+            Unloaded += OnUnloaded;
+        }
+
+        internal long TextChangeVersion { get; private set; }
+        internal long LookupVersion { get; private set; }
+
         // Template part names. These must match the names used in the default control template.
         private const string PART_TextBox = "PART_TextBox";
         private const string PART_SuggestionsPopup = "PART_SuggestionsPopup";
@@ -99,6 +114,34 @@ namespace Fluence.Wpf.Controls
         {
             get => (string)GetValue(TextProperty);
             set => SetValue(TextProperty, value);
+        }
+
+        /// <summary>
+        /// Identifies the <see cref="LookupDelay"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty LookupDelayProperty = DependencyProperty.Register(
+            nameof(LookupDelay), typeof(TimeSpan), typeof(AutoSuggestBox),
+            new PropertyMetadata(TimeSpan.Zero, OnLookupDelayChanged),
+            static value => value is TimeSpan delay && delay >= TimeSpan.Zero && delay.TotalMilliseconds <= int.MaxValue);
+
+        /// <summary>
+        /// Gets or sets the quiet interval before <see cref="LookupRequested"/> is raised for user
+        /// input. Zero disables the lookup event.
+        /// </summary>
+        public TimeSpan LookupDelay
+        {
+            get => (TimeSpan)GetValue(LookupDelayProperty);
+            set => SetValue(LookupDelayProperty, value);
+        }
+
+        private static void OnLookupDelayChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            AutoSuggestBox box = (AutoSuggestBox)d;
+            box.Dispatcher.VerifyAccess();
+            box.InvalidateLookups();
+            box._lookupDebouncer?.Dispose();
+            TimeSpan delay = (TimeSpan)e.NewValue;
+            box._lookupDebouncer = delay > TimeSpan.Zero ? new DispatcherDebouncer(box.Dispatcher, delay) : null;
         }
 
         /// <summary>
@@ -273,6 +316,12 @@ namespace Fluence.Wpf.Controls
         public event EventHandler<AutoSuggestBoxTextChangedEventArgs>? TextChanged;
 
         /// <summary>
+        /// Occurs after a quiet interval following user edits. <see cref="TextChanged"/>
+        /// remains synchronous for every edit and commitment.
+        /// </summary>
+        public event EventHandler<AutoSuggestBoxTextChangedEventArgs>? LookupRequested;
+
+        /// <summary>
         /// Occurs when the user chooses a suggestion from the suggestion list, before
         /// <see cref="Text"/> is updated and <see cref="QuerySubmitted"/> is raised.
         /// </summary>
@@ -290,11 +339,24 @@ namespace Fluence.Wpf.Controls
             return new AutoSuggestBoxAutomationPeer(this);
         }
 
+        internal bool IsComposingText { get; private set; }
+
         /// <inheritdoc />
         public override void OnApplyTemplate()
         {
+            Dispatcher.VerifyAccess();
+            InvalidateLookups();
             base.OnApplyTemplate();
 
+            if (_textBox is not null)
+            {
+                TextCompositionManager.RemovePreviewTextInputStartHandler(_textBox, OnTextInputStart);
+                TextCompositionManager.RemovePreviewTextInputUpdateHandler(_textBox, OnTextInputUpdate);
+                _textBox.RemoveHandler(PreviewTextInputEvent, new TextCompositionEventHandler(OnTextInputCompleted));
+            }
+
+            IsComposingText = false;
+            _isPreviewingSuggestion = false;
             _textBox?.TextChanged -= OnTextBoxTextChanged;
             _textBox?.RemoveHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnTextBoxMouseLeftButtonUp));
             _suggestionsList?.PreviewMouseLeftButtonUp -= OnSuggestionsListPreviewMouseLeftButtonUp;
@@ -305,6 +367,13 @@ namespace Fluence.Wpf.Controls
             _popup = GetTemplateChild(PART_SuggestionsPopup) as Popup;
             _suggestionsList = GetTemplateChild(PART_SuggestionsList) as Selector;
             _queryButton = GetTemplateChild(PART_QueryButton) as ButtonBase;
+
+            if (_textBox is not null)
+            {
+                TextCompositionManager.AddPreviewTextInputStartHandler(_textBox, OnTextInputStart);
+                TextCompositionManager.AddPreviewTextInputUpdateHandler(_textBox, OnTextInputUpdate);
+                _textBox.AddHandler(PreviewTextInputEvent, new TextCompositionEventHandler(OnTextInputCompleted), handledEventsToo: true);
+            }
 
             _textBox?.TextChanged += OnTextBoxTextChanged;
             _textBox?.AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler(OnTextBoxMouseLeftButtonUp), handledEventsToo: true);
@@ -339,6 +408,7 @@ namespace Fluence.Wpf.Controls
             }
             else
             {
+                IsComposingText = false;
                 SetCurrentValue(IsSuggestionListOpenProperty, value: false);
             }
         }
@@ -346,8 +416,9 @@ namespace Fluence.Wpf.Controls
         /// <inheritdoc />
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
+            Dispatcher.VerifyAccess();
             base.OnPreviewKeyDown(e);
-            if (e.Handled)
+            if (e.Handled || IsComposingText || e.Key is Key.ImeProcessed)
             {
                 return;
             }
@@ -369,6 +440,7 @@ namespace Fluence.Wpf.Controls
             }
             else if (e.Key is Key.Escape && IsSuggestionListOpen)
             {
+                RestoreTypedText();
                 SetCurrentValue(IsSuggestionListOpenProperty, value: false);
                 e.Handled = true;
             }
@@ -377,6 +449,7 @@ namespace Fluence.Wpf.Controls
         private static void OnTextPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             AutoSuggestBox box = (AutoSuggestBox)d;
+            box.Dispatcher.VerifyAccess();
             box.SyncTextBoxText((e.NewValue as string) ?? string.Empty);
             box.RaiseTextChanged(box._pendingChangeReason ?? AutoSuggestionBoxTextChangeReason.ProgrammaticChange);
         }
@@ -399,7 +472,7 @@ namespace Fluence.Wpf.Controls
         {
             if (!Dispatcher.CheckAccess())
             {
-                _ = Dispatcher.BeginInvoke(new Action(() => OnSuggestionsCollectionChanged(sender, e)));
+                DispatcherCallbacks.Post(Dispatcher, () => OnSuggestionsCollectionChanged(sender, e));
                 return;
             }
 
@@ -436,6 +509,24 @@ namespace Fluence.Wpf.Controls
             }
 
             return current;
+        }
+
+        private void OnTextInputStart(object sender, TextCompositionEventArgs e)
+        {
+            if (e.TextComposition.AutoComplete is TextCompositionAutoComplete.Off)
+            {
+                IsComposingText = true;
+            }
+        }
+
+        private void OnTextInputUpdate(object sender, TextCompositionEventArgs e)
+        {
+            IsComposingText = true;
+        }
+
+        private void OnTextInputCompleted(object sender, TextCompositionEventArgs e)
+        {
+            IsComposingText = false;
         }
 
         private void OnTextBoxTextChanged(object sender, TextChangedEventArgs e)
@@ -487,11 +578,13 @@ namespace Fluence.Wpf.Controls
         /// <param name="e">The event data.</param>
         private void OnQueryButtonClick(object sender, RoutedEventArgs e)
         {
+            Dispatcher.VerifyAccess();
             SubmitQuery(chosenSuggestion: null);
         }
 
         private void OnSuggestionsListPreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
+            Dispatcher.VerifyAccess();
             if (_suggestionsList is null || e.OriginalSource is not DependencyObject source)
             {
                 return;
@@ -529,6 +622,7 @@ namespace Fluence.Wpf.Controls
         /// </summary>
         private void OnEnterKeyPressed()
         {
+            Dispatcher.VerifyAccess();
             object? selected = IsSuggestionListOpen ? _suggestionsList?.SelectedItem : null;
             if (selected is not null)
             {
@@ -550,6 +644,7 @@ namespace Fluence.Wpf.Controls
         /// <param name="suggestion">The chosen suggestion.</param>
         private void ChooseSuggestion(object suggestion)
         {
+            Dispatcher.VerifyAccess();
             AutoSuggestBoxSuggestionChosenEventArgs chosenArgs = new() { SelectedItem = suggestion };
             SuggestionChosen?.Invoke(this, chosenArgs);
 
@@ -568,6 +663,8 @@ namespace Fluence.Wpf.Controls
         /// <param name="chosenSuggestion">The chosen suggestion, or <see langword="null"/> if the query is being submitted without a suggestion.</param>
         private void SubmitQuery(object? chosenSuggestion)
         {
+            Dispatcher.VerifyAccess();
+            InvalidateLookups();
             AutoSuggestBoxQuerySubmittedEventArgs args = new()
             {
                 QueryText = Text,
@@ -627,9 +724,42 @@ namespace Fluence.Wpf.Controls
         /// <param name="reason">The reason for the text change.</param>
         private void RaiseTextChanged(AutoSuggestionBoxTextChangeReason reason)
         {
+            Dispatcher.VerifyAccess();
+            TextChangeVersion = unchecked(TextChangeVersion + 1);
+            InvalidateLookups();
+            long lookupVersion = LookupVersion;
+
             AutoSuggestBoxTextChangedEventArgs args = new() { Reason = reason };
-            args.Capture(this, Text);
+            args.Capture(this);
             TextChanged?.Invoke(this, args);
+            if (reason is AutoSuggestionBoxTextChangeReason.UserInput
+                && lookupVersion == LookupVersion
+                && LookupRequested is not null
+                && _lookupDebouncer is { } debouncer)
+            {
+                debouncer.Schedule(() =>
+                {
+                    if (lookupVersion == LookupVersion)
+                    {
+                        AutoSuggestBoxTextChangedEventArgs lookupArgs = new() { Reason = reason };
+                        lookupArgs.Capture(this, isLookup: true);
+                        LookupRequested?.Invoke(this, lookupArgs);
+                    }
+                });
+            }
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            Dispatcher.VerifyAccess();
+            InvalidateLookups();
+        }
+
+        private void InvalidateLookups()
+        {
+            Dispatcher.VerifyAccess();
+            LookupVersion = unchecked(LookupVersion + 1);
+            _lookupDebouncer?.Cancel();
         }
 
         /// <summary>
@@ -746,7 +876,15 @@ namespace Fluence.Wpf.Controls
 
                 SetTextWithReason(GetTextFromSuggestion(item), AutoSuggestionBoxTextChangeReason.SuggestionChosen);
             }
-            else if (_isPreviewingSuggestion)
+            else
+            {
+                RestoreTypedText();
+            }
+        }
+
+        private void RestoreTypedText()
+        {
+            if (_isPreviewingSuggestion)
             {
                 _isPreviewingSuggestion = false;
                 SetTextWithReason(_typedText, AutoSuggestionBoxTextChangeReason.SuggestionChosen);
@@ -790,7 +928,7 @@ namespace Fluence.Wpf.Controls
 
         /// <summary>
         /// The text the user had typed before the keyboard highlight entered the suggestion
-        /// list; restored when the highlight cycles back to no selection.
+        /// list, restored when the highlight cycles back to no selection or Escape cancels it.
         /// </summary>
         private string _typedText = string.Empty;
 

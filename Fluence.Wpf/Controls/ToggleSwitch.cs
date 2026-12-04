@@ -42,6 +42,7 @@ namespace Fluence.Wpf.Controls
     /// A toggle switch control with On/Off content.
     /// </summary>
     /// <remarks>Inspired by WinUI's ToggleSwitch.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PartSwitchKnob, Type = typeof(FrameworkElement))]
     [TemplatePart(Name = PartSwitchThumb, Type = typeof(FrameworkElement))]
     [TemplatePart(Name = PART_SwitchThumbInput, Type = typeof(Thumb))]

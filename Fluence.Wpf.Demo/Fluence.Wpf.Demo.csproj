@@ -8,7 +8,6 @@
     <AssemblyName>Fluence.Wpf.Demo</AssemblyName>
     <ApplicationIcon>..\assets\Fluence_Icon.ico</ApplicationIcon>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +21,7 @@
     </Page>
     <Resource Include="Resources\ControlImages\*.png" />
     <Resource Include="Resources\SampleMedia\*.png" />
+    <Resource Include="Resources\SampleMedia\AlpineLake.jpg" />
     <Resource Include="Resources\SegoeFluentIcons.tsv" />
     <Content Include="Resources\BootstrapIcons.LICENSE.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

@@ -30,6 +30,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -66,7 +67,7 @@ namespace Fluence.Wpf.Tests.Tools
     /// native Acrylic scene opt-in reads the foreground desktop with ownership checks.
     /// </remarks>
     [Trait("Category", "Screenshots")]
-    public class GalleryScreenshotHarness
+    public sealed class GalleryScreenshotHarness
     {
         private const string OptInEnvironmentVariable = "FLUENCE_CAPTURE_SCREENSHOTS";
         private const string ControlsOnlyEnvironmentVariable = "FLUENCE_CAPTURE_CONTROLS_ONLY";
@@ -114,12 +115,35 @@ namespace Fluence.Wpf.Tests.Tools
 
         private static readonly ControlCaptureSpec[] ControlCaptureSpecs =
         [
+            new("animated-icon", "buttons", 11, "AnimatedIcon"),
+            new("app-bar-toggle-button", "menus", 8, "AppBarToggleButton"),
+            new("color-picker-button", "forms", 5, "ColorPickerButton"),
+            new("command-bar", "menus", 8, "CommandBar"),
+            new("flip-view", "data", 4, "FlipView"),
+            new("icon-source-element", "buttons", 11),
+            new("image-cropper", "toolkit-extensions", 1, "ImageCropper"),
+            new("item-container", "data", 3, "ItemContainer"),
+            new("metadata-control", "data", 8, "MetadataControl"),
+            new("property-sizer", "layout", 6),
+            new("radio-buttons", "selection", 2, "RadioButtons"),
+            new("range-selector", "inputs", 7, "RangeSelector"),
+            new("relative-panel", "layout", 10, "RelativePanel"),
+            new("rich-text-editor", "toolkit-extensions", 2, "RichTextEditor"),
+            new("settings-card", "upstream", 1, "SettingsCard"),
+            new("settings-expander", "upstream", 2, "SettingsExpander"),
+            new("shimmer", "status", 6),
+            new("spaced-wrap-panel", "layout", 9, "SpacedWrapPanel"),
+            new("split-view", "navigation", 7, "SplitView"),
+            new("staggered-panel", "layout", 8, "StaggeredPanel"),
+            new("switch-presenter", "layout", 11),
+            new("tokenizing-text-box", "toolkit-extensions", 3, "TokenizingTextBox"),
+            new("virtualizing-uniform-grid", "layout", 7),
             new("auto-suggest-box", "inputs", 3, "AutoSuggestBox"),
             new("border", "layout", 1, "Border"),
-            new("breadcrumb-bar-item", "navigation", 5, "BreadcrumbBarItem"),
-            new("breadcrumb-bar", "navigation", 5, "BreadcrumbBar"),
+            new("breadcrumb-bar-item", "navigation", 4, "BreadcrumbBarItem"),
+            new("breadcrumb-bar", "navigation", 4, "BreadcrumbBar"),
             new("button", "buttons", 3, "Button"),
-            new("card", "data", 5, "Card"),
+            new("card", "data", 4, "Card"),
             new("check-box", "selection", 1, "CheckBox"),
             new("color-picker", "forms", 3, "ColorPicker"),
             new("combo-box", "selection", 5, "ComboBox"),
@@ -129,38 +153,38 @@ namespace Fluence.Wpf.Tests.Tools
             new("drop-down-button", "buttons", 6, "DropDownButton"),
             new("expander", "layout", 3, "Expander"),
             new("hyperlink-button", "buttons", 5, "HyperlinkButton"),
-            new("image", "data", 6, "Image"),
-            new("info-badge", "navigation", 4, "InfoBadge"),
+            new("image", "data", 5, "Image"),
+            new("info-badge", "navigation", 1, "InfoBadge"),
             new("info-bar", "status", 5, "InfoBar"),
-            new("list-box-item", "data", 3, "ListBoxItem"),
-            new("list-box", "data", 3, "ListBox"),
-            new("list-view", "data", 7, "ListView"),
+            new("list-box-item", "data", 2, "ListBoxItem"),
+            new("list-box", "data", 2, "ListBox"),
+            new("list-view", "data", 1, "ListView"),
             new("menu-item", "menus", 1, "MenuItem"),
             new("menu", "menus", 1, "Menu"),
             new("navigation-view-item-header", "navigation", 1, "NavigationViewItemHeader"),
             new("navigation-view-item-separator", "navigation", 1, "NavigationViewItemSeparator"),
-            new("navigation-view-item", "navigation", 4, "NavigationViewItem"),
+            new("navigation-view-item", "navigation", 1, "NavigationViewItem"),
             new("navigation-view", "navigation", 1, "NavigationView"),
             new("number-box", "inputs", 5, "NumberBox"),
             new("password-box-extensions", "inputs", 4, "PasswordBox"),
-            new("person-picture", "data", 4, "PersonPicture"),
-            new("pips-pager", "navigation", 6, "PipsPager"),
+            new("person-picture", "data", 3, "PersonPicture"),
+            new("pips-pager", "navigation", 5, "PipsPager"),
             new("progress-bar", "status", 1, "ProgressBar"),
             new("progress-ring", "status", 4, "ProgressRing"),
             new("radio-button", "selection", 2, "RadioButton"),
             new("rating-control", "selection", 4, "RatingControl"),
             new("repeat-button", "buttons", 8, "RepeatButton"),
-            new("scroll-bar-extensions", "layout", 5, "ScrollBar"),
-            new("selector-bar-item", "navigation", 7, "SelectorBarItem"),
-            new("selector-bar", "navigation", 7, "SelectorBar"),
+            new("scroll-bar-extensions", "layout", 4, "ScrollBar"),
+            new("selector-bar-item", "navigation", 6, "SelectorBarItem"),
+            new("selector-bar", "navigation", 6, "SelectorBar"),
             new("separator", "layout", 1, "Separator"),
-            new("slide-navigation-presenter", "navigation", 7, "SlideNavigationPresenter"),
+            new("slide-navigation-presenter", "navigation", 6, "SlideNavigationPresenter"),
             new("slider", "inputs", 6, "Slider"),
-            new("smooth-scroll-viewer", "layout", 5, "SmoothScrollViewer"),
+            new("smooth-scroll-viewer", "layout", 4, "SmoothScrollViewer"),
             new("split-button", "buttons", 7, "SplitButton"),
             new("stack-panel", "layout", 1, "StackPanel"),
-            new("tab-view-item", "tabs", 3, "TabViewItem"),
-            new("tab-view", "tabs", 3, "TabView"),
+            new("tab-view-item", "tabs", 2, "TabViewItem"),
+            new("tab-view", "tabs", 2, "TabView"),
             new("text-block-extensions", "typography", 1, "TextBlock"),
             new("text-block", "typography", 1, "TextBlock"),
             new("text-box", "inputs", 2, "TextBox"),
@@ -181,7 +205,7 @@ namespace Fluence.Wpf.Tests.Tools
         {
             get
             {
-                string? flag = Environment.GetEnvironmentVariable(OptInEnvironmentVariable);
+                string? flag = TestEnvironment.GetVariable(OptInEnvironmentVariable);
                 return string.Equals(flag, "1", StringComparison.Ordinal)
                     || string.Equals(flag, "true", StringComparison.OrdinalIgnoreCase);
             }
@@ -191,17 +215,17 @@ namespace Fluence.Wpf.Tests.Tools
         /// Native acrylic capture requires an explicit foreground desktop opt-in.
         /// </summary>
         public static bool NativeAcrylicCaptureEnabled => ScreenshotCaptureEnabled &&
-            string.Equals(Environment.GetEnvironmentVariable(NativeAcrylicEnvironmentVariable), "1", StringComparison.Ordinal);
+            string.Equals(TestEnvironment.GetVariable(NativeAcrylicEnvironmentVariable), "1", StringComparison.Ordinal);
 
         private static bool ControlsOnlyCaptureEnabled =>
-            string.Equals(Environment.GetEnvironmentVariable(ControlsOnlyEnvironmentVariable), "1", StringComparison.Ordinal);
+            string.Equals(TestEnvironment.GetVariable(ControlsOnlyEnvironmentVariable), "1", StringComparison.Ordinal);
 
         private static readonly Lazy<HashSet<string>?> IncludedCaptureIds = new(ParseIncludedCaptureIds);
 
         private static HashSet<string>? ParseIncludedCaptureIds()
         {
-            string? include = Environment.GetEnvironmentVariable(IncludeEnvironmentVariable);
-            if (string.IsNullOrWhiteSpace(include))
+            string? include = TestEnvironment.GetVariable(IncludeEnvironmentVariable);
+            if (include is null)
             {
                 return null;
             }
@@ -304,7 +328,7 @@ namespace Fluence.Wpf.Tests.Tools
                 (HasSelectedPrefix("controls/context-menu-") || HasSelectedPrefix("controls/tool-tip-") ||
                  HasSelectedPrefix("controls/flyout-") || HasSelectedPrefix("controls/teaching-tip-") ||
                  HasSelectedPrefix("controls/command-bar-flyout-") || HasSelectedPrefix("controls/app-bar-button-") ||
-                 HasSelectedPrefix("controls/content-dialog-"));
+                 HasSelectedPrefix("controls/content-dialog-") || HasSelectedPrefix("controls/radio-menu-flyout-item-"));
         }
 
         private static string FindRepoRoot()
@@ -326,7 +350,7 @@ namespace Fluence.Wpf.Tests.Tools
 
         private static string EnsureOutputDirectory()
         {
-            string? outputOverride = Environment.GetEnvironmentVariable(OutputDirectoryEnvironmentVariable);
+            string? outputOverride = TestEnvironment.GetVariable(OutputDirectoryEnvironmentVariable);
             string path = string.IsNullOrWhiteSpace(outputOverride)
                 ? Path.Join(FindRepoRoot(), "artifacts", "docs", "screenshots")
                 : Path.GetFullPath(outputOverride);
@@ -857,8 +881,21 @@ namespace Fluence.Wpf.Tests.Tools
                 || string.Equals(spec.Slug, "rating-control", StringComparison.Ordinal)
                 || string.Equals(spec.Slug, "menu", StringComparison.Ordinal);
             HorizontalAlignment originalAlignment = element.HorizontalAlignment;
+            DependencyProperty? openProperty = element switch
+            {
+                Controls.SplitView => Controls.SplitView.IsPaneOpenProperty,
+                Controls.SettingsExpander => Expander.IsExpandedProperty,
+                _ => null,
+            };
+            object? originalOpen = openProperty is null ? null : element.GetValue(openProperty);
             try
             {
+                if (openProperty is not null)
+                {
+                    element.SetCurrentValue(openProperty, value: true);
+                    await SettleGalleryAsync(window).ConfigureAwait(true);
+                }
+
                 if (sizeToContent)
                 {
                     // These gallery samples stretch across the page. Capture their natural
@@ -872,6 +909,11 @@ namespace Fluence.Wpf.Tests.Tools
             }
             finally
             {
+                if (openProperty is not null)
+                {
+                    element.SetCurrentValue(openProperty, originalOpen);
+                }
+
                 if (sizeToContent)
                 {
                     element.SetCurrentValue(FrameworkElement.HorizontalAlignmentProperty, originalAlignment);
@@ -938,7 +980,7 @@ namespace Fluence.Wpf.Tests.Tools
             WpfTestSta.DrainDispatcher(window.Dispatcher);
             PumpDispatcher(window.Dispatcher, AnimationSettleDelay);
             window.UpdateLayout();
-            await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
             await SaveElementPngAsync(window, ReferenceScale, fullPath).ConfigureAwait(true);
         }
@@ -987,8 +1029,15 @@ namespace Fluence.Wpf.Tests.Tools
             _ = ResetApplication(theme, includeDemoSharedStyles: true);
 
             Demo.MainWindow? window = null;
+            bool home = string.Equals(route, "home", StringComparison.Ordinal);
+            RenderMode priorMode = RenderOptions.ProcessRenderMode;
             try
             {
+                if (home)
+                {
+                    RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+                }
+
                 window = new Demo.MainWindow();
                 // Status must remain in the primary Top strip for the route and indicator checks.
                 int width = paneMode is NavigationViewPaneDisplayMode.Top ? GalleryTopCaptureWidth : GalleryCaptureWidth;
@@ -1006,13 +1055,53 @@ namespace Fluence.Wpf.Tests.Tools
                 ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
                 _ = await WaitForGalleryRouteAsync(window, route).ConfigureAwait(true);
 
+                if (home)
+                {
+                    await ForceHomeAcrylicFallbackAsync(window).ConfigureAwait(true);
+                }
+
                 string fullPath = Path.Join(outputDirectory, Invariant("{0}-{1}.png", outputName, themeSlug));
                 await SaveElementPngAsync(window, ReferenceScale, fullPath).ConfigureAwait(true);
             }
             finally
             {
                 window?.Close();
+                RenderOptions.ProcessRenderMode = priorMode;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
+            }
+        }
+
+        private static async Task ForceHomeAcrylicFallbackAsync(Demo.MainWindow window)
+        {
+            Demo.Pages.GalleryHomePage home = Assert.IsType<Demo.Pages.GalleryHomePage>(window.PageFrame.Content);
+            const string recipeKey = "AcrylicInAppDefaultRecipe";
+            AcrylicMaterialRecipe published = Assert.IsType<AcrylicMaterialRecipe>(home.TryFindResource(recipeKey));
+            AcrylicMaterialRecipe fallback = (AcrylicMaterialRecipe)published.Clone();
+            fallback.AlwaysUseFallback = true;
+
+            // The shell may already have created Home before the process render mode changed.
+            // Set the scene's recipe on the page so the capture does not depend on the graphics poll.
+            home.Resources[recipeKey] = fallback;
+            await SettleGalleryAsync(window).ConfigureAwait(true);
+
+            System.Windows.Controls.Primitives.UniformGrid featured = Assert.IsType<System.Windows.Controls.Primitives.UniformGrid>(
+                home.FindName("FeaturedControlsGrid"));
+            Assert.NotEmpty(featured.Children);
+            for (int index = 0; index < featured.Children.Count; index++)
+            {
+                Controls.Card card = Assert.IsType<Controls.Card>(featured.Children[index]);
+                Border surface = Assert.IsType<Border>(card.SurfaceBorder);
+                if (index >= featured.Columns)
+                {
+                    Assert.Null(Demo.Helpers.GalleryAcrylicSurface.GetController(surface));
+                    continue;
+                }
+
+                Helpers.AcrylicMaterialController controller = Assert.IsType<Helpers.AcrylicMaterialController>(
+                    Demo.Helpers.GalleryAcrylicSurface.GetController(surface));
+                Assert.True(controller.IsUsingFallback);
+                Canvas output = Assert.IsType<Canvas>(controller.OutputVisual);
+                Assert.Equal(byte.MaxValue, Assert.IsType<SolidColorBrush>(output.Background).Color.A);
             }
         }
 
@@ -1055,7 +1144,7 @@ namespace Fluence.Wpf.Tests.Tools
             WpfTestSta.DrainDispatcher(window.Dispatcher);
             PumpDispatcher(window.Dispatcher, AnimationSettleDelay);
             window.UpdateLayout();
-            await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
         }
 
         private static CaptureState ObserveGalleryState(Demo.MainWindow window, Demo.Pages.DemoSampleControl? card = null)
@@ -1070,7 +1159,7 @@ namespace Fluence.Wpf.Tests.Tools
                 ? nav.GetSelectionIndicatorForTesting() : nav.GetFooterSelectionIndicatorForTesting();
             if (item is not null)
             {
-                state.SelectedItem = item.Content?.ToString() ?? string.Empty;
+                state.SelectedItem = Convert.ToString(item.Content, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
             }
             if (item is { IsVisible: true, ActualWidth: > 0, ActualHeight: > 0 } &&
                 indicator is { IsVisible: true, Opacity: >= 0.99 })
@@ -1132,7 +1221,8 @@ namespace Fluence.Wpf.Tests.Tools
         private static async Task<CaptureState> WaitForGalleryRouteAsync(Demo.MainWindow window, string route)
         {
             CaptureState state = new();
-            string expectedTag = route.Replace('-', ' ');
+            string tag = string.Empty;
+            bool routeSelected = false;
             bool transitionSettled = false;
             for (int attempt = 0; attempt < 20; attempt++)
             {
@@ -1140,9 +1230,9 @@ namespace Fluence.Wpf.Tests.Tools
                 state = ObserveGalleryState(window);
                 Controls.NavigationViewItem? selected = window.DemoNav.SelectedFooterItem ??
                     window.DemoNav.SelectedItem as Controls.NavigationViewItem;
-                string tag = selected?.Tag?.ToString() ?? string.Empty;
-                bool routeSelected = string.Equals(tag, expectedTag, StringComparison.Ordinal) ||
-                    tag.StartsWith(expectedTag + " ", StringComparison.Ordinal);
+                tag = Convert.ToString(selected?.Tag, System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty;
+                routeSelected = string.Equals(tag, route, StringComparison.Ordinal) ||
+                    tag.StartsWith(route + " ", StringComparison.Ordinal);
                 transitionSettled = window.PageFrame.Content is FrameworkElement
                 {
                     Opacity: 1.0,
@@ -1155,9 +1245,9 @@ namespace Fluence.Wpf.Tests.Tools
             }
 
             throw new TimeoutException(Invariant(
-                "Gallery route {0} did not reach final state: loaded={1}, selected={2}, indicatorAligned={3}, indicator=({4:R},{5:R}), item=({6:R},{7:R}), transitionSettled={8}.",
+                "Gallery route {0} did not reach final state: loaded={1}, selected={2}, indicatorAligned={3}, indicator=({4:R},{5:R}), item=({6:R},{7:R}), transitionSettled={8}, selectedTag='{9}', routeSelected={10}.",
                 route, state.ContentLoaded, state.SelectedItem, state.IndicatorAligned,
-                state.IndicatorCenterX, state.IndicatorCenterY, state.SelectedItemCenterX, state.SelectedItemCenterY, transitionSettled));
+                state.IndicatorCenterX, state.IndicatorCenterY, state.SelectedItemCenterX, state.SelectedItemCenterY, transitionSettled, tag, routeSelected));
         }
 
         private static async Task<CaptureState> WaitForTabStateAsync(Demo.MainWindow window,
@@ -1420,7 +1510,7 @@ namespace Fluence.Wpf.Tests.Tools
                 CloseButtonText = "Cancel",
                 DefaultButton = ContentDialogButton.Close,
             };
-            Application application = Application.Current ?? throw new InvalidOperationException("No WPF Application is running.");
+            Application application = WpfTestSta.CurrentApplication ?? throw new InvalidOperationException("No WPF Application is running.");
             application.MainWindow = window;
             Task dialogCompletion = dialog.ShowAsync();
             await SettleGalleryAsync(window).ConfigureAwait(true);
@@ -1533,19 +1623,19 @@ namespace Fluence.Wpf.Tests.Tools
             else if (string.Equals(route, "layout", StringComparison.Ordinal))
             {
                 if (FindDescendant<Controls.Expander>(cards[2]) is not Controls.Expander expander
-                    || FindDescendant<Controls.SmoothScrollViewer>(cards[4]) is not Controls.SmoothScrollViewer viewer)
+                    || FindDescendant<Controls.SmoothScrollViewer>(cards[3]) is not Controls.SmoothScrollViewer viewer)
                 {
                     throw new InvalidOperationException("Layout sample is missing an Expander or SmoothScrollViewer.");
                 }
 
                 expander.IsExpanded = true;
                 await CaptureControlAsync(window, cards[2], new("expander", route, 3, "Expander"), theme, directory, "expanded").ConfigureAwait(true);
-                cards[4].BringIntoView();
+                cards[3].BringIntoView();
                 await SettleGalleryAsync(window).ConfigureAwait(true);
                 viewer.ScrollToVerticalOffset(viewer.ScrollableHeight);
-                await CaptureControlAsync(window, cards[4], new("smooth-scroll-viewer", route, 5, "SmoothScrollViewer"), theme, directory, "scrolled").ConfigureAwait(true);
-                RevealScrollBar(cards[4]);
-                await CaptureControlAsync(window, cards[4], new("scroll-bar-extensions", route, 5, "ScrollBar"), theme, directory, "scrolled").ConfigureAwait(true);
+                await CaptureControlAsync(window, cards[3], new("smooth-scroll-viewer", route, 4, "SmoothScrollViewer"), theme, directory, "scrolled").ConfigureAwait(true);
+                RevealScrollBar(cards[3]);
+                await CaptureControlAsync(window, cards[3], new("scroll-bar-extensions", route, 4, "ScrollBar"), theme, directory, "scrolled").ConfigureAwait(true);
             }
             else if (string.Equals(route, "inputs", StringComparison.Ordinal))
             {
@@ -1588,13 +1678,13 @@ namespace Fluence.Wpf.Tests.Tools
             }
             else if (string.Equals(route, "navigation", StringComparison.Ordinal))
             {
-                if (FindDescendant<Controls.PipsPager>(cards[5]) is not Controls.PipsPager pager)
+                if (FindDescendant<Controls.PipsPager>(cards[4]) is not Controls.PipsPager pager)
                 {
                     throw new InvalidOperationException("Navigation sample has no PipsPager for selected state.");
                 }
 
                 pager.SelectedPageIndex = 3;
-                await CaptureControlAsync(window, cards[5], new("pips-pager", route, 6, "PipsPager"), theme, directory, "page-selected").ConfigureAwait(true);
+                await CaptureControlAsync(window, cards[4], new("pips-pager", route, 5, "PipsPager"), theme, directory, "page-selected").ConfigureAwait(true);
                 if (ShouldCapture("controls/" + Invariant("navigation-view-{0}-compact.png", theme)))
                 {
                     cards[0].BringIntoView();
@@ -1761,8 +1851,7 @@ namespace Fluence.Wpf.Tests.Tools
                         continue;
                     }
 
-                    // Capture IDs hyphenate the catalog route; two-word routes such as "data grid" navigate by the original.
-                    window.NavigateTo(route.Replace('-', ' '));
+                    window.NavigateTo(item.Route);
                     await SettleGalleryAsync(window).ConfigureAwait(true);
                     if (window.PageFrame.Content is not DependencyObject page)
                     {
@@ -1837,6 +1926,37 @@ namespace Fluence.Wpf.Tests.Tools
             string theme,
             string directory)
         {
+            string radioFile = Invariant("radio-menu-flyout-item-{0}.png", theme);
+            if (ShouldCapture("controls/" + radioFile))
+            {
+                cards[0].BringIntoView();
+                await SettleGalleryAsync(window).ConfigureAwait(true);
+                Controls.Menu menu = FindDescendant<Controls.Menu>(cards[0])
+                    ?? throw new InvalidOperationException("The radio group requires the Gallery menu.");
+                MenuItem view = menu.Items.OfType<MenuItem>().Single(static item =>
+                    item.Items.OfType<MenuItem>().Any(static child => child.Items.OfType<Controls.RadioMenuFlyoutItem>().Any()));
+                MenuItem layout = view.Items.OfType<MenuItem>().Single(static item => item.Items.OfType<Controls.RadioMenuFlyoutItem>().Any());
+                view.IsSubmenuOpen = true;
+                try
+                {
+                    await SettleGalleryAsync(window).ConfigureAwait(true);
+                    layout.IsSubmenuOpen = true;
+                    await SettleGalleryAsync(window).ConfigureAwait(true);
+                    if (layout.Template.FindName("PART_Popup", layout) is not System.Windows.Controls.Primitives.Popup popup
+                        || !popup.IsOpen || popup.Child is not FrameworkElement popupContent)
+                    {
+                        throw new InvalidOperationException("The radio menu group did not open.");
+                    }
+
+                    await SavePaddedControlPngAsync(popupContent, Path.Join(directory, radioFile)).ConfigureAwait(true);
+                }
+                finally
+                {
+                    layout.IsSubmenuOpen = false;
+                    view.IsSubmenuOpen = false;
+                }
+            }
+
             string menuFile = Invariant("menu-{0}-open.png", theme);
             if (ShouldCapture("controls/" + menuFile))
             {
@@ -1984,7 +2104,7 @@ namespace Fluence.Wpf.Tests.Tools
                 CloseButtonText = "Cancel",
                 DefaultButton = ContentDialogButton.Close,
             };
-            Application application = Application.Current ?? throw new InvalidOperationException("No WPF Application is running.");
+            Application application = WpfTestSta.CurrentApplication ?? throw new InvalidOperationException("No WPF Application is running.");
             application.MainWindow = window;
             _ = dialog.ShowAsync();
             await SettleGalleryAsync(window).ConfigureAwait(true);
@@ -2078,31 +2198,26 @@ namespace Fluence.Wpf.Tests.Tools
                 window.Show();
                 await SettleGalleryAsync(window).ConfigureAwait(true);
 
-                List<(string Route, string Title)> routes = [];
-                foreach (Demo.DemoNavigationItem item in Demo.DemoNavigationCatalog.Items)
+                foreach (Demo.DemoNavigationItem item in Demo.DemoNavigationCatalog.Items.Append(Demo.DemoNavigationCatalog.SettingsItem))
                 {
-                    routes.Add((item.Route.Replace(' ', '-'), item.Title));
-                }
-
-                routes.Add((Demo.DemoNavigationCatalog.SettingsItem.Route, Demo.DemoNavigationCatalog.SettingsItem.Title));
-                foreach ((string route, string title) in routes)
-                {
+                    string route = item.Route.Replace(' ', '-');
                     if (!HasSelectedRouteTheme("gallery/" + route + "-", themeSlug))
                     {
                         continue;
                     }
 
-                    bool acrylicFallback = string.Equals(route, "acrylic", StringComparison.Ordinal);
+                    bool acrylicPageRoute = string.Equals(route, "acrylic", StringComparison.Ordinal);
+                    bool home = string.Equals(route, "home", StringComparison.Ordinal);
+                    bool acrylicFallback = acrylicPageRoute || home;
                     if (acrylicFallback)
                     {
                         // RenderTargetBitmap is a software route. Force the real policy fallback
                         // before constructing either direct brush or host; PS 3.0 cannot render here.
                         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
                     }
-                    // Capture IDs hyphenate the catalog route; two-word routes such as "data grid" navigate by the original.
-                    window.NavigateTo(route.Replace('-', ' '));
-                    CaptureState routeState = await WaitForGalleryRouteAsync(window, route).ConfigureAwait(true);
-                    if (acrylicFallback)
+                    window.NavigateTo(item.Route);
+                    CaptureState routeState = await WaitForGalleryRouteAsync(window, item.Route).ConfigureAwait(true);
+                    if (acrylicPageRoute)
                     {
                         if (window.PageFrame.Content is not Demo.Pages.GalleryAcrylicPage acrylicPage ||
                             acrylicPage.FindName("FallbackCheckBox") is not CheckBox fallbackCheckBox ||
@@ -2118,12 +2233,17 @@ namespace Fluence.Wpf.Tests.Tools
                             throw new InvalidOperationException("Acrylic host did not enter the forced solid fallback scene.");
                         }
                     }
+                    if (home)
+                    {
+                        await ForceHomeAcrylicFallbackAsync(window).ConfigureAwait(true);
+                    }
+
                     string routeFile = Invariant("{0}-{1}.png", route, themeSlug);
                     _ = expectedIds.Add("gallery/" + routeFile);
                     if (ShouldCapture("gallery/" + routeFile))
                     {
                         await SaveElementPngAsync(window, ReferenceScale, Path.Join(outputDirectory, routeFile)).ConfigureAwait(true);
-                        entries.Add(new CaptureEntry("route", route, title, themeSlug, "default", routeFile, routeState,
+                        entries.Add(new CaptureEntry("route", route, item.Title, themeSlug, "default", routeFile, routeState,
                             acrylicFallback ? "WpfRenderFallback" : "WpfRender"));
                     }
 
@@ -2807,6 +2927,9 @@ namespace Fluence.Wpf.Tests.Tools
         }
 #endif
 
+        /// <summary>
+        /// Captures the gallery shell in its supported navigation modes when screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 to render candidate PNGs under artifacts/docs/screenshots.")]
         public Task CaptureGalleryShellNavigationModesAsync()
         {
@@ -2832,6 +2955,9 @@ namespace Fluence.Wpf.Tests.Tools
             });
         }
 
+        /// <summary>
+        /// Captures catalog pages and their sample cards when gallery screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 to render candidate PNGs under artifacts/docs/screenshots.")]
         public Task CaptureGalleryCatalogAndCardsAsync()
         {
@@ -2882,6 +3008,9 @@ namespace Fluence.Wpf.Tests.Tools
             });
         }
 
+        /// <summary>
+        /// Captures the native Acrylic examples for visual review when screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(NativeAcrylicCaptureEnabled), Skip = "Native acrylic capture requires FLUENCE_CAPTURE_SCREENSHOTS=1 and FLUENCE_CAPTURE_NATIVE_ACRYLIC=1 on an unobscured interactive desktop.")]
         public Task CaptureAcrylicNativeScenesAsync()
         {
@@ -2903,6 +3032,9 @@ namespace Fluence.Wpf.Tests.Tools
             });
         }
 
+        /// <summary>
+        /// Captures the Acrylic examples with fallback rendering for visual review when screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 for solid acrylic fallback candidates.")]
         public Task CaptureAcrylicFallbackScenesAsync()
         {
@@ -2922,13 +3054,16 @@ namespace Fluence.Wpf.Tests.Tools
             });
         }
 
+        /// <summary>
+        /// Captures the PowerShell controls tour when screenshot capture is enabled.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 to render candidate PNGs under artifacts/docs/screenshots.")]
         public Task CapturePowerShellControlsTourAsync()
         {
             return !HasSelectedPrefix("powershell-") ? Task.CompletedTask : WpfTestSta.RunOnStaAsync(async static () =>
             {
                 string output = EnsureOutputDirectory();
-                string[] categories = ["Inputs", "Color", "Selection", "Commands", "Data", "Navigation", "Status", "Surfaces", "Acrylic", "Layout"];
+                string[] categories = ["Inputs", "Color", "Selection", "Commands", "Data", "Navigation", "Status", "Surfaces", "Acrylic", "Layout", "Workflows", "Editing", "Panels"];
                 foreach ((ApplicationTheme _, string themeSlug) in DocumentationThemes)
                 {
                     foreach (string category in categories)
@@ -2946,6 +3081,9 @@ namespace Fluence.Wpf.Tests.Tools
         }
 
 #if NET10_0_OR_GREATER
+        /// <summary>
+        /// Captures the MVVM task manager gallery while its sample window is displayed.
+        /// </summary>
         [Fact(SkipUnless = nameof(ScreenshotCaptureEnabled), Skip = "Screenshot capture is opt-in; set FLUENCE_CAPTURE_SCREENSHOTS=1 to render candidate PNGs under artifacts/docs/screenshots.")]
         public Task CaptureMvvmTaskManagerAsync()
         {

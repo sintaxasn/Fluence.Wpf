@@ -36,6 +36,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A Fluent Design styled button with multiple appearance modes.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class Button : System.Windows.Controls.Button
     {
         /// <summary>

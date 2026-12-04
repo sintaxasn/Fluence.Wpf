@@ -52,19 +52,19 @@ namespace Fluence.Wpf.Controls
     /// </para>
     /// <para>
     /// Listen to <see cref="AddTabButtonClick"/> to create new tabs and to <see cref="TabCloseRequested"/>
-    /// to remove a tab; this control does not itself mutate the items collection so applications remain in
-    /// full control of their data model.
+    /// to remove a tab. An item move is available only after enabling <see cref="CanReorderTabs"/>.
     /// </para>
     /// <para>
     /// <c language="xaml">PART_ScrollBackButton</c> and <c language="xaml">PART_ScrollForwardButton</c> are automatically
     /// shown or hidden based on whether the tab strip overflows the available width.
     /// </para>
     /// </remarks>
+    [SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_AddTabButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_ScrollBackButton, Type = typeof(System.Windows.Controls.Primitives.RepeatButton))]
     [TemplatePart(Name = PART_ScrollForwardButton, Type = typeof(System.Windows.Controls.Primitives.RepeatButton))]
     [TemplatePart(Name = PART_TabContentScroller, Type = typeof(ScrollViewer))]
-    public class TabView : TabControl
+    public partial class TabView : TabControl
     {
         // Template part names - must match names in the default control template.
         private const string PART_AddTabButton = "PART_AddTabButton";
@@ -129,6 +129,8 @@ namespace Fluence.Wpf.Controls
                 typeof(TabView),
                 new FrameworkPropertyMetadata(typeof(TabView)));
             FlowDirectionProperty.OverrideMetadata(typeof(TabView), new FrameworkPropertyMetadata(FlowDirection.LeftToRight, OnFlowDirectionChanged));
+            AllowDropProperty.OverrideMetadata(typeof(TabView),
+                new FrameworkPropertyMetadata(defaultValue: false, propertyChangedCallback: null, coerceValueCallback: CoerceTabAllowDrop));
         }
 
         /// <summary>
@@ -143,6 +145,7 @@ namespace Fluence.Wpf.Controls
             Loaded += OnTabLoaded;
             Unloaded += OnTabUnloaded;
             SizeChanged += OnTabSizeChanged;
+            MouseLeave += OnReorderMouseLeave;
             ItemContainerGenerator.StatusChanged += OnKeyboardContainersStatusChanged;
         }
 
@@ -201,6 +204,7 @@ namespace Fluence.Wpf.Controls
             // reading the new template parts so repeated ApplyTemplate calls do not
             // accumulate event subscriptions.
             CancelSelectedHeaderVisibility();
+            CancelTabDrag();
             base.OnApplyTemplate();
             _addTabButton?.Click -= OnAddTabButtonClick;
             _scrollBackButton?.Click -= OnScrollBackClick;
@@ -256,6 +260,7 @@ namespace Fluence.Wpf.Controls
         /// <inheritdoc />
         protected override void OnItemsChanged(NotifyCollectionChangedEventArgs e)
         {
+            CancelTabDrag();
             base.OnItemsChanged(e);
 
             // Adds, removes, moves, and resets can all change which tab is first or adjacent to
@@ -292,6 +297,7 @@ namespace Fluence.Wpf.Controls
         private void OnTabUnloaded(object sender, RoutedEventArgs e)
         {
             CancelSelectedHeaderVisibility();
+            CancelTabDrag();
             foreach (TabViewItem header in _keyboardHeaders)
             {
                 UntrackKeyboardHeader(header);
@@ -350,6 +356,7 @@ namespace Fluence.Wpf.Controls
             ItemContainerGenerator.StatusChanged -= OnSelectedContainerStatusChanged;
         }
 
+        [SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         private void ScheduleSelectedHeaderVisibility(bool preserveManualScroll = false)
         {
             if (preserveManualScroll && _manualStripScroll)
@@ -418,6 +425,12 @@ namespace Fluence.Wpf.Controls
 
         private void OnTabPreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (!e.Handled && HandleReorderKey(e))
+            {
+                e.Handled = true;
+                return;
+            }
+
             if (e.Handled || Keyboard.Modifiers is not ModifierKeys.None
                 || _addTabButton is not { IsVisible: true, IsEnabled: true })
             {

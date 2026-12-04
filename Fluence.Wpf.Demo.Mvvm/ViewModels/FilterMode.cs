@@ -31,7 +31,7 @@ namespace Fluence.Wpf.Demo.Mvvm.ViewModels
     /// <summary>
     /// Controls which tasks are shown in the list.
     /// </summary>
-    public enum FilterMode
+    internal enum FilterMode
     {
         /// <summary>
         /// Show all tasks.

@@ -37,6 +37,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
@@ -55,16 +56,23 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class DatePickerTests : IAsyncLifetime
     {
+        private static readonly string[] ExpectedSegmentOrder = ["month", "day", "year"];
+
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Resolves the required picker parts in the default date picker template.
+        /// </summary>
         [Fact]
         public Task DatePicker_DefaultStyle_AppliesTemplatePartsAsync()
         {
@@ -75,7 +83,7 @@ namespace Fluence.Wpf.Tests.Control
                 Style style = Assert.IsType<Style>(app.TryFindResource(typeof(Controls.DatePicker)));
 
                 Window window = new() { Width = 500, Height = 400 };
-                Controls.DatePicker picker = new();
+                Controls.DatePicker picker = new() { Language = XmlLanguage.GetLanguage("en-US") };
 
                 try
                 {
@@ -93,11 +101,50 @@ namespace Fluence.Wpf.Tests.Control
                     Selector yearList = Assert.IsType<Selector>(template.FindName("PART_YearList", picker), exactMatch: false);
                     ButtonBase acceptButton = Assert.IsType<ButtonBase>(template.FindName("PART_AcceptButton", picker), exactMatch: false);
                     ButtonBase cancelButton = Assert.IsType<ButtonBase>(template.FindName("PART_CancelButton", picker), exactMatch: false);
+                    Grid segmentsHost = Assert.IsType<Grid>(template.FindName("SegmentsHost", picker));
+                    FrameworkElement placeholder = Assert.IsType<FrameworkElement>(template.FindName("PlaceholderTextBlock", picker), exactMatch: false);
+                    TextBlock firstSegment = Assert.IsType<TextBlock>(template.FindName("FirstSegmentText", picker));
+                    TextBlock secondSegment = Assert.IsType<TextBlock>(template.FindName("SecondSegmentText", picker));
+                    TextBlock thirdSegment = Assert.IsType<TextBlock>(template.FindName("ThirdSegmentText", picker));
+                    Border firstDivider = Assert.IsType<Border>(template.FindName("FirstDivider", picker));
+                    Border secondDivider = Assert.IsType<Border>(template.FindName("SecondDivider", picker));
 
                     _ = Assert.IsType<Controls.ListBox>(dayList, exactMatch: false);
                     _ = Assert.IsType<Controls.Button>(flyoutButton, exactMatch: false);
                     Assert.False(popup.StaysOpen, "The selector flyout must be light-dismiss (StaysOpen=false).");
                     Assert.True(popup.AllowsTransparency, "The selector flyout must allow transparency for the rounded surface.");
+                    Assert.Equal(Visibility.Visible, segmentsHost.Visibility);
+                    Assert.Equal(Visibility.Collapsed, placeholder.Visibility);
+                    Assert.Equivalent(ExpectedSegmentOrder, new[] { firstSegment.Text, secondSegment.Text, thirdSegment.Text });
+
+                    window.UpdateLayout();
+                    Assert.Equal("month", firstSegment.Text, StringComparer.Ordinal);
+                    Assert.Equal("day", secondSegment.Text, StringComparer.Ordinal);
+                    Assert.Equal("year", thirdSegment.Text, StringComparer.Ordinal);
+                    Assert.InRange(Math.Abs(flyoutButton.ActualWidth - segmentsHost.ActualWidth), 0, 3);
+                    double usableWidth = segmentsHost.ActualWidth - firstDivider.ActualWidth - secondDivider.ActualWidth;
+                    Assert.InRange(Math.Abs(firstDivider.TranslatePoint(new Point(), segmentsHost).X - (usableWidth * 132 / 288)), 0, 2);
+                    Assert.InRange(Math.Abs(secondDivider.TranslatePoint(new Point(), segmentsHost).X - ((usableWidth * 210 / 288) + firstDivider.ActualWidth)), 0, 2);
+                    Assert.InRange(firstDivider.ActualHeight, segmentsHost.ActualHeight - 1, segmentsHost.ActualHeight);
+                    Assert.InRange(secondDivider.ActualHeight, segmentsHost.ActualHeight - 1, segmentsHost.ActualHeight);
+                    Assert.InRange(flyoutButton.ActualHeight - firstDivider.ActualHeight, 0, 3);
+                    Assert.InRange(flyoutButton.ActualHeight - secondDivider.ActualHeight, 0, 3);
+
+                    picker.Language = XmlLanguage.GetLanguage("en-GB");
+                    window.UpdateLayout();
+                    Assert.Equal("day", firstSegment.Text, StringComparer.Ordinal);
+                    Assert.Equal("month", secondSegment.Text, StringComparer.Ordinal);
+                    Assert.Equal("year", thirdSegment.Text, StringComparer.Ordinal);
+                    picker.SelectedDate = new DateTime(2024, 5, 17, 0, 0, 0, DateTimeKind.Unspecified);
+                    Assert.Equal(17.ToString(CultureInfo.GetCultureInfo("en-GB")), firstSegment.Text, StringComparer.Ordinal);
+                    Assert.Equal(CultureInfo.GetCultureInfo("en-GB").DateTimeFormat.GetMonthName(5), secondSegment.Text, StringComparer.Ordinal);
+
+                    window.Content = null;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.False(picker.IsLoaded);
+                    picker.Language = XmlLanguage.GetLanguage("en-US");
+                    Assert.Equal("May", firstSegment.Text, StringComparer.Ordinal);
+                    Assert.Equal("17", secondSegment.Text, StringComparer.Ordinal);
                 }
                 finally
                 {
@@ -106,12 +153,15 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the date segments and placeholder when the selected date changes.
+        /// </summary>
         [Fact]
         public Task DatePicker_SelectedDate_UpdatesFieldSegmentsAndPlaceholderAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Window window = new() { Width = 500, Height = 400 };
+                Window window = new() { Width = 500, Height = 400, Language = XmlLanguage.GetLanguage("en-GB") };
                 Controls.DatePicker picker = new() { PlaceholderText = "Pick a date" };
 
                 try
@@ -134,6 +184,13 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(Visibility.Collapsed, segmentsHost.Visibility);
                     Assert.Equal("Pick a date", placeholder.Text, StringComparer.Ordinal);
 
+                    picker.PlaceholderText = string.Empty;
+                    Assert.Equal(Visibility.Collapsed, placeholder.Visibility);
+                    Assert.Equal(Visibility.Visible, segmentsHost.Visibility);
+                    picker.PlaceholderText = "Pick a date";
+                    Assert.Equal(Visibility.Visible, placeholder.Visibility);
+                    Assert.Equal(Visibility.Collapsed, segmentsHost.Visibility);
+
                     DateTime date = new(2024, 5, 17, 0, 0, 0, DateTimeKind.Unspecified);
                     picker.SelectedDate = date;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -141,7 +198,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(Visibility.Collapsed, placeholder.Visibility);
                     Assert.Equal(Visibility.Visible, segmentsHost.Visibility);
 
-                    CultureInfo culture = CultureInfo.CurrentCulture;
+                    CultureInfo culture = CultureInfo.GetCultureInfo("en-GB");
                     List<string> expected =
                     [
                         date.Day.ToString(culture),
@@ -149,7 +206,7 @@ namespace Fluence.Wpf.Tests.Control
                         date.Year.ToString(culture),
                     ];
                     List<string> actual = [first.Text, second.Text, third.Text];
-                    Assert.Equivalent(expected, actual);
+                    Assert.Equal(expected, actual);
                 }
                 finally
                 {
@@ -158,13 +215,16 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opens the popup and populates its date columns when the field is clicked.
+        /// </summary>
         [Fact]
         public Task DatePicker_FieldClick_OpensPopupAndPopulatesColumnsAsync()
         {
             return WpfTestSta.RunOnStaAsync(static async () =>
             {
-                Window window = new() { Width = 500, Height = 400 };
-                Controls.DatePicker picker = new();
+                Window window = new() { Width = 500, Height = 400, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+                Controls.DatePicker picker = new() { Language = XmlLanguage.GetLanguage("fr-FR") };
 
                 try
                 {
@@ -195,12 +255,19 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
                             () => Math.Abs(translate.Y) < 0.001 && surface.Opacity >= 1.0).ConfigureAwait(true),
                         "The flyout reveal must settle at Y=0 and full opacity.");
+                    Border band = Assert.IsType<Border>(template.FindName("HighlightRect", picker));
+                    Point fieldCenter = flyoutButton.PointToScreen(new Point(flyoutButton.ActualWidth / 2, flyoutButton.ActualHeight / 2));
+                    Point bandCenter = band.PointToScreen(new Point(band.ActualWidth / 2, band.ActualHeight / 2));
+                    Assert.Equal(flyoutButton.ActualWidth, surface.ActualWidth, 1);
+                    Assert.InRange(Math.Abs(bandCenter.X - fieldCenter.X), 0, 2);
+                    Assert.InRange(Math.Abs(bandCenter.Y - fieldCenter.Y), 0, 2);
 
                     // Day and month loop, so their item count is a thousand repeats of the band
                     // and only the band length and the modular selection index are meaningful.
                     // The year column is padded and bounded, mirroring WinUI's non-looping year
                     // selector, so its count is the year range plus placeholder rows at each end.
                     Assert.Equal(12, LoopingColumnSourceCount(monthList));
+                    Assert.Equal(CultureInfo.GetCultureInfo("fr-FR").DateTimeFormat.GetMonthName(1), monthList.Items[0]);
                     Assert.Equal(31, LoopingColumnSourceCount(dayList));
                     Assert.Equal(
                         picker.MaxYear - picker.MinYear + 1,
@@ -208,6 +275,29 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(4, LoopingColumnSourceIndex(monthList));
                     Assert.Equal(16, LoopingColumnSourceIndex(dayList));
                     Assert.Equal(2024 - picker.MinYear, LoopingSelectorColumns.GetPaddedSourceIndex(yearList));
+
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () =>
+                            yearList.ItemContainerGenerator.ContainerFromIndex(yearList.SelectedIndex) is FrameworkElement realized
+                            && realized.ActualHeight > 0).ConfigureAwait(true));
+                    FrameworkElement selectedYear = Assert.IsType<FrameworkElement>(
+                        yearList.ItemContainerGenerator.ContainerFromIndex(yearList.SelectedIndex), exactMatch: false);
+                    FrameworkElement adjacentYear = Assert.IsType<FrameworkElement>(
+                        yearList.ItemContainerGenerator.ContainerFromIndex(yearList.SelectedIndex - 1), exactMatch: false);
+                    AssertPickerGlyph(selectedYear, inBand: true);
+                    AssertPickerGlyph(adjacentYear, inBand: false);
+
+                    bool changed = false;
+                    picker.SelectedDateChanged += (_, _) => changed = true;
+                    SelectLoopingColumnValue(monthList, 0);
+                    picker.Language = XmlLanguage.GetLanguage("de-DE");
+                    Assert.False(popup.IsOpen);
+                    Assert.False(changed, "Changing Language must discard pending flyout selection.");
+                    Assert.Equal(new DateTime(2024, 5, 17, 0, 0, 0, DateTimeKind.Unspecified), picker.SelectedDate);
+
+                    RaiseButtonClick(flyoutButton);
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => popup.IsOpen).ConfigureAwait(true));
+                    Assert.Equal(CultureInfo.GetCultureInfo("de-DE").DateTimeFormat.GetMonthName(1), monthList.Items[0]);
+                    Assert.Equal(4, LoopingColumnSourceIndex(monthList));
                 }
                 finally
                 {
@@ -216,6 +306,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Commits the accepted date and raises SelectedDateChanged.
+        /// </summary>
         [Fact]
         public Task DatePicker_Accept_CommitsSelectionAndRaisesSelectedDateChangedAsync()
         {
@@ -273,6 +366,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Discards the pending date when the picker is canceled.
+        /// </summary>
         [Fact]
         public Task DatePicker_Cancel_RevertsPendingSelectionAsync()
         {
@@ -325,6 +421,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Adjusts the number of available days to the selected month.
+        /// </summary>
         [Fact]
         public Task DatePicker_DayColumn_AdjustsToMonthLengthAsync()
         {
@@ -375,6 +474,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Names the date picker for automation using its selected date or its placeholder.
+        /// </summary>
         [Fact]
         public Task DatePicker_AutomationPeer_ReportsNameFromDateOrPlaceholderAsync()
         {
@@ -409,6 +511,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Moves keyboard focus into the date flyout and cycles tab navigation within it.
+        /// </summary>
         [Fact]
         public Task DatePicker_FlyoutOpen_MovesKeyboardFocusIntoPopupAndCyclesTabAsync()
         {
@@ -451,6 +556,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closes the date flyout on Escape and preserves the previously committed value.
+        /// </summary>
         [Fact]
         public Task DatePicker_FlyoutEscape_ClosesWithoutCommittingAsync()
         {
@@ -502,6 +610,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Commits the pending date when Enter is pressed in the flyout.
+        /// </summary>
         [Fact]
         public Task DatePicker_FlyoutEnter_CommitsPendingSelectionAsync()
         {
@@ -550,6 +661,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves date picker surface brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task DatePicker_SurfaceBrushes_ResolveAfterThemeCycleAsync()
         {
@@ -570,6 +684,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses Gregorian month names when the default culture uses a different calendar.
+        /// </summary>
         [Fact]
         public Task DatePicker_NonGregorianDefaultCulture_UsesGregorianMonthNamesAsync()
         {
@@ -630,6 +747,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Prevents a field click from immediately reopening a light-dismissed date flyout.
+        /// </summary>
         [Fact]
         public Task DatePicker_FieldClickAfterLightDismiss_DoesNotImmediatelyReopenAsync()
         {

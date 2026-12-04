@@ -54,6 +54,7 @@ namespace Fluence.Wpf.Controls
     /// selected hour, two-digit minute, and culture AM/PM designator; the flyout commits the
     /// pending column selection through its accept button and discards it through cancel.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_FlyoutButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_Popup, Type = typeof(Popup))]
     [TemplatePart(Name = PART_HourList, Type = typeof(Selector))]
@@ -202,8 +203,9 @@ defaultValue: null,
                 new FrameworkPropertyMetadata(string.Empty));
 
         /// <summary>
-        /// Gets or sets the placeholder text shown in the field while
-        /// <see cref="SelectedTime"/> is <see langword="null"/> (for example "Pick a time").
+        /// Gets or sets a prompt to show while <see cref="SelectedTime"/> is
+        /// <see langword="null"/>. The default empty string displays separate hour
+        /// and minute labels, with the period in 12-hour mode.
         /// </summary>
         public string PlaceholderText
         {
@@ -387,7 +389,7 @@ defaultValue: null,
             // Item containers exist only after the popup child's first layout pass, so defer
             // the focus move to Loaded priority (below Render) like the other in-tree
             // post-layout callbacks.
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(MoveFocusIntoPopup));
+            DispatcherCallbacks.Post(Dispatcher, MoveFocusIntoPopup, DispatcherPriority.Loaded);
         }
 
         /// <summary>
@@ -641,8 +643,8 @@ defaultValue: null,
         /// AM/PM designator in 12-hour mode. Out-of-range values (negative spans, spans past
         /// a day) are normalized into a valid hour and minute of day with the same math as
         /// <see cref="PopulateSelectorColumns"/>, so the field can never display an hour such
-        /// as "-1". The placeholder swap for a null <see cref="SelectedTime"/> and the
-        /// designator collapse in 24-hour mode are handled by template triggers.
+        /// as "-1". Empty values show field labels; the designator collapse in
+        /// 24-hour mode is handled by a template trigger.
         /// </summary>
         private void UpdateFieldText()
         {
@@ -653,7 +655,7 @@ defaultValue: null,
             int minute = selectedTime is not null ? ((selectedTime.Value.Minutes % 60) + 60) % 60 : 0;
 
             string hourText = selectedTime is null
-                ? string.Empty
+                ? "hour"
                 : twentyFourHour
                     ? hour.ToString(culture)
                     : GetTwelveHourDisplayHour(hour).ToString(culture);
@@ -661,12 +663,14 @@ defaultValue: null,
 
             string minuteText = selectedTime is not null
                 ? minute.ToString("00", culture)
-                : string.Empty;
+                : "minute";
             _minuteSegmentText?.SetCurrentValue(System.Windows.Controls.TextBlock.TextProperty, minuteText);
 
-            string periodText = selectedTime is not null && !twentyFourHour
-                ? GetPeriodDesignator(hour, culture)
-                : string.Empty;
+            string periodText = twentyFourHour
+                ? string.Empty
+                : selectedTime is null
+                    ? GetAmDesignator(culture)
+                    : GetPeriodDesignator(hour, culture);
             _periodSegmentText?.SetCurrentValue(System.Windows.Controls.TextBlock.TextProperty, periodText);
         }
 

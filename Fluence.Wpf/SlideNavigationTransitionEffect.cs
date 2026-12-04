@@ -69,5 +69,15 @@ namespace Fluence.Wpf
         /// left, the effect WinUI uses when moving forward through a set of peers.
         /// </summary>
         FromRight = 2,
+
+        /// <summary>
+        /// Crossfades the old and new content without translation.
+        /// </summary>
+        Fade = 3,
+
+        /// <summary>
+        /// Replaces the content immediately.
+        /// </summary>
+        None = 4,
     }
 }

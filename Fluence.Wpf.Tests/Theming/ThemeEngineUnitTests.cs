@@ -44,7 +44,7 @@ namespace Fluence.Wpf.Tests.Theming
     /// These tests exercise every engine class directly so that unused-member diagnostics do not
     /// fire during Stage 1 (before the engine is wired to the public facades).
     /// </summary>
-    public class ThemeEngineUnitTests
+    public sealed class ThemeEngineUnitTests
     {
         private static readonly Color TestBlue = Color.FromRgb(0x00, 0x78, 0xD4);
 
@@ -272,7 +272,7 @@ namespace Fluence.Wpf.Tests.Theming
             // Tear down after the smoke test so other fixtures see a clean state
             await WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
                 FluenceThemeEngine.ResetForTesting();
@@ -311,7 +311,7 @@ namespace Fluence.Wpf.Tests.Theming
             // Tear down
             await WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application.Current.Resources.MergedDictionaries.Clear();
+                WpfTestSta.CurrentApplication.Resources.MergedDictionaries.Clear();
                 ApplicationThemeManager.ResetForTesting();
                 ApplicationAccentColorManager.ResetForTesting();
                 FluenceThemeEngine.ResetForTesting();
@@ -330,6 +330,7 @@ namespace Fluence.Wpf.Tests.Theming
         /// the Apply call and restored immediately afterward, leaving the shared instance untouched.
         /// </summary>
         [Fact]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "This regression verifies WPF itself exposes a null application and that its original instance is restored.")]
         public async Task FluenceThemeEngine_Apply_DoesNotRaisePublished_WhenApplicationIsNullAsync()
         {
             await WpfTestSta.RunOnStaAsync(static () =>

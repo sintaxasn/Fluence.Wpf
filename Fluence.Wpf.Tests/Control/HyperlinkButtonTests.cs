@@ -38,13 +38,23 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests hyperlink button presentation, interaction, and navigation.
+    /// </summary>
     public sealed class HyperlinkButtonTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public HyperlinkButtonTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Creates the specialized automation peer for a hyperlink button.
+        /// </summary>
         [Fact]
         public Task HyperlinkButton_Peer_IsHyperlinkButtonAutomationPeerAsync()
         {
@@ -72,6 +82,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes the hyperlink control type to automation clients.
+        /// </summary>
         [Fact]
         public Task HyperlinkButton_Peer_ReportsHyperlinkControlTypeAsync()
         {
@@ -101,6 +114,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the accent foreground on a new hyperlink button.
+        /// </summary>
         [Fact]
         public Task HyperlinkButton_DefaultForeground_IsAccentAsync()
         {
@@ -132,6 +148,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the hyperlink button loaded when a routed click is raised with no navigation URI.
+        /// </summary>
         [Fact]
         public Task HyperlinkButton_Click_WithNavigateUri_DoesNotThrowAsync()
         {

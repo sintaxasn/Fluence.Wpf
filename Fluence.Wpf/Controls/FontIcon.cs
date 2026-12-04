@@ -39,6 +39,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Represents an icon that uses a glyph from a font.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_Mirror, Type = typeof(ScaleTransform))]
     [TemplatePart(Name = PART_Rotate, Type = typeof(RotateTransform))]
     public class FontIcon : Control

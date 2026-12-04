@@ -1,4 +1,4 @@
-﻿---
+---
 name: new-control
 description: Scaffold a new Fluence.Wpf public control end to end, from the CLR type and template to the gallery page and its catalog registrations, the xUnit tests with baselines and CI floors, the PowerShell module (controls tour example, plus a prompt input type or public function when scripts need one), screenshots, and the docs and CHANGELOG updates. Use when adding a new control to the library.
 disable-model-invocation: true
@@ -59,7 +59,7 @@ Resolve visual and behavioral choices in the order given in Fluence.Wpf/AGENTS.m
 
 5. **PowerShell module.** Follow [references/powershell-module.md](references/powershell-module.md). At minimum, add a card for the control to `examples/06-ControlsTour.ps1` and update `examples/README.md`. Add a prompt input type or a public function only when the user agreed to it in Inputs.
 
-6. **Documentation and screenshots.**
+6. **Documentation and screenshots.** Use [documentation-updater](../documentation-updater/SKILL.md) for the source edits and checks below.
    - `docs/controls.md`: add the control to the catalog, which is written to help readers choose a control.
    - `docs/winui-parity.md`: record the WinUI counterpart and any intentional differences.
    - `docs/theming.md`: document any new token family.
@@ -73,7 +73,7 @@ Resolve visual and behavioral choices in the order given in Fluence.Wpf/AGENTS.m
 - `dotnet build Fluence.Wpf.sln -c Debug` finishes with zero warnings. Warnings are errors.
 - Run the new test classes with `--filter-class` on `net10.0-windows10.0.26100.0` and `net472`. Then run the full lanes from Fluence.Wpf.Tests/README.md, and check that `--list-tests` matches the updated baselines.
 - Run the PowerShell checks listed in references/powershell-module.md for the surface you changed.
-- Run `pwsh .claude/hooks/post-tool-util.ps1 -CheckAll` and `git diff --check`.
+- Run `pwsh .claude/hooks/post-tool-util.ps1 -CheckAll -IncludeUntracked` and `git diff --check` locally. CI continues to run tracked-only `-CheckAll`.
 - Run the review agents in a separate pass, because a scaffold does not review itself: `winui-parity-reviewer`, `theme-slot-auditor` when resources changed, and `net472-feasibility-checker`.
 - Visual changes: check Light, Dark, and High Contrast in the gallery, with 100% and 150% DPI captures when the change is material.
 

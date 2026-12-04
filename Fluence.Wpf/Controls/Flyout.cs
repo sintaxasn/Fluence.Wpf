@@ -37,6 +37,7 @@ namespace Fluence.Wpf.Controls
     /// mirroring the WinUI 3 <c language="csharp">Flyout</c> control. The content is hosted in a
     /// <see cref="FlyoutPresenter"/> inside a light-dismiss popup.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class Flyout : FlyoutBase
     {
         /// <summary>

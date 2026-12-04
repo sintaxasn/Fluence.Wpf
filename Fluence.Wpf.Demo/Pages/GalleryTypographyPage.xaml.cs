@@ -32,11 +32,11 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Threading;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryTypographyPage : Page
+    internal sealed partial class GalleryTypographyPage : Page
     {
         private const string CopyGlyph = "\uE8C8";
 
@@ -181,7 +181,18 @@ namespace Fluence.Wpf.Demo.Pages
                 Width = 40,
             };
             AutomationProperties.SetName(button, "Copy " + styleKey);
-            button.Click += CopyStyleKey_Click;
+            DispatcherDebouncer? feedback = null;
+            button.Click += (_, _) =>
+            {
+                feedback ??= new DispatcherDebouncer(button.Dispatcher, CopiedFeedbackDuration);
+                CopyStyleKey(button, styleKey, feedback);
+            };
+            button.Unloaded += (_, _) =>
+            {
+                feedback?.Dispose();
+                feedback = null;
+                ResetCopiedFeedback(button);
+            };
             return button;
         }
 
@@ -192,19 +203,8 @@ namespace Fluence.Wpf.Demo.Pages
             _ = TypographyTable.Children.Add(element);
         }
 
-        private static void CopyStyleKey_Click(object sender, RoutedEventArgs e)
+        private static void CopyStyleKey(Controls.Button button, string styleKey, DispatcherDebouncer feedback)
         {
-            if (sender is not Controls.Button button)
-            {
-                return;
-            }
-
-            string? styleKey = button.Tag as string;
-            if (string.IsNullOrWhiteSpace(styleKey))
-            {
-                return;
-            }
-
             try
             {
                 // The cue waits for the callback rather than firing here: the clipboard retry runs
@@ -212,9 +212,9 @@ namespace Fluence.Wpf.Demo.Pages
                 // at this point and a cue shown now would claim a success that may never happen.
                 DemoClipboard.SetText(styleKey, copied =>
                 {
-                    if (copied)
+                    if (copied && button.IsLoaded)
                     {
-                        ShowCopiedFeedback(button);
+                        ShowCopiedFeedback(button, feedback);
                     }
                 });
             }
@@ -228,7 +228,8 @@ namespace Fluence.Wpf.Demo.Pages
         /// Swaps the copy glyph for a checkmark for a moment, then puts it back.
         /// </summary>
         /// <param name="button">The copy button that was clicked.</param>
-        private static void ShowCopiedFeedback(Controls.Button button)
+        /// <param name="feedback">The current button feedback timer.</param>
+        private static void ShowCopiedFeedback(Controls.Button button, DispatcherDebouncer feedback)
         {
             if (button.Content is not Controls.FontIcon glyph)
             {
@@ -238,19 +239,16 @@ namespace Fluence.Wpf.Demo.Pages
             glyph.SetCurrentValue(Controls.FontIcon.GlyphProperty, CopiedGlyph);
             button.SetCurrentValue(ToolTipProperty, CopiedToolTip);
 
-            DispatcherTimer revert = new(DispatcherPriority.Background, button.Dispatcher)
-            {
-                Interval = CopiedFeedbackDuration,
-            };
+            feedback.Schedule(() => ResetCopiedFeedback(button));
+        }
 
-            revert.Tick += (_, _) =>
+        private static void ResetCopiedFeedback(Controls.Button button)
+        {
+            if (button.Content is Controls.FontIcon glyph)
             {
-                revert.Stop();
                 glyph.SetCurrentValue(Controls.FontIcon.GlyphProperty, CopyGlyph);
                 button.SetCurrentValue(ToolTipProperty, CopyToolTip);
-            };
-
-            revert.Start();
+            }
         }
 
         private sealed class TypographyRow(string example, string variableFont, string sizeAndLineHeight, string styleKey)

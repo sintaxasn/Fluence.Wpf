@@ -40,11 +40,13 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class CrispRenderingTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -55,6 +57,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             Assert.True(element.UseLayoutRounding, "UseLayoutRounding should be true from default style.");
         }
 
+        /// <summary>
+        /// The themed button style enables pixel-aligned layout.
+        /// </summary>
         [Fact]
         public Task ThemedButton_HasCrispLayoutRoundingSettersAsync()
         {
@@ -67,6 +72,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The themed text box style enables pixel-aligned layout.
+        /// </summary>
         [Fact]
         public Task ThemedTextBox_HasCrispLayoutRoundingSettersAsync()
         {
@@ -79,6 +87,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The crisp rendering settings survive a theme switch.
+        /// </summary>
         [Fact]
         public Task CrispRendering_PreservedAcrossThemeSwitchesAsync()
         {

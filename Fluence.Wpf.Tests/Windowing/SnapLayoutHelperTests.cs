@@ -33,7 +33,10 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Windowing
 {
-    public class SnapLayoutHelperTests
+    /// <summary>
+    /// Tests window hit testing and snap layout eligibility.
+    /// </summary>
+    public sealed class SnapLayoutHelperTests
     {
         // The helper reads HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\EnableSnapAssistFlyout.
         // We save the live user value, exercise each fixture path, then restore. Cleanup is in the finally
@@ -42,6 +45,9 @@ namespace Fluence.Wpf.Tests.Windowing
         private const string KeyPath = RegistryConstants.ExplorerAdvancedRegistryPath;
         private const string ValueName = RegistryConstants.EnableSnapAssistFlyout;
 
+        /// <summary>
+        /// Snap layouts default to enabled when the registry preference is absent.
+        /// </summary>
         [Fact]
         public void IsSnapLayoutEnabled_RegistryAbsent_ReturnsTrue()
         {
@@ -58,6 +64,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// A registry value of zero disables snap layouts.
+        /// </summary>
         [Fact]
         public void IsSnapLayoutEnabled_RegistryZero_ReturnsFalse()
         {
@@ -74,6 +83,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// A registry value of one enables snap layouts.
+        /// </summary>
         [Fact]
         public void IsSnapLayoutEnabled_RegistryOne_ReturnsTrue()
         {

@@ -1,6 +1,6 @@
 ﻿# PowerShell reference
 
-This section describes the 16 functions exported by `Fluence.Wpf.PowerShell` and the values they exchange. Each command page is generated from its function's comment-based help by [`Generate-PowerShellReference.ps1`](https://github.com/sintaxasn/Fluence.Wpf/blob/main/tools/Docs/Generate-PowerShellReference.ps1). Update source help and regenerate a page when command behavior changes.
+Look up the 16 commands exported by `Fluence.Wpf.PowerShell` and the values they return. [`Generate-PowerShellReference.ps1`](https://github.com/sintaxasn/Fluence.Wpf/blob/main/tools/Docs/Generate-PowerShellReference.ps1) builds each command page from comment-based help. If you change a command, update its help and regenerate the page.
 
 ## Dialogs and input
 

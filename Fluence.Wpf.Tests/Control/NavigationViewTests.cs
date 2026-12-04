@@ -30,7 +30,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
@@ -38,7 +37,6 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using Fluence.Wpf.Automation;
 using Fluence.Wpf.Controls;
@@ -58,6 +56,9 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class NavigationViewTests : IAsyncLifetime
     {
+        /// <summary>
+        /// Clearing the footer collection releases its selected item.
+        /// </summary>
         [Fact]
         public Task NavigationView_FooterMenuItemsClear_ReleasesSelectionAsync()
         {
@@ -77,6 +78,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing the footer collection preserves the state of items that survive the change.
+        /// </summary>
         [Fact]
         public Task NavigationView_FooterMutations_ReconcileSurvivingItemsAsync()
         {
@@ -119,16 +123,21 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// A pressed item in High Contrast uses the system highlight and highlight-text brushes.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_HighContrastPressed_UsesSystemHighlightPairAsync()
         {
@@ -219,6 +228,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(Visibility.Visible, paneToggle.Visibility);
         }
 
+        /// <summary>
+        /// The gallery footer icon stays anchored to the left as the collapsed pane changes width.
+        /// </summary>
         [Fact]
         public Task DemoMainWindow_LeftPaneFooterIcon_StaysLeftAnchored_WhileCollapsedAsync()
         {
@@ -263,10 +275,10 @@ namespace Fluence.Wpf.Tests.Control
 
                     foreach (double width in (IReadOnlyList<double>)[96.0, 160.0, 240.0, 320.0])
                     {
-                        paneColumn!.BeginAnimation(ColumnDefinition.WidthProperty, animation: null);
+                        paneColumn.BeginAnimation(ColumnDefinition.WidthProperty, animation: null);
                         paneColumn.Width = new GridLength(width);
                         mw.UpdateLayout();
-                        double footerIconX = footerIcon!.TransformToAncestor(nav).Transform(new Point(0, 0)).X;
+                        double footerIconX = footerIcon.TransformToAncestor(nav).Transform(new Point(0, 0)).X;
                         Assert.True(footerIconX <= 28.0, "Collapsed footer icon must stay anchored near the pane left edge (not centered/sliding) at pane width " +
                             width.ToString(System.Globalization.CultureInfo.InvariantCulture) + "; measured x=" +
                             footerIconX.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".");
@@ -282,6 +294,9 @@ namespace Fluence.Wpf.Tests.Control
         }
 
 
+        /// <summary>
+        /// Showing the back button leaves the compact navigation rail at its configured width.
+        /// </summary>
         [Fact]
         public Task NavigationView_CompactRailWidth_DoesNotFollowTheBackButtonAsync()
         {
@@ -364,6 +379,9 @@ namespace Fluence.Wpf.Tests.Control
             return false;
         }
 
+        /// <summary>
+        /// A navigation view nested inside another view's content retains its own pane controls.
+        /// </summary>
         [Fact]
         public Task NavigationView_NestedInContent_KeepsItsOwnPaneChromeAsync()
         {
@@ -429,6 +447,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The navigation view mirrors its host title bar while loaded and releases the association on unload.
+        /// </summary>
         [Fact]
         public Task NavigationView_MirrorsHostTitleBarState_AndReleasesItOnUnloadAsync()
         {
@@ -483,6 +504,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Left display mode lays out the navigation pane vertically.
+        /// </summary>
         [Fact]
         public Task NavigationView_PaneDisplayMode_Left_RendersVerticalPaneAsync()
         {
@@ -515,6 +539,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Top display mode lays out the navigation pane horizontally.
+        /// </summary>
         [Fact]
         public Task NavigationView_PaneDisplayMode_Top_RendersHorizontalPaneAsync()
         {
@@ -547,6 +574,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The pane item scroller uses the Fluent ScrollViewer style.
+        /// </summary>
         [Fact]
         public Task NavigationView_PaneItemsScrollViewer_UsesFluentScrollViewerStyleAsync()
         {
@@ -557,6 +587,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An icon-only footer remains visible in the closed compact pane.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_ClosedPaneKeepsIconFooterVisibleAsync()
         {
@@ -602,6 +635,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closing a left pane preserves the icon width of its items.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftClosedPaneItemsKeepFullIconWidthAsync()
         {
@@ -645,6 +681,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closing a LeftCompact pane preserves the full icon column.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_ClosedPaneItemsKeepFullIconWidthAsync()
         {
@@ -688,6 +727,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The pane toggle glyph aligns horizontally with the item icons.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftPaneToggleGlyph_IsOffsetToAlignWithItemIconsAsync()
         {
@@ -719,6 +761,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The back button appears before the pane toggle in the left-hand navigation controls.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftChrome_BackPrecedesPaneToggleAsync()
         {
@@ -767,6 +812,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An unconfigured font icon in left navigation renders at 16 device-independent pixels.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftMode_DefaultFontIconSizeIs16Async()
         {
@@ -798,6 +846,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An assigned information badge appears in the navigation item's template.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_Template_RendersInfoBadgeAsync()
         {
@@ -835,6 +886,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking a navigation item updates SelectedItem.
+        /// </summary>
         [Fact]
         public Task NavigationView_SelectedItem_UpdatesOnItemClickAsync()
         {
@@ -874,6 +928,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// ItemInvoked fires while the previous selection is still active.
+        /// </summary>
         [Fact]
         public Task NavigationView_ItemInvoked_FiresBeforeSelectionChangesAsync()
         {
@@ -933,6 +990,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Focusing an item selects it when SelectionFollowsFocus is enabled.
+        /// </summary>
         [Fact]
         public Task NavigationView_SelectionFollowsFocus_True_SelectsOnFocusAsync()
         {
@@ -971,6 +1031,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Focusing an item preserves the selection when SelectionFollowsFocus is disabled.
+        /// </summary>
         [Fact]
         public Task NavigationView_SelectionFollowsFocus_False_DoesNotSelectOnFocusAsync()
         {
@@ -1009,6 +1072,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Turning off back-button visibility hides the button.
+        /// </summary>
         [Fact]
         public Task NavigationView_IsBackButtonVisible_False_HidesBackButtonAsync()
         {
@@ -1042,6 +1108,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Disabling back navigation collapses the back button.
+        /// </summary>
         [Fact]
         public Task NavigationView_IsBackEnabled_False_CollapsesBackButtonAsync()
         {
@@ -1082,6 +1151,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Both left-hand display modes keep the pane toggle visible.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftModes_ForcePaneToggleVisibleAsync()
         {
@@ -1139,6 +1211,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the back button raises BackRequested.
+        /// </summary>
         [Fact]
         public Task NavigationView_BackRequested_FiresOnBackClickAsync()
         {
@@ -1177,6 +1252,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing the theme refreshes the navigation view's brushes.
+        /// </summary>
         [Fact]
         public Task NavigationView_ThemeSwitch_UpdatesBrushesAsync()
         {
@@ -1217,6 +1295,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applying the template creates a shared indicator that becomes visible for a selection.
+        /// </summary>
         [Fact]
         public Task NavigationView_SharedIndicator_ExistsInTemplate_AndVisibleWhenSelectedAsync()
         {
@@ -1259,6 +1340,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An item selected before template application acquires the shared indicator once the template loads.
+        /// </summary>
         [Fact]
         public Task NavigationView_PreTemplateSelection_PositionsSharedIndicatorAfterTemplateAppliedAsync()
         {
@@ -1298,6 +1382,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The shared indicator follows the horizontal position of the selected left-pane item.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftMode_SharedIndicator_TracksHorizontalItemPlacementAsync()
         {
@@ -1352,6 +1439,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The shared left-pane indicator animates from the previous item to its replacement.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftMode_SharedIndicator_AnimatesBetweenSelectionsAsync()
         {
@@ -1408,6 +1498,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rapid changes of selection leave the indicator on the last selected item.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftMode_RapidReselection_IndicatorSettlesOnFinalTargetAsync()
         {
@@ -1503,6 +1596,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The left selection indicator stays visible while it travels between items.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftMode_IndicatorTravelsWithoutFadingOutAsync()
         {
@@ -1575,6 +1671,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An iconless top-level item keeps top-level selection indentation.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftMode_TopLevelIconlessItem_DoesNotUseChildIndicatorIndentAsync()
         {
@@ -1625,6 +1724,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The keyboard focus outline fits within the navigation item's bounds.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_FocusVisual_StaysInsideItemBoundsAsync()
         {
@@ -1644,6 +1746,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clearing selection hides the shared indicator.
+        /// </summary>
         [Fact]
         public Task NavigationView_SharedIndicator_HidesWhenSelectionClearedAsync()
         {
@@ -1687,6 +1792,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selecting an item in top mode shows the shared selection indicator.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_SharedIndicator_VisibleWhenSelectedAsync()
         {
@@ -1724,6 +1832,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The top-mode indicator appears below the selected item.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_Indicator_SitsUnderTheSelectedItemAsync()
         {
@@ -1770,6 +1881,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A navigation view renders through the full theme cycle without an exception.
+        /// </summary>
         [Fact]
         public Task NavigationView_FullThemeCycle_NoExceptionsAsync()
         {
@@ -1817,6 +1931,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Switching the pane display mode preserves the selection indicator.
+        /// </summary>
         [Fact]
         public Task NavigationView_PaneModeSwitch_IndicatorSurvivesAsync()
         {
@@ -1859,6 +1976,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Collapsing the navigation pane preserves the current selection indicator.
+        /// </summary>
         [Fact]
         public Task NavigationView_PaneCollapse_IndicatorSurvivesAsync()
         {
@@ -1908,6 +2028,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Disabling a navigation item changes its foreground.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_DisabledState_ChangesForegroundAsync()
         {
@@ -1946,6 +2069,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An initially closed left pane reserves 48 device-independent pixels beside the content.
+        /// </summary>
         [Fact]
         public Task NavigationView_Left_PaneClosedInitially_ContentStartsAt48px_InlineAsync()
         {
@@ -1981,6 +2107,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Left-mode content starts 42 device-independent pixels below the top of the window.
+        /// </summary>
         [Fact]
         public Task NavigationView_Left_ContentStarts42pxBelowWindowTopAsync()
         {
@@ -2016,6 +2145,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The left pane header sizes vertically to its content.
+        /// </summary>
         [Fact]
         public Task NavigationView_Left_HeaderContentUsesAutoHeightAsync()
         {
@@ -2052,6 +2184,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Toggling a left pane moves the inline content as the pane changes width.
+        /// </summary>
         [Fact]
         public Task NavigationView_Left_PaneToggle_ResizesPushingContentAsync()
         {
@@ -2096,6 +2231,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // Switching pane display mode between Left and LeftCompact animates the pane width with the
         // same GridLength flight as the collapse/expand toggle, instead of snapping.
+        /// <summary>
+        /// Switching between Left and LeftCompact animates the pane width.
+        /// </summary>
         [Fact]
         public Task NavigationView_PaneDisplayModeChange_AnimatesPaneWidth_LeftAndLeftCompactAsync()
         {
@@ -2120,12 +2258,16 @@ namespace Fluence.Wpf.Tests.Control
                     _ = await WaitUntilAsync(window.Dispatcher, 2000, () => Math.Abs(nav.GetPaneColumnWidthForTesting() - 320.0) <= 0.5).ConfigureAwait(true);
                     window.UpdateLayout();
                     Assert.Equal(320.0, nav.GetPaneColumnWidthForTesting(), 0.5);
+                    ColumnDefinition initialColumn = Assert.IsType<ColumnDefinition>(nav.Template.FindName("PaneColumn", nav));
 
-                    // Left -> LeftCompact: the control coerces IsPaneOpen=false; the pane width must
-                    // animate down rather than snap straight to 48 (the bug the mode-change handler had).
+                    // Apply the new template and inspect the width clock before the dispatcher
+                    // can finish the short transition.
                     nav.PaneDisplayMode = NavigationViewPaneDisplayMode.LeftCompact;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.True(nav.GetPaneColumnWidthForTesting() > 48.0, "Switching Left -> LeftCompact should animate the pane width, not snap immediately to 48.");
+                    _ = nav.ApplyTemplate();
+                    ColumnDefinition compactColumn = Assert.IsType<ColumnDefinition>(nav.Template.FindName("PaneColumn", nav));
+                    Assert.NotSame(initialColumn, compactColumn);
+                    Assert.True(compactColumn.HasAnimatedProperties);
+                    Assert.Equal(320.0, ((GridLength)compactColumn.GetAnimationBaseValue(ColumnDefinition.WidthProperty)).Value, 0.5);
                     _ = await WaitUntilAsync(window.Dispatcher, 600, () => nav.GetPaneColumnWidthForTesting() <= 48.5).ConfigureAwait(true);
                     Assert.Equal(48.0, nav.GetPaneColumnWidthForTesting(), 0.5);
 
@@ -2133,8 +2275,11 @@ namespace Fluence.Wpf.Tests.Control
                     // mode): the pane width must animate back up rather than snap to 320.
                     nav.IsPaneOpen = true;
                     nav.PaneDisplayMode = NavigationViewPaneDisplayMode.Left;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.True(nav.GetPaneColumnWidthForTesting() < 320.0, "Switching LeftCompact -> Left (reopened) should animate the pane width, not snap immediately to 320.");
+                    _ = nav.ApplyTemplate();
+                    ColumnDefinition expandedColumn = Assert.IsType<ColumnDefinition>(nav.Template.FindName("PaneColumn", nav));
+                    Assert.NotSame(compactColumn, expandedColumn);
+                    Assert.True(expandedColumn.HasAnimatedProperties);
+                    Assert.Equal(48.0, ((GridLength)expandedColumn.GetAnimationBaseValue(ColumnDefinition.WidthProperty)).Value, 0.5);
                     _ = await WaitUntilAsync(window.Dispatcher, 600, () => nav.GetPaneColumnWidthForTesting() >= 319.5).ConfigureAwait(true);
                     Assert.Equal(320.0, nav.GetPaneColumnWidthForTesting(), 0.5);
                 }
@@ -2146,6 +2291,9 @@ namespace Fluence.Wpf.Tests.Control
         }
 
         // LeftCompact pane still resizes inline and pushes sibling content.
+        /// <summary>
+        /// Opening the compact pane moves the inline content to the 320-DIP pane edge.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_PaneOpen_ContentStartsAt320px_InlineAsync()
         {
@@ -2183,6 +2331,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The LeftCompact pane header sizes vertically to its content.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_HeaderContentUsesAutoHeightAsync()
         {
@@ -2220,6 +2371,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Closing the compact pane leaves 48 device-independent pixels before the inline content.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_PaneClosed_ContentStartsAt48px_InlineAsync()
         {
@@ -2254,6 +2408,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The pane toggle remains available when a closed LeftCompact pane also offers back navigation.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_BackEnabledClosedPane_KeepsPaneToggleVisibleAsync()
         {
@@ -2306,6 +2463,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Toggling the compact pane changes its width and moves the content alongside it.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_PaneToggle_ResizesPushingContentAsync()
         {
@@ -2353,6 +2513,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // NavigationView.ContentBackground must default to NavigationViewContentBackgroundBrush
         // (semi-transparent tint that allows Mica/Acrylic backdrop to show through the content area).
+        /// <summary>
+        /// The default content background resolves to the base solid background brush.
+        /// </summary>
         [Fact]
         public Task NavigationView_ContentBackground_DefaultStyle_ResolvesToSolidBackgroundFillColorBaseAsync()
         {
@@ -2388,6 +2551,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // WI-1 F3 supporting guard: NavigationViewItemHeader must be a first-class pane child
         // (placed via Items), styled distinctly from NavigationViewItem, and not selectable.
+        /// <summary>
+        /// A pane header renders alongside the menu without becoming selectable.
+        /// </summary>
         [Fact]
         public Task NavigationView_Header_InPane_IsRendered_NotSelectableAsync()
         {
@@ -2427,6 +2593,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 B15  NavigationView pane header LayerFillColorAltBrush + BackButtonStates VSM
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The template can enter both visual states for the back button.
+        /// </summary>
         [Fact]
         public Task NavigationView_BackButtonStates_BothStatesAccessibleAsync()
         {
@@ -2455,6 +2624,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Turning on back-button visibility shows the button when back navigation is available.
+        /// </summary>
         [Fact]
         public Task NavigationView_IsBackButtonVisible_True_ShowsBackButtonAsync()
         {
@@ -2484,6 +2656,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // NavigationView.ContentBackground must resolve to NavigationViewContentBackgroundBrush
         // across all themes (semi-transparent tint; color changes per theme file).
+        /// <summary>
+        /// The content background follows the theme's base solid background brush across theme changes.
+        /// </summary>
         [Fact]
         public Task NavigationView_ContentBackground_ResolvesToSolidBackgroundFillColorBaseBrush_AcrossThemesAsync()
         {
@@ -2530,6 +2705,9 @@ namespace Fluence.Wpf.Tests.Control
         // NavigationView_LeftCompact_PaneBorder_UsesLayerFillColorAltBrush REMOVED (WI-3 B15 revert).
         // Both replaced by NavigationView_PaneBorders_AreTransparent below.
 
+        /// <summary>
+        /// The navigation pane borders render transparently.
+        /// </summary>
         [Fact]
         public Task NavigationView_PaneBorders_AreTransparentAsync()
         {
@@ -2690,6 +2868,9 @@ namespace Fluence.Wpf.Tests.Control
             return Assert.IsType<ScaleTransform>(group.Children[0]);
         }
 
+        /// <summary>
+        /// The item template leaves selection drawing to the shared indicator.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_Template_HasNoInnerSelectionIndicatorAsync()
         {
@@ -2754,6 +2935,9 @@ namespace Fluence.Wpf.Tests.Control
             return nav;
         }
 
+        /// <summary>
+        /// A footer item resolves the NavigationView that owns it.
+        /// </summary>
         [Fact]
         public Task NavigationView_FooterItem_ResolvesOwningNavigationViewAsync()
         {
@@ -2779,6 +2963,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Invoking a footer item selects it and clears the main-menu selection.
+        /// </summary>
         [Fact]
         public Task NavigationView_FooterItem_Invoke_SelectsAndClearsMainSelectionAsync()
         {
@@ -2813,6 +3000,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selecting a main-menu item clears the footer selection.
+        /// </summary>
         [Fact]
         public Task NavigationView_MainSelection_ClearsFooterSelectionAsync()
         {
@@ -2844,6 +3034,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selecting a footer item shows the footer selection indicator.
+        /// </summary>
         [Fact]
         public Task NavigationView_FooterSelectionIndicator_BecomesVisibleOnFooterSelectionAsync()
         {
@@ -2859,7 +3052,7 @@ namespace Fluence.Wpf.Tests.Control
                     window.UpdateLayout();
 
                     FrameworkElement footerIndicator = Assert.IsType<FrameworkElement>(nav.GetFooterSelectionIndicatorForTesting(), exactMatch: false);
-                    Assert.Equal(0.0, footerIndicator!.Opacity, 0.01);
+                    Assert.Equal(0.0, footerIndicator.Opacity, 0.01);
 
                     nav.SelectFooterMenuItem(footer);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -2880,6 +3073,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An open left pane stretches its footer item to the pane width.
+        /// </summary>
         [Fact]
         public Task NavigationView_FooterItem_StretchesToPaneWidth_InLeftOpenAsync()
         {
@@ -2906,6 +3102,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The footer icon stays centered in a closed LeftCompact pane.
+        /// </summary>
         [Fact]
         public Task NavigationView_FooterItem_IconCentered_InLeftCompactClosedAsync()
         {
@@ -2921,7 +3120,7 @@ namespace Fluence.Wpf.Tests.Control
                     window.UpdateLayout();
 
                     ContentPresenter iconPresenter = Assert.IsType<ContentPresenter>(FindVisualChildByName<ContentPresenter>(footer, "IconPresenter"), exactMatch: false);
-                    Point iconOffset = iconPresenter!.TransformToAncestor(footer).Transform(new Point(0, 0));
+                    Point iconOffset = iconPresenter.TransformToAncestor(footer).Transform(new Point(0, 0));
                     Assert.True(iconOffset.X >= 4.0 - 0.5, "Closed LeftCompact footer icon should not be clipped on the left edge.");
                     Assert.True(iconOffset.X + iconPresenter.ActualWidth <= 44.0 + 0.5, "Closed LeftCompact footer icon should stay inside the 40px icon slot, aligned with the main items.");
                 }
@@ -2932,6 +3131,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A footer item exposes selection and invocation through UI Automation.
+        /// </summary>
         [Fact]
         public Task NavigationView_Automation_FooterSupportsSelectionAndInvocationAsync()
         {
@@ -2946,20 +3148,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => window.IsLoaded && footer.IsLoaded).ConfigureAwait(true),
                         "The window and footer must be loaded before connecting UI Automation.");
                     window.UpdateLayout();
-                    // Ask UIA for the window root so provider conversion does not depend on
-                    // an external accessibility client having already connected the peer tree.
-                    // Its synchronous native handshake belongs on a dedicated MTA thread:
-                    // thread-pool queueing must not consume the connection timeout.
-                    IntPtr windowHandle = new WindowInteropHelper(window).Handle;
-                    Task<AutomationElement> rootTask = Task.Factory.StartNew(() =>
-                    {
-                        Assert.Equal(ApartmentState.MTA, Thread.CurrentThread.GetApartmentState());
-                        Assert.False(Thread.CurrentThread.IsThreadPoolThread);
-                        return AutomationElement.FromHandle(windowHandle);
-                    }, TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 5000, () => rootTask.IsCompleted).ConfigureAwait(true),
-                        $"UI Automation did not connect the window root. Client task status: {rootTask.Status}.");
-                    AutomationElement root = await rootTask.ConfigureAwait(true);
+                    AutomationElement root = await WpfTestSta.ConnectAutomationRootAsync(window).ConfigureAwait(true);
                     Assert.NotNull(root);
                     NavigationViewItemAutomationPeer peer = Assert.IsType<NavigationViewItemAutomationPeer>(UIElementAutomationPeer.CreatePeerForElement(footer));
                     int invocationCount = 0;
@@ -2982,6 +3171,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The navigation view's automation selection provider returns the selected footer item.
+        /// </summary>
         [Fact]
         public Task NavigationView_Automation_GetSelection_ReportsFooterSelectionAsync()
         {
@@ -3011,6 +3203,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The selection indicator follows subsequent selections after the control is unloaded and reloaded.
+        /// </summary>
         [Fact]
         public Task NavigationView_AfterUnloadReload_SelectionIndicatorStillUpdatesAsync()
         {
@@ -3074,6 +3269,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The outer border of a left-pane item aligns with the selection rail.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_Left_OuterBorder_MatchesSelectionRailGeometryAsync()
         {
@@ -3114,6 +3312,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Left-pane main and footer items retain their reference insets.
+        /// </summary>
         [Fact]
         public Task NavigationView_Left_PaneItemsAndFooterKeepReferenceItemInsetsAsync()
         {
@@ -3167,6 +3368,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The shared left selection rail is three device-independent pixels wide.
+        /// </summary>
         [Fact]
         public Task NavigationView_Left_SharedSelectionIndicator_IsThreeDipWideAsync()
         {
@@ -3205,6 +3409,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An item's information badge remains visible when the pane closes.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_InfoBadge_StaysOnAClosedPaneAsync()
         {
@@ -3263,16 +3470,17 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A closed navigation pane reserves the full icon column for each item.
+        /// </summary>
+        /// <param name="mode">The control mode under test.</param>
         [Theory]
         [InlineData(NavigationViewPaneDisplayMode.Left)]
         [InlineData(NavigationViewPaneDisplayMode.LeftCompact)]
         public Task NavigationViewItem_ClosedPane_GivesTheIconItsFullColumnAsync(NavigationViewPaneDisplayMode mode)
         {
-            // Regression: the open pane's 14 dip content inset (WinUI's ContentGrid margin) was
-            // applying on a closed pane too, so the 40 dip icon column was arranged into roughly 26
-            // and every glyph on the rail was clipped. WinUI zeroes the same margin in its
-            // ClosedCompactAndTopLevelItem state (NavigationView_themeresources.xaml:589).
-            return WpfTestSta.RunOnStaAsync(() =>
+            // The icon must keep its space at compact rest and during the first layout after reopening.
+            return WpfTestSta.RunOnStaAsync(async () =>
             {
                 Window window = new();
 
@@ -3283,7 +3491,7 @@ namespace Fluence.Wpf.Tests.Control
                         Width = 320,
                         Height = 240,
                         PaneDisplayMode = mode,
-                        IsPaneOpen = false,
+                        IsPaneOpen = true,
                     };
                     NavigationViewItem item = new()
                     {
@@ -3295,6 +3503,11 @@ namespace Fluence.Wpf.Tests.Control
                     window.Content = nav;
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+
+                    nav.IsPaneOpen = false;
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
+                        () => Math.Abs(nav.GetPaneColumnWidthForTesting() - 48d) <= 0.5).ConfigureAwait(true));
                     window.UpdateLayout();
 
                     Grid contentGrid = Assert.IsType<Grid>(FindVisualChildByName<Grid>(item, "ContentGrid"), exactMatch: false);
@@ -3316,6 +3529,21 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(
                         iconRight.X <= item.ActualWidth + 0.5,
                         "The icon must fit inside the item on a closed pane.");
+
+                    nav.IsPaneOpen = true;
+                    window.UpdateLayout();
+
+                    Assert.Equal(new Thickness(0), contentGrid.Margin);
+                    Assert.Equal(40.0, contentGrid.ColumnDefinitions[0].ActualWidth, 0.5);
+                    Rect iconBounds = iconPresenter.TransformToAncestor(contentGrid).TransformBounds(new Rect(iconPresenter.RenderSize));
+                    Rect visibleBounds = new(contentGrid.RenderSize);
+                    if (VisualTreeHelper.GetClip(contentGrid) is Geometry clip)
+                    {
+                        visibleBounds.Intersect(clip.Bounds);
+                    }
+
+                    visibleBounds.Inflate(0.5, 0.5);
+                    Assert.True(visibleBounds.Contains(iconBounds), "Opening from compact must keep the whole glyph visible.");
                 }
                 finally
                 {

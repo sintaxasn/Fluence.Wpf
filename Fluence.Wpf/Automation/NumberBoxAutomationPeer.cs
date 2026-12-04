@@ -30,6 +30,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using Fluence.Wpf.Controls;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Automation
 {
@@ -38,6 +39,7 @@ namespace Fluence.Wpf.Automation
     /// </summary>
     /// <remarks>Initializes a new instance.</remarks>
     /// <param name="owner">The <see cref="NumberBox"/> control represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class NumberBoxAutomationPeer(NumberBox owner) : FrameworkElementAutomationPeer(owner), IRangeValueProvider
     {
         /// <inheritdoc />
@@ -52,7 +54,7 @@ namespace Fluence.Wpf.Automation
             string baseName = base.GetNameCore();
             return !string.IsNullOrWhiteSpace(baseName)
                 ? baseName
-                : NumberBox.Header?.ToString() ?? string.Empty;
+                : ContentText.GetDisplayString(NumberBox.Header) ?? string.Empty;
         }
 
         /// <inheritdoc />

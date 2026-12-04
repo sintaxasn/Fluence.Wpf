@@ -45,16 +45,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ProgressBarTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Step markers notch the bar at each step boundary.
+        /// </summary>
         [Fact]
         public Task ProgressBar_ShowStepMarkers_NotchesTheBarAtEveryBoundaryAsync()
         {
@@ -108,6 +113,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Enabling step markers on a continuous progress bar leaves the track uninterrupted.
+        /// </summary>
         [Fact]
         public Task ProgressBar_ShowStepMarkers_LeavesANonStepBarWholeAsync()
         {
@@ -136,12 +144,18 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Paused mode paints the progress indicator with the caution brush.
+        /// </summary>
         [Fact]
         public Task ProgressBar_PausedMode_UsesCautionBrushAsync()
         {
             return AssertProgressBarModeBrushAsync(ProgressBarMode.Paused, "SystemFillColorCautionBrush");
         }
 
+        /// <summary>
+        /// The paused indicator follows the caution brush when the theme changes.
+        /// </summary>
         [Fact]
         public Task ProgressBar_PausedMode_TracksCautionBrushAcrossThemeChangeAsync()
         {
@@ -179,12 +193,18 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Error mode paints the progress indicator with the critical brush.
+        /// </summary>
         [Fact]
         public Task ProgressBar_ErrorMode_UsesCriticalBrushAsync()
         {
             return AssertProgressBarModeBrushAsync(ProgressBarMode.Error, "SystemFillColorCriticalBrush");
         }
 
+        /// <summary>
+        /// The default progress bar uses the thin track dimensions from WinUI.
+        /// </summary>
         [Fact]
         public Task ProgressBar_DefaultStyle_UsesWinUiThinTrackMetricsAsync()
         {
@@ -211,6 +231,11 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The track and fill share a centerline.
+        /// </summary>
+        /// <param name="height">The height used for the layout.</param>
+        /// <param name="borderThickness">The width of the border being measured.</param>
         [Theory]
         [InlineData(0, 0)]
         [InlineData(0, 1)]
@@ -273,6 +298,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Automatic height reserves enough space for the configured track height.
+        /// </summary>
+        /// <param name="borderThickness">The width of the border being measured.</param>
         [Theory]
         [InlineData(0)]
         [InlineData(1)]
@@ -316,6 +345,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Returning to standard mode restores the accent brush.
+        /// </summary>
         [Fact]
         public Task ProgressBar_ReturningToStandardMode_RestoresAccentBrushAsync()
         {
@@ -347,6 +379,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A rounded clip confines the progress indicator to its track.
+        /// </summary>
         [Fact]
         public Task ProgressBar_IndicatorHost_IsClippedToRoundedGeometryAsync()
         {
@@ -377,6 +412,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The indeterminate bars use the relative widths from the WinUI reference.
+        /// </summary>
         [Fact]
         public Task ProgressBar_IndeterminateBars_UseWinUiWidthRatiosAsync()
         {
@@ -405,6 +443,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Setting IsIndeterminate displays the moving indicator bars.
+        /// </summary>
         [Fact]
         public Task ProgressBar_IsIndeterminate_ShowsIndeterminateBarsAsync()
         {
@@ -444,18 +485,27 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// ShowError selects the critical brush for the progress fill.
+        /// </summary>
         [Fact]
         public Task ProgressBar_ShowError_UsesCriticalBrushAsync()
         {
             return AssertProgressBarStatePrimitiveBrushAsync(static bar => bar.ShowError = true, "SystemFillColorCriticalBrush");
         }
 
+        /// <summary>
+        /// ShowPaused selects the caution brush for the progress fill.
+        /// </summary>
         [Fact]
         public Task ProgressBar_ShowPaused_UsesCautionBrushAsync()
         {
             return AssertProgressBarStatePrimitiveBrushAsync(static bar => bar.ShowPaused = true, "SystemFillColorCautionBrush");
         }
 
+        /// <summary>
+        /// Unloading stops the indeterminate animation and reloading starts it again.
+        /// </summary>
         [Fact]
         public Task ProgressBar_Indeterminate_StopsAnimationOnUnloadAndRestartsOnReloadAsync()
         {
@@ -503,6 +553,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Collapsing the progress bar stops its animation and restoring visibility restarts it.
+        /// </summary>
         [Fact]
         public Task ProgressBar_Indeterminate_StopsAnimationWhenCollapsedAndRestartsWhenVisibleAsync()
         {
@@ -544,6 +597,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selecting indeterminate mode sets IsIndeterminate.
+        /// </summary>
         [Fact]
         public Task ProgressBar_IndeterminateMode_SetsIsIndeterminateAsync()
         {
@@ -562,6 +618,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Determinate progress scales the fill horizontally while preserving its full layout width.
+        /// </summary>
         [Fact]
         public Task ProgressBar_DeterminateFill_AnimatesScaleXAndKeepsFullLayoutWidthAsync()
         {
@@ -592,6 +651,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// After two rapid value changes, the fill settles at the second value's ratio.
+        /// </summary>
         [Fact]
         public Task ProgressBar_DeterminateFill_RapidValueChangesSettleAtSecondRatioAsync()
         {
@@ -620,6 +682,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// In step mode the fill scale reflects the current step's share of the range.
+        /// </summary>
         [Fact]
         public Task ProgressBar_StepMode_PositionsFillScaleAtStepRatioAsync()
         {
@@ -680,6 +745,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The progress bar declares a polite live region for automation updates.
+        /// </summary>
         [Fact]
         public Task ProgressBar_DeclaresPoliteLiveSettingAsync()
         {
@@ -731,6 +799,9 @@ namespace Fluence.Wpf.Tests.Control
         // and the second indeterminate bar is not dimmed relative to the first.
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The track follows the control background and uses a half-pixel corner radius.
+        /// </summary>
         [Fact]
         public Task ProgressBar_Track_FollowsBackgroundWithHalfPixelCornerRadiusAsync()
         {
@@ -753,6 +824,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The root border exposes the border brush and defaults to zero thickness.
+        /// </summary>
         [Fact]
         public Task ProgressBar_RootBorder_CarriesBorderBrushAndZeroThicknessAsync()
         {
@@ -775,6 +849,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Both indeterminate bars render at full opacity.
+        /// </summary>
         [Fact]
         public Task ProgressBar_SecondIndeterminateBar_IsNotDimmedAsync()
         {
@@ -799,6 +876,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A new progress bar starts in standard mode.
+        /// </summary>
         [Fact]
         public Task Stage3_ProgressBar_ProgressMode_DefaultIsStandardAsync()
         {
@@ -809,6 +889,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The progress bar template provides both track and fill.
+        /// </summary>
         [Fact]
         public Task Stage3_ProgressBar_Template_HasTrackAndFillAsync()
         {

@@ -44,11 +44,13 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class FocusVisualTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -58,6 +60,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
         // WI-3 A1-A4  Focus visual dedup
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The default focus visual style resolves in every supported theme.
+        /// </summary>
         [Fact]
         public Task FocusVisual_DefaultControlFocusVisualStyle_ResolvesInAllThemesAsync()
         {
@@ -74,6 +79,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The focus resource dictionary contains no obsolete per-control style keys.
+        /// </summary>
         [Fact]
         public Task FocusVisual_PerControlKeys_RemovedFromDictionaryAsync()
         {
@@ -90,6 +98,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Buttons use the shared focus visual style.
+        /// </summary>
         [Fact]
         public Task FocusVisual_Button_FocusVisualStyleIsSharedResourceAsync()
         {
@@ -109,6 +120,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Check boxes use the shared focus visual style.
+        /// </summary>
         [Fact]
         public Task FocusVisual_CheckBox_FocusVisualStyleIsSharedResourceAsync()
         {
@@ -128,6 +142,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Radio buttons use the shared focus visual style.
+        /// </summary>
         [Fact]
         public Task FocusVisual_RadioButton_FocusVisualStyleIsSharedResourceAsync()
         {
@@ -147,6 +164,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Toggle buttons use the shared focus visual style.
+        /// </summary>
         [Fact]
         public Task FocusVisual_ToggleButton_FocusVisualStyleIsSharedResourceAsync()
         {
@@ -166,6 +186,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The tab item's collection focus style leaves enough room at the right edge to avoid clipping its focus rectangle.
+        /// </summary>
         [Fact]
         public Task FocusVisual_TabItem_UsesCollectionFocusStyleWithRightBreathingRoomAsync()
         {
@@ -198,6 +221,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Tab selects successive TabControl headers and then moves focus beyond the control.
+        /// </summary>
         [Fact]
         public Task TabControl_TabKeySelectsNextHeaderThenContinuesOutAsync()
         {
@@ -257,6 +283,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Tab selects successive TabView headers and then moves focus beyond the view.
+        /// </summary>
         [Fact]
         public Task TabView_TabKeySelectsNextHeaderThenContinuesOutAsync()
         {
@@ -321,6 +350,10 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A synthetic unmodified Tab uses the event modifiers even if Control is held on the thread.
+        /// </summary>
+        /// <param name="useTabView">Whether the case hosts the items in a tab view.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -405,6 +438,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             return args;
         }
 
+        /// <summary>
+        /// Pointer invocation of a navigation item preserves keyboard focus.
+        /// </summary>
         [Fact]
         public Task FocusVisual_NavigationViewItem_PointerInvokeDoesNotMoveKeyboardFocusAsync()
         {

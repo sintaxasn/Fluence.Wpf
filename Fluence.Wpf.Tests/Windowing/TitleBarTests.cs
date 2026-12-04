@@ -49,6 +49,9 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Windowing
 {
+    /// <summary>
+    /// Tests title bar layout, caption behavior, and accessibility.
+    /// </summary>
     public sealed class TitleBarTests
     {
         private static Task RunWithWindowAsync(Action<FluenceWindow> testBody)
@@ -103,7 +106,7 @@ namespace Fluence.Wpf.Tests.Windowing
                         ShowInTaskbar = false,
                     };
                     window.Show();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
                     await testBody(window).ConfigureAwait(true);
                 }
                 finally
@@ -144,6 +147,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 1. ExtendsContentIntoTitleBar default
 
+        /// <summary>
+        /// A new window leaves content extension into the title bar disabled.
+        /// </summary>
         [Fact]
         public Task ExtendsContentIntoTitleBar_DefaultIsFalseAsync()
         {
@@ -158,12 +164,18 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 2. FluenceWindow sizing defaults
 
+        /// <summary>
+        /// The default title bar is 48 units high.
+        /// </summary>
         [Fact]
         public Task TitleBarHeight_DefaultIs48Async()
         {
             return RunWithWindowAsync(static w => Assert.Equal(48d, w.TitleBarHeight));
         }
 
+        /// <summary>
+        /// The title-bar window leaves its minimum width at the WPF default of zero.
+        /// </summary>
         [Fact]
         public Task MinWidth_DefaultRemainsUnsetAsync()
         {
@@ -174,12 +186,18 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 3. ShowIcon and ShowTitle defaults
 
+        /// <summary>
+        /// The title-bar icon is enabled by default.
+        /// </summary>
         [Fact]
         public Task ShowIcon_DefaultIsTrueAsync()
         {
             return RunWithWindowAsync(static w => Assert.True(w.ShowIcon, "ShowIcon should default to true."));
         }
 
+        /// <summary>
+        /// The title text is enabled by default.
+        /// </summary>
         [Fact]
         public Task ShowTitle_DefaultIsTrueAsync()
         {
@@ -190,6 +208,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 4. Caption button visibility defaults
 
+        /// <summary>
+        /// The caption visibility properties initially request visible buttons.
+        /// </summary>
         [Fact]
         public Task CaptionButtonVisibility_DefaultsAreVisibleAsync()
         {
@@ -201,6 +222,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The minimize, maximize and close capabilities default to enabled.
+        /// </summary>
         [Fact]
         public Task CaptionButtonEnabled_DefaultsAreTrueAsync()
         {
@@ -216,12 +240,18 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 5. HasShadow and WindowBorder defaults
 
+        /// <summary>
+        /// A new Fluence window enables its shadow by default.
+        /// </summary>
         [Fact]
         public Task HasShadow_DefaultIsTrueAsync()
         {
             return RunWithWindowAsync(static w => Assert.True(w.HasShadow, "HasShadow should default to true."));
         }
 
+        /// <summary>
+        /// The window starts with a one-unit border on every edge.
+        /// </summary>
         [Fact]
         public Task BorderThickness_DefaultIsOneAsync()
         {
@@ -235,6 +265,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 6. SetTitleBar method
 
+        /// <summary>
+        /// Assigning a title-bar element publishes it through the window's title-bar property.
+        /// </summary>
         [Fact]
         public Task SetTitleBar_SetsTitleBarPropertyAsync()
         {
@@ -246,6 +279,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Clearing the custom title bar removes the assigned title-bar element.
+        /// </summary>
         [Fact]
         public Task SetTitleBar_NullRevertsAsync()
         {
@@ -263,6 +299,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region 7. WindowChrome updates
 
+        /// <summary>
+        /// Toggling content extension into the title bar leaves the native caption height at zero.
+        /// </summary>
         [Fact]
         public Task CaptionHeight_AlwaysZero_RegardlessOfExtendsContentIntoTitleBarAsync()
         {
@@ -277,6 +316,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Turning off the window shadow reduces the glass frame to a near-zero inset.
+        /// </summary>
         [Fact]
         public Task HasShadow_False_SetsGlassFrameToNearZeroAsync()
         {
@@ -300,6 +342,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region Bug Fix Tests - Title Bar Flash and Theme Switching
 
+        /// <summary>
+        /// The native caption height is zero before content is extended into the title bar.
+        /// </summary>
         [Fact]
         public Task CaptionHeight_IsZero_EvenBeforeExtendsContentIntoTitleBarAsync()
         {
@@ -310,6 +355,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Construction installs window chrome with zero native caption height and a full glass frame.
+        /// </summary>
         [Fact]
         public Task WindowChrome_AppliedInConstructorAsync()
         {
@@ -325,6 +373,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The default title-bar window border is one unit thick.
+        /// </summary>
         [Fact]
         public Task DefaultBorderThickness_IsOneAsync()
         {
@@ -334,6 +385,9 @@ namespace Fluence.Wpf.Tests.Windowing
             return RunWithWindowAsync(static w => Assert.Equal(new Thickness(1), w.BorderThickness));
         }
 
+        /// <summary>
+        /// Switching between light and dark themes updates the window background color.
+        /// </summary>
         [Fact]
         public Task ThemeSwitch_UpdatesWindowBackgroundAsync()
         {
@@ -361,6 +415,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Applying a theme raises one theme-change notification.
+        /// </summary>
         [Fact]
         public Task ThemeChanged_FiresOnApplyAsync()
         {
@@ -387,6 +444,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The window template resolves theme-dependent brushes dynamically.
+        /// </summary>
         [Fact]
         public void FluenceWindowXaml_NoStaticResourceForThemeBrushes()
         {
@@ -417,6 +477,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// The title-bar brushes remain available throughout the full theme cycle.
+        /// </summary>
         [Fact]
         public Task FullThemeCycle_KeyBrushesResolveAsync()
         {
@@ -445,6 +508,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region Caption button hit-test (WM_NCHITTEST vs WPF commands)
 
+        /// <summary>
+        /// The caption-button XAML references the standard minimize, maximize, restore and close system commands.
+        /// </summary>
         [Fact]
         public void FluenceWindowXaml_CaptionButtonsUseSystemCommands()
         {
@@ -468,6 +534,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 "Close button should bind CloseWindowCommand.");
         }
 
+        /// <summary>
+        /// The minimize button returns a zero nonclient hit code so WPF handles the click.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_MinimizeButton_ReturnsZero_NotHtMinButtonAsync()
         {
@@ -483,6 +552,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The close button returns a zero nonclient hit code so WPF handles the click.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_CloseButton_ReturnsZero_NotHtCloseAsync()
         {
@@ -497,6 +569,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A visible, enabled maximize button reports the native maximize hit target when snap layouts are enabled.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_MaximizeButton_ReturnsHtMaxButtonAsync()
         {
@@ -512,13 +587,16 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A hidden maximize button does not advertise the native maximize hit target.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_MaximizeButtonHidden_DoesNotReturnHtMaxButtonAsync()
         {
             return RunWithShownWindowAsync(async static w =>
             {
                 w.IsMaximizeButtonVisible = Visibility.Hidden;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button btn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Hidden, btn.Visibility);
@@ -529,13 +607,16 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A disabled maximize button does not advertise the native maximize hit target.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_MaximizeButtonDisabled_DoesNotReturnHtMaxButtonAsync()
         {
             return RunWithShownWindowAsync(async static w =>
             {
                 w.IsMaximizable = false;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button btn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Visible, btn.Visibility);
@@ -547,13 +628,16 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The visible restore button's hit code follows the current snap-layout preference.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_RestoreButton_UsesCurrentSnapLayoutPolicyAsync()
         {
             return RunWithShownWindowAsync(async static w =>
             {
                 w.WindowState = WindowState.Maximized;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button maximize = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
                 System.Windows.Controls.Button restore = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_restoreButton"), exactMatch: false);
@@ -570,6 +654,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A hidden restore button does not advertise the native maximize hit target.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_RestoreButtonHidden_DoesNotReturnHtMaxButtonAsync()
         {
@@ -577,7 +664,7 @@ namespace Fluence.Wpf.Tests.Windowing
             {
                 w.WindowState = WindowState.Maximized;
                 w.IsMaximizeButtonVisible = Visibility.Hidden;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button restore = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_restoreButton"), exactMatch: false);
                 Assert.Equal(Visibility.Hidden, restore.Visibility);
@@ -589,6 +676,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The draggable title-bar surface reports a native caption hit.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_TitleBarDragArea_ReturnsHtCaptionAsync()
         {
@@ -602,6 +692,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The top resize band reports a top-edge hit before the title-bar drag region can claim it.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_TopResizeBand_ReturnsHtTopBeforeCaptionAsync()
         {
@@ -614,6 +707,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The upper-left and upper-right resize corners report their own native corner hit codes.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_UpperCorners_ReturnResizeCornersBeforeCaptionAsync()
         {
@@ -631,6 +727,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A window with movement disabled returns zero when its title-bar drag region is hit.
+        /// </summary>
         [Fact]
         public Task HitTestTitleBar_IsMoveableFalse_TitleBarDragAreaReturnsZeroAsync()
         {
@@ -646,6 +745,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Disabling window movement handles the system move command, while a movable window leaves it available.
+        /// </summary>
         [Fact]
         public Task WndProc_IsMoveableFalse_SuppressesSystemMoveAsync()
         {
@@ -661,6 +763,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Releasing the native maximize hit target applies the appropriate window state and refreshes the maximize and restore buttons.
+        /// </summary>
         [Fact]
         public Task WndProc_NcLeftButtonUpHtMaxButton_UsesDirectMaximizeAndRefreshesCaptionButtonsAsync()
         {
@@ -692,7 +797,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     new IntPtr(PInvoke.HTMAXBUTTON),
                     IntPtr.Zero,
                     out bool handled);
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.True(handled,
                     "WM_NCLBUTTONUP/HTMAXBUTTON should be handled by FluenceWindow.");
@@ -715,7 +820,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     new IntPtr(PInvoke.HTMAXBUTTON),
                     IntPtr.Zero,
                     out handled);
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.True(handled,
                     "Second WM_NCLBUTTONUP/HTMAXBUTTON should be handled by FluenceWindow.");
@@ -727,18 +832,21 @@ namespace Fluence.Wpf.Tests.Windowing
                 Assert.False(otherHitHandled, "A non-max caption press must remain with the default window handler.");
 
                 w.IsMaximizable = false;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
                 _ = InvokeWndProc(w, PInvoke.WM_NCLBUTTONDOWN, new IntPtr(PInvoke.HTMAXBUTTON), IntPtr.Zero, out bool disabledHandled);
                 Assert.False(disabledHandled, "A disabled maximize button must not consume the native press.");
 
                 w.IsMaximizable = true;
                 w.IsMaximizeButtonVisible = Visibility.Hidden;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
                 _ = InvokeWndProc(w, PInvoke.WM_NCLBUTTONDOWN, new IntPtr(PInvoke.HTMAXBUTTON), IntPtr.Zero, out bool hiddenHandled);
                 Assert.False(hiddenHandled, "A hidden maximize button must not consume the native press.");
             });
         }
 
+        /// <summary>
+        /// Native snap hover applies the same subtle-fill brushes as the template's pointer-over state.
+        /// </summary>
         [Fact]
         public Task SetSnapHover_UsesSubtleFillTokens_MatchingTemplatePointerOverAsync()
         {
@@ -769,7 +877,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     "SetSnapHover",
                     BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
                 _ = setSnapHover.Invoke(w, [max]);
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Same(expectedBackground, max.Background);
                 Assert.Same(expectedForeground, max.Foreground);
@@ -781,7 +889,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     "ClearSnapHover",
                     BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
                 _ = clearSnapHover.Invoke(w, parameters: null);
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(DependencyProperty.UnsetValue, max.ReadLocalValue(System.Windows.Controls.Control.BackgroundProperty));
                 Assert.Equal(DependencyProperty.UnsetValue, max.ReadLocalValue(System.Windows.Controls.Control.ForegroundProperty));
@@ -792,6 +900,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region Caption button DP overrides (authoritative when explicitly set)
 
+        /// <summary>
+        /// Explicit minimize visibility shows and enables Minimize on an otherwise nonresizable window.
+        /// </summary>
         [Fact]
         public Task IsMinimizeButtonVisible_ExplicitVisible_UnderNoResize_ShowsAndEnablesButtonAsync()
         {
@@ -802,14 +913,14 @@ namespace Fluence.Wpf.Tests.Windowing
                 // DialogAllowMinimize is honoured (IsMinimizeButtonVisible=Visibility.Visible).
                 w.IsMinimizeButtonVisible = Visibility.Collapsed;
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button btn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_minimizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Collapsed, btn.Visibility);
 
                 w.IsMinimizeButtonVisible = Visibility.Visible;
                 w.IsMinimizable = true;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(Visibility.Visible, btn.Visibility);
                 Assert.True(btn.IsEnabled,
@@ -817,6 +928,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Explicitly collapsing Minimize on a resizable window removes its button and disables it.
+        /// </summary>
         [Fact]
         public Task IsMinimizeButtonVisible_ExplicitCollapsed_UnderCanResize_HidesButtonAsync()
         {
@@ -824,7 +938,7 @@ namespace Fluence.Wpf.Tests.Windowing
             {
                 w.ResizeMode = ResizeMode.CanResize;
                 w.IsMinimizeButtonVisible = Visibility.Collapsed;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button btn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_minimizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Collapsed, btn?.Visibility);
@@ -833,6 +947,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Explicit maximize visibility shows and enables Maximize on an otherwise nonresizable window.
+        /// </summary>
         [Fact]
         public Task IsMaximizeButtonVisible_ExplicitVisible_UnderNoResize_ShowsAndEnablesMaximizeAsync()
         {
@@ -840,14 +957,14 @@ namespace Fluence.Wpf.Tests.Windowing
             {
                 w.IsMaximizeButtonVisible = Visibility.Collapsed;
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button max = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
                 Assert.Equal(Visibility.Collapsed, max.Visibility);
 
                 w.IsMaximizeButtonVisible = Visibility.Visible;
                 w.IsMaximizable = true;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(Visibility.Visible, max.Visibility);
                 Assert.Equal(WindowState.Normal, w.WindowState);
@@ -856,13 +973,16 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Hiding the active maximize or restore button preserves only that button's layout slot.
+        /// </summary>
         [Fact]
         public Task IsMaximizeButtonVisible_Hidden_ReservesOnlyTheActiveButtonSlotAsync()
         {
             return RunWithShownWindowAsync(async static w =>
             {
                 w.IsMaximizeButtonVisible = Visibility.Hidden;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button? max = GetCaptionButtonField(w, "_maximizeButton");
                 System.Windows.Controls.Button? restore = GetCaptionButtonField(w, "_restoreButton");
@@ -872,7 +992,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 Assert.False(restore?.IsEnabled ?? false);
 
                 w.WindowState = WindowState.Maximized;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(Visibility.Collapsed, max?.Visibility);
                 Assert.Equal(Visibility.Hidden, restore?.Visibility);
@@ -881,6 +1001,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The public visibility setters update the corresponding caption button dependency properties.
+        /// </summary>
         [Fact]
         public Task CaptionButtonVisibleProperties_SetTheVisibilityDpsAsync()
         {
@@ -899,6 +1022,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Changing caption visibility propagates the visible, hidden and collapsed states to the corresponding template buttons.
+        /// </summary>
         [Fact]
         public Task CaptionButtonVisibilityProperties_ApplyVisibleHiddenCollapsedToTemplateButtonsAsync()
         {
@@ -914,7 +1040,7 @@ namespace Fluence.Wpf.Tests.Windowing
                     w.IsMinimizeButtonVisible = value;
                     w.IsMaximizeButtonVisible = value;
                     w.IsCloseButtonVisible = value;
-                    await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                     Assert.Equal(value, minimize.Visibility);
                     Assert.Equal(value, close.Visibility);
@@ -967,6 +1093,9 @@ namespace Fluence.Wpf.Tests.Windowing
             _ = handler.Invoke(window, [window, args]);
         }
 
+        /// <summary>
+        /// Explicitly enabling minimize visibility can make Minimize executable even when resizing is disabled.
+        /// </summary>
         [Fact]
         public Task CanMinimizeWindow_RespectsExplicitDp_UnderNoResizeAsync()
         {
@@ -988,6 +1117,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Explicitly enabling maximize visibility can make Maximize executable even when resizing is disabled.
+        /// </summary>
         [Fact]
         public Task CanMaximizeWindow_RespectsExplicitDp_UnderNoResizeAsync()
         {
@@ -1005,6 +1137,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A style that explicitly shows caption buttons overrides their baseline visibility on a nonresizable window.
+        /// </summary>
         [Fact]
         public Task CaptionButtonStyleVisible_UnderNoResize_OverridesBaselineAsync()
         {
@@ -1016,7 +1151,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 consumerStyle.Setters.Add(new Setter(FluenceWindow.IsMaximizeButtonVisibleProperty, Visibility.Visible));
                 w.Style = consumerStyle;
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(BaseValueSource.Style,
                     DependencyPropertyHelper.GetValueSource(w, FluenceWindow.IsMinimizeButtonVisibleProperty).BaseValueSource);
@@ -1034,6 +1169,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// A binding that explicitly shows caption buttons overrides their baseline visibility on a nonresizable window.
+        /// </summary>
         [Fact]
         public Task CaptionButtonBindingVisible_UnderNoResize_OverridesBaselineAsync()
         {
@@ -1043,7 +1181,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 _ = w.SetBinding(FluenceWindow.IsMinimizeButtonVisibleProperty, new Binding(nameof(FrameworkElement.Tag)) { Source = w });
                 _ = w.SetBinding(FluenceWindow.IsMaximizeButtonVisibleProperty, new Binding(nameof(FrameworkElement.Tag)) { Source = w });
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 ValueSource minimizeSource = DependencyPropertyHelper.GetValueSource(w, FluenceWindow.IsMinimizeButtonVisibleProperty);
                 ValueSource maximizeSource = DependencyPropertyHelper.GetValueSource(w, FluenceWindow.IsMaximizeButtonVisibleProperty);
@@ -1063,6 +1201,10 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// Hiding caption buttons on a resizable window disables the buttons while the routed commands remain available.
+        /// </summary>
+        /// <param name="visibility">The input visibility.</param>
         [Theory]
         [InlineData(Visibility.Hidden)]
         [InlineData(Visibility.Collapsed)]
@@ -1073,7 +1215,7 @@ namespace Fluence.Wpf.Tests.Windowing
                 w.ResizeMode = ResizeMode.CanResize;
                 w.IsMinimizeButtonVisible = visibility;
                 w.IsMaximizeButtonVisible = visibility;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 System.Windows.Controls.Button minimize = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_minimizeButton"), exactMatch: false);
                 System.Windows.Controls.Button maximize = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(w, "_maximizeButton"), exactMatch: false);
@@ -1086,6 +1228,9 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// With no caption overrides, the buttons follow the window's normal resize behavior.
+        /// </summary>
         [Fact]
         public Task CaptionButtons_DefaultBehaviorUnchanged_WhenDpsNotTouchedAsync()
         {
@@ -1102,13 +1247,16 @@ namespace Fluence.Wpf.Tests.Windowing
                 Assert.Equal(Visibility.Visible, closeBtn?.Visibility);
 
                 w.ResizeMode = ResizeMode.NoResize;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(Visibility.Collapsed, minBtn?.Visibility);
                 Assert.Equal(Visibility.Collapsed, maxBtn?.Visibility);
             });
         }
 
+        /// <summary>
+        /// The minimize handler can minimize a window after its system menu has been removed.
+        /// </summary>
         [Fact]
         public Task OnMinimizeWindow_DrivesWindowStateMinimized_EvenAfterSysMenuStrippedAsync()
         {
@@ -1129,12 +1277,15 @@ namespace Fluence.Wpf.Tests.Windowing
                     "OnMinimizeWindow",
                     CreateExecutedArgs(SystemCommands.MinimizeWindowCommand));
 
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(WindowState.Minimized, w.WindowState);
             });
         }
 
+        /// <summary>
+        /// The maximize handler can maximize a window after its system menu has been removed.
+        /// </summary>
         [Fact]
         public Task OnMaximizeWindow_DrivesWindowStateMaximized_EvenAfterSysMenuStrippedAsync()
         {
@@ -1147,19 +1298,22 @@ namespace Fluence.Wpf.Tests.Windowing
                     "OnMaximizeWindow",
                     CreateExecutedArgs(SystemCommands.MaximizeWindowCommand));
 
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(WindowState.Maximized, w.WindowState);
             });
         }
 
+        /// <summary>
+        /// The restore handler returns a maximized window to normal.
+        /// </summary>
         [Fact]
         public Task OnRestoreWindow_DrivesWindowStateNormal_FromMaximizedAsync()
         {
             return RunWithShownWindowAsync(async static w =>
             {
                 w.WindowState = WindowState.Maximized;
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
                 Assert.Equal(WindowState.Maximized, w.WindowState);
 
                 InvokeExecutedHandler(
@@ -1167,12 +1321,15 @@ namespace Fluence.Wpf.Tests.Windowing
                     "OnRestoreWindow",
                     CreateExecutedArgs(SystemCommands.RestoreWindowCommand));
 
-                await w.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                await WpfTestSta.WaitForDispatcherPriorityAsync(w.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                 Assert.Equal(WindowState.Normal, w.WindowState);
             });
         }
 
+        /// <summary>
+        /// Clicking an explicitly enabled minimize button minimizes the hosted window.
+        /// </summary>
         [Fact]
         public Task MinimizeButton_EndToEnd_ClicksActuallyMinimizeUnderHostConfigAsync()
         {
@@ -1208,14 +1365,14 @@ namespace Fluence.Wpf.Tests.Windowing
                     };
 
                     window.Show();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
 
                     // Flip visibility after Show() to match the host's IsMinimizeButtonVisible=Visibility.Visible setting.
                     window.IsMinimizeButtonVisible = Visibility.Visible;
                     window.IsMinimizable = true;
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
                     CommandManager.InvalidateRequerySuggested();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ApplicationIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.ApplicationIdle).ConfigureAwait(true);
 
                     System.Windows.Controls.Button minBtn = Assert.IsType<System.Windows.Controls.Button>(GetCaptionButtonField(window, "_minimizeButton"), exactMatch: false);
                     Assert.Equal(Visibility.Visible, minBtn.Visibility);
@@ -1232,8 +1389,8 @@ namespace Fluence.Wpf.Tests.Windowing
                     // on its own DataContext (the button is the command target, the window is
                     // the CommandBinding host via routed-command bubbling).
                     SystemCommands.MinimizeWindowCommand.Execute(parameter: null, minBtn);
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ApplicationIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.ApplicationIdle).ConfigureAwait(true);
 
                     Assert.Equal(WindowState.Minimized, window.WindowState);
                 }
@@ -1244,13 +1401,16 @@ namespace Fluence.Wpf.Tests.Windowing
             });
         }
 
+        /// <summary>
+        /// The minimize button also minimizes a window shown as a modal dialog.
+        /// </summary>
         [Fact]
         public Task MinimizeButton_EndToEnd_WorksUnderShowDialogModalHostConfigAsync()
         {
             // Same topology as the Show() variant above, but uses ShowDialog() to cover a modal host.
             // Modal WPF windows push a nested Dispatcher frame, disable their owner, and in the
             // hosted case are also Topmost - a combination that can mask bugs a Show() test misses.
-            // We schedule the click via Dispatcher.BeginInvoke(ApplicationIdle) from Loaded so
+            // We schedule the click at ApplicationIdle priority from Loaded so
             // the command fires after the modal frame is pumping, then verify WindowState.
             return WpfTestSta.RunOnStaAsync(static () =>
             {
@@ -1281,9 +1441,10 @@ namespace Fluence.Wpf.Tests.Windowing
                     };
 
                     FluenceWindow capturedWindow = window;
+                    DispatcherSynchronizationContext idle = new(capturedWindow.Dispatcher, DispatcherPriority.ApplicationIdle);
                     capturedWindow.Loaded += (loadedSender, loadedArgs) =>
                     {
-                        _ = capturedWindow.Dispatcher.BeginInvoke(() =>
+                        idle.Post(_ =>
                         {
                             try
                             {
@@ -1291,7 +1452,7 @@ namespace Fluence.Wpf.Tests.Windowing
                                 capturedWindow.IsMinimizable = true;
                                 CommandManager.InvalidateRequerySuggested();
 
-                                _ = capturedWindow.Dispatcher.BeginInvoke(() =>
+                                idle.Post(_ =>
                                 {
                                     try
                                     {
@@ -1302,25 +1463,25 @@ namespace Fluence.Wpf.Tests.Windowing
 
                                         SystemCommands.MinimizeWindowCommand.Execute(parameter: null, minBtn);
 
-                                        _ = capturedWindow.Dispatcher.BeginInvoke(() =>
+                                        idle.Post(_ =>
                                         {
                                             observedStateAfterMinimize = capturedWindow.WindowState;
                                             capturedWindow.Close();
-                                        }, DispatcherPriority.ApplicationIdle);
+                                        }, state: null);
                                     }
                                     catch (Exception exInner) when (exInner.Message is not null)
                                     {
                                         scenarioExceptionInfo = ExceptionDispatchInfo.Capture(exInner);
                                         capturedWindow.Close();
                                     }
-                                }, DispatcherPriority.ApplicationIdle);
+                                }, state: null);
                             }
                             catch (Exception exOuter) when (exOuter.Message is not null)
                             {
                                 scenarioExceptionInfo = ExceptionDispatchInfo.Capture(exOuter);
                                 capturedWindow.Close();
                             }
-                        }, DispatcherPriority.ApplicationIdle);
+                        }, state: null);
                     };
 
                     _ = window.ShowDialog();
@@ -1357,6 +1518,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // This test plants an opaque full-size Border as the window Content. If the title bar
         // grid is correctly on top, a hit-test at a caption-button center hits the button or one
         // of its Path children - not the Border.
+        /// <summary>
+        /// Caption buttons remain visible above window content extended into the title bar.
+        /// </summary>
         [Fact]
         public Task CaptionButtons_AboveContent_WhenExtendsContentIntoTitleBarAsync()
         {
@@ -1386,9 +1550,9 @@ namespace Fluence.Wpf.Tests.Windowing
                     };
 
                     window.Show();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
                     window.UpdateLayout();
-                    await window.Dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Render, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, DispatcherPriority.Render).ConfigureAwait(true);
 
                     foreach (string? fieldName in (IReadOnlyList<string>)["_minimizeButton", "_maximizeButton", "_closeButton"])
                     {
@@ -1458,6 +1622,10 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region TitleBar control - template parts, back/pane-toggle commands, unload cleanup
 
+        /// <summary>
+        /// Hosted title-bar elements follow window activation while retaining their custom brush.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]
@@ -1509,26 +1677,41 @@ namespace Fluence.Wpf.Tests.Windowing
                         Assert.Equal(1d, slot.Opacity);
                     }
 
-                    companion.Show();
-                    _ = companion.Activate();
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 1000, () => companion.IsActive && !window.IsActive).ConfigureAwait(true));
+                    companion.Owner = window;
+                    // ShowDialog restores the previously active window on close. Run the
+                    // inactive checks in its dispatcher frame, then return to the owner.
+                    Task inactiveCheck = CheckWhileInactiveAsync();
+                    _ = companion.ShowDialog();
+                    await inactiveCheck.ConfigureAwait(true);
 
-                    SolidColorBrush inactive = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorTertiaryBrush"));
-                    Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(title.Foreground).Color);
-                    Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(subtitle.Foreground).Color);
-                    Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_BackButton").Foreground).Color);
-                    Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_PaneToggleButton").Foreground).Color);
-                    foreach (string name in slotNames)
+                    async Task CheckWhileInactiveAsync()
                     {
-                        System.Windows.Controls.ContentPresenter slot = Assert.IsType<System.Windows.Controls.ContentPresenter>(titleBar.Template.FindName(name, titleBar));
-                        Assert.Equal(0.5d, slot.Opacity);
+                        await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                        try
+                        {
+                            Assert.True(companion.IsActive);
+                            Assert.False(window.IsActive);
+                            SolidColorBrush inactive = Assert.IsType<SolidColorBrush>(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorTertiaryBrush"));
+                            Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(title.Foreground).Color);
+                            Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(subtitle.Foreground).Color);
+                            Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_BackButton").Foreground).Color);
+                            Assert.Equal(inactive.Color, Assert.IsType<SolidColorBrush>(GetTemplateButton(titleBar, "PART_PaneToggleButton").Foreground).Color);
+                            foreach (string name in slotNames)
+                            {
+                                System.Windows.Controls.ContentPresenter slot = Assert.IsType<System.Windows.Controls.ContentPresenter>(titleBar.Template.FindName(name, titleBar));
+                                Assert.Equal(0.5d, slot.Opacity);
+                            }
+
+                            Assert.Same(Brushes.OrangeRed, custom.Foreground);
+                        }
+                        finally
+                        {
+                            companion.Close();
+                        }
                     }
 
-                    Assert.Same(Brushes.OrangeRed, custom.Foreground);
-
-                    _ = window.Activate();
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 1000, () => window.IsActive).ConfigureAwait(true));
-                    SolidColorBrush active = Assert.IsType<SolidColorBrush>(Application.Current.TryFindResource("TextFillColorPrimaryBrush"));
+                    SolidColorBrush active = Assert.IsType<SolidColorBrush>(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorPrimaryBrush"));
                     Assert.Equal(active.Color, Assert.IsType<SolidColorBrush>(title.Foreground).Color);
                     foreach (string name in slotNames)
                     {
@@ -1538,12 +1721,18 @@ namespace Fluence.Wpf.Tests.Windowing
                 }
                 finally
                 {
-                    companion.Close();
+                    if (companion.IsVisible)
+                    {
+                        companion.Close();
+                    }
                     window.Close();
                 }
             });
         }
 
+        /// <summary>
+        /// The title-bar template exposes Back and pane-toggle buttons that accept input in the window chrome.
+        /// </summary>
         [Fact]
         public Task TitleBar_Template_ExposesNavigationButtonsAsync()
         {
@@ -1571,6 +1760,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 });
         }
 
+        /// <summary>
+        /// The Back button occupies a compact 36-by-32 slot alongside the pane toggle.
+        /// </summary>
         [Fact]
         public Task TitleBar_BackButton_UsesCompactSlotAsync()
         {
@@ -1600,6 +1792,13 @@ namespace Fluence.Wpf.Tests.Windowing
                 });
         }
 
+        /// <summary>
+        /// The right header ends at the visible caption buttons as their occupied width changes.
+        /// </summary>
+        /// <param name="extendsContentIntoTitleBar">Whether window content extends into the title bar.</param>
+        /// <param name="hideMinimizeAndMaximize">Whether the window hides the minimize and maximize buttons.</param>
+        /// <param name="rightToLeft">Whether layout uses a right-to-left flow direction.</param>
+        /// <param name="expectedCaptionWidth">The expected caption width.</param>
         [Theory]
         [InlineData(false, false, false, 138d)]
         [InlineData(true, false, false, 138d)]
@@ -1698,6 +1897,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// Clicking the pane toggle executes its command with the supplied parameter before raising the requested event.
+        /// </summary>
         [Fact]
         public async Task TitleBar_PaneToggleClick_ExecutesCommandThenRaisesRequestedAsync()
         {
@@ -1733,6 +1935,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 }).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// The Back button follows its visibility setting and invokes its bound command when clicked.
+        /// </summary>
         [Fact]
         public async Task TitleBar_BackButtonVisibilityAndCommand_WorkAsync()
         {
@@ -1769,6 +1974,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 }).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// Unloading the title bar removes its subscriptions to the navigation commands' availability changes.
+        /// </summary>
         [Fact]
         public async Task TitleBar_Unloaded_UnsubscribesCommandCanExecuteHandlersAsync()
         {

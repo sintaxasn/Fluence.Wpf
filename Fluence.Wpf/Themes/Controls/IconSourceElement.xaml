@@ -1,0 +1,59 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Fluence.Wpf.Controls"
+    xmlns:icons="clr-namespace:Fluence.Wpf.Icons">
+
+    <controls:BitmapIconOpacityMaskConverter x:Key="BitmapIconOpacityMaskConverter" />
+
+    <Style TargetType="{x:Type controls:IconSourceElement}">
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:IconSourceElement}">
+                    <ControlTemplate.Resources>
+                        <DataTemplate DataType="{x:Type icons:PathIconSource}">
+                            <Path
+                                Data="{Binding Data}"
+                                Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:IconSourceElement}}}"
+                                Stretch="{Binding Stretch}" />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type icons:ImageIconSource}">
+                            <Image Source="{Binding ImageSource}" Stretch="{Binding Stretch}" />
+                        </DataTemplate>
+                        <DataTemplate DataType="{x:Type icons:BitmapIconSource}">
+                            <Grid>
+                                <Image
+                                    x:Name="Bitmap"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Source="{Binding ImageSource}"
+                                    Stretch="{Binding Stretch}" />
+                                <Rectangle
+                                    x:Name="Mask"
+                                    Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type controls:IconSourceElement}}}"
+                                    Visibility="Collapsed">
+                                    <Rectangle.OpacityMask>
+                                        <MultiBinding Converter="{StaticResource BitmapIconOpacityMaskConverter}">
+                                            <Binding Path="ImageSource" />
+                                            <Binding Path="Stretch" />
+                                        </MultiBinding>
+                                    </Rectangle.OpacityMask>
+                                </Rectangle>
+                            </Grid>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding ShowAsMonochrome}" Value="True">
+                                    <Setter TargetName="Bitmap" Property="Opacity" Value="0" />
+                                    <Setter TargetName="Mask" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ControlTemplate.Resources>
+                    <ContentPresenter Content="{TemplateBinding Source}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

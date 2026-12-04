@@ -39,12 +39,16 @@ namespace Fluence.Wpf.Controls
     /// Represents an entry inside a <see cref="NavigationView"/> pane.
     /// </summary>
     /// <remarks>Inspired by WinUI3's NavigationView.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class NavigationViewItem : ListBoxItem
     {
         private static readonly DependencyPropertyDescriptor TextPropertyDescriptor =
             DependencyPropertyDescriptor.FromProperty(System.Windows.Controls.TextBlock.TextProperty, typeof(System.Windows.Controls.TextBlock));
+        private static readonly DependencyPropertyDescriptor WidthPropertyDescriptor =
+            DependencyPropertyDescriptor.FromProperty(WidthProperty, typeof(FrameworkElement));
 
-        private System.Windows.Controls.TextBlock? _observedHiddenText;
+        private readonly System.Collections.Generic.List<System.Windows.Controls.TextBlock> _observedHiddenText = [];
+        private readonly System.Collections.Generic.List<FrameworkElement> _observedHiddenElements = [];
 
         /// <summary>
         /// Identifies the read-only IsPressed dependency property key for the NavigationViewItem control.
@@ -229,23 +233,47 @@ namespace Fluence.Wpf.Controls
         /// </summary>
         internal void StopObservingHiddenText()
         {
-            if (_observedHiddenText is not null)
+            foreach (System.Windows.Controls.TextBlock textBlock in _observedHiddenText)
             {
-                TextPropertyDescriptor.RemoveValueChanged(_observedHiddenText, OnHiddenTextChanged);
-                _observedHiddenText = null;
+                TextPropertyDescriptor.RemoveValueChanged(textBlock, OnHiddenTextChanged);
             }
+            _observedHiddenText.Clear();
+            foreach (FrameworkElement element in _observedHiddenElements)
+            {
+                WidthPropertyDescriptor.RemoveValueChanged(element, OnHiddenTextChanged);
+            }
+            _observedHiddenElements.Clear();
         }
 
         private void ObserveHiddenText()
         {
-            if (Content is not System.Windows.Controls.TextBlock textBlock || ReferenceEquals(_observedHiddenText, textBlock))
+            if (_observedHiddenElements.Count > 0 || Content is not DependencyObject content)
             {
                 return;
             }
 
-            StopObservingHiddenText();
-            TextPropertyDescriptor.AddValueChanged(textBlock, OnHiddenTextChanged);
-            _observedHiddenText = textBlock;
+            ObserveHiddenContent(content);
+        }
+
+        private void ObserveHiddenContent(DependencyObject element)
+        {
+            if (element is FrameworkElement frameworkElement)
+            {
+                WidthPropertyDescriptor.AddValueChanged(frameworkElement, OnHiddenTextChanged);
+                _observedHiddenElements.Add(frameworkElement);
+            }
+            if (element is System.Windows.Controls.TextBlock textBlock)
+            {
+                TextPropertyDescriptor.AddValueChanged(textBlock, OnHiddenTextChanged);
+                _observedHiddenText.Add(textBlock);
+            }
+            foreach (object child in LogicalTreeHelper.GetChildren(element))
+            {
+                if (child is DependencyObject descendant)
+                {
+                    ObserveHiddenContent(descendant);
+                }
+            }
         }
 
         private void OnHiddenTextChanged(object? sender, EventArgs e)

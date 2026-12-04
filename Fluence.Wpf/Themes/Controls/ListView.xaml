@@ -135,7 +135,13 @@
                             </MultiDataTrigger.Conditions>
                             <Setter TargetName="SelectedOverlay" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
                         </MultiDataTrigger>
-
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding Path=(controls:ItemPressState.IsPressed), RelativeSource={RelativeSource Self}}" Value="True" />
+                                <Condition Binding="{Binding Path=(controls:ListView.ParentIsItemSelectable), RelativeSource={RelativeSource Self}}" Value="True" />
+                            </MultiDataTrigger.Conditions>
+                            <Setter TargetName="SelectedOverlay" Property="Background" Value="{DynamicResource ControlAltFillColorQuarternaryBrush}" />
+                        </MultiDataTrigger>
                         <!--
                             WinUI uses only ListViewItemDisabledThemeOpacity, 0.3, on the whole
                             item presenter with no foreground swap (ListViewItem_themeresources.xaml:6).

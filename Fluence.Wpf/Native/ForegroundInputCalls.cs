@@ -37,6 +37,7 @@ namespace Fluence.Wpf.Native
     /// The user32 calls behind <see cref="NativeMethods.TryTakeForeground(IntPtr)"/>, grouped so
     /// tests can replace them with a recording fake. Every member forwards to the real function.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The foreground-activation tests override the native calls from a friend assembly.")]
     internal class ForegroundInputCalls
     {
         /// <summary>

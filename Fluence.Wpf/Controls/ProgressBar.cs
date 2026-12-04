@@ -41,6 +41,8 @@ namespace Fluence.Wpf.Controls
     /// Fluent-styled progress bar with determinate, indeterminate, error, and paused states plus an
     /// optional step mode.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = IndicatorHostName, Type = typeof(System.Windows.Controls.Grid))]
     [TemplatePart(Name = PART_Track, Type = typeof(System.Windows.Controls.Border))]
     [TemplatePart(Name = PART_Fill, Type = typeof(System.Windows.Controls.Border))]
@@ -526,7 +528,7 @@ namespace Fluence.Wpf.Controls
                 _fill.Visibility = Visibility.Visible;
                 _indeterminateBar.Visibility = Visibility.Collapsed;
                 _ = _indeterminateBar2?.Visibility = Visibility.Collapsed;
-                _ = Dispatcher.BeginInvoke(() => UpdateFillWidth(animate: false), DispatcherPriority.Loaded);
+                DispatcherCallbacks.Post(Dispatcher, () => UpdateFillWidth(animate: false), DispatcherPriority.Loaded);
             }
             else
             {

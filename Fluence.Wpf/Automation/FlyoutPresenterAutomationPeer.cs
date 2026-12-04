@@ -41,6 +41,7 @@ namespace Fluence.Wpf.Automation
     /// flyout presenter is: transient, so not a Pane, and holding arbitrary content, so not a Menu.
     /// </remarks>
     /// <param name="owner">The <see cref="FlyoutPresenter"/> represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class FlyoutPresenterAutomationPeer(FlyoutPresenter owner) : FrameworkElementAutomationPeer(owner)
     {
         /// <inheritdoc />

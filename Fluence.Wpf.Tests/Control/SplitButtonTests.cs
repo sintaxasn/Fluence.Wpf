@@ -42,8 +42,15 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests primary invocation and flyout behavior of a split button.
+    /// </summary>
     public sealed class SplitButtonTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public SplitButtonTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -51,6 +58,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region Defaults and DPs
 
+        /// <summary>
+        /// A new split button uses four-pixel button corners, eight-pixel popup corners, and a closed flyout.
+        /// </summary>
         [Fact]
         public Task Defaults_AreWinUiCanonAsync()
         {
@@ -68,6 +78,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// IsFlyoutOpen is a read-only dependency property.
+        /// </summary>
         [Fact]
         public Task IsFlyoutOpen_IsReadOnlyDpAsync()
         {
@@ -96,6 +109,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region Template parts
 
+        /// <summary>
+        /// The split button template exposes its primary button, secondary button, and popup.
+        /// </summary>
         [Fact]
         public Task Template_ExposesPrimarySecondaryAndPopupPartsAsync()
         {
@@ -139,6 +155,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region Primary click
 
+        /// <summary>
+        /// Clicking the primary half raises the split button's Click event.
+        /// </summary>
         [Fact]
         public Task PrimaryButtonClick_RaisesSplitButtonClickAsync()
         {
@@ -181,6 +200,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the primary half executes the split button's command.
+        /// </summary>
         [Fact]
         public Task PrimaryButtonClick_ExecutesCommandAsync()
         {
@@ -226,6 +248,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region Flyout open / close
 
+        /// <summary>
+        /// Checking the secondary button opens the popup and sets IsFlyoutOpen.
+        /// </summary>
         [Fact]
         public Task SecondaryButtonChecked_OpensPopupAndFlipsIsFlyoutOpenAsync()
         {
@@ -283,6 +308,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region Automation
 
+        /// <summary>
+        /// The split button peer exposes the split button role and the invoke and expand-collapse patterns.
+        /// </summary>
         [Fact]
         public Task AutomationPeer_IsSplitButton_WithInvokeAndExpandCollapseAsync()
         {
@@ -304,6 +332,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 B17  SplitButton accent divider stroke
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// A new split button uses the standard appearance.
+        /// </summary>
         [Fact]
         public Task SplitButton_AppearanceProperty_DefaultIsStandardAsync()
         {
@@ -316,6 +347,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The split button accepts the accent appearance.
+        /// </summary>
         [Fact]
         public Task SplitButton_AppearanceProperty_CanBeSetToAccentAsync()
         {
@@ -339,6 +373,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The split button template includes a divider rectangle.
+        /// </summary>
         [Fact]
         public Task SplitButton_DividerRectangle_PresentInTemplateAsync()
         {
@@ -360,6 +397,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The split button presents its focus visual for keyboard navigation.
+        /// </summary>
         [Fact]
         public Task SplitButton_FocusVisuals_UseKeyboardOnlyFocusVisualStyleAsync()
         {
@@ -403,6 +443,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The accent split button uses a different divider fill from the standard appearance.
+        /// </summary>
         [Fact]
         public Task SplitButton_Accent_DividerFillDiffersFromStandardAsync()
         {
@@ -447,6 +490,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The flyout presenter stretches when its items are left-aligned.
+        /// </summary>
         [Fact]
         public Task SplitButton_FlyoutPresenter_StretchesForLeftAlignedItemsAsync()
         {

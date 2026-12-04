@@ -53,11 +53,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ComboBoxTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -101,6 +103,9 @@ namespace Fluence.Wpf.Tests.Control
             return Assert.IsType<Style>(dictionary[typeof(Controls.ComboBox)]);
         }
 
+        /// <summary>
+        /// Applies the pressed paint while the closed combo box receives pointer input.
+        /// </summary>
         [Fact]
         public Task ComboBox_ClosedPointerPress_UsesPressedPaintAsync()
         {
@@ -121,10 +126,10 @@ namespace Fluence.Wpf.Tests.Control
                     toggle.SetPressed(value: true);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.True(toggle.IsPressed);
-                    Assert.Same(Application.Current.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
-                    Assert.Same(Application.Current.TryFindResource("ControlStrokeColorDefaultBrush"), border.BorderBrush);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorSecondaryBrush"), combo.Foreground);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorTertiaryBrush"), placeholder.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlStrokeColorDefaultBrush"), border.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorSecondaryBrush"), combo.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorTertiaryBrush"), placeholder.Foreground);
 
                     toggle.SetPressed(value: false);
                     combo.IsEnabled = false;
@@ -137,8 +142,8 @@ namespace Fluence.Wpf.Tests.Control
                     toggle.SetPressed(value: true);
                     combo.IsEnabled = false;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Same(Application.Current.TryFindResource("ControlFillColorDisabledBrush"), border.Background);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorDisabledBrush"), combo.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorDisabledBrush"), border.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorDisabledBrush"), combo.Foreground);
                     Assert.Same(disabledPlaceholder, placeholder.Foreground);
                     Assert.Same(disabledChevron, chevron.Foreground);
                     Assert.Equal(disabledChevronOpacity, chevron.Opacity);
@@ -147,7 +152,7 @@ namespace Fluence.Wpf.Tests.Control
                     toggle.SetPressed(value: false);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.False(toggle.IsPressed);
-                    Assert.Same(Application.Current.TryFindResource("ControlFillColorDefaultBrush"), border.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorDefaultBrush"), border.Background);
                 }
                 finally
                 {
@@ -156,6 +161,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Retains the focused text brush when a focused combo box is pressed.
+        /// </summary>
         [Fact]
         public Task ComboBox_FocusedPointerPress_KeepsFocusedTextRoleAsync()
         {
@@ -178,16 +186,16 @@ namespace Fluence.Wpf.Tests.Control
                     toggle.SetPressed(value: true);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.True(toggle.IsPressed);
-                    Assert.Same(Application.Current.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorPrimaryBrush"), combo.Foreground);
-                    Assert.Same(Application.Current.TryFindResource("TextFillColorSecondaryBrush"), chevron.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorPrimaryBrush"), combo.Foreground);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorSecondaryBrush"), chevron.Foreground);
                     Assert.Equal(new Thickness(1), border.BorderThickness);
                     foreach (ApplicationTheme theme in new[] { ApplicationTheme.Light, ApplicationTheme.Dark, ApplicationTheme.HighContrast, ApplicationTheme.Light })
                     {
                         ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
                         WpfTestSta.DrainDispatcher(window.Dispatcher);
-                        Assert.Same(Application.Current.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
-                        Assert.Same(Application.Current.TryFindResource("TextFillColorPrimaryBrush"), combo.Foreground);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("ControlFillColorTertiaryBrush"), border.Background);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextFillColorPrimaryBrush"), combo.Foreground);
                     }
                     toggle.SetPressed(value: false);
                 }
@@ -199,6 +207,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the editable field's insets stable while its arrow button is pressed.
+        /// </summary>
         [Fact]
         public Task ComboBox_EditableArrowPress_PreservesEditorInsetsAsync()
         {
@@ -240,6 +251,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region Dropdown placement
 
+        /// <summary>
+        /// Defaults the upward-opening flag to its closed state.
+        /// </summary>
         [Fact]
         public Task IsDropDownOpenedUpward_DefaultIsFalseAsync()
         {
@@ -250,12 +264,18 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses an eight-unit corner radius for the dropdown by default.
+        /// </summary>
         [Fact]
         public Task DropdownCornerRadius_DefaultIs8Async()
         {
             return RunWithComboBoxAsync(static cb => Assert.Equal(new CornerRadius(8), cb.DropdownCornerRadius));
         }
 
+        /// <summary>
+        /// Clears the upward-opening flag while the dropdown is closed.
+        /// </summary>
         [Fact]
         public Task IsDropDownOpenedUpward_FalseWhenDropDownNotOpenAsync()
         {
@@ -275,6 +295,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region Hover state (brush verification)
 
+        /// <summary>
+        /// Uses the subtle fill resource for the item hover state in the template.
+        /// </summary>
         [Fact]
         public void ComboBoxXaml_HoverUsesSubtleFillBrush()
         {
@@ -310,6 +333,9 @@ namespace Fluence.Wpf.Tests.Control
         // rounded". The fix names the inner Border "NoiseOverlay" and extends the
         // IsDropDownOpenedUpward trigger to flip NoiseOverlay.CornerRadius in lockstep.
 
+        /// <summary>
+        /// Exposes the dropdown noise overlay as a named template element.
+        /// </summary>
         [Fact]
         public void ComboBoxXaml_NoiseOverlay_IsNamed()
         {
@@ -331,6 +357,9 @@ namespace Fluence.Wpf.Tests.Control
                 "its CornerRadius to match the outer border's flat-bottom shape.");
         }
 
+        /// <summary>
+        /// Sets the noise overlay's corner radius when the dropdown opens upward.
+        /// </summary>
         [Fact]
         public void ComboBoxXaml_UpwardTrigger_SetsNoiseOverlayCornerRadius()
         {
@@ -358,6 +387,9 @@ namespace Fluence.Wpf.Tests.Control
                 "so the inner noise tracks the outer flat-bottom shape when the popup opens upward.");
         }
 
+        /// <summary>
+        /// Exposes the dropdown border and noise overlay through named template parts.
+        /// </summary>
         [Fact]
         public Task ComboBox_Template_ExposesDropdownBorderAndNoiseOverlayAsync()
         {
@@ -374,7 +406,7 @@ namespace Fluence.Wpf.Tests.Control
                     window.Width = 200;
                     window.Height = 80;
                     window.Show();
-                    await WpfTestSta.Dispatcher.InvokeAsync(static () => { }, priority: System.Windows.Threading.DispatcherPriority.Background, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(WpfTestSta.Dispatcher, System.Windows.Threading.DispatcherPriority.Background).ConfigureAwait(true);
                     window.UpdateLayout();
                     _ = comboBox.ApplyTemplate();
 
@@ -400,6 +432,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region Auto-select first item
 
+        /// <summary>
+        /// Selects the first item when the caller supplies no selection.
+        /// </summary>
         [Fact]
         public Task FirstItem_AutoSelectedWhenNoSelectionProvidedAsync()
         {
@@ -415,6 +450,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves an explicitly assigned selected index of minus one.
+        /// </summary>
         [Fact]
         public Task ExplicitSelectedIndex_MinusOne_IsRespectedAsync()
         {
@@ -430,6 +468,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selects an item added after an initially empty combo box is populated.
+        /// </summary>
         [Fact]
         public Task AutoSelect_WorksAfterDynamicItemAddAsync()
         {
@@ -445,6 +486,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves an explicit selection when automatic selection is enabled.
+        /// </summary>
         [Fact]
         public Task AutoSelect_DoesNotOverrideExplicitSelectionAsync()
         {
@@ -466,6 +510,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #region WI-3 C18  ComboBox FocusedStates VSM
 
+        /// <summary>
+        /// Declares the combo box focus-state group in the template.
+        /// </summary>
         [Fact]
         public Task ComboBox_FocusedStates_GroupExistsInTemplateAsync()
         {
@@ -489,6 +536,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Declares the editable focus-state group in the template.
+        /// </summary>
         [Fact]
         public Task ComboBox_EditableFocusedStates_GroupExistsInTemplateAsync()
         {
@@ -511,6 +561,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Leaves the focus accent line hidden when the combo box gains focus.
+        /// </summary>
         [Fact]
         public Task ComboBox_FocusedState_DoesNotShowFocusAccentLineAsync()
         {
@@ -533,6 +586,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Hides the focus accent line when the combo box loses focus.
+        /// </summary>
         [Fact]
         public Task ComboBox_UnfocusedState_FocusAccentLineIsHiddenAsync()
         {
@@ -558,6 +614,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Leaves the focus accent line hidden when the template first loads.
+        /// </summary>
         [Fact]
         public Task ComboBox_InitialTemplate_DoesNotShowFocusAccentLineAsync()
         {
@@ -578,6 +637,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the focus accent line hidden while cycling the theme on a focused combo box.
+        /// </summary>
         [Fact]
         public Task ComboBox_ThemeCycle_FocusedStateKeepsAccentLineHiddenAsync()
         {
@@ -608,6 +670,9 @@ namespace Fluence.Wpf.Tests.Control
 
         #endregion WI-3 C18  ComboBox FocusedStates VSM
 
+        /// <summary>
+        /// Uses the native editable text box and keeps its text synchronized with selection.
+        /// </summary>
         [Fact]
         public Task ComboBox_EditableText_UsesNativeEditorAndTracksSelectionAsync()
         {
@@ -665,6 +730,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Provides one tab stop at the editor in an editable combo box.
+        /// </summary>
         [Fact]
         public Task ComboBox_EditableEditor_IsTheSingleTabStopAsync()
         {
@@ -708,6 +776,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Paints focus on the shared border without shifting the editable text area.
+        /// </summary>
         [Fact]
         public Task ComboBox_EditableFocus_PaintsSharedBorderWithoutMovingEditorAsync()
         {
@@ -747,7 +818,7 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(combo.IsKeyboardFocusWithin);
                     Assert.Equal(new CornerRadius(12), mainBorder.CornerRadius);
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     Assert.Equal(new Thickness(3), layoutBorder.BorderThickness);
                     Assert.Equal(height, combo.ActualHeight, 0.01);
                     Point afterFocus = editor.TransformToAncestor(window).Transform(new Point(0, 0));
@@ -769,6 +840,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the editable focus treatment when the active theme changes.
+        /// </summary>
         [Fact]
         public Task ComboBox_EditableFocus_FollowsLiveThemeChangesAsync()
         {
@@ -797,7 +871,7 @@ namespace Fluence.Wpf.Tests.Control
                             : new Thickness(1, 1, 1, 2);
                         Assert.True(combo.IsKeyboardFocusWithin);
                         Assert.Equal(expected, mainBorder.BorderThickness);
-                        Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                        Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     }
                 }
                 finally
@@ -808,6 +882,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the editable text area hit-testable beside the dropdown arrow.
+        /// </summary>
+        /// <param name="rightPadding">The combo box's right padding in device-independent units.</param>
         [Theory]
         [InlineData(0)]
         [InlineData(6)]
@@ -851,6 +929,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Returns the placeholder text assigned to the combo box.
+        /// </summary>
         [Fact]
         public Task Stage3_ComboBox_PlaceholderText_RoundtripsAsync()
         {
@@ -861,6 +942,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the displayed content when selection changes.
+        /// </summary>
         [Fact]
         public Task ComboBox_SelectionChange_UpdatesDisplayedContentAsync()
         {
@@ -895,6 +979,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays the selected member specified by DisplayMemberPath while closed.
+        /// </summary>
         [Fact]
         public Task ComboBox_DisplayMemberPath_RendersSelectedMemberWhenClosedAsync()
         {
@@ -934,6 +1021,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Provides a hover overlay in the dropdown item template.
+        /// </summary>
         [Fact]
         public Task ComboBox_ItemTemplate_HasHoverOverlayAsync()
         {
@@ -970,6 +1060,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the WinUI dimensions and spacing for dropdown items.
+        /// </summary>
         [Fact]
         public Task ComboBox_DropDownItem_UsesWinUiMetricsAsync()
         {
@@ -1018,6 +1111,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Settles the dropdown reveal at rest and repeats it after reopening.
+        /// </summary>
         [Fact]
         public Task ComboBox_DropdownReveal_SettlesAtRestAndSurvivesReopenAsync()
         {
@@ -1039,6 +1135,9 @@ namespace Fluence.Wpf.Tests.Control
                     TranslateTransform translate =
                         Assert.IsType<TranslateTransform>(border.RenderTransform);
                     Panel dropdownRoot = Assert.IsType<Panel>(combo.Template.FindName("PART_DropdownRoot", combo), exactMatch: false);
+                    Popup popup = Assert.IsType<Popup>(combo.Template.FindName("PART_Popup", combo));
+                    int closeCount = 0;
+                    combo.DropDownClosed += (_, _) => closeCount++;
 
                     // The fade runs on the dropdown root, not on the surface border alone, so
                     // the opaque elevation caster behind the surface fades with it instead of
@@ -1059,14 +1158,14 @@ namespace Fluence.Wpf.Tests.Control
                                 open));
 
                         combo.IsDropDownOpen = false;
-                        WpfTestSta.DrainDispatcher(window.Dispatcher);
-
-                        // Closing re-hides the root so the next open cannot composite a frame at
-                        // rest before the reveal seeds its start pose.
-                        Assert.True(dropdownRoot.Opacity < 0.001,
+                        // WPF raises DropDownClosed from Popup.Closed after IsDropDownOpen becomes
+                        // false. Wait for that event and the hidden, clock-free root before reopening.
+                        Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
+                                () => closeCount > open && !combo.IsDropDownOpen && !popup.IsOpen &&
+                                    dropdownRoot.Opacity < 0.001 && !dropdownRoot.HasAnimatedProperties).ConfigureAwait(true),
                             string.Format(
                                 System.Globalization.CultureInfo.InvariantCulture,
-                                "Open {0}: closing the dropdown must return the root to hidden.",
+                                "Open {0}: closing the dropdown must notify and return the root to hidden.",
                                 open));
                     }
                 }
@@ -1077,6 +1176,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the fully open base opacity and position so clearing the reveal animation leaves the dropdown open.
+        /// </summary>
         [Fact]
         public Task ComboBox_DropdownReveal_RestsAtTheOpenPoseWhileItRunsAsync()
         {
@@ -1123,6 +1225,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays the placeholder when no item is selected.
+        /// </summary>
         [Fact]
         public Task ComboBox_NoSelection_ShowsPlaceholderAsync()
         {
@@ -1160,6 +1265,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opens the dropdown from the toggle button.
+        /// </summary>
         [Fact]
         public Task ComboBox_ToggleButton_OpensDropDownAsync()
         {
@@ -1202,6 +1310,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Configures the dropdown toggle to activate on release.
+        /// </summary>
         [Fact]
         public Task ComboBox_ToggleButton_UsesReleaseClickModeAsync()
         {
@@ -1234,6 +1345,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the selected index when a dropdown item is selected.
+        /// </summary>
         [Fact]
         public Task ComboBox_DropDownSelection_UpdatesSelectedIndexAsync()
         {
@@ -1275,6 +1389,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Reads the item corner radius from the keyed theme resource.
+        /// </summary>
         [Fact]
         public Task ComboBoxItem_CornerRadius_ComesFromTheKeyedResourceAsync()
         {
@@ -1296,7 +1413,7 @@ namespace Fluence.Wpf.Tests.Control
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
 
-                    Assert.Equal(new CornerRadius(3), Assert.IsType<CornerRadius>(Application.Current.TryFindResource("ComboBoxItemCornerRadius")));
+                    Assert.Equal(new CornerRadius(3), Assert.IsType<CornerRadius>(WpfTestSta.CurrentApplication.TryFindResource("ComboBoxItemCornerRadius")));
 
                     comboBox.SetCurrentValue(ComboBox.IsDropDownOpenProperty, value: true);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -1308,14 +1425,14 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(new CornerRadius(3), outer.CornerRadius);
 
                     // The key is the single source: overriding it reaches the realized item.
-                    Application.Current.Resources["ComboBoxItemCornerRadius"] = new CornerRadius(1);
+                    WpfTestSta.CurrentApplication.Resources["ComboBoxItemCornerRadius"] = new CornerRadius(1);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
                     Assert.Equal(new CornerRadius(1), outer.CornerRadius);
                 }
                 finally
                 {
-                    Application.Current.Resources.Remove("ComboBoxItemCornerRadius");
+                    WpfTestSta.CurrentApplication.Resources.Remove("ComboBoxItemCornerRadius");
                     comboBox.SetCurrentValue(ComboBox.IsDropDownOpenProperty, value: false);
                     window.Close();
                 }

@@ -1,5 +1,4 @@
 ﻿/*
- *
  * Copyright 2026 Dan Cunningham
  *
  * Redistribution and use in source and binary forms, with or without
@@ -27,28 +26,18 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-using System.Windows.Media;
+using System;
+using System.Diagnostics.CodeAnalysis;
 
-namespace Fluence.Wpf.Demo.Pages
+namespace Fluence.Wpf.Tests.Infrastructure
 {
-    /// <summary>
-    /// Row model for the High Contrast brush mapping table.
-    /// </summary>
-    public sealed class HcBrushEntry
+    internal static class TestEnvironment
     {
-        /// <summary>
-        /// Gets or sets the Fluence resource key (e.g. <c language="xaml">TextFillColorPrimaryBrush</c>).
-        /// </summary>
-        public string? Key { get; set; }
-
-        /// <summary>
-        /// Gets or sets the Windows HC system colour name (e.g. <c language="text">WindowText</c>).
-        /// </summary>
-        public string? HcMapping { get; set; }
-
-        /// <summary>
-        /// Gets or sets the live brush resolved from the current theme dictionary.
-        /// </summary>
-        public Brush? Brush { get; set; }
+        [SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "This boundary treats missing and whitespace-only process settings alike.")]
+        internal static string? GetVariable(string name)
+        {
+            string? value = Environment.GetEnvironmentVariable(name);
+            return string.IsNullOrWhiteSpace(value) ? null : value;
+        }
     }
 }

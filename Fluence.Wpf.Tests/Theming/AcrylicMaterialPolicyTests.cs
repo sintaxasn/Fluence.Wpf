@@ -32,10 +32,16 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
+    /// <summary>
+    /// Tests selection of live acrylic or an opaque fallback.
+    /// </summary>
     public sealed class AcrylicMaterialPolicyTests
     {
         private static readonly Color SystemWindow = Color.FromArgb(64, 171, 205, 239);
 
+        /// <summary>
+        /// A supported environment uses the acrylic material independently of window activation.
+        /// </summary>
         [Fact]
         public void NormalState_UsesMaterial_AndKeepsWindowActivationOutOfPolicy()
         {
@@ -49,6 +55,11 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Null(typeof(AcrylicPolicySnapshot).GetProperty("ReducedMotion"));
         }
 
+        /// <summary>
+        /// Either High Contrast signal selects the live system window color as an opaque acrylic fallback.
+        /// </summary>
+        /// <param name="os">Whether Windows reports High Contrast.</param>
+        /// <param name="app">Whether the application requests High Contrast.</param>
         [Theory]
         [InlineData(true, false)]
         [InlineData(false, true)]
@@ -68,6 +79,10 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(Color.FromRgb(171, 205, 239), result.OpaqueFallback);
         }
 
+        /// <summary>
+        /// A failed acrylic source preserves its specific failure reason and uses the opaque recipe fallback.
+        /// </summary>
+        /// <param name="reasonValue">The numeric acrylic fallback reason.</param>
         [Theory]
         [InlineData(7)]
         [InlineData(8)]
@@ -83,6 +98,9 @@ namespace Fluence.Wpf.Tests.Theming
             AssertOrdinaryFallback(reason, snapshot);
         }
 
+        /// <summary>
+        /// Each material fallback condition reports its own reason and preserves the recipe's RGB color at full opacity.
+        /// </summary>
         [Fact]
         public void IndependentFallbackBranches_ReturnNamedReasons_AndOpaqueRecipeRgb()
         {
@@ -116,6 +134,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(Color.FromRgb(17, 34, 51), result.OpaqueFallback);
         }
 
+        /// <summary>
+        /// When conditions overlap, fallback selection gives priority to design mode, forced fallback, transparency, power, source and graphics in that order.
+        /// </summary>
         [Fact]
         public void Precedence_IsDesignThenAlwaysThenTransparencyThenPowerThenSourceThenGraphics()
         {

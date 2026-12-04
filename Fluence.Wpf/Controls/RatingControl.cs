@@ -27,6 +27,7 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
@@ -41,12 +42,8 @@ namespace Fluence.Wpf.Controls
     /// Renders up to <see cref="MaxRating"/> star glyphs using Segoe Fluent Icons
     /// (U+E734 StarEmpty / U+E735 StarFilled).
     /// Authority: WinUI 3 RatingControl_themeresources.xaml + RatingControl.xaml.
-    /// Brush states: <c language="xaml">AccentFillColorDefaultBrush</c> (set, and while hovering to preview a
-    /// higher rating, still-set stars at or below the current value), <c language="xaml">ControlAltFillColorTertiaryBrush</c>
-    /// (the hover-preview stars above the current value), <c language="xaml">TextFillColorSecondaryBrush</c> (unset),
-    /// <c language="xaml">TextFillColorDisabledBrush</c> (disabled, set stars only - disabled unset stars stay
-    /// TextFillColorSecondaryBrush).
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_StarsPanel, Type = typeof(System.Windows.Controls.StackPanel))]
     [TemplatePart(Name = PART_Caption, Type = typeof(System.Windows.Controls.TextBlock))]
     public class RatingControl : Control
@@ -54,6 +51,24 @@ namespace Fluence.Wpf.Controls
         // Template part names.
         private const string PART_StarsPanel = "PART_StarsPanel";
         private const string PART_Caption = "PART_Caption";
+
+        private const string EmptyStarGlyph = "\uE734";
+        private const string FilledStarGlyph = "\uE735";
+        private const string EmptyStarBrush = "RatingControlUnselectedForeground";
+        private const string UnsetPreviewBrush = "RatingControlPointerOverUnselectedForeground";
+        private const string SelectedStarBrush = "SystemControlHighlightAccentBrush";
+        private const string DisabledStarBrush = "TextFillColorDisabledBrush";
+        private const double StarSize = 16;
+        private const double StarSpacing = 8;
+        private const double StarRowHeight = 32;
+
+        private static readonly FontFamily StarFont = new("Segoe Fluent Icons, Segoe MDL2 Assets, Segoe UI Symbol");
+
+        private readonly List<(System.Windows.Controls.TextBlock Glyph, RectangleGeometry Clip)> _filledStars = [];
+        private System.Windows.Controls.StackPanel? _starsPanel;
+        private System.Windows.Controls.TextBlock? _captionText;
+        private int _pointerRating = -1;
+        private bool _isPointerPressed;
 
         /// <summary>
         /// Initializes static members of the RatingControl class and overrides the default style key to associate the
@@ -155,9 +170,35 @@ namespace Fluence.Wpf.Controls
         /// <inheritdoc />
         public override void OnApplyTemplate()
         {
+            if (_starsPanel is not null)
+            {
+                _starsPanel.MouseEnter -= OnStarsPointerMoved;
+                _starsPanel.MouseMove -= OnStarsPointerMoved;
+                _starsPanel.MouseLeave -= OnStarsPointerLeft;
+                _starsPanel.MouseLeftButtonDown -= OnStarsPointerPressed;
+                _starsPanel.MouseLeftButtonUp -= OnStarsPointerReleased;
+                _starsPanel.LostMouseCapture -= OnStarsLostCapture;
+                CancelPointerInteraction();
+            }
+
             base.OnApplyTemplate();
             _starsPanel = GetTemplateChild(PART_StarsPanel) as System.Windows.Controls.StackPanel;
             _captionText = GetTemplateChild(PART_Caption) as System.Windows.Controls.TextBlock;
+            if (_starsPanel is not null)
+            {
+                if (_starsPanel.Background is null)
+                {
+                    _starsPanel.SetCurrentValue(Panel.BackgroundProperty, Brushes.Transparent);
+                }
+
+                _starsPanel.MouseEnter += OnStarsPointerMoved;
+                _starsPanel.MouseMove += OnStarsPointerMoved;
+                _starsPanel.MouseLeave += OnStarsPointerLeft;
+                _starsPanel.MouseLeftButtonDown += OnStarsPointerPressed;
+                _starsPanel.MouseLeftButtonUp += OnStarsPointerReleased;
+                _starsPanel.LostMouseCapture += OnStarsLostCapture;
+            }
+
             IsEnabledChanged -= OnIsEnabledChanged;
             IsEnabledChanged += OnIsEnabledChanged;
             BuildAndRefreshStars();
@@ -228,7 +269,7 @@ namespace Fluence.Wpf.Controls
 
         private static void OnIsReadOnlyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            ((RatingControl)d).RefreshStars();
+            ((RatingControl)d).OnInteractionAvailabilityChanged();
         }
 
         private static void OnCaptionChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -238,111 +279,175 @@ namespace Fluence.Wpf.Controls
 
         private void OnIsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
         {
+            OnInteractionAvailabilityChanged();
+        }
+
+        private void OnInteractionAvailabilityChanged()
+        {
+            if (!CanEdit)
+            {
+                CancelPointerInteraction();
+            }
+
             RefreshStars();
         }
 
+        private bool CanEdit => IsEnabled && !IsReadOnly;
+
         private void BuildAndRefreshStars()
         {
+            _filledStars.Clear();
             if (_starsPanel is null)
             {
                 return;
             }
 
-            _starsPanel.Children.Clear(); _hoverIndex = -1;
+            CancelPointerInteraction();
+            _starsPanel.Children.Clear();
             int count = Math.Max(1, MaxRating);
-            for (int i = 1; i <= count; i++)
+            for (int index = 0; index < count; index++)
             {
-                System.Windows.Controls.TextBlock star = new()
+                System.Windows.Controls.TextBlock outline = CreateGlyph(EmptyStarGlyph);
+                outline.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, EmptyStarBrush);
+                System.Windows.Controls.TextBlock fill = CreateGlyph(FilledStarGlyph);
+                RectangleGeometry clip = new();
+                System.Windows.Controls.Border foreground = new() { Child = fill, Clip = clip };
+                Grid star = new()
                 {
-                    FontFamily = new FontFamily("Segoe Fluent Icons"),
-                    FontSize = 20.0,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    Text = "\uE734",
+                    Width = StarSize,
+                    Height = StarRowHeight,
+                    Margin = index < count - 1 ? new Thickness(0, 0, StarSpacing, 0) : default,
+                    IsHitTestVisible = false,
+                    Children = { outline, foreground },
                 };
-                if (i < count)
-                {
-                    star.Margin = new Thickness(0, 0, 4, 0);
-                }
-                int capturedIndex = i;
-                star.MouseEnter += (s, e) => OnStarMouseEnter(capturedIndex);
-                star.MouseLeave += (s, e) => OnStarMouseLeave();
-                star.MouseLeftButtonDown += (s, e) => OnStarClick(capturedIndex);
+                _filledStars.Add((fill, clip));
                 _ = _starsPanel.Children.Add(star);
             }
+
             RefreshStars();
         }
 
-        private void OnStarMouseEnter(int index)
+        private static System.Windows.Controls.TextBlock CreateGlyph(string glyph)
         {
-            if (IsReadOnly || !IsEnabled)
+            return new System.Windows.Controls.TextBlock
+            {
+                FontFamily = StarFont,
+                FontSize = StarSize,
+                VerticalAlignment = VerticalAlignment.Center,
+                Text = glyph,
+            };
+        }
+
+        private void OnStarsPointerMoved(object sender, MouseEventArgs e)
+        {
+            if (_starsPanel is not null && CanEdit)
+            {
+                UpdatePointerPreview(e.GetPosition(_starsPanel));
+            }
+        }
+
+        private void OnStarsPointerLeft(object sender, MouseEventArgs e)
+        {
+            if (!_isPointerPressed)
+            {
+                ResetPointerPreview();
+            }
+        }
+
+        private void OnStarsPointerPressed(object sender, MouseButtonEventArgs e)
+        {
+            if (_starsPanel is not null && CanEdit && _starsPanel.CaptureMouse())
+            {
+                _ = Focus();
+                _isPointerPressed = true;
+                UpdatePointerPreview(e.GetPosition(_starsPanel));
+                e.Handled = true;
+            }
+        }
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1244", Justification = "Only clicking the exact current rating clears it. A nearby fractional rating selects the clicked value.")]
+        private void OnStarsPointerReleased(object sender, MouseButtonEventArgs e)
+        {
+            if (_starsPanel is null || !_isPointerPressed)
             {
                 return;
             }
-            _hoverIndex = index;
-            RefreshStars();
-        }
 
-        private void OnStarMouseLeave()
-        {
-            _hoverIndex = -1;
-            RefreshStars();
-        }
-
-        private void OnStarClick(int index)
-        {
-            if (IsReadOnly || !IsEnabled)
+            Point position = e.GetPosition(_starsPanel);
+            int rating = GetPointerRating(position.X);
+            _isPointerPressed = false;
+            _starsPanel.ReleaseMouseCapture();
+            if (CanEdit)
             {
+                UpdatePointerPreview(position);
+                SetCurrentValue(ValueProperty, Value == rating ? 0d : rating);
+            }
+
+            e.Handled = true;
+        }
+
+        private void OnStarsLostCapture(object sender, MouseEventArgs e)
+        {
+            _isPointerPressed = false;
+            ResetPointerPreview();
+        }
+
+        private void CancelPointerInteraction()
+        {
+            _isPointerPressed = false;
+            if (_starsPanel?.IsMouseCaptured is true)
+            {
+                _starsPanel.ReleaseMouseCapture();
+            }
+
+            ResetPointerPreview();
+        }
+
+        internal void UpdatePointerPreview(Point position)
+        {
+            if (!CanEdit || _starsPanel is null || !new Rect(_starsPanel.RenderSize).Contains(position))
+            {
+                ResetPointerPreview();
                 return;
             }
 
-            // Clicking the already-set star clears the rating (WinUI 3 IsClearEnabled behaviour).
-            double newValue = ((int)Math.Round(Value, MidpointRounding.ToEven) == index) ? 0.0 : index;
-            SetCurrentValue(ValueProperty, newValue);
+            int rating = GetPointerRating(position.X);
+            if (_pointerRating != rating)
+            {
+                _pointerRating = rating;
+                RefreshStars();
+            }
+        }
+
+        internal void ResetPointerPreview()
+        {
+            if (_pointerRating >= 0)
+            {
+                _pointerRating = -1;
+                RefreshStars();
+            }
+        }
+
+        private int GetPointerRating(double x)
+        {
+            int count = Math.Max(1, MaxRating);
+            double width = (count * StarSize) + ((count - 1) * StarSpacing);
+            return (int)Math.Ceiling(Math.Max(0, Math.Min(1, x / width)) * count);
         }
 
         private void RefreshStars()
         {
-            if (_starsPanel is null)
+            // WinUI 3 changes the entire filled layer together, with no timed transitions.
+            bool previewing = CanEdit && _pointerRating >= 0;
+            double displayedValue = previewing ? _pointerRating : Value;
+            string foregroundKey = !IsEnabled ? DisabledStarBrush
+                : previewing && Value <= 0 ? UnsetPreviewBrush : SelectedStarBrush;
+            for (int index = 0; index < _filledStars.Count; index++)
             {
-                return;
-            }
-
-            int committedCount = (int)Math.Round(Value, MidpointRounding.ToEven);
-            int displayCount = _hoverIndex > 0 ? _hoverIndex : committedCount;
-            bool isHovering = _hoverIndex > 0;
-            for (int i = 0; i < _starsPanel.Children.Count; i++)
-            {
-                if (_starsPanel.Children[i] is not System.Windows.Controls.TextBlock star)
-                {
-                    continue;
-                }
-
-                bool filled = (i + 1) <= displayCount;
-                star.Text = filled ? "\uE735" : "\uE734"; // StarFilled / StarEmpty
-                if (!IsEnabled)
-                {
-                    // WinUI parity: RatingControlDisabledSelectedForeground dims only the set
-                    // stars; unset stars keep the ordinary TextFillColorSecondaryBrush.
-                    star.SetResourceReference(
-                        System.Windows.Controls.TextBlock.ForegroundProperty,
-                        filled ? "TextFillColorDisabledBrush" : "TextFillColorSecondaryBrush");
-                }
-                else if (filled && isHovering && (i + 1) > committedCount)
-                {
-                    // WinUI parity: RatingControlPointerOverUnselectedForeground previews the
-                    // stars a hover would add above the committed value; RatingControlPointerOverSelectedForeground
-                    // (same accent brush as Set) is used for filled stars already at or below it.
-                    star.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ControlAltFillColorTertiaryBrush");
-                }
-                else if (filled)
-                {
-                    star.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemControlHighlightAccentBrush");
-                }
-                else
-                {
-                    star.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
-                }
-                star.Cursor = (IsReadOnly || !IsEnabled) ? null : Cursors.Hand;
+                (System.Windows.Controls.TextBlock glyph, RectangleGeometry clip) = _filledStars[index];
+                double fraction = Math.Max(0, Math.Min(1, displayedValue - index));
+                clip.Rect = new Rect(0, 0, fraction * StarSize, StarRowHeight);
+                glyph.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, foregroundKey);
             }
         }
 
@@ -357,20 +462,5 @@ namespace Fluence.Wpf.Controls
             _captionText.Visibility = string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        /// <summary>
-        /// Represents the panel that displays the star rating elements in the WPF user interface.
-        /// </summary>
-        private System.Windows.Controls.StackPanel? _starsPanel;
-
-        /// <summary>
-        /// Represents the text block used to display the caption in the WPF user interface.
-        /// </summary>
-        private System.Windows.Controls.TextBlock? _captionText;
-
-        /// <summary>
-        /// Represents the index of the currently hovered item. A value of -1 indicates that no item is hovered.
-        /// </summary>
-        /// <remarks>The index is 1-based. Set to -1 when there is no hovered item.</remarks>
-        private int _hoverIndex = -1; // 1-based; -1 = no hover
     }
 }

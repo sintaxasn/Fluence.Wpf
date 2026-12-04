@@ -26,7 +26,10 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using Fluence.Wpf.Helpers;
 using Xunit;
 
@@ -92,6 +95,21 @@ namespace Fluence.Wpf.Tests.Infrastructure
         internal static void SelectPaddedColumnValue(Selector selector, int sourceIndex)
         {
             selector.SelectedIndex = LoopingPaddingItemsCount + sourceIndex;
+        }
+
+        internal static void AssertPickerGlyph(FrameworkElement container, bool inBand)
+        {
+            ListBoxItem row = Assert.IsType<ListBoxItem>(container, exactMatch: false);
+            ContentPresenter normal = Assert.IsType<ContentPresenter>(row.Template.FindName("ContentHost", row));
+            ContentPresenter accent = Assert.IsType<ContentPresenter>(row.Template.FindName("AccentHost", row));
+            TextBlock normalGlyph = Assert.IsType<TextBlock>(VisualTree.FindVisualChild<TextBlock>(normal));
+            TextBlock accentGlyph = Assert.IsType<TextBlock>(VisualTree.FindVisualChild<TextBlock>(accent));
+            BrushAssert.AssertBrushColor(normalGlyph.Foreground, "TextFillColorPrimaryBrush");
+            BrushAssert.AssertBrushColor(accentGlyph.Foreground, "PickerSelectedForegroundBrush");
+
+            RectangleGeometry clip = Assert.IsType<RectangleGeometry>(accent.Clip);
+            Point glyphCenter = new(accentGlyph.ActualWidth / 2, accentGlyph.ActualHeight / 2);
+            Assert.Equal(inBand, clip.Rect.Contains(accentGlyph.TranslatePoint(glyphCenter, accent)));
         }
     }
 }

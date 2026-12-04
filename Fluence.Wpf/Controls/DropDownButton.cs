@@ -36,6 +36,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A toggle button that displays a flyout in a popup when checked.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_Popup, Type = typeof(Popup))]
     public class DropDownButton : ToggleButton
     {

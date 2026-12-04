@@ -46,16 +46,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class CommandBarFlyoutTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Applies compact app-bar button styling and uses the label as its tooltip.
+        /// </summary>
         [Fact]
         public Task AppBarButton_DefaultStyle_AppliesCompactChromeAndLabelTooltipAsync()
         {
@@ -96,6 +101,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows the primary commands when the flyout opens at its target.
+        /// </summary>
         [Fact]
         public Task CommandBarFlyout_ShowAt_PresentsPrimaryCommandsAsync()
         {
@@ -145,6 +153,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the More button when the secondary command collection changes.
+        /// </summary>
         [Fact]
         public Task CommandBarFlyout_MoreButton_TracksSecondaryCommandsAsync()
         {
@@ -193,6 +204,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows and hides the secondary commands when More is clicked.
+        /// </summary>
         [Fact]
         public Task CommandBarFlyout_MoreButton_TogglesSecondaryOverflowAsync()
         {
@@ -269,6 +283,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Raises Click and closes the flyout when a primary command is activated.
+        /// </summary>
         [Fact]
         public Task CommandBarFlyout_PrimaryCommandClick_RaisesClickAndHidesFlyoutAsync()
         {
@@ -312,6 +329,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays labeled secondary commands using the overflow item style.
+        /// </summary>
         [Fact]
         public Task CommandBarFlyout_SecondaryCommands_UseOverflowStyleAndRenderLabelsAsync()
         {
@@ -369,6 +389,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the command flyout presenter's surface brushes after a theme cycle.
+        /// </summary>
         [Fact]
         public Task CommandBarFlyoutPresenter_ThemeCycle_SurfaceBrushesResolveAsync()
         {
@@ -398,6 +421,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Scales the app-bar button's backplate during a press.
+        /// </summary>
         [Fact]
         public Task AppBarButton_Pressed_AnimatesBackplatePressScaleAsync()
         {

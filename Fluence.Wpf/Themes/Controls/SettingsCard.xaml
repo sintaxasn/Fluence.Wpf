@@ -1,0 +1,123 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Fluence.Wpf.Controls">
+
+    <DataTemplate x:Key="SettingsCardHeaderTemplate">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <ContentPresenter x:Name="LeadingIcon" Margin="0,0,12,0" VerticalAlignment="Center" Content="{Binding Icon, RelativeSource={RelativeSource AncestorType={x:Type controls:SettingsCard}}}" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="DescriptionText"
+                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                    Text="{Binding Description, RelativeSource={RelativeSource AncestorType={x:Type controls:SettingsCard}}}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Icon, RelativeSource={RelativeSource AncestorType={x:Type controls:SettingsCard}}}" Value="{x:Null}">
+                <Setter TargetName="LeadingIcon" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Description, RelativeSource={RelativeSource AncestorType={x:Type controls:SettingsCard}}}" Value="{x:Null}">
+                <Setter TargetName="DescriptionText" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType={x:Type controls:SettingsCard}}}" Value="False">
+                <Setter TargetName="DescriptionText" Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style TargetType="{x:Type controls:SettingsCard}">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:SettingsCard}">
+                    <Border
+                        x:Name="CardSurface"
+                        MinHeight="52"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter
+                                x:Name="PassiveHeader"
+                                Margin="{TemplateBinding Padding}"
+                                VerticalAlignment="Center"
+                                Content="{TemplateBinding Header}"
+                                Visibility="Collapsed" />
+                            <Button
+                                x:Name="CommandButton"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Center"
+                                AutomationProperties.Name="{TemplateBinding Header}"
+                                Background="Transparent"
+                                Command="{TemplateBinding Command}"
+                                CommandParameter="{TemplateBinding CommandParameter}"
+                                CommandTarget="{TemplateBinding CommandTarget}"
+                                Content="{TemplateBinding Header}"
+                                ContentTemplate="{StaticResource SettingsCardHeaderTemplate}"
+                                FocusVisualStyle="{DynamicResource DefaultControlFocusVisualStyle}"
+                                Foreground="{TemplateBinding Foreground}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="{x:Type Button}">
+                                        <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="4">
+                                            <ContentPresenter
+                                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                            <ContentPresenter
+                                x:Name="ContentHost"
+                                Grid.Column="1"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                ContentSource="Content" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Content" Value="{x:Null}">
+                            <Setter TargetName="ContentHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Command" Value="{x:Null}">
+                            <Setter TargetName="CommandButton" Property="ContentTemplate" Value="{x:Null}" />
+                            <Setter TargetName="CommandButton" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PassiveHeader" Property="ContentTemplate" Value="{StaticResource SettingsCardHeaderTemplate}" />
+                            <Setter TargetName="PassiveHeader" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger SourceName="CommandButton" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="CardSurface" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                            <Setter TargetName="CardSurface" Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+                        </Trigger>
+                        <Trigger SourceName="CommandButton" Property="IsPressed" Value="True">
+                            <Setter TargetName="CardSurface" Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
+                            <Setter TargetName="CardSurface" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

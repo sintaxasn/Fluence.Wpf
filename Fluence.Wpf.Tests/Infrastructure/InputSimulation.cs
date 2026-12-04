@@ -26,6 +26,8 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+using System;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -41,9 +43,10 @@ namespace Fluence.Wpf.Tests.Infrastructure
     /// </summary>
     internal static class InputSimulation
     {
-        internal static void RaiseKeyEvent(UIElement target, Key key, RoutedEvent routedEvent)
+        internal static void RaiseKeyEvent(UIElement target, Key key, RoutedEvent routedEvent, ModifierKeys modifiers = ModifierKeys.None)
         {
             PresentationSource source = Assert.IsType<PresentationSource>(PresentationSource.FromVisual(target), exactMatch: false);
+            using IDisposable keyModifiers = WpfTestSta.UseSyntheticKeyModifiers(modifiers);
             target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key)
             {
                 RoutedEvent = routedEvent,
@@ -53,6 +56,21 @@ namespace Fluence.Wpf.Tests.Infrastructure
         internal static void RaiseButtonClick(ButtonBase button)
         {
             button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        }
+
+        internal static void SetHoverStateForTest(UIElement element, bool value)
+        {
+            // WPF's getter uses a CoreFlags cache in addition to its read-only DP.
+            // This changes only the test element's programmatic state, not the OS pointer.
+            FieldInfo keyField = Assert.IsType<FieldInfo>(typeof(UIElement).GetField(
+                "IsMouseOverPropertyKey", BindingFlags.Static | BindingFlags.NonPublic), exactMatch: false);
+            DependencyPropertyKey key = Assert.IsType<DependencyPropertyKey>(keyField.GetValue(null));
+            Type flagsType = Assert.IsType<Type>(typeof(UIElement).Assembly.GetType("System.Windows.CoreFlags"), exactMatch: false);
+            MethodInfo writeFlag = Assert.IsType<MethodInfo>(typeof(UIElement).GetMethod(
+                "WriteFlag", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
+            _ = writeFlag.Invoke(element, [Enum.Parse(flagsType, "IsMouseOverCache"), value]);
+            element.SetValue(key, value);
+            Assert.Equal(value, element.IsMouseOver);
         }
     }
 }

@@ -44,6 +44,8 @@ namespace Fluence.Wpf.Controls
     /// Diverging from stock WPF, this control auto-selects index 0 when its items populate while
     /// <see cref="Selector.SelectedIndex"/> is still -1 and has never been explicitly set.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_Popup, Type = typeof(Popup))]
     [TemplatePart(Name = PART_DropdownBorder, Type = typeof(System.Windows.Controls.Border))]
     [TemplatePart(Name = PART_DropdownRoot, Type = typeof(Panel))]
@@ -236,7 +238,7 @@ namespace Fluence.Wpf.Controls
             UpdateFocusState(useTransitions: false);
             if (SelectedIndex == -1 && Items.Count > 0 && !IsSelectedIndexExplicitlySet())
             {
-                _ = Dispatcher.BeginInvoke(TryAutoSelectFirstItem, DispatcherPriority.Loaded);
+                DispatcherCallbacks.Post(Dispatcher, TryAutoSelectFirstItem, DispatcherPriority.Loaded);
             }
         }
 
@@ -483,11 +485,11 @@ namespace Fluence.Wpf.Controls
             if (item is ComboBoxItem comboBoxItem)
             {
                 SelectedContent = comboBoxItem.Content;
-                SelectedText = comboBoxItem.Content?.ToString() ?? string.Empty;
+                SelectedText = ContentText.GetDisplayString(comboBoxItem.Content) ?? string.Empty;
                 return;
             }
             SelectedContent = item;
-            SelectedText = item?.ToString() ?? string.Empty;
+            SelectedText = ContentText.GetDisplayString(item) ?? string.Empty;
         }
 
         /// <summary>

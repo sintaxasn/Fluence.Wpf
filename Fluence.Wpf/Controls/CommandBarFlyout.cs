@@ -46,6 +46,7 @@ namespace Fluence.Wpf.Controls
     /// omitted for v1; the flyout always opens collapsed and the overflow menu is toggled by
     /// the presenter's more button.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class CommandBarFlyout : FlyoutBase
     {
         /// <summary>

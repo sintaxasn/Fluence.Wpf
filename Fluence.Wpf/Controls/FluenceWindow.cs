@@ -75,6 +75,7 @@ namespace Fluence.Wpf.Controls
     /// queue so a dialog launched from a background process still gets focus.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_MinimizeButton, Type = typeof(System.Windows.Controls.Button))]
     [TemplatePart(Name = PART_MaximizeButton, Type = typeof(System.Windows.Controls.Button))]
     [TemplatePart(Name = PART_RestoreButton, Type = typeof(System.Windows.Controls.Button))]
@@ -798,7 +799,7 @@ namespace Fluence.Wpf.Controls
             // set and the window has loaded. Without Content, use the same point after the first render.
             if (Content is null)
             {
-                _ = Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(CompleteDeferredActivation));
+                DispatcherCallbacks.Post(Dispatcher, CompleteDeferredActivation, DispatcherPriority.Input);
             }
         }
 
@@ -948,7 +949,7 @@ namespace Fluence.Wpf.Controls
             // via OnAccentColorChanged.
             if (!Dispatcher.CheckAccess())
             {
-                _ = Dispatcher.BeginInvoke(new Action(ApplyBackdrop));
+                DispatcherCallbacks.Post(Dispatcher, ApplyBackdrop);
                 return;
             }
             ApplyBackdrop();
@@ -958,7 +959,7 @@ namespace Fluence.Wpf.Controls
         {
             if (!Dispatcher.CheckAccess())
             {
-                _ = Dispatcher.BeginInvoke(new Action(ApplyFrame));
+                DispatcherCallbacks.Post(Dispatcher, ApplyFrame);
                 return;
             }
             ApplyFrame();

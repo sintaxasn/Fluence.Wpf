@@ -27,20 +27,27 @@
  */
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+#if NET10_0_OR_GREATER
+using System.Windows.Automation;
+#endif
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using Fluence.Wpf.Demo;
+using Fluence.Wpf.Demo.Helpers;
 using Fluence.Wpf.Demo.Pages;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
+using static Fluence.Wpf.Tests.Infrastructure.InputSimulation;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
@@ -49,16 +56,21 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryHomePageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
         }
 
+        /// <summary>
+        /// The home hero uses its theme material and switches to a legible fallback in High Contrast.
+        /// </summary>
         [Fact]
         public Task GalleryHomePage_HeroUsesThemeAcrylicWithHighContrastFallbackAsync()
         {
@@ -71,19 +83,14 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Image mark = Find<Image>(page, "BrandHeroImage");
                     Rectangle lockupMark = Find<Rectangle>(page, "HeroLockupMark");
                     DrawingImage drawing = Assert.IsType<DrawingImage>(
-                        Application.Current.TryFindResource("FluenceIconBrandDrawingImage"));
-                    Controls.AcrylicElement acrylic = Find<Controls.AcrylicElement>(page, "FeaturedRowAcrylic");
+                        WpfTestSta.CurrentApplication.TryFindResource("FluenceIconBrandDrawingImage"));
                     FrameworkElement source = Find<FrameworkElement>(page, "HeroBackdropSource");
                     FrameworkElement artwork = Find<FrameworkElement>(page, "HeroArtwork");
-                    UniformGrid lowerCatalog = Find<UniformGrid>(page, "ControlsCatalogGrid");
+                    UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");
+                    StackPanel lowerCatalog = Find<StackPanel>(page, "ControlsCatalogGrid");
                     TextBlock title = Find<TextBlock>(page, "HeroTitle");
                     TextBlock description = Find<TextBlock>(page, "HeroDescription");
                     TextBlock compatibility = Find<TextBlock>(page, "HeroCompatibility");
-
-                    Assert.Same(source, acrylic.BackdropSource);
-                    Assert.False(acrylic.IsHitTestVisible);
-                    Assert.Equal(AcrylicFallbackReason.None, AcrylicSourceMap.Evaluate(
-                        acrylic, source, acrylic.RenderSize, AcrylicMaterialRenderer.BlurRadiusDip).Reason);
 
                     foreach (ApplicationTheme theme in new[] { ApplicationTheme.Light, ApplicationTheme.Dark, ApplicationTheme.HighContrast, ApplicationTheme.Light })
                     {
@@ -99,7 +106,6 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                             Assert.True(lockupMark.IsVisible);
                             Assert.False(lockupMark.IsHitTestVisible);
                         }
-                        Assert.Same(Assert.IsType<AcrylicMaterialRecipe>(page.TryFindResource("AcrylicInAppDefaultRecipe")), acrylic.Recipe);
                         Color expected = Assert.IsType<SolidColorBrush>(
                             page.TryFindResource("TextFillColorPrimaryBrush"), exactMatch: false).Color;
                         Assert.Equal(theme is not ApplicationTheme.HighContrast, artwork.IsVisible);
@@ -108,11 +114,45 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                             Assert.Equal(expected, Assert.IsType<SolidColorBrush>(text.Foreground, exactMatch: false).Color);
                         }
 
-                        AssertOpaqueBackground(Assert.IsType<Controls.Card>(lowerCatalog.Children[0]));
-                        if (theme is ApplicationTheme.HighContrast)
+                        AssertHomeCardHoverStroke(page, Assert.IsType<Controls.Card>(featured.Children[0]),
+                            "HomeFeaturedHoverStrokeBrush", "ControlStrokeColorSecondary", SystemColors.ControlTextColor);
+                        foreach (Controls.Card card in GetRouteActions(lowerCatalog).OfType<Controls.Card>())
                         {
-                            Assert.True(acrylic.IsUsingFallback);
-                            Assert.Equal(AcrylicFallbackReason.HighContrast, acrylic.FallbackReason);
+                            AssertOpaqueBackground(Assert.IsType<Border>(card.SurfaceBorder));
+                        }
+                        AcrylicMaterialRecipe recipe = Assert.IsType<AcrylicMaterialRecipe>(
+                            page.TryFindResource("AcrylicInAppDefaultRecipe"));
+                        for (int index = 0; index < featured.Children.Count; index++)
+                        {
+                            Controls.Card card = Assert.IsType<Controls.Card>(featured.Children[index]);
+                            Border surface = Assert.IsType<Border>(card.SurfaceBorder);
+                            if (index >= featured.Columns)
+                            {
+                                AssertOpaqueBackground(surface);
+                                continue;
+                            }
+
+                            AcrylicMaterialController material = AssertTileSurface(card, source);
+                            Assert.Same(recipe, GalleryAcrylicSurface.GetRecipe(surface));
+                            if (theme is ApplicationTheme.HighContrast)
+                            {
+                                Assert.Equal(AcrylicFallbackReason.HighContrast, material.Reason);
+                                Assert.True(material.IsUsingFallback);
+                                Canvas rendered = Assert.IsType<Canvas>(material.OutputVisual);
+                                SolidColorBrush fill = Assert.IsType<SolidColorBrush>(rendered.Background);
+                                Assert.Equal(byte.MaxValue, fill.Color.A);
+                            }
+                            else
+                            {
+                                Assert.Contains(material.Reason, new[]
+                                {
+                                    AcrylicFallbackReason.None,
+                                    AcrylicFallbackReason.UnsupportedGraphics,
+                                    AcrylicFallbackReason.TransparencyOff,
+                                    AcrylicFallbackReason.PowerSaving,
+                                    AcrylicFallbackReason.HighContrast,
+                                });
+                            }
                         }
                     }
                 }
@@ -123,15 +163,18 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The home hero displays the brand artwork prominently and retains accessible labeling.
+        /// </summary>
         [Fact]
         public Task GalleryHomePage_UsesProminentAccessibleBrandAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                GalleryHomePage page = new();
-                Window window = DemoTestHost.CreateHostWindow(page);
+                MainWindow window = DemoTestHost.CreateShownMainWindow();
                 try
                 {
+                    GalleryHomePage page = Assert.IsType<GalleryHomePage>(window.PageFrame.Content);
                     Image brand = Find<Image>(page, "BrandHeroImage");
                     DrawingImage drawing = Assert.IsType<DrawingImage>(brand.Source);
                     Assert.InRange(drawing.Drawing.Bounds.Width, 1024, 1025);
@@ -166,6 +209,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Assert.True(compatibility.IsVisible);
                     Assert.Equal("Fluence.WPF", title.Text, StringComparer.Ordinal);
                     Assert.Equal(title.Text, UIElementAutomationPeer.CreatePeerForElement(title).GetName(), StringComparer.Ordinal);
+#if NET10_0_OR_GREATER
+                    Assert.Equal(AutomationHeadingLevel.Level1, AutomationProperties.GetHeadingLevel(title));
+#endif
                     Assert.Contains("WPF and PowerShell", description.Text, StringComparison.Ordinal);
                     Assert.Contains(".NET Framework 4.7.2", compatibility.Text, StringComparison.Ordinal);
                     Assert.Contains(".NET 10", compatibility.Text, StringComparison.Ordinal);
@@ -174,41 +220,8 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");
                     Assert.True(featured.TranslatePoint(default, page).Y >= compatibility.TranslatePoint(default, page).Y + compatibility.ActualHeight);
 
-                    (string Route, string FileName)[] artwork =
-                    [
-                        ("buttons", "Button.png"),
-                        ("selection", "Checkbox.png"),
-                        ("inputs", "TextBox.png"),
-                        ("navigation", "NavigationView.png"),
-                        ("tabs", "TabView.png"),
-                        ("menus", "MenuFlyout.png"),
-                        ("data", "ListView.png"),
-                        ("trees", "TreeView.png"),
-                        ("status", "InfoBar.png"),
-                    ];
-                    foreach ((string route, string fileName) in artwork)
-                    {
-                        Controls.Card card = Assert.Single(DemoTestHost.FindVisualChildren<Controls.Card>(page),
-                            candidate => string.Equals(candidate.Tag as string, route, StringComparison.Ordinal));
-                        Image illustration = Assert.IsType<Image>(card.Icon);
-                        BitmapSource bitmap = Assert.IsType<BitmapSource>(illustration.Source, exactMatch: false);
-                        BitmapSource expected = BitmapFrame.Create(new Uri(
-                            "pack://application:,,,/Fluence.Wpf.Demo;component/Resources/ControlImages/" + fileName,
-                            UriKind.Absolute));
-                        Assert.Equal(expected.PixelWidth, bitmap.PixelWidth);
-                        Assert.Equal(expected.PixelHeight, bitmap.PixelHeight);
-                        Assert.Equal(expected.Format, bitmap.Format);
-                        int stride = ((bitmap.PixelWidth * bitmap.Format.BitsPerPixel) + 7) / 8;
-                        byte[] actualPixels = new byte[stride * bitmap.PixelHeight];
-                        byte[] expectedPixels = new byte[stride * expected.PixelHeight];
-                        bitmap.CopyPixels(actualPixels, stride, 0);
-                        expected.CopyPixels(expectedPixels, stride, 0);
-                        Assert.Equal(expectedPixels, actualPixels);
-                        Assert.InRange(illustration.ActualWidth, 47, 49);
-                        Assert.InRange(illustration.ActualHeight, 47, 49);
-                    }
-
                     Assert.Null(DemoTestHost.FindByName<FrameworkElement>(page, "HeroPreviewCard"));
+                    AssertArtworkFollowsShellCorner(window);
                 }
                 finally
                 {
@@ -217,6 +230,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Each home-page action navigates to the same control destination listed in the sidebar.
+        /// </summary>
         [Fact]
         public Task HomeActions_NavigateToTheirControlPagesAsync()
         {
@@ -227,34 +243,33 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 {
                     Controls.NavigationView navigation = Find<Controls.NavigationView>(window, "DemoNav");
                     Frame frame = Assert.IsType<Frame>(navigation.Content, exactMatch: false);
-                    (string Route, Type PageType)[] destinations =
-                    [
-                        ("menus", typeof(GalleryMenusPage)),
-                        ("trees", typeof(GalleryTreesPage)),
-                        ("settings", typeof(GallerySettingsPage)),
-                    ];
-                    foreach ((string route, Type pageType) in destinations)
-                    {
-                        window.NavigateTo("home");
-                        Settle(window);
-                        GalleryHomePage home = Assert.IsType<GalleryHomePage>(frame.Content);
-                        Controls.Card card = Assert.Single(DemoTestHost.FindVisualChildren<Controls.Card>(home),
-                            candidate => string.Equals(candidate.Tag as string, route, StringComparison.Ordinal));
-                        Assert.True(card.IsClickable);
-                        Invoke(card);
-                        Settle(window);
-                        Assert.Equal(pageType, frame.Content.GetType());
-                    }
+                    GalleryHomePage home = Assert.IsType<GalleryHomePage>(frame.Content);
+                    Dictionary<string, DemoNavigationItem> destinations = DemoNavigationCatalog.Items
+                        .Where(static item => !item.IsDefault)
+                        .Concat([DemoNavigationCatalog.SettingsItem])
+                        .ToDictionary(static item => item.Route, StringComparer.Ordinal);
+                    System.Windows.Controls.Control[] actions = [.. GetRouteActions(home)];
+                    Assert.Equal(destinations.Count, actions.Length);
+                    Assert.Equal(actions.Length, actions.Select(static action => (string)action.Tag).Distinct(StringComparer.Ordinal).Count());
+                    AssertDirectoryMatchesSidebar(home, navigation, destinations);
 
-                    window.NavigateTo("home");
-                    Settle(window);
-                    GalleryHomePage page = Assert.IsType<GalleryHomePage>(frame.Content);
-                    Controls.Card buttonCard = Assert.Single(DemoTestHost.FindVisualChildren<Controls.Card>(page),
-                        static candidate => string.Equals(candidate.Tag as string, "buttons", StringComparison.Ordinal));
-                    Assert.True(buttonCard.IsClickable);
-                    Invoke(buttonCard);
-                    Settle(window);
-                    _ = Assert.IsType<GalleryButtonsPage>(frame.Content);
+                    foreach (System.Windows.Controls.Control action in actions)
+                    {
+                        DemoNavigationItem destination = destinations[(string)action.Tag];
+                        Assert.True(action.IsEnabled && action.Focusable && action.IsTabStop, destination.Title);
+                        AutomationPeer peer = UIElementAutomationPeer.CreatePeerForElement(action);
+                        Assert.Contains(destination.Title, peer.GetName(), StringComparison.OrdinalIgnoreCase);
+
+                        Invoke(action);
+                        Settle(window);
+                        Assert.Equal(destination.PageType, frame.Content.GetType());
+                        Assert.True(navigation.IsBackEnabled);
+                        Assert.True(NavigationCommands.BrowseBack.CanExecute(parameter: null, frame));
+                        NavigationCommands.BrowseBack.Execute(parameter: null, frame);
+                        Settle(window);
+                        Assert.Same(home, frame.Content);
+                        Assert.False(navigation.IsBackEnabled);
+                    }
                 }
                 finally
                 {
@@ -263,6 +278,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The home page changes its column count as the window resizes without introducing horizontal overflow.
+        /// </summary>
         [Fact]
         public Task HomeLayout_ReflowsWithoutHorizontalOverflowAsync()
         {
@@ -272,73 +290,51 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 Window window = DemoTestHost.CreateHostWindow(page);
                 try
                 {
-                    Controls.AcrylicElement acrylic = Find<Controls.AcrylicElement>(page, "FeaturedRowAcrylic");
                     FrameworkElement source = Find<FrameworkElement>(page, "HeroBackdropSource");
                     FrameworkElement artwork = Find<FrameworkElement>(page, "HeroArtwork");
-                    string[] routes =
-                    [
-                        "buttons", "selection", "inputs", "navigation", "tabs", "menus", "data", "trees", "status",
-                    ];
                     TextBlock title = Find<TextBlock>(page, "HeroTitle");
                     TextBlock description = Find<TextBlock>(page, "HeroDescription");
                     TextBlock compatibility = Find<TextBlock>(page, "HeroCompatibility");
                     Rectangle lockupMark = Find<Rectangle>(page, "HeroLockupMark");
                     StackPanel heading = Find<StackPanel>(page, "HeroHeadingText");
                     UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");
-                    UniformGrid catalog = Find<UniformGrid>(page, "ControlsCatalogGrid");
+                    StackPanel catalog = Find<StackPanel>(page, "ControlsCatalogGrid");
                     TextBlock catalogHeading = Find<TextBlock>(page, "ControlsCatalogHeading");
-                    UniformGrid foundations = Find<UniformGrid>(page, "FoundationLinksGrid");
                     Controls.SmoothScrollViewer scroll = Assert.Single(DemoTestHost.FindVisualChildren<Controls.SmoothScrollViewer>(page));
                     window.Height = 700;
-                    (double Width, int Columns)[] sizes = [(1100, 3), (720, 2), (410, 1), (1100, 3)];
+                    (double Width, int Columns)[] sizes = [(1100, 4), (640, 2), (410, 1), (1100, 4)];
                     foreach ((double width, int columns) in sizes)
                     {
                         window.Width = width;
                         Settle(window);
                         Assert.Equal(columns, featured.Columns);
-                        Assert.Equal(columns, catalog.Columns);
-                        Assert.Equal(columns is 3 ? 3 : 1, foundations.Columns);
-                        Assert.Equal(columns, featured.Children.Count);
-                        Assert.Equal(routes.Length - columns, catalog.Children.Count);
                         Assert.InRange(source.ActualWidth, scroll.ViewportWidth - 1, scroll.ViewportWidth + 1);
-                        Assert.True(acrylic.ActualWidth <= scroll.ViewportWidth + 1);
-                        Assert.Equal(AcrylicFallbackReason.None, AcrylicSourceMap.Evaluate(
-                            acrylic, source, acrylic.RenderSize, AcrylicMaterialRenderer.BlurRadiusDip).Reason);
-
-                        DrawingBrush mask = Assert.IsType<DrawingBrush>(acrylic.OpacityMask);
-                        DrawingGroup cardSilhouettes = Assert.IsType<DrawingGroup>(mask.Drawing);
-                        Assert.Equal(columns, cardSilhouettes.Children.Count);
+                        Assert.Empty(DemoTestHost.FindVisualChildren<Controls.AcrylicElement>(page));
                         Controls.Card firstCard = Assert.IsType<Controls.Card>(featured.Children[0]);
-                        double firstRowTop = firstCard.TranslatePoint(default, source).Y;
-                        double firstRowBottom = firstRowTop + firstCard.ActualHeight;
-                        Assert.InRange(artwork.ActualHeight, firstRowTop + 1, firstRowBottom - 1);
-
-                        double lowerHeadingTop = catalogHeading.TranslatePoint(default, source).Y;
-                        Assert.True(lowerHeadingTop >= firstRowBottom + 24);
-                        Assert.True(catalog.TranslatePoint(default, source).Y >= lowerHeadingTop + catalogHeading.ActualHeight);
-
-                        for (int index = 0; index < catalog.Children.Count; index++)
-                        {
-                            Controls.Card card = Assert.IsType<Controls.Card>(catalog.Children[index]);
-                            Assert.Equal(routes[index + columns], card.Tag as string, StringComparer.Ordinal);
-                            Assert.Equal(CardVariant.Default, card.Variant);
-                            AssertOpaqueBackground(card);
-                        }
-
+                        Assert.True(catalogHeading.TranslatePoint(default, source).Y + catalogHeading.ActualHeight
+                            <= featured.TranslatePoint(default, source).Y + 1);
+                        Assert.True(catalog.TranslatePoint(default, source).Y >= featured.TranslatePoint(default, source).Y + featured.ActualHeight - 1);
+                        double groupTop = firstCard.TranslatePoint(default, source).Y;
+                        Assert.InRange(artwork.ActualHeight, groupTop + 1, featured.TranslatePoint(default, source).Y + featured.ActualHeight);
                         for (int index = 0; index < featured.Children.Count; index++)
                         {
                             Controls.Card card = Assert.IsType<Controls.Card>(featured.Children[index]);
-                            Assert.Equal(routes[index], card.Tag as string, StringComparer.Ordinal);
-                            Assert.Equal(CardVariant.Outlined, card.Variant);
-                            Assert.InRange(card.TranslatePoint(default, source).Y - firstRowTop, -1, 1);
-                            GeometryDrawing silhouette = Assert.IsType<GeometryDrawing>(cardSilhouettes.Children[index]);
-                            RectangleGeometry roundedCard = Assert.IsType<RectangleGeometry>(silhouette.Geometry);
-                            Assert.True(roundedCard.RadiusX > 0 && roundedCard.RadiusY > 0);
-                            Point origin = card.TranslatePoint(default, acrylic);
-                            Assert.InRange(roundedCard.Rect.X - origin.X, -1, 1);
-                            Assert.InRange(roundedCard.Rect.Y - origin.Y, -1, 1);
-                            Assert.InRange(roundedCard.Rect.Width - card.ActualWidth, -1, 1);
-                            Assert.InRange(roundedCard.Rect.Height - card.ActualHeight, -1, 1);
+                            if (index < columns)
+                            {
+                                _ = AssertTileSurface(card, source);
+                            }
+                            else
+                            {
+                                AssertOpaqueBackground(Assert.IsType<Border>(card.SurfaceBorder));
+                            }
+                        }
+
+                        AssertDirectoryLayout(featured, columns);
+                        foreach (StackPanel group in catalog.Children)
+                        {
+                            UniformGrid tiles = Assert.Single(group.Children.OfType<UniformGrid>());
+                            Assert.Equal(columns, tiles.Columns);
+                            AssertDirectoryLayout(tiles, columns);
                         }
                         Assert.True(scroll.ExtentWidth <= scroll.ViewportWidth + 1,
                             "The home page must fit the viewport without horizontal clipping.");
@@ -373,6 +369,10 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                             Assert.True(compatibility.ActualHeight > compatibility.LineHeight,
                                 "The compatibility text must wrap at the narrow width.");
                         }
+
+                        AssertKeyboardOrder(page, catalog, firstCard);
+                        scroll.ScrollToTop();
+                        Settle(window);
                     }
                 }
                 finally
@@ -382,9 +382,236 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
-        private static void AssertOpaqueBackground(Controls.Card card)
+        private static void AssertDirectoryMatchesSidebar(GalleryHomePage home, Controls.NavigationView navigation,
+            IReadOnlyDictionary<string, DemoNavigationItem> destinations)
         {
-            Border border = Assert.IsType<Border>(card.Template.FindName("OuterBorder", card), exactMatch: false);
+            List<(bool Heading, string Title)> sidebar = [];
+            foreach (object item in navigation.Items)
+            {
+                if (item is Controls.NavigationViewItemHeader header)
+                {
+                    sidebar.Add((true, Assert.IsType<string>(header.Content)));
+                }
+                else
+                {
+                    Controls.NavigationViewItem entry = Assert.IsType<Controls.NavigationViewItem>(item);
+                    if (sidebar.Count > 0)
+                    {
+                        sidebar.Add((false, Assert.IsType<string>(entry.Content)));
+                    }
+                    else
+                    {
+                        Assert.Equal("Home", entry.Content as string, StringComparer.Ordinal);
+                    }
+                }
+            }
+
+            List<(bool Heading, string Title)> directory = [];
+            UniformGrid firstGroup = Find<UniformGrid>(home, "FeaturedControlsGrid");
+            StackPanel otherGroups = Find<StackPanel>(home, "ControlsCatalogGrid");
+            TextBlock firstDescription = Find<TextBlock>(home, "ControlsCatalogDescription");
+            Assert.Equal(DemoNavigationCatalog.Families[0].Description, firstDescription.Text, StringComparer.Ordinal);
+            Assert.Equal(0d, Find<TextBlock>(home, "ControlsCatalogHeading").Margin.Bottom);
+            AddFamily(Find<TextBlock>(home, "ControlsCatalogHeading"), firstGroup);
+            foreach (StackPanel group in otherGroups.Children)
+            {
+                TextBlock heading = DemoTestHost.FindVisualChildren<TextBlock>(group).First();
+                AddFamily(heading, group);
+            }
+
+            string[] families =
+            [
+                "Design", "Input and editing", "Commands and feedback", "Collections and data",
+                "Navigation", "Layout and settings",
+            ];
+            Assert.Equal(families, directory.Where(static entry => entry.Heading).Select(static entry => entry.Title), StringComparer.Ordinal);
+            Assert.Equal(sidebar, directory);
+
+            void AddFamily(TextBlock heading, FrameworkElement group)
+            {
+                Assert.True(heading.IsVisible);
+#if NET10_0_OR_GREATER
+                Assert.Equal(AutomationHeadingLevel.Level2, AutomationProperties.GetHeadingLevel(heading));
+#endif
+                Assert.Equal(heading.Text, UIElementAutomationPeer.CreatePeerForElement(heading).GetName(), StringComparer.Ordinal);
+                directory.Add((true, heading.Text));
+                foreach (System.Windows.Controls.Control action in GetRouteActions(group))
+                {
+                    string title = destinations[(string)action.Tag].Title;
+                    if (action is Controls.Card card)
+                    {
+                        Assert.Equal(title, Assert.IsType<TextBlock>(card.Header).Text, StringComparer.Ordinal);
+                    }
+                    directory.Add((false, title));
+                }
+            }
+        }
+
+        private static void AssertDirectoryLayout(UniformGrid catalog, int columns)
+        {
+            Assert.NotEmpty(catalog.Children);
+            for (int index = 0; index < catalog.Children.Count; index++)
+            {
+                FrameworkElement group = Assert.IsType<FrameworkElement>(catalog.Children[index], exactMatch: false);
+                Controls.Card card = Assert.IsType<Controls.Card>(group);
+                string title = (string)card.Tag;
+
+                Rect bounds = group.TransformToAncestor(catalog).TransformBounds(new Rect(group.RenderSize));
+                Assert.True(bounds.Width > 0 && bounds.Height > 0, title);
+                Assert.InRange(bounds.Left, -1d, catalog.ActualWidth);
+                Assert.True(bounds.Right <= catalog.ActualWidth + 1, title);
+                if (index % columns > 0)
+                {
+                    FrameworkElement previous = (FrameworkElement)catalog.Children[index - 1];
+                    Point origin = previous.TranslatePoint(default, catalog);
+                    Assert.InRange(bounds.Top - origin.Y, -1d, 1d);
+                    Assert.True(bounds.Left >= origin.X + previous.ActualWidth - 1, title);
+                }
+                else if (index >= columns)
+                {
+                    FrameworkElement above = (FrameworkElement)catalog.Children[index - columns];
+                    Point origin = above.TranslatePoint(default, catalog);
+                    Assert.True(bounds.Top >= origin.Y + above.ActualHeight - 1, title);
+                }
+
+                Assert.True(card.ActualWidth > 0 && card.ActualHeight > 0, title);
+                Image image = Assert.IsType<Image>(card.Icon);
+                Assert.NotNull(image.Source);
+                Assert.True(image.ActualWidth > 0 && image.ActualHeight > 0, title);
+            }
+        }
+
+        private static void AssertKeyboardOrder(GalleryHomePage page, StackPanel catalog, Controls.Card firstCard)
+        {
+            System.Windows.Controls.Control settings = Assert.Single(GetRouteActions(page),
+                static action => string.Equals(action.Tag as string, "settings", StringComparison.Ordinal));
+            Assert.False(catalog.IsAncestorOf(settings));
+            Assert.True(settings.TranslatePoint(default, page).Y >= catalog.TranslatePoint(default, page).Y + catalog.ActualHeight - 1);
+            Assert.True(firstCard.Focus());
+            System.Windows.Controls.Control[] actions = [.. GetRouteActions(page)];
+            Assert.Same(firstCard, actions[0]);
+            Assert.Same(settings, actions[^1]);
+            for (int index = 1; index < actions.Length; index++)
+            {
+                Assert.True(actions[index - 1].MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)), (string)actions[index].Tag);
+                Assert.Same(actions[index], Keyboard.FocusedElement);
+            }
+        }
+
+        private static IEnumerable<System.Windows.Controls.Control> GetRouteActions(DependencyObject root)
+        {
+            return DemoTestHost.FindVisualChildren<System.Windows.Controls.Control>(root)
+                .Where(static item => item.Tag is string && item is Controls.Card or ButtonBase);
+        }
+
+        private static void AssertArtworkFollowsShellCorner(MainWindow window)
+        {
+            window.MinHeight = 0;
+            window.Height = 500;
+            Controls.NavigationView navigation = Find<Controls.NavigationView>(window, "DemoNav");
+            GalleryHomePage page = Assert.IsType<GalleryHomePage>(window.PageFrame.Content);
+            FrameworkElement artwork = Find<FrameworkElement>(page, "HeroArtwork");
+            Controls.SmoothScrollViewer scroll = Find<Controls.SmoothScrollViewer>(page, "HomeScroll");
+            TranslateTransform pageRefresh = new();
+            page.RenderTransform = pageRefresh;
+
+            (NavigationViewPaneDisplayMode Mode, FlowDirection ShellDirection)[] scenarios =
+            [
+                (NavigationViewPaneDisplayMode.Left, FlowDirection.LeftToRight),
+                (NavigationViewPaneDisplayMode.LeftCompact, FlowDirection.LeftToRight),
+                (NavigationViewPaneDisplayMode.LeftCompact, FlowDirection.RightToLeft),
+            ];
+            page.FlowDirection = FlowDirection.LeftToRight;
+            foreach ((NavigationViewPaneDisplayMode mode, FlowDirection shellDirection) in scenarios)
+            {
+                navigation.FlowDirection = shellDirection;
+                window.SetDemoNavigationPaneDisplayMode(mode);
+                scroll.ScrollToTop();
+                Settle(window);
+
+                ContentPresenter presenter = Assert.IsType<ContentPresenter>(navigation.Template.FindName(Controls.NavigationView.PART_ContentPresenter, navigation));
+                Border contentBorder = Assert.IsType<Border>(VisualTreeHelper.GetParent(presenter));
+                double radius = contentBorder.CornerRadius.TopLeft;
+                Assert.True(radius > 0);
+                if (shellDirection is FlowDirection.LeftToRight)
+                {
+                    FrameworkElement source = Find<FrameworkElement>(page, "HeroBackdropSource");
+                    UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");
+                    _ = AssertTileSurface(Assert.IsType<Controls.Card>(featured.Children[0]), source);
+                }
+                else
+                {
+                    Assert.True(contentBorder.TranslatePoint(default, artwork).X > contentBorder.TranslatePoint(new Point(contentBorder.ActualWidth, 0), artwork).X);
+                }
+
+                foreach (double offset in new[] { 0d, 24d })
+                {
+                    pageRefresh.Y = offset;
+                    scroll.ScrollToVerticalOffset(offset);
+                    Settle(window);
+                    Assert.Equal(offset, scroll.VerticalOffset);
+
+                    // The transition can finish without running layout again.
+                    pageRefresh.Y = 0;
+                    Geometry clip = Assert.IsType<Geometry>(VisualTreeHelper.GetClip(artwork), exactMatch: false);
+                    Assert.False(clip.FillContains(contentBorder.TranslatePoint(new Point(0.5, 0.5), artwork)));
+                    Assert.True(clip.FillContains(contentBorder.TranslatePoint(new Point(radius + 1, 0.5), artwork)));
+                    Assert.True(clip.FillContains(contentBorder.TranslatePoint(new Point(contentBorder.ActualWidth - 1, 0.5), artwork)));
+                }
+            }
+
+            window.SetDemoNavigationPaneDisplayMode(NavigationViewPaneDisplayMode.Top);
+            Settle(window);
+            Assert.Null(artwork.Clip);
+        }
+
+        private static void AssertHomeCardHoverStroke(GalleryHomePage page, Controls.Card card,
+            string hoverResourceKey, string normalColorKey, Color highContrastColor)
+        {
+            Border surface = Assert.IsType<Border>(card.SurfaceBorder);
+            Brush restStroke = Assert.IsType<Brush>(page.TryFindResource("CardStrokeColorDefaultBrush"), exactMatch: false);
+            SolidColorBrush hoverStroke = Assert.IsType<SolidColorBrush>(page.TryFindResource(hoverResourceKey));
+            Color expectedColor = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.HighContrast
+                ? highContrastColor
+                : Assert.IsType<Color>(page.TryFindResource(normalColorKey));
+            Assert.Equal(expectedColor, hoverStroke.Color);
+            SetHoverStateForTest(card, value: false);
+            Assert.Equal(restStroke, surface.BorderBrush);
+            Assert.Equal(new Thickness(1), surface.BorderThickness);
+            Assert.Equal(card.CornerRadius, surface.CornerRadius);
+
+            try
+            {
+                SetHoverStateForTest(card, value: true);
+                Assert.Equal(hoverStroke, surface.BorderBrush);
+                Assert.Equal(new Thickness(1), surface.BorderThickness);
+                Assert.Equal(card.CornerRadius, surface.CornerRadius);
+            }
+            finally
+            {
+                SetHoverStateForTest(card, value: false);
+            }
+
+            Assert.Equal(restStroke, surface.BorderBrush);
+        }
+
+        private static AcrylicMaterialController AssertTileSurface(Controls.Card card, FrameworkElement source)
+        {
+            Border surface = Assert.IsType<Border>(card.SurfaceBorder);
+            AcrylicMaterialController material = Assert.IsType<AcrylicMaterialController>(GalleryAcrylicSurface.GetController(surface));
+            Assert.Same(material.Output, surface.Background);
+            Assert.Same(material.OutputVisual, material.Output.Visual);
+            Assert.Same(source, material.CurrentSource);
+            Assert.Equal(card.CornerRadius, surface.CornerRadius);
+            Assert.Null(surface.OpacityMask);
+            Assert.Equal(AcrylicFallbackReason.None, AcrylicSourceMap.Evaluate(
+                surface, source, surface.RenderSize, AcrylicMaterialRenderer.BlurRadiusDip).Reason);
+            return material;
+        }
+
+        private static void AssertOpaqueBackground(Border border)
+        {
+            Assert.Null(GalleryAcrylicSurface.GetController(border));
             SolidColorBrush brush = Assert.IsType<SolidColorBrush>(border.Background, exactMatch: false);
             Assert.Equal(byte.MaxValue, brush.Color.A);
             Assert.Equal(1d, brush.Opacity);

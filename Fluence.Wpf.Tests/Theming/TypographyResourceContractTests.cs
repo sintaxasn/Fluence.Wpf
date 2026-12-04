@@ -36,7 +36,10 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
-    public class TypographyResourceContractTests
+    /// <summary>
+    /// Tests the expected typography resource keys and values.
+    /// </summary>
+    public sealed class TypographyResourceContractTests
     {
         /// <summary>
         /// ControlFastOutSlowInKeySpline must match the WinUI 3 canonical decelerate curve
@@ -110,6 +113,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// The Body Large typography role selects the named TextBlock style and applies its 18-unit font size.
+        /// </summary>
         [Fact]
         public Task TextBlockExtensions_Typography_UsesNamedTextBlockStyleResourceAsync()
         {

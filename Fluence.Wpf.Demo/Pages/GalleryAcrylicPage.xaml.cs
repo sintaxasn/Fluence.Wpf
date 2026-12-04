@@ -26,270 +26,202 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Threading;
+using System.Windows.Media;
 
 namespace Fluence.Wpf.Demo.Pages
 {
     /// <summary>
-    /// Demonstrates direct and hosted in-app acrylic with a live same-window visual source.
+    /// Demonstrates default in-app acrylic and the effect of tint and luminosity settings.
     /// </summary>
-    public partial class GalleryAcrylicPage : Page
+    internal sealed partial class GalleryAcrylicPage : Page
     {
-        private const string DefaultRecipeKey = "AcrylicInAppDefaultRecipe";
-        private const string FallbackRecipeKey = "GalleryAcrylicFallbackRecipe";
-        private readonly DispatcherTimer _sourceMotionTimer;
-        private Popup? _popup;
-
         /// <summary>
-        /// Initializes the sample page and attaches its live source and sample-code tabs.
+        /// Initializes the acrylic previews and their copyable source.
         /// </summary>
         public GalleryAcrylicPage()
         {
             InitializeComponent();
             DemoSamplePageWiring.Apply(
                 PageRoot,
-                new DemoSampleSource(1, DirectAndHostXamlSource, DirectAndHostCSharpSource),
-                new DemoSampleSource(2, PopupXamlSource, PopupCSharpSource));
+                new DemoSampleSource(1, DefaultAcrylicXaml, DefaultAcrylicCSharp),
+                new DemoSampleSource(2, CustomAcrylicXaml, CustomAcrylicCSharp),
+                new DemoSampleSource(3, LuminosityAcrylicXaml, LuminosityAcrylicCSharp));
 
-            _sourceMotionTimer = new DispatcherTimer(DispatcherPriority.Render, Dispatcher)
-            {
-                Interval = TimeSpan.FromMilliseconds(40),
-            };
-            _sourceMotionTimer.Tick += SourceMotionTimer_Tick;
-            Loaded += Page_Loaded;
-            Unloaded += Page_Unloaded;
+            CustomRecipeChanged(this, new RoutedEventArgs());
+            LuminosityRecipeChanged(this, new RoutedEventArgs());
         }
 
-        private static string DirectAndHostXamlSource => DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Acrylic.InApp",
-            "    <UserControl.Resources>\n" +
-            "        <ResourceDictionary>\n" +
-            "            <ResourceDictionary.MergedDictionaries>\n" +
-            "                <fluence:ThemeDictionary>\n" +
-            "                    <fluence:ThemeDictionary.ThemeDictionaries>\n" +
-            "                        <fluence:ThemeResourceDictionary ThemeKey=\"Default\">\n" +
-            "                            <Style x:Key=\"GalleryAcrylicFixedLabelStyle\" TargetType=\"{x:Type TextBlock}\">\n" +
-            "                                <Setter Property=\"Foreground\" Value=\"#1F1F1F\" />\n" +
-            "                                <Style.Triggers>\n" +
-            "                                    <DataTrigger Binding=\"{Binding Path=(SystemParameters.HighContrast)}\" Value=\"True\">\n" +
-            "                                        <Setter Property=\"Foreground\" Value=\"{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}\" />\n" +
-            "                                    </DataTrigger>\n" +
-            "                                </Style.Triggers>\n" +
-            "                            </Style>\n" +
-            "                        </fluence:ThemeResourceDictionary>\n" +
-            "                        <fluence:ThemeResourceDictionary ThemeKey=\"HighContrast\">\n" +
-            "                            <Style x:Key=\"GalleryAcrylicFixedLabelStyle\" TargetType=\"{x:Type TextBlock}\">\n" +
-            "                                <Setter Property=\"Foreground\" Value=\"{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}\" />\n" +
-            "                            </Style>\n" +
-            "                        </fluence:ThemeResourceDictionary>\n" +
-            "                    </fluence:ThemeDictionary.ThemeDictionaries>\n" +
-            "                </fluence:ThemeDictionary>\n" +
-            "            </ResourceDictionary.MergedDictionaries>\n" +
-            "\n" +
-            "            <fluence:AcrylicMaterialRecipe x:Key=\"GalleryAcrylicFixedRecipe\"\n" +
-            "                                           TintColor=\"White\"\n" +
-            "                                           TintOpacity=\"0.5\"\n" +
-            "                                           FallbackColor=\"White\" />\n" +
-            "        </ResourceDictionary>\n" +
-            "    </UserControl.Resources>\n" +
-            "    <Grid>\n" +
-            "        <Grid.ColumnDefinitions>\n" +
-            "            <ColumnDefinition Width=\"*\" />\n" +
-            "            <ColumnDefinition Width=\"*\" />\n" +
-            "            <ColumnDefinition Width=\"*\" />\n" +
-            "        </Grid.ColumnDefinitions>\n" +
-            "        <Grid x:Name=\"BackdropSource\" Grid.ColumnSpan=\"3\" ClipToBounds=\"True\">\n" +
-            "            <Ellipse Fill=\"Gold\" />\n" +
+        private static string DefaultAcrylicXaml => DemoSampleXaml.UserControl(
+            "Fluence.Wpf.Samples.DefaultAcrylic",
+            "    <Grid MinHeight=\"200\">\n" +
+            "        <Grid x:Name=\"BackdropSource\" ClipToBounds=\"True\" Background=\"{DynamicResource SolidBackgroundFillColorBaseBrush}\">\n" +
+            "            <Rectangle Width=\"100\" Height=\"200\" HorizontalAlignment=\"Left\" Fill=\"Aquamarine\" />\n" +
+            "            <Ellipse Width=\"148\" Height=\"148\" HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\" Fill=\"LightYellow\" />\n" +
+            "            <Rectangle Width=\"80\" Height=\"100\" HorizontalAlignment=\"Right\" VerticalAlignment=\"Bottom\" Fill=\"Gold\" />\n" +
             "        </Grid>\n" +
-            "        <!-- Direct Border.Background uses its fixed recipe. -->\n" +
-            "        <Border Grid.Column=\"1\" Background=\"{fluence:AcrylicBrush BackdropSourceName=BackdropSource, Recipe={StaticResource GalleryAcrylicFixedRecipe}}\">\n" +
-            "            <TextBlock Style=\"{DynamicResource GalleryAcrylicFixedLabelStyle}\" Text=\"Sharp text\" />\n" +
-            "        </Border>\n" +
-            "        <fluence:AcrylicElement Grid.Column=\"2\" BackdropSource=\"{Binding ElementName=BackdropSource}\"\n" +
-            "                                 Recipe=\"{DynamicResource AcrylicInAppDefaultRecipe}\">\n" +
-            "            <TextBlock Text=\"Sharp text\" />\n" +
-            "        </fluence:AcrylicElement>\n" +
+            "        <Border x:Name=\"DirectAcrylicBorder\" Margin=\"12\" Background=\"{fluence:AcrylicBrush BackdropSourceName=BackdropSource}\" />\n" +
             "    </Grid>\n");
 
-        private const string DirectAndHostCSharpSource =
-            "using System.Windows.Controls;\n" +
-            "using Fluence.Wpf.Controls;\n\n" +
-            "namespace Fluence.Wpf.Demo.Pages.Acrylic\n" +
-            "{\n" +
-            "    public partial class InApp : UserControl\n" +
-            "    {\n" +
-            "        public InApp()\n" +
-            "        {\n" +
-            "            InitializeComponent();\n" +
-            "        }\n\n" +
-            "        private static void SelectThemeRecipe(AcrylicElement host, string recipeKey)\n" +
-            "        {\n" +
-            "            host.SetResourceReference(AcrylicElement.RecipeProperty, recipeKey);\n" +
-            "        }\n" +
-            "    }\n" +
-            "}\n";
-
-        private static string PopupXamlSource => DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Acrylic.PopupBoundary",
-            "    <Grid>\n" +
-            "        <Grid x:Name=\"MainWindowBackdropSource\">\n" +
-            "            <Ellipse Fill=\"DodgerBlue\" />\n" +
-            "        </Grid>\n" +
-            "        <Button Click=\"OpenPopup_Click\" Content=\"Open Popup\" />\n" +
-            "        <TextBlock x:Name=\"PopupFallbackReason\" />\n" +
-            "    </Grid>\n");
-
-        private const string PopupCSharpSource =
+        private const string DefaultAcrylicCSharp =
             "using System.Windows;\n" +
             "using System.Windows.Controls;\n" +
-            "using System.Windows.Controls.Primitives;\n" +
-            "using Fluence.Wpf.Controls;\n\n" +
-            "namespace Fluence.Wpf.Demo.Pages.Acrylic\n" +
+            "using System.Windows.Media;\n" +
+            "using Fluence.Wpf;\n" +
+            "\n" +
+            "namespace Fluence.Wpf.Samples;\n" +
+            "\n" +
+            "public partial class DefaultAcrylic : UserControl\n" +
             "{\n" +
-            "    public partial class PopupBoundary : UserControl\n" +
+            "    public DefaultAcrylic()\n" +
             "    {\n" +
-            "        public PopupBoundary()\n" +
+            "        InitializeComponent();\n" +
+            "    }\n" +
+            "}\n";
+
+        private static string CustomAcrylicXaml => DemoSampleXaml.UserControl(
+            "Fluence.Wpf.Samples.CustomAcrylic",
+            "    <fluence:StackPanel Spacing=\"12\">\n" +
+            "        <Grid MinHeight=\"200\">\n" +
+            "            <Grid x:Name=\"TintBackdropSource\" ClipToBounds=\"True\" Background=\"{DynamicResource SolidBackgroundFillColorBaseBrush}\">\n" +
+            "                <Rectangle Width=\"100\" Height=\"200\" HorizontalAlignment=\"Left\" Fill=\"Aquamarine\" />\n" +
+            "                <Ellipse Width=\"148\" Height=\"148\" HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\" Fill=\"LightYellow\" />\n" +
+            "                <Rectangle Width=\"80\" Height=\"100\" HorizontalAlignment=\"Right\" VerticalAlignment=\"Bottom\" Fill=\"Gold\" />\n" +
+            "            </Grid>\n" +
+            "            <fluence:AcrylicElement x:Name=\"DynamicAcrylicHost\" Margin=\"12\" BackdropSource=\"{Binding ElementName=TintBackdropSource}\" />\n" +
+            "        </Grid>\n" +
+            "        <fluence:StackPanel MaxWidth=\"252\" Spacing=\"8\">\n" +
+            "            <TextBlock Text=\"Tint opacity\" />\n" +
+            "            <fluence:Slider x:Name=\"CustomTintOpacity\" Minimum=\"0\" Maximum=\"1\" Value=\"0.8\"\n" +
+            "                    SmallChange=\"0.01\" ValueChanged=\"CustomRecipeChanged\" AutomationProperties.Name=\"Tint opacity\" />\n" +
+            "            <TextBlock Text=\"Tint color\" />\n" +
+            "            <fluence:ComboBox x:Name=\"TintChoice\" SelectedIndex=\"0\" SelectionChanged=\"CustomRecipeChanged\" AutomationProperties.Name=\"Tint color\">\n" +
+            "                <ComboBoxItem Content=\"Black\" Tag=\"{x:Static Colors.Black}\" />\n" +
+            "                <ComboBoxItem Content=\"Red\" Tag=\"{x:Static Colors.IndianRed}\" />\n" +
+            "                <ComboBoxItem Content=\"Blue\" Tag=\"{x:Static Colors.RoyalBlue}\" />\n" +
+            "            </fluence:ComboBox>\n" +
+            "            <TextBlock Text=\"Fallback color\" />\n" +
+            "            <fluence:ComboBox x:Name=\"FallbackChoice\" SelectedIndex=\"0\" SelectionChanged=\"CustomRecipeChanged\" AutomationProperties.Name=\"Fallback color\">\n" +
+            "                <ComboBoxItem Content=\"Green\" Tag=\"{x:Static Colors.SeaGreen}\" />\n" +
+            "                <ComboBoxItem Content=\"Gold\" Tag=\"{x:Static Colors.Gold}\" />\n" +
+            "            </fluence:ComboBox>\n" +
+            "            <fluence:CheckBox x:Name=\"FallbackCheckBox\" Content=\"Preview solid fallback\" Checked=\"CustomRecipeChanged\" Unchecked=\"CustomRecipeChanged\" />\n" +
+            "        </fluence:StackPanel>\n" +
+            "    </fluence:StackPanel>\n");
+
+        private const string CustomAcrylicCSharp =
+            "using System.Windows;\n" +
+            "using System.Windows.Controls;\n" +
+            "using System.Windows.Media;\n" +
+            "using Fluence.Wpf;\n" +
+            "\n" +
+            "namespace Fluence.Wpf.Samples;\n" +
+            "\n" +
+            "public partial class CustomAcrylic : UserControl\n" +
+            "{\n" +
+            "    public CustomAcrylic()\n" +
+            "    {\n" +
+            "        InitializeComponent();\n" +
+            "        CustomRecipeChanged(this, new RoutedEventArgs());\n" +
+            "    }\n" +
+            "\n" +
+            "    private void CustomRecipeChanged(object sender, RoutedEventArgs e)\n" +
+            "    {\n" +
+            "        if (DynamicAcrylicHost is not null && CustomTintOpacity is not null &&\n" +
+            "            TintChoice?.SelectedItem is ComboBoxItem { Tag: Color tint } &&\n" +
+            "            FallbackChoice?.SelectedItem is ComboBoxItem { Tag: Color fallback })\n" +
             "        {\n" +
-            "            InitializeComponent();\n" +
-            "        }\n\n" +
-            "        private void OpenPopup_Click(object sender, RoutedEventArgs e)\n" +
-            "        {\n" +
-            "            AcrylicElement popupHost = new AcrylicElement { BackdropSource = MainWindowBackdropSource };\n" +
-            "            Popup popup = new Popup { Child = popupHost, PlacementTarget = this, Placement = PlacementMode.Bottom };\n" +
-            "            popup.Opened += (_, _) => PopupFallbackReason.Text = popupHost.IsUsingFallback ? \"Fallback\" : \"Material\";\n" +
-            "            popup.IsOpen = true;\n" +
+            "            DynamicAcrylicHost.Recipe = new AcrylicMaterialRecipe\n" +
+            "            {\n" +
+            "                TintColor = tint,\n" +
+            "                TintOpacity = CustomTintOpacity.Value,\n" +
+            "                FallbackColor = fallback,\n" +
+            "                AlwaysUseFallback = (FallbackCheckBox?.IsChecked).GetValueOrDefault(),\n" +
+            "            };\n" +
             "        }\n" +
             "    }\n" +
             "}\n";
 
-        private void Page_Loaded(object sender, RoutedEventArgs e)
-        {
-            DynamicAcrylicHost.FallbackReasonChanged += Host_FallbackReasonChanged;
-            UpdateHostReason();
-            _sourceMotionTimer.Start();
-        }
+        private static string LuminosityAcrylicXaml => DemoSampleXaml.UserControl(
+            "Fluence.Wpf.Samples.LuminosityAcrylic",
+            "    <fluence:StackPanel Spacing=\"12\">\n" +
+            "        <Grid MinHeight=\"200\">\n" +
+            "            <Grid x:Name=\"LuminosityBackdropSource\" ClipToBounds=\"True\" Background=\"{DynamicResource SolidBackgroundFillColorBaseBrush}\">\n" +
+            "                <Rectangle Width=\"100\" Height=\"200\" HorizontalAlignment=\"Left\" Fill=\"Aquamarine\" />\n" +
+            "                <Ellipse Width=\"148\" Height=\"148\" HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\" Fill=\"LightYellow\" />\n" +
+            "                <Rectangle Width=\"80\" Height=\"100\" HorizontalAlignment=\"Right\" VerticalAlignment=\"Bottom\" Fill=\"Gold\" />\n" +
+            "            </Grid>\n" +
+            "            <fluence:AcrylicElement x:Name=\"LuminosityAcrylicHost\" Margin=\"12\" BackdropSource=\"{Binding ElementName=LuminosityBackdropSource}\" />\n" +
+            "        </Grid>\n" +
+            "        <fluence:StackPanel MaxWidth=\"252\" Spacing=\"8\">\n" +
+            "            <TextBlock Text=\"Tint opacity\" />\n" +
+            "            <fluence:Slider x:Name=\"LuminosityTintOpacity\" Minimum=\"0\" Maximum=\"1\" Value=\"0.8\"\n" +
+            "                    SmallChange=\"0.01\" ValueChanged=\"LuminosityRecipeChanged\" AutomationProperties.Name=\"Tint opacity\" />\n" +
+            "            <TextBlock Text=\"Luminosity opacity\" />\n" +
+            "            <fluence:Slider x:Name=\"LuminosityOpacity\" Minimum=\"0\" Maximum=\"1\" Value=\"0.8\"\n" +
+            "                    SmallChange=\"0.01\" ValueChanged=\"LuminosityRecipeChanged\" AutomationProperties.Name=\"Luminosity opacity\" />\n" +
+            "        </fluence:StackPanel>\n" +
+            "    </fluence:StackPanel>\n");
 
-        private void Page_Unloaded(object sender, RoutedEventArgs e)
-        {
-            DynamicAcrylicHost.FallbackReasonChanged -= Host_FallbackReasonChanged;
-            _sourceMotionTimer.Stop();
-            ClosePopup();
-        }
+        private const string LuminosityAcrylicCSharp =
+            "using System.Windows;\n" +
+            "using System.Windows.Controls;\n" +
+            "using System.Windows.Media;\n" +
+            "using Fluence.Wpf;\n" +
+            "\n" +
+            "namespace Fluence.Wpf.Samples;\n" +
+            "\n" +
+            "public partial class LuminosityAcrylic : UserControl\n" +
+            "{\n" +
+            "    public LuminosityAcrylic()\n" +
+            "    {\n" +
+            "        InitializeComponent();\n" +
+            "        LuminosityRecipeChanged(this, new RoutedEventArgs());\n" +
+            "    }\n" +
+            "\n" +
+            "    private void LuminosityRecipeChanged(object sender, RoutedEventArgs e)\n" +
+            "    {\n" +
+            "        if (LuminosityAcrylicHost is not null && LuminosityTintOpacity is not null && LuminosityOpacity is not null)\n" +
+            "        {\n" +
+            "            LuminosityAcrylicHost.Recipe = new AcrylicMaterialRecipe\n" +
+            "            {\n" +
+            "                TintColor = Colors.SkyBlue,\n" +
+            "                FallbackColor = Colors.SkyBlue,\n" +
+            "                TintOpacity = LuminosityTintOpacity.Value,\n" +
+            "                TintLuminosityOpacity = LuminosityOpacity.Value,\n" +
+            "            };\n" +
+            "        }\n" +
+            "    }\n" +
+            "}\n";
 
-        private void RecipeSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void CustomRecipeChanged(object sender, RoutedEventArgs e)
         {
-            if (DynamicAcrylicHost is null || RecipeSelector.SelectedItem is not ComboBoxItem item || item.Tag is not string key)
+            if (DynamicAcrylicHost is not null && CustomTintOpacity is not null &&
+                TintChoice?.SelectedItem is ComboBoxItem { Tag: Color tint } &&
+                FallbackChoice?.SelectedItem is ComboBoxItem { Tag: Color fallback })
             {
-                return;
-            }
-
-            DynamicAcrylicHost.SetResourceReference(Controls.AcrylicElement.RecipeProperty, key);
-            if (FallbackCheckBox?.IsChecked is true)
-            {
-                DynamicAcrylicHost.SetResourceReference(Controls.AcrylicElement.RecipeProperty, FallbackRecipeKey);
-            }
-        }
-
-        private void FallbackCheckBox_Changed(object sender, RoutedEventArgs e)
-        {
-            if (DynamicAcrylicHost is null || RecipeSelector is null)
-            {
-                return;
-            }
-
-            string key = FallbackCheckBox.IsChecked is true
-                ? FallbackRecipeKey
-                : (RecipeSelector.SelectedItem as ComboBoxItem)?.Tag as string ?? DefaultRecipeKey;
-            DynamicAcrylicHost.SetResourceReference(Controls.AcrylicElement.RecipeProperty, key);
-        }
-
-        private void Host_FallbackReasonChanged(object? sender, EventArgs e)
-        {
-            UpdateHostReason();
-        }
-
-        private void UpdateHostReason()
-        {
-            FallbackReasonText.Text = DynamicAcrylicHost.FallbackReason.ToString();
-        }
-
-        private void SourceMotionTimer_Tick(object? sender, EventArgs e)
-        {
-            double width = Math.Max(0, BackdropSource.ActualWidth - MovingColorOne.ActualWidth);
-            double height = Math.Max(0, BackdropSource.ActualHeight - MovingColorTwo.ActualHeight);
-            double phase = DateTime.UtcNow.TimeOfDay.TotalSeconds * 0.22d % 1d;
-            MovingTransformOne.X = width * phase;
-            MovingTransformOne.Y = height * (1d - phase);
-            MovingTransformTwo.X = -width * phase;
-            MovingTransformTwo.Y = -height * (1d - phase);
-
-            double popupWidth = Math.Max(0, PopupBackdropSource.ActualWidth - PopupMovingColor.ActualWidth);
-            PopupMovingTransform.X = popupWidth * ((phase + 0.35d) % 1d);
-        }
-
-        private void OpenPopup_Click(object sender, RoutedEventArgs e)
-        {
-            ClosePopup();
-            Controls.AcrylicElement popupHost = new()
-            {
-                Width = 320,
-                Height = 100,
-                BackdropSource = PopupBackdropSource,
-                Content = new TextBlock
+                DynamicAcrylicHost.Recipe = new AcrylicMaterialRecipe
                 {
-                    Text = "Popup content remains sharp",
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                    VerticalAlignment = VerticalAlignment.Center,
-                },
-            };
-            string recipeKey = (RecipeSelector.SelectedItem as ComboBoxItem)?.Tag as string ?? DefaultRecipeKey;
-            popupHost.SetResourceReference(Controls.AcrylicElement.RecipeProperty, recipeKey);
-            popupHost.FallbackReasonChanged += PopupHost_FallbackReasonChanged;
-            _popup = new Popup
-            {
-                AllowsTransparency = true,
-                Child = popupHost,
-                Placement = PlacementMode.Bottom,
-                PlacementTarget = OpenPopupButton,
-                StaysOpen = false,
-            };
-            _popup.Opened += Popup_Opened;
-            _popup.IsOpen = true;
-        }
-
-        private void Popup_Opened(object? sender, EventArgs e)
-        {
-            if (_popup?.Child is Controls.AcrylicElement host)
-            {
-                PopupFallbackReasonText.Text = host.FallbackReason.ToString();
+                    TintColor = tint,
+                    TintOpacity = CustomTintOpacity.Value,
+                    FallbackColor = fallback,
+                    AlwaysUseFallback = (FallbackCheckBox?.IsChecked).GetValueOrDefault(),
+                };
             }
         }
 
-        private void PopupHost_FallbackReasonChanged(object? sender, EventArgs e)
+        private void LuminosityRecipeChanged(object sender, RoutedEventArgs e)
         {
-            if (sender is Controls.AcrylicElement host)
+            if (LuminosityAcrylicHost is not null && LuminosityTintOpacity is not null && LuminosityOpacity is not null)
             {
-                PopupFallbackReasonText.Text = host.FallbackReason.ToString();
-            }
-        }
-
-        private void ClosePopup()
-        {
-            if (_popup?.Child is Controls.AcrylicElement host)
-            {
-                host.FallbackReasonChanged -= PopupHost_FallbackReasonChanged;
-            }
-
-            if (_popup is not null)
-            {
-                _popup.Opened -= Popup_Opened;
-                _popup.IsOpen = false;
-                _popup.Child = null;
-                _popup = null;
+                LuminosityAcrylicHost.Recipe = new AcrylicMaterialRecipe
+                {
+                    TintColor = Colors.SkyBlue,
+                    FallbackColor = Colors.SkyBlue,
+                    TintOpacity = LuminosityTintOpacity.Value,
+                    TintLuminosityOpacity = LuminosityOpacity.Value,
+                };
             }
         }
     }

@@ -117,10 +117,6 @@ namespace Fluence.Wpf.Native
 
         #endregion P/Invoke declarations
 
-        private static readonly Guid PowerSavingStatusGuid = new(
-            unchecked((int)0xE00958C0), unchecked((short)0xC213), 0x4ACE,
-            0xAC, 0x77, 0xFE, 0xCC, 0xED, 0x2E, 0xEE, 0xA5);
-
         internal static bool TryGetPowerSaving(out bool enabled)
         {
             enabled = false;
@@ -138,7 +134,7 @@ namespace Fluence.Wpf.Native
             return true;
         }
 
-        internal static IDisposable? RegisterPowerSaving(IntPtr hwnd)
+        internal static IDisposable? RegisterPowerSaving(IntPtr hwnd, Guid setting)
         {
             if (hwnd == IntPtr.Zero)
             {
@@ -148,7 +144,7 @@ namespace Fluence.Wpf.Native
             using NonOwningWindowHandle recipient = new(hwnd);
             UnregisterPowerSettingNotificationSafeHandle registration =
                 PInvoke.RegisterPowerSettingNotification(
-                    recipient, in PowerSavingStatusGuid,
+                    recipient, in setting,
                     REGISTER_NOTIFICATION_FLAGS.DEVICE_NOTIFY_WINDOW_HANDLE);
             if (registration.IsInvalid)
             {
@@ -787,19 +783,31 @@ namespace Fluence.Wpf.Native
             switch (edge)
             {
                 case PInvoke.ABE_LEFT:
-                    mmi.ptMaxPosition.X += 2;
-                    mmi.ptMaxSize.X -= 2;
-                    break;
+                    {
+                        mmi.ptMaxPosition.X += 2;
+                        mmi.ptMaxSize.X -= 2;
+                        break;
+                    }
+
                 case PInvoke.ABE_TOP:
-                    mmi.ptMaxPosition.Y += 2;
-                    mmi.ptMaxSize.Y -= 2;
-                    break;
+                    {
+                        mmi.ptMaxPosition.Y += 2;
+                        mmi.ptMaxSize.Y -= 2;
+                        break;
+                    }
+
                 case PInvoke.ABE_RIGHT:
-                    mmi.ptMaxSize.X -= 2;
-                    break;
+                    {
+                        mmi.ptMaxSize.X -= 2;
+                        break;
+                    }
+
                 case PInvoke.ABE_BOTTOM:
-                    mmi.ptMaxSize.Y -= 2;
-                    break;
+                    {
+                        mmi.ptMaxSize.Y -= 2;
+                        break;
+                    }
+
                 default:
                     break;
             }

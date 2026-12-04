@@ -1,4 +1,4 @@
-﻿---
+---
 name: demo-sample-page
 description: Scaffold or extend a Fluence.Wpf.Demo gallery sample page against the DemoSampleControl contract in this skill's SPEC.md. Use when adding a demo page or a discrete control sample to the gallery. Produces a page with GalleryPageHeader, DemoSampleControl samples wired through page-owned hidden ContentControl slots and DemoSamplePageWiring.Apply, the surface-token brushes and corner pattern, copy-enabled XAML and C# source, no inline literals, and every catalog and test registration.
 disable-model-invocation: true
@@ -22,8 +22,8 @@ Also read [Fluence.Wpf.Demo/AGENTS.md](../../../Fluence.Wpf.Demo/AGENTS.md) for 
 1. Copy the closest existing `Fluence.Wpf.Demo/Pages/Gallery*Page.xaml(.cs)` that matches the page shape. Then apply the skeleton and the `DemoSampleControl` contract from SPEC.md.
 2. Do not declare named live controls inside `DemoSampleControl` property elements, because WPF raises `MC3093`. Put them in page-owned hidden `ContentControl` slots, and call `DemoSamplePageWiring.Apply(...)` from code-behind with typed `DemoSampleSource` registrations.
 3. Use only the brushes in the SPEC.md color layering table, through `DynamicResource`. Take spacing, corner radius, and typography from the centralized demo resources in `Resources/DemoSharedStyles.xaml`. Do not add inline `Margin`, `Padding`, `CornerRadius`, hex color, or font-size literals.
-4. Make each XAML and C# source string match the visible sample.
+4. Make each XAML and C# source string complete, copyable, and matched to the visible sample. The legacy partial-source marker in tests is not a waiver for a new or updated sample.
 5. Register the page in every place that the SPEC.md catalog integration section lists.
-6. Meet the SPEC.md definition of done. Then run `dotnet build Fluence.Wpf.sln -c Debug`, the gallery tests for the page, and `pwsh .claude/hooks/post-tool-util.ps1 -CheckAll`.
+6. Meet the SPEC.md definition of done. Then run `dotnet build Fluence.Wpf.sln -c Debug`, the gallery tests for the page, and `pwsh .claude/hooks/post-tool-util.ps1 -CheckAll -IncludeUntracked`.
 
 Keep XAML and C# in UTF-8 with BOM and LF line endings. Show the diff and wait for the user's explicit commit instruction.

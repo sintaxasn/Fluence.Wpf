@@ -46,11 +46,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ImageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -76,6 +78,9 @@ namespace Fluence.Wpf.Tests.Control
             return bitmap;
         }
 
+        /// <summary>
+        /// Resolves the required parts in the default image template.
+        /// </summary>
         [Fact]
         public Task Image_DefaultStyle_TemplatePartsPresentAsync()
         {
@@ -93,6 +98,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Propagates the source and stretch mode to the inner image.
+        /// </summary>
         [Fact]
         public Task Image_SourceAndStretch_FlowToInnerImageAsync()
         {
@@ -111,6 +119,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Creates or clears the inner image clip when the corner radius changes.
+        /// </summary>
         [Fact]
         public Task Image_CornerRadius_SetsAndClearsInnerClipAsync()
         {
@@ -136,6 +147,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the image style applied after cycling the theme.
+        /// </summary>
         [Fact]
         public Task Image_ThemeCycle_StyleRemainsAppliedAsync()
         {
@@ -154,6 +168,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Creates an image automation peer for the Fluent image control.
+        /// </summary>
         [Fact]
         public Task Image_AutomationPeer_IsImageAutomationPeerAsync()
         {

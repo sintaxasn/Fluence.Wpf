@@ -1,7 +1,8 @@
 ﻿<ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="clr-namespace:Fluence.Wpf.Controls">
+    xmlns:controls="clr-namespace:Fluence.Wpf.Controls"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <!--
         Fluent Design ContextMenu + MenuItem + Separator styles.
@@ -79,6 +80,9 @@
     <!--  appropriate visibility triggers.  -->
     <!--  ═══════════════════════════════════════════════════════════  -->
     <Style TargetType="{x:Type controls:MenuItem}">
+        <Style.Resources>
+            <sys:String x:Key="FluentMenuItemCheckedGlyph">&#xE73E;</sys:String>
+        </Style.Resources>
         <Setter Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="FontFamily" Value="{DynamicResource FluentFontFamily}" />
@@ -119,12 +123,12 @@
                                 HorizontalOffset="-16"
                                 VerticalOffset="-16"
                                 Focusable="False"
-                                IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                IsOpen="{TemplateBinding IsSubmenuOpen}"
                                 Placement="Right"
                                 PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
                                 PopupAnimation="None">
                                 <!--  SubMenuBorder: slide-in from X=-8 on open (167ms ControlFastOutSlowIn).  -->
-                                <Grid Margin="16">
+                                <Grid x:Name="SubMenuShadowGutter" Margin="16">
                                     <!--  Elevation caster, as on the root menu. A submenu is a popup too and gets the same shadow; it shares the slide transform so the shadow travels with it. This Grid's 16px margin is the same shadow gutter the root menu carries, and PART_Popup's HorizontalOffset and VerticalOffset of -16 pull it back so the plate keeps its position.  -->
                                     <Border
                                         x:Name="SubMenuShadowCaster"
@@ -154,7 +158,7 @@
                                 </Grid>
                             </Popup>
 
-                            <!--  Checkmark (visible when IsChecked=True and no custom Icon)  -->
+                            <!--  Checked glyph (visible when IsChecked=True and no custom Icon)  -->
                             <TextBlock
                                 x:Name="CheckMark"
                                 Grid.Column="0"
@@ -163,7 +167,7 @@
                                 FontFamily="Segoe Fluent Icons"
                                 FontSize="12"
                                 Foreground="{TemplateBinding Foreground}"
-                                Text="&#xE73E;"
+                                Text="{DynamicResource FluentMenuItemCheckedGlyph}"
                                 Visibility="Collapsed" />
 
                             <!--  Custom icon (MenuItem.Icon property)  -->
@@ -255,12 +259,15 @@
                             <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <!--
-                            TopLevelHeader: item is a direct child of Menu (horizontal bar).
-                            Popup must open BELOW the item, not to the right.
-                            Authority: WPF Menu role model - TopLevelHeader owns a dropdown.
+                            Keep the top-level popup window below the header. Its transparent
+                            shadow gutter must clear the header when it opens on mouse-down,
+                            so the release stays on the menu bar.
                         -->
                         <Trigger Property="Role" Value="TopLevelHeader">
                             <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom" />
+                            <Setter TargetName="PART_Popup" Property="PlacementTarget" Value="{Binding ElementName=Bd}" />
+                            <Setter TargetName="PART_Popup" Property="VerticalOffset" Value="1" />
+                            <Setter TargetName="SubMenuShadowGutter" Property="Margin" Value="16,0,16,16" />
                         </Trigger>
                         <!--
                             TopLevelHeader / TopLevelItem: item is a direct child of Menu (the
@@ -323,6 +330,12 @@
             </Setter.Value>
         </Setter>
         <Setter Property="UseLayoutRounding" Value="True" />
+    </Style>
+
+    <Style BasedOn="{StaticResource {x:Type controls:MenuItem}}" TargetType="{x:Type controls:RadioMenuFlyoutItem}">
+        <Style.Resources>
+            <sys:String x:Key="FluentMenuItemCheckedGlyph">&#xE915;</sys:String>
+        </Style.Resources>
     </Style>
 
     <!--  ═══════════════════════════════════════════════════════════  -->

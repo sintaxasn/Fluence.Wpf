@@ -86,19 +86,27 @@ Describe 'Source docs manifest' {
             'docs/screenshots/gallery/acrylic-light.png',
             'docs/screenshots/gallery/acrylic-sample-01-dark.png',
             'docs/screenshots/gallery/acrylic-sample-02-light.png',
+            'docs/screenshots/gallery/acrylic-sample-03-light.png',
             'docs/screenshots/gallery/data-grid-light.png',
             'docs/screenshots/gallery/data-grid-sample-03-dark.png',
-            'docs/screenshots/gallery/selection-sample-06-light.png')) {
+            'docs/screenshots/gallery/selection-sample-06-light.png',
+            'docs/screenshots/gallery/selection-sample-08-dark.png',
+            'docs/screenshots/gallery/selection-sample-09-light.png',
+            'docs/screenshots/gallery/buttons-sample-11-light.png',
+            'docs/screenshots/gallery/menus-sample-08-dark.png')) {
             $record = [pscustomobject]@{ path=$path; kind='capture'; sha256=$hash; pngSha256=$hash;
                 provenance='reviewed'; theme='light'; state='default'; mode='WpfRender'; inputs=@('page.xaml');
                 checkedVisualInputSha256=$hash; decision='new-capture' }
             { ConvertTo-SourceDocsManifestByteArray ([pscustomobject]@{schemaVersion=1;files=@($record)}) @($path) } | Should -Not -Throw
         }
         foreach ($path in @('docs/screenshots/gallery/button.png',
-            'docs/screenshots/gallery/acrylic-sample-03-light.png',
+            'docs/screenshots/gallery/acrylic-sample-04-light.png',
             'docs/screenshots/gallery/acrylic-sample-02-highcontrast.png',
             'docs/screenshots/gallery/data-grid-sample-04-light.png',
-            'docs/screenshots/gallery/selection-sample-07-light.png',
+            'docs/screenshots/gallery/selection-sample-10-light.png',
+            'docs/screenshots/gallery/menus-sample-09-dark.png',
+            'docs/screenshots/gallery/upstream-sample-05-light.png',
+            'docs/screenshots/gallery/toolkit-extensions-sample-09-dark.png',
             'docs/screenshots/powershell-inputs-light.png',
             'docs/screenshots/powershell-other-light.png',
             'docs/powershell/images/new.png')) {

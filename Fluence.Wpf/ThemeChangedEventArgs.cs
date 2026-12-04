@@ -42,6 +42,7 @@ namespace Fluence.Wpf
     /// </remarks>
     /// <param name="theme">The resolved application theme after the change.</param>
     /// <param name="accentColor">The accent color applied with the theme.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The published API permits consumers to derive from this type.")]
     public class ThemeChangedEventArgs(ApplicationTheme theme, Color accentColor) : EventArgs
     {
         /// <summary>

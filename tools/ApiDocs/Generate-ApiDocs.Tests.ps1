@@ -85,6 +85,30 @@ Describe 'API reference output contract' {
         [System.IO.File]::GetLastWriteTimeUtc($script:coveragePath) | Should -Be $coverageTimeBefore
     }
 
+    It 'renders generic declarations, member signatures, and cross references' {
+        & $script:generator -Configuration Release -OutputRoot $script:outputRoot -CoveragePath $script:coveragePath | Out-Null
+
+        $namespaceRoot = Join-Path $script:outputRoot 'Fluence.Wpf.Collections'
+        $index = Get-Content -LiteralPath (Join-Path $namespaceRoot 'index.md') -Raw
+        $collection = Get-Content -LiteralPath (Join-Path $namespaceRoot 'IncrementalLoadingCollection-1.md') -Raw
+        $source = Get-Content -LiteralPath (Join-Path $namespaceRoot 'IIncrementalPageSource-1.md') -Raw
+        $page = Get-Content -LiteralPath (Join-Path $namespaceRoot 'IncrementalPage-1.md') -Raw
+
+        $collection | Should -Match '(?m)^title: "IncrementalLoadingCollection<T>"$'
+        $collection | Should -Match '(?m)^# IncrementalLoadingCollection&lt;T&gt;$'
+        $index | Should -Match ([regex]::Escape('[IncrementalLoadingCollection&lt;T&gt;](IncrementalLoadingCollection-1.md)'))
+        $collection | Should -Match ([regex]::Escape('public sealed class IncrementalLoadingCollection<T> : ObservableCollection<T>'))
+        $collection | Should -Match ([regex]::Escape('public IncrementalLoadingCollection(IIncrementalPageSource<T> source)'))
+        $collection | Should -Match ([regex]::Escape('Task<int> LoadMoreAsync(CancellationToken cancellationToken = default)'))
+        $collection | Should -Match ([regex]::Escape('https://learn.microsoft.com/dotnet/api/system.collections.objectmodel.observablecollection-1'))
+        $source | Should -Match ([regex]::Escape('public interface IIncrementalPageSource<T>'))
+        $source | Should -Match ([regex]::Escape('Task<IncrementalPage<T>> LoadPageAsync'))
+        $source | Should -Match ([regex]::Escape('an [IncrementalLoadingCollection&lt;T&gt;](IncrementalLoadingCollection-1.md)'))
+        $page | Should -Match ([regex]::Escape('public IncrementalPage(IEnumerable<T> items, object? continuation, bool hasMoreItems)'))
+        $page | Should -Match ([regex]::Escape('public ReadOnlyCollection<T> Items { get; }'))
+        Get-Content -LiteralPath $script:coveragePath -Raw | Should -Not -Match 'Fluence\.Wpf\.Collections\.(?:IIncrementalPageSource|IncrementalLoadingCollection|IncrementalPage)'
+    }
+
     It 'refuses an authored output directory before writing any page or coverage bytes' {
         $null = New-Item -ItemType Directory -Path $script:outputRoot
         $authored = Join-Path $script:outputRoot 'README.md'

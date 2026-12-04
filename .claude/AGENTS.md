@@ -2,17 +2,17 @@
 
 This file applies to changes under .claude/. Use only the specialist lane whose stated trigger matches the work.
 
-## Review and scaffold agents
+## Review agents
 
 | Agent | Trigger |
 | --- | --- |
 | theme-slot-auditor | After a theme, brush, color, accent, or ApplicationThemeManager change |
 | winui-parity-reviewer | When comparing a control template or behavior with WinUI references |
 | net472-feasibility-checker | After adding an API, language feature, or dependency that may affect net472 |
-| documentation-updater | After code-driven documentation drift or edits to repository README, CHANGELOG, generated references, or authored control/theming/parity guides |
 
-## Scaffolding skills
+## Skills
 
+- Use [documentation-updater](skills/documentation-updater/SKILL.md) when public changes affect documentation or a contributor requests a README, guide, reference, or changelog update.
 - new-control scaffolds a public control against [Fluence.Wpf/Controls/AGENTS.md](../Fluence.Wpf/Controls/AGENTS.md) and the required tests, baselines, gallery registrations, PowerShell module surface, screenshots, and documentation. Its references/powershell-module.md covers the controls tour example, new prompt input types, and new public functions.
 - demo-sample-page scaffolds a gallery page. Its SPEC.md defines the sample control contract, page layout, catalog integration, and completion checks.
 
@@ -21,7 +21,7 @@ Skills and agents order the work and name files; they link to the owning AGENTS.
 ## Hooks
 
 - pre-tool-theme-slot.ps1 gives a non-blocking reminder for theme-slot-critical edits.
-- post-tool-util.ps1 enforces text policy when invoked by the editor and supports the repository-wide CI check with -CheckAll. For agent guidance (.claude/, every AGENTS.md, skills/, .github/copilot-instructions.md, and the pull request template) it also checks skill and agent frontmatter and rejects numbered handbook section references. In every Markdown file except CHANGELOG.md, a reference to a numbered section of another Markdown file must match a heading with that number.
+- post-tool-util.ps1 enforces text policy when invoked by the editor and supports the repository-wide tracked-file CI check with -CheckAll. Before reporting local completion, run `pwsh .claude/hooks/post-tool-util.ps1 -CheckAll -IncludeUntracked` to include nonignored untracked files. For agent guidance (.claude/, every AGENTS.md, skills/, .github/copilot-instructions.md, and the pull request template) it also checks skill and agent frontmatter and rejects numbered handbook section references. In every Markdown file except CHANGELOG.md, a reference to a numbered section of another Markdown file must match a heading with that number.
 
 Keep authoring and review in separate passes. A scaffold is not an independent review.
 
@@ -34,7 +34,8 @@ When a correction repeats a rule below, move its enforcement up a row: from guid
 | Skill entrypoints and agent definitions start with frontmatter that has `name:` and `description:` | post-tool-util.ps1 (edit hook and CI) |
 | Guidance names the owning file, never a numbered handbook section | post-tool-util.ps1 (edit hook and CI) |
 | A numbered section reference to another Markdown file matches a numbered heading there | post-tool-util.ps1 (edit hook and CI) |
-| UTF-8 BOM, LF, no em or en dashes, banned APIs, no hex in control templates | post-tool-util.ps1 (edit hook and CI) |
+| File-type encoding, LF, no em or en dashes, banned APIs, no hex in control templates | post-tool-util.ps1 (edit hook and CI) |
+| Local text checks include nonignored additions and report CLI failures without changing the index | hooks/tests/PostToolUtil.Tests.ps1 (PowerShell 7 and Windows PowerShell in CI) |
 | Generated design-time XAML is regenerated, not edited | DesignTimeResourceTests.DesignTimeResources_AreCurrentAsync |
 | New public symbols are declared | Public API analyzer through PublicAPI.Unshipped.txt (build) |
 | Test cases are not lost | CI lane floors in .github/workflows/build.yml and Fluence.Wpf.Tests/Baselines |

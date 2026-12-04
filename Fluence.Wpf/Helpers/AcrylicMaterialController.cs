@@ -194,7 +194,7 @@ namespace Fluence.Wpf.Helpers
             }
 
             _queued = true;
-            _ = _owner.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            DispatcherCallbacks.Post(_owner.Dispatcher, () =>
             {
                 _owner.Dispatcher.VerifyAccess();
                 _queued = false;
@@ -202,7 +202,7 @@ namespace Fluence.Wpf.Helpers
                 {
                     Refresh();
                 }
-            }));
+            }, DispatcherPriority.Loaded);
         }
 
         void IAcrylicBudgetParticipant.RequestBudgetRefresh()
@@ -215,14 +215,14 @@ namespace Fluence.Wpf.Helpers
 
             try
             {
-                _ = dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+                DispatcherCallbacks.Post(dispatcher, () =>
                 {
                     dispatcher.VerifyAccess();
                     if (!IsDisposed && _owner.IsLoaded)
                     {
                         QueueRefresh();
                     }
-                }));
+                }, DispatcherPriority.Loaded);
             }
             catch (InvalidOperationException) when (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished)
             {
@@ -356,6 +356,7 @@ namespace Fluence.Wpf.Helpers
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1244", Justification = "Device scale is part of the render cache key. Any scale change invalidates the cached capture.")]
         private static bool MapsEqual(AcrylicSourceMapResult left, AcrylicSourceMapResult? right)
         {
             return right is not null && left.Reason == right.Reason

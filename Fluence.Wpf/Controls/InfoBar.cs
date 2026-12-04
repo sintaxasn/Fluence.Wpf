@@ -39,6 +39,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// An inline notification bar for displaying status messages with severity levels.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_BannerPanel, Type = typeof(InfoBarPanel))]
     [TemplatePart(Name = PART_CloseButton, Type = typeof(System.Windows.Controls.Button))]
     public class InfoBar : ContentControl

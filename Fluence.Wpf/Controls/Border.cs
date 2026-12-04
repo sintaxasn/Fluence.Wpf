@@ -33,6 +33,8 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Border with optional Fluent visual presets applied via theme resources.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class Border : System.Windows.Controls.Border
     {
         /// <summary>
@@ -67,23 +69,32 @@ namespace Fluence.Wpf.Controls
                 case BorderVariant.None:
                     return;
                 case BorderVariant.Card:
-                    SetResourceReference(BackgroundProperty, "CardBackgroundFillColorDefaultBrush");
-                    SetResourceReference(BorderBrushProperty, "ControlStrokeColorDefaultBrush");
-                    BorderThickness = new Thickness(1);
-                    CornerRadius = new CornerRadius(8);
-                    break;
+                    {
+                        SetResourceReference(BackgroundProperty, "CardBackgroundFillColorDefaultBrush");
+                        SetResourceReference(BorderBrushProperty, "ControlStrokeColorDefaultBrush");
+                        BorderThickness = new Thickness(1);
+                        CornerRadius = new CornerRadius(8);
+                        break;
+                    }
+
                 case BorderVariant.Subtle:
-                    SetResourceReference(BackgroundProperty, "SubtleFillColorSecondaryBrush");
-                    SetResourceReference(BorderBrushProperty, "ControlFillColorTransparentBrush");
-                    BorderThickness = new Thickness(0);
-                    CornerRadius = new CornerRadius(4);
-                    break;
+                    {
+                        SetResourceReference(BackgroundProperty, "SubtleFillColorSecondaryBrush");
+                        SetResourceReference(BorderBrushProperty, "ControlFillColorTransparentBrush");
+                        BorderThickness = new Thickness(0);
+                        CornerRadius = new CornerRadius(4);
+                        break;
+                    }
+
                 case BorderVariant.Divider:
-                    SetResourceReference(BackgroundProperty, "ControlFillColorTransparentBrush");
-                    SetResourceReference(BorderBrushProperty, "DividerStrokeColorDefaultBrush");
-                    BorderThickness = new Thickness(0, 0, 0, 1);
-                    CornerRadius = new CornerRadius(0);
-                    break;
+                    {
+                        SetResourceReference(BackgroundProperty, "ControlFillColorTransparentBrush");
+                        SetResourceReference(BorderBrushProperty, "DividerStrokeColorDefaultBrush");
+                        BorderThickness = new Thickness(0, 0, 0, 1);
+                        CornerRadius = new CornerRadius(0);
+                        break;
+                    }
+
                 default:
                     return;
             }

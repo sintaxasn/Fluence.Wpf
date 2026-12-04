@@ -9,7 +9,7 @@
         Authority: WinUI 3 TreeView_themeresources.xaml + TreeViewItem.xaml.
         Brush states: SubtleFillColorSecondaryBrush (hover/selected), SubtleFillColorTertiaryBrush (selected+hover).
         Chevron: Segoe Fluent Icons U+E76C (ChevronRight), animated 0°→90° on expand via ControlFastOutSlowIn easing.
-        MinHeight=32 per WinUI 3 TreeViewItemMinHeight=28 + WPF padding adjustment.
+        The row plate uses WinUI 3 TreeViewItemMinHeight=28; larger content can grow it.
     -->
     <Style TargetType="{x:Type controls:TreeViewItem}">
         <Setter Property="Background" Value="Transparent" />
@@ -18,7 +18,7 @@
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="MinHeight" Value="28" />
         <Setter Property="Padding" Value="4,0,8,0" />
         <Setter Property="Template">
             <Setter.Value>
@@ -201,6 +201,9 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
                         </MultiTrigger>
+                        <DataTrigger Binding="{Binding Path=(controls:ItemPressState.IsPressed), RelativeSource={RelativeSource Self}}" Value="True">
+                            <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource ControlAltFillColorQuarternaryBrush}" />
+                        </DataTrigger>
                         <!--
                             WinUI swaps to solid disabled fill/foreground tokens rather than fading
                             the whole row (TreeView_themeresources.xaml:8 TreeViewItemBackgroundDisabled
@@ -280,9 +283,13 @@
                     <ControlTemplate.Triggers>
                         <!-- Multiple selection is tracked through realized containers. Keep every
                              root realized even when a consumer locally opts into logical scrolling. -->
-                        <Trigger Property="SelectionMode" Value="{x:Static fluence:TreeViewSelectionMode.Multiple}">
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="SelectionMode" Value="{x:Static fluence:TreeViewSelectionMode.Multiple}" />
+                                <Condition Property="IsDataSelectionActive" Value="False" />
+                            </MultiTrigger.Conditions>
                             <Setter TargetName="PART_ScrollViewer" Property="CanContentScroll" Value="False" />
-                        </Trigger>
+                        </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                         </Trigger>
@@ -304,6 +311,14 @@
                 <MultiTrigger.Conditions>
                     <Condition Property="VirtualizingPanel.IsVirtualizing" Value="True" />
                     <Condition Property="SelectionMode" Value="{x:Static fluence:TreeViewSelectionMode.None}" />
+                </MultiTrigger.Conditions>
+                <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+                <Setter Property="ItemsPanel" Value="{StaticResource TreeViewVirtualizingItemsPanel}" />
+            </MultiTrigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+                    <Condition Property="IsDataSelectionActive" Value="True" />
                 </MultiTrigger.Conditions>
                 <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
                 <Setter Property="ItemsPanel" Value="{StaticResource TreeViewVirtualizingItemsPanel}" />

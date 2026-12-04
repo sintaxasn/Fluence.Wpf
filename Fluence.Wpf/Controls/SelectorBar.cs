@@ -33,6 +33,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
 {
@@ -58,6 +59,7 @@ namespace Fluence.Wpf.Controls
     /// template presents rather than the inherited content.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class SelectorBar : ListBox
     {
         /// <summary>
@@ -145,7 +147,7 @@ namespace Fluence.Wpf.Controls
                 null => null,
                 string text => text,
                 IFormattable formattable => formattable.ToString(format: null, CultureInfo.CurrentCulture),
-                _ => item.ToString(),
+                _ => ContentText.GetDisplayString(item),
             };
         }
 

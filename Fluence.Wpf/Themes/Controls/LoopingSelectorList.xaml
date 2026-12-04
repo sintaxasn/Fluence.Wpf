@@ -12,10 +12,11 @@
         The column scrolls in item units, so the ScrollViewer's vertical offset is a row
         index and the control can keep offset and selection in step. Virtualization is on
         with recycling because a looping column holds a thousand repeats of its values.
-        Rows paint no selected background: the accent band belongs to the picker template
-        and sits behind every column, so a selected row only flips its foreground to
-        TextOnAccentFillColorPrimaryBrush. Hover is suppressed while the column scrolls
-        (SuppressItemMouseOver) so rows sliding under a stationary pointer do not flicker.
+        Rows paint no selected background: the accent band belongs to the picker template.
+        A noninteractive copy of stock text or numeric content is clipped to that stationary band, so glyphs
+        crossing its edge show both foregrounds during scrolling. Hover is suppressed while
+        the column scrolls (SuppressItemMouseOver) so rows sliding under a stationary pointer
+        do not flicker.
         Rows stay tab stops and carry DefaultCollectionFocusVisualStyle exactly as ListBox.xaml
         does, so a keyboard user can reach each column of the flyout and see where focus is; the
         column itself keeps a null focus visual, again matching the ListBox precedent.
@@ -35,19 +36,36 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:ListBoxItem}">
-                    <Border
-                        x:Name="RootBorder"
-                        Background="{TemplateBinding Background}"
-                        CornerRadius="{DynamicResource ControlCornerRadius}">
+                    <Grid>
+                        <Border
+                            x:Name="RootBorder"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource ControlCornerRadius}">
+                            <ContentPresenter
+                                x:Name="ContentHost"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                TextElement.FontFamily="{TemplateBinding FontFamily}"
+                                TextElement.FontSize="{TemplateBinding FontSize}"
+                                TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
                         <ContentPresenter
-                            x:Name="ContentHost"
+                            x:Name="AccentHost"
                             Margin="{TemplateBinding Padding}"
                             HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                             VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            IsHitTestVisible="False"
                             TextElement.FontFamily="{TemplateBinding FontFamily}"
                             TextElement.FontSize="{TemplateBinding FontSize}"
-                            TextElement.Foreground="{TemplateBinding Foreground}" />
-                    </Border>
+                            TextElement.Foreground="{DynamicResource PickerSelectedForegroundBrush}">
+                            <ContentPresenter.ContentTemplate>
+                                <DataTemplate>
+                                    <TextBlock HorizontalAlignment="Center" Text="{Binding}" />
+                                </DataTemplate>
+                            </ContentPresenter.ContentTemplate>
+                        </ContentPresenter>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
@@ -56,13 +74,13 @@
                             </MultiDataTrigger.Conditions>
                             <Setter TargetName="RootBorder" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                         </MultiDataTrigger>
-                        <!--  Selected rows sit on the picker's accent band, so they only flip foreground.  -->
+                        <!--  The accent copy is clipped to the fixed band, even between selected rows.  -->
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="RootBorder" Property="Background" Value="Transparent" />
-                            <Setter TargetName="ContentHost" Property="TextElement.Foreground" Value="{DynamicResource PickerSelectedForegroundBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="ContentHost" Property="TextElement.Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                            <Setter TargetName="AccentHost" Property="TextElement.Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

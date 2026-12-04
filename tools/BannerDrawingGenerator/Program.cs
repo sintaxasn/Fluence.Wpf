@@ -59,8 +59,8 @@ namespace Fluence.Wpf.BannerDrawingGenerator
             }
 
             string rootDirectory = Path.GetFullPath(args[0]);
-            string assetsDirectory = Path.Combine(rootDirectory, "assets");
-            string outputDirectory = Path.Combine(rootDirectory, "Fluence.Wpf.Demo", "Resources");
+            string assetsDirectory = Path.Join(rootDirectory, "assets");
+            string outputDirectory = Path.Join(rootDirectory, "Fluence.Wpf.Demo", "Resources");
             XDocument dictionary = new(new XElement(Wpf + "ResourceDictionary",
                 new XAttribute(XNamespace.Xmlns + "x", Xaml)));
             byte[]? sharedMark = null;
@@ -69,7 +69,7 @@ namespace Fluence.Wpf.BannerDrawingGenerator
 
             foreach (string theme in new[] { "Light", "Dark" })
             {
-                string sourcePath = Path.Combine(assetsDirectory, $"Fluence_Banner_{theme}.svg");
+                string sourcePath = Path.Join(assetsDirectory, $"Fluence_Banner_{theme}.svg");
                 byte[] sourceBytes = ReadBytes(sourcePath);
                 XElement svg = XDocument.Load(sourcePath).Root ?? throw new InvalidDataException();
                 (DrawingImage drawing, Dictionary<string, byte[]> images) = Build(svg);
@@ -122,12 +122,12 @@ namespace Fluence.Wpf.BannerDrawingGenerator
             byte[] markup = [.. new UTF8Encoding(encoderShouldEmitUTF8Identifier: true).GetPreamble(), .. Encoding.UTF8.GetBytes(xml)];
             foreach ((string fileName, byte[] wordmark) in wordmarks)
             {
-                await File.WriteAllBytesAsync(Path.Combine(outputDirectory, fileName), wordmark, CancellationToken.None).ConfigureAwait(false);
+                await File.WriteAllBytesAsync(Path.Join(outputDirectory, fileName), wordmark, CancellationToken.None).ConfigureAwait(false);
             }
 
-            await File.WriteAllBytesAsync(Path.Combine(outputDirectory, "Fluence_Banner_EmbeddedMark.png"), sharedMark ?? throw new InvalidDataException(), CancellationToken.None).ConfigureAwait(false);
-            await File.WriteAllBytesAsync(Path.Combine(outputDirectory, "Fluence_Banner_EmbeddedTagline.png"), sharedTagline ?? throw new InvalidDataException(), CancellationToken.None).ConfigureAwait(false);
-            await File.WriteAllBytesAsync(Path.Combine(outputDirectory, "BannerDrawings.xaml"), markup, CancellationToken.None).ConfigureAwait(false);
+            await File.WriteAllBytesAsync(Path.Join(outputDirectory, "Fluence_Banner_EmbeddedMark.png"), sharedMark ?? throw new InvalidDataException(), CancellationToken.None).ConfigureAwait(false);
+            await File.WriteAllBytesAsync(Path.Join(outputDirectory, "Fluence_Banner_EmbeddedTagline.png"), sharedTagline ?? throw new InvalidDataException(), CancellationToken.None).ConfigureAwait(false);
+            await File.WriteAllBytesAsync(Path.Join(outputDirectory, "BannerDrawings.xaml"), markup, CancellationToken.None).ConfigureAwait(false);
         }
 
         private static byte[] ReadBytes(string path)

@@ -31,12 +31,15 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
 {
     /// <summary>
     /// A Fluent Design styled text box with placeholder, clear button, and icon support.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_ContentHost, Type = typeof(ScrollViewer))]
     [TemplatePart(Name = PART_ClearButton, Type = typeof(System.Windows.Controls.Button))]
     [TemplatePart(Name = PART_CharacterCounter, Type = typeof(System.Windows.Controls.TextBlock))]
@@ -279,11 +282,11 @@ namespace Fluence.Wpf.Controls
                 ClearValidationHelpText();
                 // Style setters can finish applying after this notification. Recheck once
                 // they have settled so a style without HelpText regains the fallback.
-                _ = Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new System.Action(() =>
+                DispatcherCallbacks.Post(Dispatcher, () =>
                 {
                     ClearValidationHelpText();
                     UpdateHelperText();
-                }));
+                }, System.Windows.Threading.DispatcherPriority.Loaded);
             }
         }
 
@@ -384,48 +387,68 @@ namespace Fluence.Wpf.Controls
                     switch (ValidationState)
                     {
                         case ValidationState.Success:
-                            icon.Text = "\uE73E";
-                            icon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorSuccessBrush");
-                            break;
+                            {
+                                icon.Text = "\uE73E";
+                                icon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorSuccessBrush");
+                                break;
+                            }
+
                         case ValidationState.Warning:
-                            icon.Text = "\uE7BA";
-                            icon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorCautionBrush");
-                            break;
+                            {
+                                icon.Text = "\uE7BA";
+                                icon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorCautionBrush");
+                                break;
+                            }
+
                         case ValidationState.Error:
-                            icon.Text = "\uE783";
-                            icon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
-                            break;
+                            {
+                                icon.Text = "\uE783";
+                                icon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
+                                break;
+                            }
+
                         case ValidationState.None:
                             break;
                         default:
-                            icon.Visibility = Visibility.Collapsed;
-                            break;
+                            {
+                                icon.Visibility = Visibility.Collapsed;
+                                break;
+                            }
                     }
                 }
                 switch (ValidationState)
                 {
                     case ValidationState.Success:
-                        // Success clears the error/warning text, so reset the announce gate: a
-                        // later transition back to Warning/Error must re-announce even if the
-                        // message is identical to the one announced before this success.
-                        _lastAnnouncedState = ValidationState.None;
-                        _lastAnnouncedMessage = string.Empty;
-                        helper.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorSuccessBrush");
-                        break;
+                        {
+                            // Success clears the error/warning text, so reset the announce gate: a
+                            // later transition back to Warning/Error must re-announce even if the
+                            // message is identical to the one announced before this success.
+                            _lastAnnouncedState = ValidationState.None;
+                            _lastAnnouncedMessage = string.Empty;
+                            helper.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorSuccessBrush");
+                            break;
+                        }
+
                     case ValidationState.Warning:
-                        helper.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorCautionBrush");
-                        if (ShouldAnnounce(ValidationState.Warning, message))
                         {
-                            AnnounceLiveRegion();
+                            helper.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorCautionBrush");
+                            if (ShouldAnnounce(ValidationState.Warning, message))
+                            {
+                                AnnounceLiveRegion();
+                            }
+                            break;
                         }
-                        break;
+
                     case ValidationState.Error:
-                        helper.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
-                        if (ShouldAnnounce(ValidationState.Error, message))
                         {
-                            AnnounceLiveRegion();
+                            helper.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
+                            if (ShouldAnnounce(ValidationState.Error, message))
+                            {
+                                AnnounceLiveRegion();
+                            }
+                            break;
                         }
-                        break;
+
                     case ValidationState.None:
                         break;
                     default:

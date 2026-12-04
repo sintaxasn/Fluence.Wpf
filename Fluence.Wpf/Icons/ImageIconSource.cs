@@ -26,32 +26,35 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-using System.Threading.Tasks;
-using System.Windows.Threading;
-using Xunit;
+using System.Windows;
+using System.Windows.Media;
 
-namespace Fluence.Wpf.Tests.Infrastructure
+namespace Fluence.Wpf.Icons
 {
     /// <summary>
-    /// A second, deliberately distinct animation wait, kept apart from
-    /// <see cref="DispatcherWaits.WaitForAnimationAndDrainAsync"/> because the two pump the
-    /// dispatcher differently and are not interchangeable. That member starts a
-    /// <see cref="DispatcherTimer"/> and pushes a nested frame so the wait ends only once the
-    /// dispatcher itself fires the timer tick. This one instead awaits a plain
-    /// <see cref="Task.Delay(int, System.Threading.CancellationToken)"/>, which resumes on the
-    /// dispatcher's own synchronization context, so the dispatcher keeps pumping (and any
-    /// in-flight storyboard keeps animating) for exactly the delay's duration. A caller that
-    /// samples a value mid-animation, rather than only after the animation settles, needs this
-    /// timing and not the pump-based one.
+    /// Defines an image icon that retains its original colors.
     /// </summary>
-    internal static class DispatcherDelayWaits
+    public sealed class ImageIconSource : IconSource
     {
-        internal static async Task WaitForAnimationAndDrainByDelayAsync(Dispatcher dispatcher, int milliseconds)
+        /// <summary>
+        /// Identifies the <see cref="ImageSource"/> dependency property.
+        /// </summary>
+        public static readonly DependencyProperty ImageSourceProperty =
+            DependencyProperty.Register(nameof(ImageSource), typeof(ImageSource), typeof(ImageIconSource));
+
+        /// <summary>
+        /// Gets or sets the image to display.
+        /// </summary>
+        public ImageSource? ImageSource
         {
-            // Awaiting resumes on the dispatcher via its synchronization context, so the
-            // dispatcher keeps pumping (animations advance) while the delay elapses.
-            await Task.Delay(milliseconds, TestContext.Current.CancellationToken).ConfigureAwait(true);
-            await dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ApplicationIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            get => (ImageSource?)GetValue(ImageSourceProperty);
+            set => SetValue(ImageSourceProperty, value);
+        }
+
+        /// <inheritdoc />
+        protected override Freezable CreateInstanceCore()
+        {
+            return new ImageIconSource();
         }
     }
 }

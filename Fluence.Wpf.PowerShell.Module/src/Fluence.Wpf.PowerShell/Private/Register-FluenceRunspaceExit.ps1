@@ -82,12 +82,12 @@ function Register-FluenceRunspaceExit
         try
         {
             $null = $pipeline.AddScript({
-                $application = [System.Windows.Application]::Current
-                if ($null -ne $application -and $application.Dispatcher.CheckAccess() -and -not $application.Dispatcher.HasShutdownStarted)
-                {
-                    $application.Dispatcher.InvokeShutdown()
-                }
-            })
+                    $application = [System.Windows.Application]::Current
+                    if ($null -ne $application -and $application.Dispatcher.CheckAccess() -and -not $application.Dispatcher.HasShutdownStarted)
+                    {
+                        $application.Dispatcher.InvokeShutdown()
+                    }
+                })
             $pending = $pipeline.BeginInvoke()
             $completed = $pending.AsyncWaitHandle.WaitOne(3000)
             if ($completed)

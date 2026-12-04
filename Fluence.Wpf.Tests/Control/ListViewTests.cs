@@ -46,16 +46,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ListViewTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Wraps items across the available list width in grid layout mode.
+        /// </summary>
         [Fact]
         public Task ListView_ItemsLayoutGrid_WrapsItemsAcrossTheListAsync()
         {
@@ -107,6 +112,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves a consumer-supplied items panel when the grid layout is requested.
+        /// </summary>
         [Fact]
         public Task ListView_ItemsLayoutGrid_LeavesAConsumerPanelAloneAsync()
         {
@@ -145,6 +153,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 C20  ListView SelectionIndicator
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Exposes the selection indicator in the list item template.
+        /// </summary>
         [Fact]
         public Task ListView_SelectionIndicator_PresentInItemTemplateAsync()
         {
@@ -165,6 +176,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses a three-unit width for the selection indicator.
+        /// </summary>
         [Fact]
         public Task ListView_SelectionIndicator_WidthIsCanonicalAsync()
         {
@@ -184,6 +198,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses a radius of 1.5 units for the selection indicator.
+        /// </summary>
         [Fact]
         public Task ListView_SelectionIndicator_CornerRadiusIsCanonicalAsync()
         {
@@ -203,6 +220,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Paints the selection indicator with the accent brush.
+        /// </summary>
         [Fact]
         public Task ListView_SelectionIndicator_BackgroundIsAccentBrushAsync()
         {
@@ -229,6 +249,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Removes the animated item from its bound observable collection.
+        /// </summary>
         [Fact]
         public Task ListView_AnimateRemove_RemovesItemFromBoundObservableCollectionAsync()
         {
@@ -265,6 +288,9 @@ namespace Fluence.Wpf.Tests.Control
         // IsItemSelectable
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Enables list item selection by default.
+        /// </summary>
         [Fact]
         public Task IsItemSelectable_DefaultIsTrueAsync()
         {
@@ -275,6 +301,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clears an existing selection when item selection is disabled.
+        /// </summary>
         [Fact]
         public Task IsItemSelectable_False_ClearsSelectionWhenSetAsync()
         {
@@ -305,6 +334,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the selected index at minus one after an assignment while selection is disabled.
+        /// </summary>
         [Fact]
         public Task IsItemSelectable_False_SelectedIndexStaysMinusOne_AfterDirectSetAsync()
         {
@@ -336,6 +368,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Makes list item containers unfocusable while item selection is disabled.
+        /// </summary>
         [Fact]
         public Task IsItemSelectable_False_ContainerIsNotFocusableAsync()
         {
@@ -368,6 +403,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Allows list item containers to receive focus while item selection is enabled.
+        /// </summary>
         [Fact]
         public Task IsItemSelectable_True_ContainerIsFocusableAsync()
         {
@@ -400,6 +438,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Configures item animations independently of item selection.
+        /// </summary>
         [Fact]
         public Task ItemAnimationsEnabled_IndependentOfIsItemSelectableAsync()
         {
@@ -416,6 +457,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Enables list item animations by default.
+        /// </summary>
         [Fact]
         public Task ListView_ItemAnimationsEnabled_DefaultTrueAsync()
         {
@@ -427,6 +471,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Enables hover highlighting by default.
+        /// </summary>
         [Fact]
         public Task ListView_HoverHighlightEnabled_DefaultTrueAsync()
         {
@@ -438,6 +485,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Matches the default WinUI dimensions and styling for a list view item.
+        /// </summary>
         [Fact]
         public Task ListViewItem_DefaultChrome_UsesWinUiReferenceValuesAsync()
         {
@@ -471,6 +521,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the WinUI corner radius to the item's selection indicator.
+        /// </summary>
         [Fact]
         public Task ListViewItem_SelectionIndicator_UsesWinUiCornerRadiusAsync()
         {
@@ -506,6 +559,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the WinUI selected brush on a selected list view item.
+        /// </summary>
         [Fact]
         public Task ListViewItem_SelectedState_UsesWinUiSelectedBrushAsync()
         {
@@ -559,6 +615,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Leaves empty content unset on a new list view.
+        /// </summary>
         [Fact]
         public Task Stage3_ListView_EmptyContent_DefaultNullAsync()
         {
@@ -569,6 +628,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays the supplied empty content when the list has no items.
+        /// </summary>
         [Fact]
         public Task Stage3_ListView_EmptyContent_VisibleWhenNoItemsAsync()
         {

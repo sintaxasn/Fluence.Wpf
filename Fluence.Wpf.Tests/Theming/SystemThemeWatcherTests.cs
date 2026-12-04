@@ -30,15 +30,18 @@ using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
-using System.Windows;
 using System.Windows.Threading;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
+    /// <summary>
+    /// Tests dispatch and coalescing of system theme notifications.
+    /// </summary>
     public sealed class SystemThemeWatcherTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -48,6 +51,7 @@ namespace Fluence.Wpf.Tests.Theming
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -57,12 +61,14 @@ namespace Fluence.Wpf.Tests.Theming
             }));
         }
 
+        /// <summary>
+        /// Several refresh requests before the dispatcher drains share one pending operation.
+        /// </summary>
         [Fact]
         public Task RequestRefresh_BurstBeforeDrain_QueuesOneRefreshAsync()
         {
             return ObserveRefreshesAsync(static () =>
             {
-                _ = Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(static () => { }));
                 SystemThemeWatcher.RequestRefresh();
                 DispatcherOperation first = Assert.IsType<DispatcherOperation>(GetPendingRefresh());
                 SystemThemeWatcher.RequestRefresh();
@@ -73,6 +79,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A refresh can be queued again once the previous dispatcher operation completes.
+        /// </summary>
         [Fact]
         public Task RequestRefresh_AfterDrain_QueuesAnotherRefreshAsync()
         {
@@ -92,6 +101,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A refresh can be queued again after its pending dispatcher operation is aborted.
+        /// </summary>
         [Fact]
         public Task RequestRefresh_AfterAbortedOperation_CanQueueAgainAsync()
         {
@@ -110,6 +122,12 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Relevant window messages queue a theme refresh, while an unrelated setting change leaves the queue empty.
+        /// </summary>
+        /// <param name="message">The window message to handle.</param>
+        /// <param name="setting">The Windows setting name carried by the message, if any.</param>
+        /// <param name="expectedCount">The expected count.</param>
         [Theory]
         [InlineData(0x031A, null, 1)]
         [InlineData(0x0015, null, 1)]
@@ -162,7 +180,7 @@ namespace Fluence.Wpf.Tests.Theming
         {
             return WpfTestSta.RunOnStaAsync(() =>
             {
-                Dispatcher dispatcher = Application.Current.Dispatcher;
+                Dispatcher dispatcher = WpfTestSta.CurrentApplication.Dispatcher;
                 try
                 {
                     scenario();

@@ -39,6 +39,7 @@ namespace Fluence.Wpf.Controls
     /// A hyperlink-styled button that can optionally navigate to a URI.
     /// </summary>
     /// <remarks>Inspired by WInUI's HyperlinkButton.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class HyperlinkButton : System.Windows.Controls.Button
     {
         /// <summary>

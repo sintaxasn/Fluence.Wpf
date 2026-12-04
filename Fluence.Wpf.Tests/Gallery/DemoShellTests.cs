@@ -38,9 +38,11 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Fluence.Wpf.Demo;
 using Fluence.Wpf.Demo.Pages;
+using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
 using static Fluence.Wpf.Tests.Infrastructure.FluentButtonQueries;
@@ -57,6 +59,10 @@ namespace Fluence.Wpf.Tests.Gallery
     /// </summary>
     public sealed class DemoShellTests : IAsyncLifetime
     {
+        /// <summary>
+        /// Submitting Settings or Preferences in gallery search selects the Settings footer item, including for mixed case and surrounding spaces.
+        /// </summary>
+        /// <param name="query">The Settings search term submitted with Enter.</param>
         [Theory]
         [InlineData("settings")]
         [InlineData("preferences")]
@@ -81,6 +87,10 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Submitting an empty, whitespace-only or unmatched search leaves the current gallery page selected.
+        /// </summary>
+        /// <param name="query">The empty or unmatched text submitted with Enter.</param>
         [Theory]
         [InlineData("")]
         [InlineData("  ")]
@@ -108,6 +118,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Choosing the Settings search suggestion selects the Settings footer item and opens its page.
+        /// </summary>
         [Fact]
         public Task MainWindow_Search_ChosenSettingsSuggestionSelectsFooterAsync()
         {
@@ -125,6 +138,52 @@ namespace Fluence.Wpf.Tests.Gallery
                     RaiseSearchKey(editor, window, Key.Enter);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     AssertSettingsFooterSelected(window);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Multiword queries find the matching gallery routes while the current page and navigation items remain visible.
+        /// </summary>
+        [Fact]
+        public Task MainWindow_Search_MatchesEachWordWithoutHidingPagesAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                MainWindow window = DemoTestHost.CreateShownMainWindow();
+                try
+                {
+                    Controls.NavigationView nav = Assert.IsType<Controls.NavigationView>(DemoTestHost.FindByName<Controls.NavigationView>(window, "DemoNav"), exactMatch: false);
+                    Controls.AutoSuggestBox search = Assert.IsType<Controls.AutoSuggestBox>(DemoTestHost.FindByName<Controls.AutoSuggestBox>(window, "NavSearchBox"), exactMatch: false);
+                    TextBox editor = Assert.IsType<TextBox>(search.Template.FindName("PART_TextBox", search), exactMatch: false);
+                    object originalPage = GetSelectedPageContent(window);
+                    _ = editor.Focus();
+
+                    editor.Text = "theme   swatch";
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    Assert.Same(originalPage, GetSelectedPageContent(window));
+                    Assert.All(nav.Items.OfType<Controls.NavigationViewItem>(), static item => Assert.Equal(Visibility.Visible, item.Visibility));
+                    Assert.NotNull(search.ItemsSource);
+                    Assert.Contains(search.ItemsSource.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "colors", StringComparison.Ordinal));
+
+                    RaiseSearchKey(editor, window, Key.Enter);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    _ = Assert.IsType<GalleryColorsPage>(GetSelectedPageContent(window));
+
+                    editor.Text = "info badge";
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.NotNull(search.ItemsSource);
+                    Assert.Contains(search.ItemsSource.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "navigation", StringComparison.Ordinal));
+
+                    editor.Text = "person picture";
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.NotNull(search.ItemsSource);
+                    Assert.Contains(search.ItemsSource.OfType<DemoNavigationItem>(), static item => string.Equals(item.Route, "data", StringComparison.Ordinal));
                 }
                 finally
                 {
@@ -156,16 +215,21 @@ namespace Fluence.Wpf.Tests.Gallery
         private static readonly string[] BorderlessTreeSampleNames =
             ["HierarchyTreeView", "SelectionTreeView", "MultiSelectTreeView", "ExpansionTreeView"];
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <summary>
+        /// The search box is horizontally centered in the window and fits vertically within the title bar.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearchBox_CentresInWindowAndFitsBarHeightAsync()
         {
@@ -209,6 +273,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Settings page renders its ordered accent palette as Fluence buttons.
+        /// </summary>
         [Fact]
         public Task MainWindow_AccentColorButtons_UseButtonControlAsync()
         {
@@ -253,6 +320,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Settings uses combo boxes for theme, navigation style and backdrop, and a toggle switch for system theme watching.
+        /// </summary>
         [Fact]
         public Task MainWindow_SettingsSelectors_UseExpectedControlsAsync()
         {
@@ -283,6 +353,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Selecting the dark theme in Settings updates the current-theme label.
+        /// </summary>
         [Fact]
         public Task MainWindow_AppThemeComboBox_UpdatesStateLabelAsync()
         {
@@ -318,6 +391,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The left- and right-icon button samples render their assigned glyphs.
+        /// </summary>
         [Fact]
         public Task MainWindow_DemoButtons_RenderTheirIconsAsync()
         {
@@ -347,6 +423,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Both standard button sample icons use the primary text brush.
+        /// </summary>
         [Fact]
         public Task MainWindow_StandardDemoButtonIcons_UsePrimaryTextBrushAsync()
         {
@@ -384,6 +463,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Selecting a gallery destination in the shell opens content containing the controls advertised for that page.
+        /// </summary>
         [Fact]
         public Task MainWindow_TabSelection_ActivatesExpectedContentAsync()
         {
@@ -414,7 +496,7 @@ namespace Fluence.Wpf.Tests.Gallery
                     Assert.NotNull(FindVisualChildByName<Controls.ProgressBar>(window, "StepProgressBar"));
 
                     await SelectMainWindowNavPageAsync(window, window.Dispatcher, "Data").ConfigureAwait(true);
-                    Assert.NotNull(FindVisualChildByName<Controls.ListView>(window, "EmptyStateListView"));
+                    Assert.NotNull(FindVisualChildByName<Controls.ListView>(window, "BoundListView"));
                 }
                 finally
                 {
@@ -423,6 +505,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The navigation pane lists gallery pages as flat entries without category badges.
+        /// </summary>
         [Fact]
         public Task MainWindow_NavigationView_UsesFlatGalleryTaxonomyAsync()
         {
@@ -467,6 +552,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The gallery window starts with minimize, maximize and close enabled, and its close button visible.
+        /// </summary>
         [Fact]
         public Task MainWindow_CaptionButtons_DefaultOverridesAsync()
         {
@@ -495,6 +583,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The watcher starts enabled and its status label follows the Settings toggle.
+        /// </summary>
         [Fact]
         public Task MainWindow_ThemeWatcherToggle_UpdatesLabelAsync()
         {
@@ -532,6 +623,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The icon in the left-icon button is vertically centered within the button.
+        /// </summary>
         [Fact]
         public Task MainWindow_IconLeftButton_IconIsVerticallyCenteredAsync()
         {
@@ -565,6 +659,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Both the left- and right-icon samples keep their glyphs within the button bounds.
+        /// </summary>
         [Fact]
         public Task MainWindow_StandardButtonIcons_AreInsideButtonBoundsAsync()
         {
@@ -594,6 +691,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Choosing the second entry in the three-item combo updates its selected index.
+        /// </summary>
         [Fact]
         public Task MainWindow_SelectionDemoCombo_SelectionUpdatesIndexAsync()
         {
@@ -626,6 +726,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The unbound combo boxes start without a selection, while the bound and editable samples select Alpha.
+        /// </summary>
         [Fact]
         public Task MainWindow_ComboBoxPage_InitialComboBoxesHaveNoSelectionAsync()
         {
@@ -669,6 +772,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Selecting Buttons through the gallery's navigation view leaves an item selected.
+        /// </summary>
         [Fact]
         public Task DemoMainWindow_SelectingNavPage_DoesNotThrowAsync()
         {
@@ -697,6 +803,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Both slider orientations display ticks with a positive interval.
+        /// </summary>
         [Fact]
         public Task GalleryInputsPage_SliderSamplesIncludeHorizontalAndVerticalTicksAsync()
         {
@@ -712,6 +821,54 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Moving a list row between hosts updates its content alignment without leaving a binding error.
+        /// </summary>
+        [Fact]
+        public Task GalleryLists_RowAlignmentSurvivesReparentingAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                using BindingErrorListener listener = new();
+                PresentationTraceSources.Refresh();
+                TraceSource trace = PresentationTraceSources.DataBindingSource;
+                SourceLevels level = trace.Switch.Level;
+                _ = trace.Listeners.Add(listener);
+                trace.Switch.Level = SourceLevels.Error;
+                ListViewItem row = new() { Content = "Quarterly report" };
+                Window window = DemoTestHost.CreateHostWindow(row);
+                try
+                {
+                    Assert.Equal(HorizontalAlignment.Left, row.HorizontalContentAlignment);
+                    Assert.Equal(VerticalAlignment.Center, row.VerticalContentAlignment);
+                    Controls.ListView list = new();
+                    Style style = new(typeof(ListViewItem));
+                    style.Setters.Add(new Setter(System.Windows.Controls.Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right));
+                    style.Setters.Add(new Setter(System.Windows.Controls.Control.VerticalContentAlignmentProperty, VerticalAlignment.Top));
+                    list.ItemContainerStyle = style;
+                    window.Content = list;
+                    _ = list.Items.Add(row);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(HorizontalAlignment.Right, row.HorizontalContentAlignment);
+                    Assert.Equal(VerticalAlignment.Top, row.VerticalContentAlignment);
+                    list.Items.Clear();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.DoesNotContain(listener.Messages, static message =>
+                        message.Contains("ListViewItem", StringComparison.Ordinal) && message.Contains("ContentAlignment", StringComparison.Ordinal));
+                }
+                finally
+                {
+                    trace.Listeners.Remove(listener);
+                    trace.Switch.Level = level;
+                    DemoTestHost.CloseWindow(window);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Opening the Buttons page produces no WPF data-binding errors.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_LoadsWithoutDataBindingErrorsAsync()
         {
@@ -739,7 +896,7 @@ namespace Fluence.Wpf.Tests.Gallery
                     window.UpdateLayout();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
 
-                    Assert.Empty(listener.Messages);
+                    Assert.True(listener.Messages.Count is 0, string.Join(Environment.NewLine, listener.Messages));
                 }
                 finally
                 {
@@ -750,6 +907,70 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Two radar icons share a storyboard definition but play and replay their sweeps independently.
+        /// </summary>
+        [Fact]
+        public Task GalleryButtonsPage_RadarSweepReplaysIndependentlyAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static async () =>
+            {
+                bool? previousMotion = MotionHelper.OverrideIsMotionEnabled;
+                Window window = DemoTestHost.CreateHostWindow(new GalleryButtonsPage());
+                try
+                {
+                    MotionHelper.OverrideIsMotionEnabled = true;
+                    Controls.AnimatedIcon first = Assert.IsType<Controls.AnimatedIcon>(FindVisualChildByName<Controls.AnimatedIcon>(window, "AnimatedSample"));
+                    Controls.AnimatedIcon second = Assert.IsType<Controls.AnimatedIcon>(FindVisualChildByName<Controls.AnimatedIcon>(window, "SecondAnimatedSample"));
+                    Assert.Same(first.Source, second.Source);
+                    Assert.NotNull(first.Source);
+                    Storyboard sweep = Assert.IsType<Storyboard>(Assert.Single(first.Source.Transitions).Storyboard);
+                    DoubleAnimation rotation = Assert.IsType<DoubleAnimation>(Assert.Single(sweep.Children));
+                    Assert.Equal(TimeSpan.FromSeconds(2), rotation.Duration.TimeSpan);
+                    Assert.Equal(360.0, rotation.To);
+
+                    first.BringIntoView();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    FrameworkElement firstHost = Assert.IsType<Border>(first.Template.FindName("PART_IconHost", first));
+                    FrameworkElement secondHost = Assert.IsType<Border>(second.Template.FindName("PART_IconHost", second));
+                    Controls.Button firstButton = DemoTestHost.FindVisualChildren<Controls.Button>(window).Single(button => ReferenceEquals(button.Tag, first));
+                    Controls.Button secondButton = DemoTestHost.FindVisualChildren<Controls.Button>(window).Single(button => ReferenceEquals(button.Tag, second));
+
+                    foreach ((Controls.AnimatedIcon icon, Controls.Button button) in new[] { (first, firstButton), (second, secondButton) })
+                    {
+                        Point iconBottom = icon.TranslatePoint(new Point(icon.ActualWidth / 2, icon.ActualHeight), window);
+                        Point buttonTop = button.TranslatePoint(new Point(button.ActualWidth / 2, 0), window);
+                        Assert.InRange(Math.Abs(iconBottom.X - buttonTop.X), 0, 1);
+                        Assert.InRange(buttonTop.Y - iconBottom.Y, 11, 13);
+                    }
+
+                    firstButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    Assert.True(first.IsPlaying);
+                    RotateTransform firstSweep = Assert.IsType<RotateTransform>(firstHost.RenderTransform);
+                    Assert.True(await DispatcherWaits.WaitUntilAsync(window.Dispatcher, 3000, () => firstSweep.Angle > 90).ConfigureAwait(true));
+                    Assert.False(second.IsPlaying);
+                    Assert.Equal(0, Assert.IsType<RotateTransform>(secondHost.RenderTransform).Angle);
+
+                    firstButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    Assert.True(first.IsPlaying);
+                    Assert.NotSame(firstSweep, firstHost.RenderTransform);
+                    secondButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    Assert.True(second.IsPlaying);
+                    Assert.True(await DispatcherWaits.WaitUntilAsync(window.Dispatcher, 3000, () => !first.IsPlaying && !second.IsPlaying).ConfigureAwait(true));
+                    Assert.Equal(0, Assert.IsType<RotateTransform>(firstHost.RenderTransform).Angle);
+                    Assert.Equal(0, Assert.IsType<RotateTransform>(secondHost.RenderTransform).Angle);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                    MotionHelper.OverrideIsMotionEnabled = previousMotion;
+                }
+            });
+        }
+
+        /// <summary>
+        /// Clicking the pie image button displays its automation name in the adjacent output.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_GraphicalButtonClickReportsAutomationNameAsync()
         {
@@ -771,6 +992,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Each click on the repeat-button sample increments the count displayed beside it.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_RepeatButtonIncrementsNearbyCountTextAsync()
         {
@@ -791,6 +1015,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Toggling Wrap text updates the adjacent On or Off label, and the separate three-state example supports an indeterminate value.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_ToggleButtonSampleUpdatesStateTextAsync()
         {
@@ -813,6 +1040,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Clicking the primary half of the split toggle switches the list-formatting label between Off and Bulleted list.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_ToggleSplitButtonSampleTogglesStateTextAsync()
         {
@@ -839,6 +1069,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Selection page demonstrates two-state and three-state checkboxes, including Select all turning indeterminate when one option is cleared.
+        /// </summary>
         [Fact]
         public Task GallerySelectionPage_CheckBoxSamplesMatchWinUIGalleryStatesAsync()
         {
@@ -868,6 +1101,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Selection page includes both rating samples and a work toggle that starts and stops the indeterminate progress ring.
+        /// </summary>
         [Fact]
         public Task GallerySelectionPage_RatingAndRequestedToggleSamplesArePresentAsync()
         {
@@ -899,6 +1135,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Trees page includes a tree that allows multiple selection.
+        /// </summary>
         [Fact]
         public Task GalleryTreesPage_IncludesMultipleSelectionTreeViewAsync()
         {
@@ -910,6 +1149,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The Layout page's expander starts collapsed.
+        /// </summary>
         [Fact]
         public Task GalleryLayoutPage_ExpanderStartsCollapsedAsync()
         {
@@ -921,38 +1163,40 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The list box switches among single, multiple and extended selection, and reports five selected items after Select all.
+        /// </summary>
         [Fact]
         public Task GalleryDataPage_ListBoxSamplesExposeSelectionModesAsync()
         {
             return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataPage(), static window =>
             {
-                Controls.ListBox singleSelect = Assert.IsType<Controls.ListBox>(FindVisualChildByName<Controls.ListBox>(window, "SingleSelectListBox"), exactMatch: false);
-                Controls.ListBox multiSelect = Assert.IsType<Controls.ListBox>(FindVisualChildByName<Controls.ListBox>(window, "MultiSelectListBox"), exactMatch: false);
+                Controls.ListBox list = Assert.IsType<Controls.ListBox>(FindVisualChildByName<Controls.ListBox>(window, "SelectionListBox"), exactMatch: false);
+                Controls.ComboBox mode = Assert.IsType<Controls.ComboBox>(FindVisualChildByName<Controls.ComboBox>(window, "ListBoxSelectionModeOption"), exactMatch: false);
+                TextBlock count = Assert.IsType<TextBlock>(FindVisualChildByName<TextBlock>(window, "ListBoxSelectionCountLabel"), exactMatch: false);
 
-                Assert.Equal(SelectionMode.Single, singleSelect.SelectionMode);
-                Assert.Equal(SelectionMode.Extended, multiSelect.SelectionMode);
-                Assert.True(singleSelect.Items.Count > 0, "Single-selection ListBox sample should contain items.");
-                Assert.True(multiSelect.SelectedItems.Count >= 2,
-                    "Multi-selection ListBox sample should start with multiple items selected.");
+                Assert.Equal(SelectionMode.Single, list.SelectionMode);
+                Assert.Equal(5, list.Items.Count);
+                mode.SelectedIndex = 1;
+                Assert.Equal(SelectionMode.Multiple, list.SelectionMode);
+                mode.SelectedIndex = 2;
+                Assert.Equal(SelectionMode.Extended, list.SelectionMode);
+                list.SelectAll();
+                Assert.Equal(5, list.SelectedItems.Count);
+                Assert.Contains("5", count.Text, StringComparison.Ordinal);
             });
         }
 
+        /// <summary>
+        /// The Data samples use themed list borders while the Trees samples display borderless tree controls.
+        /// </summary>
         [Fact]
         public async Task GalleryDataAndTreeSamplesExposeThemedBordersAsync()
         {
             await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataPage(), static window =>
             {
-                AssertControlHasThemedBorder(Assert.IsType<Controls.ListView>(FindVisualChildByName<Controls.ListView>(window, "SimpleListView"), exactMatch: false));
-                AssertControlHasThemedBorder(Assert.IsType<Controls.ListView>(FindVisualChildByName<Controls.ListView>(window, "RichListView"), exactMatch: false));
-                AssertControlHasThemedBorder(Assert.IsType<Controls.ListBox>(FindVisualChildByName<Controls.ListBox>(window, "SingleSelectListBox"), exactMatch: false));
-                AssertControlHasThemedBorder(Assert.IsType<Controls.ListBox>(FindVisualChildByName<Controls.ListBox>(window, "MultiSelectListBox"), exactMatch: false));
-            }).ConfigureAwait(true);
-
-            await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataBindingPage(), static window =>
-            {
                 AssertControlHasThemedBorder(Assert.IsType<Controls.ListView>(FindVisualChildByName<Controls.ListView>(window, "BoundListView"), exactMatch: false));
-                AssertControlHasThemedBorder(Assert.IsType<Controls.ListView>(FindVisualChildByName<Controls.ListView>(window, "SelectionModeListView"), exactMatch: false));
-                AssertControlHasThemedBorder(Assert.IsType<Controls.ListView>(FindVisualChildByName<Controls.ListView>(window, "DataTemplateListView"), exactMatch: false));
+                AssertControlHasThemedBorder(Assert.IsType<Controls.ListBox>(FindVisualChildByName<Controls.ListBox>(window, "SelectionListBox"), exactMatch: false));
             }).ConfigureAwait(true);
 
             // The tree samples carry no card of their own: the WinUI 3 Gallery's TreeView page
@@ -969,6 +1213,9 @@ namespace Fluence.Wpf.Tests.Gallery
             }).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// The enable checkbox changes the standard sample button independently of the other button examples.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_EnableCheckBoxControlsOnlyTheStandardButtonAsync()
         {
@@ -996,6 +1243,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Subtle buttons have transparent borders at rest, and the old Bold and Pinned toggle examples are absent.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_SubtleButtonsUseWinUiTransparentRestBorderAndToggleButtonSampleIsRemovedAsync()
         {
@@ -1011,6 +1261,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Each button sample's content presenter stretches horizontally and centers its content area vertically.
+        /// </summary>
         [Fact]
         public Task GalleryButtonsPage_DemoContentPresenterCentersButtonGroupsAsync()
         {
@@ -1028,63 +1281,109 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The first radio option sits flush with the group's left edge, and selecting another option clears the first.
+        /// </summary>
         [Fact]
         public Task GallerySelectionPage_BasicRadioGroupStartsAtGroupLeftEdgeAsync()
         {
             return DemoTestHost.RunDemoPageTestAsync(static () => new GallerySelectionPage(), static window =>
             {
-                Controls.RadioButton optionA = Assert.IsType<Controls.RadioButton>(FindRadioButtonByContent(window, "Option A"), exactMatch: false);
-                Controls.RadioButton optionB = Assert.IsType<Controls.RadioButton>(FindRadioButtonByContent(window, "Option B"), exactMatch: false);
-                Controls.RadioButton optionC = Assert.IsType<Controls.RadioButton>(FindRadioButtonByContent(window, "Option C"), exactMatch: false);
-
-                Assert.Equal(0.0, optionA.Margin.Left);
-                Assert.Equal(16.0, optionA.Margin.Right);
-                Assert.Equal(0.0, optionB.Margin.Left);
-                Assert.Equal(0.0, optionC.Margin.Left);
+                Controls.RadioButtons group = Assert.Single(DemoTestHost.FindVisualChildren<Controls.RadioButtons>(window));
+                Assert.Equal(3, group.Items.Count);
+                Controls.RadioButton standard = Assert.IsType<Controls.RadioButton>(FindRadioButtonByContent(window, "Standard"));
+                Assert.Equal(0, standard.Margin.Left);
+                Assert.Same(standard, group.SelectedItem);
+                Controls.RadioButton custom = Assert.IsType<Controls.RadioButton>(FindRadioButtonByContent(window, "Custom"));
+                custom.IsChecked = true;
+                Assert.Same(custom, group.SelectedItem);
+                Assert.False(standard.IsChecked);
             });
         }
 
+        /// <summary>
+        /// The bound list sample supports adding and removing items, switching selection and layout modes, and equally wide editing controls.
+        /// </summary>
         [Fact]
-        public Task GalleryDataBindingPage_AddItemRailIsWiderAsync()
+        public Task GalleryDataPage_ListViewSupportsCollectionEditsSelectionAndLayoutAsync()
         {
-            return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataBindingPage(), static window =>
+            return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataPage(), static window =>
             {
                 Controls.TextBox newItemBox = Assert.IsType<Controls.TextBox>(FindVisualChildByName<Controls.TextBox>(window, "NewItemBox"), exactMatch: false);
                 StackPanel rightRailStack = Assert.IsType<StackPanel>(newItemBox.Parent);
+                Controls.ListView list = Assert.IsType<Controls.ListView>(FindVisualChildByName<Controls.ListView>(window, "BoundListView"), exactMatch: false);
+                Controls.ComboBox mode = Assert.IsType<Controls.ComboBox>(FindVisualChildByName<Controls.ComboBox>(window, "SelectionModeOption"), exactMatch: false);
+                Controls.ComboBox layout = Assert.IsType<Controls.ComboBox>(FindVisualChildByName<Controls.ComboBox>(window, "ListLayoutOption"), exactMatch: false);
+                Controls.Button add = Assert.IsType<Controls.Button>(FindVisualChildByName<Controls.Button>(window, "AddItemButton"), exactMatch: false);
+                Controls.Button remove = Assert.IsType<Controls.Button>(FindVisualChildByName<Controls.Button>(window, "RemoveSelectedButton"), exactMatch: false);
 
                 Assert.Equal(320.0, rightRailStack.MinWidth, 0.1);
-                Assert.Equal(320.0, newItemBox.Width, 0.1);
+                Assert.True(newItemBox.ActualWidth >= 320.0);
+                Assert.Equal(newItemBox.ActualWidth, add.ActualWidth, 0.1);
+                Assert.Equal(add.ActualWidth, remove.ActualWidth, 0.1);
+                Assert.Equal("Example item 4", newItemBox.Text);
+                Assert.NotNull(list.ItemTemplate);
+                _ = Assert.IsType<TextBlock>(list.EmptyContent);
+
+                int initialCount = list.Items.Count;
+                newItemBox.Text = "Test item";
+                add.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Assert.Equal(initialCount + 1, list.Items.Count);
+                Assert.Equal("Test item", Assert.IsType<DemoItem>(list.Items[^1]).Name);
+                Assert.Equal("Example item 5", newItemBox.Text);
+                add.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Assert.Equal("Example item 5", Assert.IsType<DemoItem>(list.Items[^1]).Name);
+                Assert.Equal("Example item 6", newItemBox.Text);
+
+                layout.SelectedIndex = 1;
+                Assert.Equal(ListViewItemsLayout.Grid, list.ItemsLayout);
+                layout.SelectedIndex = 0;
+                Assert.Equal(ListViewItemsLayout.List, list.ItemsLayout);
+                mode.SelectedIndex = 2;
+                Assert.Equal(SelectionMode.Extended, list.SelectionMode);
+                mode.SelectedIndex = 1;
+                Assert.Equal(SelectionMode.Multiple, list.SelectionMode);
+
+                list.ItemAnimationsEnabled = false;
+                list.SelectAll();
+                remove.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Assert.Empty(list.Items);
+                add.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                Assert.Equal("Example item 6", Assert.IsType<DemoItem>(Assert.Single(list.Items)).Name);
+                Assert.Equal("Example item 7", newItemBox.Text);
             });
         }
 
+        /// <summary>
+        /// The Forms page gives the time, date, calendar date, color and color-button pickers separate sample cards.
+        /// </summary>
         [Fact]
-        public Task GalleryFormsPage_ActionsAlignAndOutputHasStableSpaceAsync()
+        public Task GalleryFormsPage_ShowsOneCardForEachPickerAsync()
         {
             return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryFormsPage(), static window =>
             {
-                Controls.Button signIn = Assert.IsType<Controls.Button>(FindVisualChildByName<Controls.Button>(window, "SignInButton"), exactMatch: false);
-                StackPanel? checkoutButtons = FindVisualChildByName<StackPanel>(window, "CheckoutButtonsPanel");
-                Controls.Button placeOrder = Assert.IsType<Controls.Button>(checkoutButtons?.Children.OfType<Controls.Button>().FirstOrDefault(), exactMatch: false);
-                List<Border> outputRegions = [.. FindVisualChildren<DemoSampleControl>(window)
-                    .Select(static sample => sample.FindName("OutputRegion") as Border)
-                    .Where(static border => border is not null)
-                    .Cast<Border>()];
-
-                Assert.Equal(0.0, signIn.Margin.Left);
-                Assert.Equal(0.0, placeOrder.Margin.Left);
-                Assert.True(outputRegions.Count > 0, "Forms page should expose output regions.");
-                Assert.True(outputRegions.TrueForAll(static region => region.MinWidth >= 220.0),
-                    "Output regions should reserve enough room for status text.");
+                DemoSampleControl[] cards = [.. FindVisualChildren<DemoSampleControl>(window)];
+                Assert.Equal(["time-picker", "date-picker", "calendar-date-picker", "color-picker", "color-picker-button"],
+                    cards.Select(static card => card.SampleId), StringComparer.Ordinal);
+                Controls.TimePicker time = Assert.Single(FindVisualChildren<Controls.TimePicker>(cards[0]));
+                _ = Assert.Single(FindVisualChildren<Controls.DatePicker>(window));
+                _ = Assert.Single(FindVisualChildren<Controls.ColorPicker>(window));
+                DatePicker calendar = Assert.Single(FindVisualChildren<DatePicker>(cards[2]));
+                Assert.Equal(time.TranslatePoint(default, window).X, calendar.TranslatePoint(default, window).X, 1.0);
+                _ = Assert.Single(FindVisualChildren<Controls.ColorPickerButton>(window));
             });
         }
 
+        /// <summary>
+        /// The Inputs, Data, Trees and Navigation examples omit the retired count, selection and compact-navigation output labels.
+        /// </summary>
         [Fact]
         public async Task GalleryPages_RemoveRequestedOutputRegionsAsync()
         {
             await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryInputsPage(), static window =>
                 Assert.Null(FindVisualChildByName<TextBlock>(window, "CharCountLabel"))).ConfigureAwait(true);
 
-            await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataBindingPage(), static window =>
+            await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataPage(), static window =>
                 Assert.Null(FindVisualChildByName<TextBlock>(window, "ItemCountLabel"))).ConfigureAwait(true);
 
             await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryTreesPage(), static window =>
@@ -1094,38 +1393,57 @@ namespace Fluence.Wpf.Tests.Gallery
                 Assert.Null(FindVisualChildByName<TextBlock>(window, "CompactNavigationOutputText"))).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// The time and date picker samples retain accessible names even with empty placeholder text.
+        /// </summary>
         [Fact]
-        public Task GalleryFormsPage_CheckoutFieldsUseStableNamesAndAlignOptionalInputAsync()
+        public Task GalleryFormsPage_DateAndTimePickersKeepTheirAccessibleNamesAsync()
         {
             return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryFormsPage(), static window =>
             {
-                Grid checkoutGrid = Assert.IsType<Grid>(FindVisualChildByName<Grid>(window, "CheckoutFieldsGrid"), exactMatch: false);
-                Controls.NumberBox quantity = Assert.IsType<Controls.NumberBox>(FindVisualChildByName<Controls.NumberBox>(window, "QuantityNumberBox"), exactMatch: false);
-                Controls.TextBox optional = Assert.IsType<Controls.TextBox>(FindVisualChildByName<Controls.TextBox>(window, "OptionalTextBox"), exactMatch: false);
-                Controls.CheckBox gift = Assert.IsType<Controls.CheckBox>(FindVisualChildByName<Controls.CheckBox>(window, "GiftCheckBox"), exactMatch: false);
-                StackPanel actions = Assert.IsType<StackPanel>(FindVisualChildByName<StackPanel>(window, "CheckoutButtonsPanel"), exactMatch: false);
-
-                Assert.Equal(3, checkoutGrid.ColumnDefinitions.Count);
-                Assert.Equal(0, Grid.GetColumn(quantity));
-                Assert.Equal(2, Grid.GetColumn(optional));
-                Assert.Equal(VerticalAlignment.Bottom, optional.VerticalAlignment);
+                Controls.TimePicker time = Assert.Single(FindVisualChildren<Controls.TimePicker>(window));
+                Controls.DatePicker date = Assert.Single(FindVisualChildren<Controls.DatePicker>(window));
+                Assert.False(string.IsNullOrWhiteSpace(System.Windows.Automation.AutomationProperties.GetName(time)));
+                Assert.False(string.IsNullOrWhiteSpace(System.Windows.Automation.AutomationProperties.GetName(date)));
+                Assert.Null(time.Header);
+                Assert.Equal(string.Empty, time.PlaceholderText, StringComparer.Ordinal);
+                Assert.Equal("Pick a date", Assert.IsType<string>(date.Header));
+                Assert.Equal(string.Empty, date.PlaceholderText, StringComparer.Ordinal);
+                Assert.Equal("en-US", date.Language.IetfLanguageTag, StringComparer.OrdinalIgnoreCase);
             });
         }
 
+        /// <summary>
+        /// Changing the metadata separator from a bullet to a slash updates the displayed report labels.
+        /// </summary>
         [Fact]
-        public Task GalleryDataPage_ListBackgroundsAndPersonPicturesUseExpectedAssetsAsync()
+        public Task GalleryDataPage_MetadataSeparatorChangesTheDisplayedLabelsAsync()
         {
             return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataPage(), static window =>
             {
-                Border simpleBackground = Assert.IsType<Border>(FindVisualChildByName<Border>(window, "SimpleListViewBackground"), exactMatch: false);
-                Border richBackground = Assert.IsType<Border>(FindVisualChildByName<Border>(window, "RichListViewBackground"), exactMatch: false);
-                StackPanel emptyStateActions = Assert.IsType<StackPanel>(FindVisualChildByName<StackPanel>(window, "EmptyStateActionsPanel"), exactMatch: false);
+                Controls.MetadataControl metadata = Assert.Single(FindVisualChildren<Controls.MetadataControl>(window));
+                Controls.ComboBox separator = Assert.IsType<Controls.ComboBox>(FindVisualChildByName<Controls.ComboBox>(window, "MetadataSeparator"));
+                TextBlock line = Assert.IsType<TextBlock>(metadata.Template.FindName("PART_Text", metadata));
+                Assert.Equal("Quarterly report • PDF • 4 min", ReadLabels(), StringComparer.Ordinal);
+                separator.SelectedIndex = 1;
+                WpfTestSta.DrainDispatcher(window.Dispatcher);
+                Assert.Equal("Quarterly report / PDF / 4 min", ReadLabels(), StringComparer.Ordinal);
 
-                Assert.Equal(HorizontalAlignment.Center, emptyStateActions.HorizontalAlignment);
-                Assert.Equal(VerticalAlignment.Center, emptyStateActions.VerticalAlignment);
-                Assert.True(emptyStateActions.Children.OfType<Controls.Button>().All(static button => button.MinWidth >= 140.0),
-                    "EmptyContent action buttons should be wider than the default compact command width.");
+                string ReadLabels()
+                {
+                    return string.Concat(line.Inlines.Cast<System.Windows.Documents.Run>().Select(static run => run.Text));
+                }
+            });
+        }
 
+        /// <summary>
+        /// The centered person-picture sample loads five portrait assets, including the Madison Butler image.
+        /// </summary>
+        [Fact]
+        public Task GalleryDataPage_PersonPicturesUseExpectedAssetsAsync()
+        {
+            return DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataPage(), static window =>
+            {
                 List<Controls.PersonPicture> personPictures = [.. FindVisualChildren<Controls.PersonPicture>(window)];
                 WrapPanel personPicturePanel = Assert.IsType<WrapPanel>(personPictures.FirstOrDefault()?.Parent);
                 Assert.Equal(5, personPictures.Count);
@@ -1143,10 +1461,13 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The list selection rail is vertically centered, and the tree expansion buttons are centered with room for their labels.
+        /// </summary>
         [Fact]
         public async Task GalleryPages_RightRailControlsUseRequestedAlignmentAsync()
         {
-            await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataBindingPage(), static window =>
+            await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryDataPage(), static window =>
             {
                 StackPanel selectionRail = Assert.IsType<StackPanel>(FindVisualChildByName<StackPanel>(window, "SelectionModeRail"), exactMatch: false);
                 Assert.Equal(VerticalAlignment.Center, selectionRail.VerticalAlignment);
@@ -1160,29 +1481,11 @@ namespace Fluence.Wpf.Tests.Gallery
                 Assert.True(treeExpansionActions.Children.OfType<Controls.Button>().All(static button => button.MinWidth >= 140.0),
                     "Tree expansion buttons should be wider than the default compact command width.");
             }).ConfigureAwait(true);
-
-            await DemoTestHost.RunDemoPageTestAsync(static () => new GalleryAccessibilityPage(), static window =>
-            {
-                string[] buttonNames =
-                [
-                    "AutomationNewDocumentButton",
-                    "AutomationOpenFileButton",
-                    "AutomationSaveButton",
-                    "AutomationDeleteButton",
-                    "AutomationShareButton",
-                ];
-
-                foreach (string buttonName in buttonNames)
-                {
-                    Controls.Button button = Assert.IsType<Controls.Button>(FindVisualChildByName<Controls.Button>(window, buttonName), exactMatch: false);
-                    Assert.Equal(36.0, button.Width, 0.1);
-                    Assert.Equal(36.0, button.Height, 0.1);
-                    Assert.Equal(36.0, button.MinWidth, 0.1);
-                    Assert.Equal(0.0, button.Padding.Left, 0.1);
-                }
-            }).ConfigureAwait(true);
         }
 
+        /// <summary>
+        /// The Layout page gives the separator, dock panel and expander separate samples and hosts the virtualizing grid example.
+        /// </summary>
         [Fact]
         public Task GalleryLayoutPage_SeparatesStructuralPrimitiveSamplesAsync()
         {
@@ -1197,12 +1500,22 @@ namespace Fluence.Wpf.Tests.Gallery
                 Assert.True(descriptions.Exists(static description => description.Contains("Expander", StringComparison.OrdinalIgnoreCase)),
                     "Layout page should have a dedicated Expander DemoSampleControl.");
 
-                Controls.Expander dockPanelExpander = Assert.IsType<Controls.Expander>(FindVisualChildByName<Controls.Expander>(window, "DockPanelOptionsExpander"), exactMatch: false);
-                _ = Assert.IsType<Controls.DockPanel>(dockPanelExpander.Header, exactMatch: false);
-                _ = Assert.IsType<Controls.DockPanel>(dockPanelExpander.Content, exactMatch: false);
+                Assert.Equal(11, descriptions.Count);
+                Controls.ListView virtualGrid = Assert.IsType<Controls.ListView>(FindVisualChildByName<Controls.ListView>(window, "VirtualGridSample"));
+                Assert.Equal(10000, virtualGrid.Items.Count);
+                Assert.Null(virtualGrid.ItemContainerGenerator.ContainerFromIndex(9999));
+                Controls.StaggeredPanel staggered = Assert.Single(FindVisualChildren<Controls.StaggeredPanel>(window));
+                Controls.SpacedWrapPanel wrapped = Assert.Single(FindVisualChildren<Controls.SpacedWrapPanel>(window));
+                Controls.RelativePanel relative = Assert.Single(FindVisualChildren<Controls.RelativePanel>(window));
+                Assert.Equal(12, staggered.Children.Count);
+                Assert.Equal(8, wrapped.Children.Count);
+                Assert.Equal(4, relative.Children.Count);
             });
         }
 
+        /// <summary>
+        /// Navigating directly to each catalog route loads its registered concrete page type.
+        /// </summary>
         [Fact]
         public Task MainWindow_DirectNavigation_LoadsConcretePagesAsync()
         {
@@ -1231,6 +1544,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The gallery starts with the Home page displayed in the navigation frame.
+        /// </summary>
         [Fact]
         public Task MainWindow_InitialSelection_LoadsHomePageContentAsync()
         {
@@ -1253,6 +1569,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The library supplies XAML brand drawings and the demos select their application icons in their project files.
+        /// </summary>
         [Fact]
         public async Task Library_EmbedsXamlBrandIcons_AndDemosSetBrandApplicationIconAsync()
         {
@@ -1295,6 +1614,9 @@ namespace Fluence.Wpf.Tests.Gallery
                 "assets\\Fluence.ico should be deleted once the XAML vector icons replace it.");
         }
 
+        /// <summary>
+        /// Submitting a search for progress ring opens the Status page.
+        /// </summary>
         [Fact]
         public Task MainWindow_Search_NavigatesToGroupedConcretePageAsync()
         {
@@ -1332,6 +1654,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Back requests retrace visited pages through the shell's history, with the frame journal kept empty.
+        /// </summary>
         [Fact]
         public Task MainWindow_BackRequested_WalksVisitedPagesInOrderAsync()
         {
@@ -1352,6 +1677,8 @@ namespace Fluence.Wpf.Tests.Gallery
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
 
                     Assert.Equal(typeof(GalleryStatusPage), GetSelectedPageContent(window).GetType());
+                    Frame frame = Assert.IsType<Frame>(DemoTestHost.FindByName<Frame>(window, "PageFrame"), exactMatch: false);
+                    Assert.False(frame.CanGoBack, "The Gallery shell owns history after the page finishes navigating.");
 
                     InvokeTitleBarBack(shellTitleBar);
                     Assert.Equal(typeof(GalleryTreesPage), GetSelectedPageContent(window).GetType());
@@ -1376,28 +1703,122 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Rapid route changes settle on the final requested page, and Back unwinds only the recorded visits.
+        /// </summary>
+        /// <param name="finalRoute">The last route requested before navigation settles.</param>
+        /// <param name="finalPageType">The page type registered for the final route.</param>
+        [Theory]
+        [InlineData("home", typeof(GalleryHomePage))]
+        [InlineData("menus", typeof(GalleryMenusPage))]
+        public Task MainWindow_RapidNavigation_UsesTheFinalPageAndSettledHistoryAsync(string finalRoute, Type finalPageType)
+        {
+            return WpfTestSta.RunOnStaAsync(() =>
+            {
+                MainWindow window = DemoTestHost.CreateShownMainWindow();
+                try
+                {
+                    Controls.NavigationView nav = Assert.IsType<Controls.NavigationView>(DemoTestHost.FindByName<Controls.NavigationView>(window, "DemoNav"), exactMatch: false);
+                    Controls.TitleBar titleBar = Assert.IsType<Controls.TitleBar>(DemoTestHost.FindByName<Controls.TitleBar>(window, "ShellTitleBar"), exactMatch: false);
+                    object home = GetSelectedPageContent(window);
+
+                    window.NavigateTo("colors");
+                    window.NavigateTo(finalRoute);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    Assert.Equal(finalPageType, GetSelectedPageContent(window).GetType());
+                    if (finalPageType != typeof(GalleryHomePage))
+                    {
+                        Assert.True(nav.IsBackEnabled);
+                        InvokeTitleBarBack(titleBar);
+                    }
+
+                    Assert.Same(home, GetSelectedPageContent(window));
+                    Assert.False(nav.IsBackEnabled);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        /// <summary>
+        /// When a later navigation supersedes a Back request, the shell retains its visited pages for subsequent Back commands.
+        /// </summary>
+        [Fact]
+        public Task MainWindow_BrowseBack_PreservesHistoryWhenARequestIsSupersededAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                MainWindow window = DemoTestHost.CreateShownMainWindow();
+                try
+                {
+                    Frame frame = Assert.IsType<Frame>(DemoTestHost.FindByName<Frame>(window, "PageFrame"), exactMatch: false);
+                    object home = frame.Content;
+                    window.NavigateTo("menus");
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    object menus = frame.Content;
+
+                    Assert.True(NavigationCommands.BrowseBack.CanExecute(parameter: null, frame));
+                    NavigationCommands.BrowseBack.Execute(parameter: null, frame);
+                    Controls.NavigationView nav = Assert.IsType<Controls.NavigationView>(DemoTestHost.FindByName<Controls.NavigationView>(window, "DemoNav"), exactMatch: false);
+                    Assert.Equal("Home", Assert.IsType<Controls.NavigationViewItem>(nav.SelectedItem, exactMatch: false).Content);
+                    Assert.Same(menus, frame.Content);
+                    window.NavigateTo("settings");
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    AssertSettingsFooterSelected(window);
+
+                    NavigationCommands.BrowseBack.Execute(parameter: null, frame);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Same(menus, frame.Content);
+                    Assert.True(NavigationCommands.BrowseBack.CanExecute(parameter: null, frame));
+
+                    NavigationCommands.BrowseBack.Execute(parameter: null, frame);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Same(home, frame.Content);
+                    Assert.False(NavigationCommands.BrowseBack.CanExecute(parameter: null, frame));
+                    Assert.False(frame.CanGoBack);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        /// <summary>
+        /// The navigation catalog includes Accessibility and Settings controls and omits the retired Windowing and Data binding routes.
+        /// </summary>
         [Fact]
         public void MainWindow_NavigationCatalog_RemovesWindowingPage()
         {
             List<DemoNavigationItem> items = [.. DemoNavigationCatalog.Items];
             Assert.True(items.Count >= 1, "Navigation catalog should contain at least one entry.");
-            Assert.Equal("Accessibility", items[^1].Title, StringComparer.Ordinal);
+            Assert.Equal("Accessibility", Assert.Single(items, static item => string.Equals(item.Route, "accessibility", StringComparison.Ordinal)).Title, StringComparer.Ordinal);
+            Assert.Equal("Settings controls", Assert.Single(items, static item => string.Equals(item.Route, "upstream", StringComparison.Ordinal)).Title, StringComparer.Ordinal);
+            Assert.DoesNotContain(items, static item => string.Equals(item.Route, "data binding", StringComparison.Ordinal));
             Assert.False(items.Exists(static item => string.Equals(item.Title, "Windowing", StringComparison.Ordinal)),
                 "Windowing should not remain as a regular NavigationView item.");
             Assert.False(items.Exists(static item => string.Equals(item.Route, "window", StringComparison.Ordinal)),
                 "The old Windowing route should be removed from the regular navigation catalog.");
         }
 
+        /// <summary>
+        /// Gallery pages share the header, scroll and content-grid conventions, with catalog-specific layout checks for Icons and Colors.
+        /// </summary>
         [Fact]
         public Task GalleryPages_UseSharedWinUiGalleryPageLayoutAsync()
         {
             return WpfTestSta.RunOnStaAsync(static delegate
             {
-                Style scrollStyle = Assert.IsType<Style>(Application.Current?.TryFindResource("GalleryPageScrollViewerStyle"));
-                Style fluentScrollStyle = Assert.IsType<Style>(Application.Current?.TryFindResource("ScrollViewerStyle"));
-                Style contentStyle = Assert.IsType<Style>(Application.Current?.TryFindResource("GalleryPageContentStackStyle"));
-                Style contentGridStyle = Assert.IsType<Style>(Application.Current?.TryFindResource("GalleryPageContentGridStyle"));
+                Style scrollStyle = Assert.IsType<Style>(WpfTestSta.CurrentApplication?.TryFindResource("GalleryPageScrollViewerStyle"));
+                Style fluentScrollStyle = Assert.IsType<Style>(WpfTestSta.CurrentApplication?.TryFindResource("ScrollViewerStyle"));
+                Style contentStyle = Assert.IsType<Style>(WpfTestSta.CurrentApplication?.TryFindResource("GalleryPageContentStackStyle"));
+                Style contentGridStyle = Assert.IsType<Style>(WpfTestSta.CurrentApplication?.TryFindResource("GalleryPageContentGridStyle"));
                 Assert.Same(fluentScrollStyle, scrollStyle.BasedOn);
+                Thickness scrollHostMargin = new(-45, 0, -44, 0);
+                Thickness scrollContentMargin = new(45, 0, 44, 48);
 
                 foreach (DemoNavigationItem item in GalleryPageCatalog.AllItems)
                 {
@@ -1449,11 +1870,15 @@ namespace Fluence.Wpf.Tests.Gallery
 
                             Controls.SlideNavigationPresenter sectionPresenter = Assert.IsType<Controls.SlideNavigationPresenter>(DemoTestHost.FindByName<Controls.SlideNavigationPresenter>(page, "ColorSectionPresenter"), exactMatch: false);
                             Assert.Equal(4, Grid.GetRow(sectionPresenter));
+                            Assert.Equal(scrollHostMargin, sectionPresenter.Margin);
 
                             // The scroll host lives inside the presenter, one per section, so the
                             // scrollbar belongs to the section and travels with it.
                             Controls.SmoothScrollViewer sectionScroll = Assert.IsType<Controls.SmoothScrollViewer>(sectionPresenter.Content, exactMatch: false);
                             Assert.Same(scrollStyle, sectionScroll.Style);
+                            Assert.Equal(default, sectionScroll.Margin);
+                            Controls.StackPanel sectionContent = Assert.IsType<Controls.StackPanel>(sectionScroll.Content);
+                            Assert.Equal(scrollContentMargin, sectionContent.Margin);
                             Assert.True(sectionScroll.Focusable, "The section scroll host takes focus so it answers Home, End and the page keys.");
 
                             // Only the section content scrolls: the locked rows sit outside it.
@@ -1499,15 +1924,12 @@ namespace Fluence.Wpf.Tests.Gallery
                         // The locking invariant: the page header never scrolls with the samples.
                         Assert.Empty(DemoTestHost.FindVisualChildren<GalleryPageHeader>(scrollViewer));
 
-                        // WinUI Gallery geometry: the Gallery puts its page ScrollViewer outside
-                        // the page content margin, so the rail rides the window frame. The scroll
-                        // host gives the whole right page margin back to reach it and the content
-                        // pays the same amount again, so the cards still end where the title does.
-                        // The Colors page does the same, one scroll host per section.
-                        Assert.Equal(new Thickness(0, 0, -44, 0), scrollViewer.Margin);
+                        // Both page gutters sit inside the scroll host. The matching content
+                        // insets align the samples with the heading and keep the rail at the edge.
+                        Assert.Equal(scrollHostMargin, scrollViewer.Margin);
 
                         StackPanel content = Assert.IsType<StackPanel>(scrollViewer.Content);
-                        Assert.Equal(new Thickness(0, 0, 44, 48), content.Margin);
+                        Assert.Equal(scrollContentMargin, content.Margin);
                     }
                     finally
                     {
@@ -1517,6 +1939,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The search box stays visible when the window extends its content into the title bar.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_StaysVisibleWhenContentExtendsIntoTitleBarAsync()
         {
@@ -1541,6 +1966,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The title bar gives the search box its measured height without clipping the bottom edge.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_IsNotClippedAsync()
         {
@@ -1574,6 +2002,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The title-bar search box stays horizontally centered relative to the window.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_IsCenteredInWindowAsync()
         {
@@ -1594,10 +2025,8 @@ namespace Fluence.Wpf.Tests.Gallery
 
                     Controls.TitleBar shellTitleBar = Assert.IsType<Controls.TitleBar>(DemoTestHost.FindByName<Controls.TitleBar>(window, "ShellTitleBar"), exactMatch: false);
                     Controls.AutoSuggestBox search = Assert.IsType<Controls.AutoSuggestBox>(DemoTestHost.FindByName<Controls.AutoSuggestBox>(window, "NavSearchBox"), exactMatch: false);
-                    Assert.Equal(320.0, search.Width, 0.01);
-                    Assert.Equal(320.0, search.MinWidth, 0.01);
-                    Assert.Equal(475.0, search.MaxWidth, 0.01);
-                    Assert.Equal(320.0, search.ActualWidth, 0.5);
+                    Assert.Equal(580.0, search.MaxWidth, 0.01);
+                    Assert.Equal(580.0, search.ActualWidth, 0.5);
                     Assert.Equal(window.ActualWidth / 2.0, GetVisualCenterX(search, window), 1.0);
                     Assert.Equal(GetVisualCenterY(shellTitleBar, window) + 0.5, GetVisualCenterY(search, window), 1.0);
 
@@ -1609,8 +2038,16 @@ namespace Fluence.Wpf.Tests.Gallery
                     window.UpdateLayout();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
 
-                    Assert.Equal(320.0, search.ActualWidth, 0.5);
+                    Assert.Equal(580.0, search.ActualWidth, 0.5);
                     Assert.Equal(window.ActualWidth / 2.0, GetVisualCenterX(search, window), 1.0);
+
+                    window.Width = 640;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.InRange(search.ActualWidth, 200d, 579d);
+                    Assert.Equal(window.ActualWidth / 2.0, GetVisualCenterX(search, window), 1.0);
+                    Assert.True(search.TranslatePoint(new Point(search.ActualWidth, 0), shellTitleBar).X <= shellTitleBar.ActualWidth);
                 }
                 finally
                 {
@@ -1619,6 +2056,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// The extended title bar lays out Back, the pane toggle and the app icon in a horizontal row.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_UsesHorizontalNavigationChromeAsync()
         {
@@ -1676,6 +2116,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Back occupies the first title-bar slot when available, and the app icon moves left when Back disappears.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_FirstGlyphTracksBackAvailabilityAsync()
         {
@@ -1722,6 +2165,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Navigation items start just below the extended title bar.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_KeepsNavigationItemsBelowTitleBarAsync()
         {
@@ -1756,6 +2202,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Top navigation keeps the pane open, hides the pane toggle and uses a nonextended title bar.
+        /// </summary>
         [Fact]
         public Task MainWindow_TopPane_UsesNonExtendedTitleBarWithoutPaneToggleChromeAsync()
         {
@@ -1814,6 +2263,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Selecting Settings in the footer opens its page and marks the footer item as selected.
+        /// </summary>
         [Fact]
         public Task MainWindow_SettingsFooter_NavigatesToSelectableSettingsPageAsync()
         {
@@ -1849,6 +2301,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Closing the left pane hides the Settings label while the footer item remains visible.
+        /// </summary>
         [Fact]
         public Task MainWindow_SettingsFooter_CollapsesLabelWhenPaneClosedAsync()
         {
@@ -1886,6 +2341,51 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Automatic navigation adapts to the window width, and an explicit choice in Settings takes precedence.
+        /// </summary>
+        [Fact]
+        public Task MainWindow_AutomaticPaneAdaptsToWidthAndRespectsSettingsAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                MainWindow window = DemoTestHost.CreateShownMainWindow();
+                try
+                {
+                    window.NavigateTo("settings");
+                    window.Width = 700;
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    Assert.True(window.IsDemoNavigationAutomatic);
+                    Assert.Equal(NavigationViewPaneDisplayMode.LeftCompact, window.GetDemoNavigationPaneDisplayMode());
+                    Assert.False(window.IsDemoNavigationPaneOpen());
+
+                    Controls.ComboBox navigationStyle = Assert.IsType<Controls.ComboBox>(
+                        FindVisualChildByName<Controls.ComboBox>(window, "NavigationStyleComboBox"), exactMatch: false);
+                    Assert.Equal(SettingsNavigationOption.Automatic, Assert.IsType<ComboBoxItem>(navigationStyle.SelectedItem).Tag);
+                    navigationStyle.SelectedIndex = 0;
+                    window.Width = 1100;
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    Assert.False(window.IsDemoNavigationAutomatic);
+                    Assert.Equal(NavigationViewPaneDisplayMode.Top, window.GetDemoNavigationPaneDisplayMode());
+
+                    navigationStyle.SelectedIndex = 3;
+                    Assert.True(window.IsDemoNavigationAutomatic);
+                    Assert.Equal(NavigationViewPaneDisplayMode.Left, window.GetDemoNavigationPaneDisplayMode());
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Opening Settings from a closed compact pane preserves the pane mode and its collapsed state.
+        /// </summary>
         [Fact]
         public Task MainWindow_SettingsFooter_DoesNotForceTopPaneModeWhenOpenedAsync()
         {
@@ -1897,7 +2397,7 @@ namespace Fluence.Wpf.Tests.Gallery
                     Controls.NavigationView nav = Assert.IsType<Controls.NavigationView>(DemoTestHost.FindByName<Controls.NavigationView>(window, "DemoNav"), exactMatch: false);
                     Controls.NavigationViewItem settings = Assert.IsType<Controls.NavigationViewItem>(DemoTestHost.FindByName<Controls.NavigationViewItem>(window, "SettingsNavigationItem"), exactMatch: false);
 
-                    nav.PaneDisplayMode = NavigationViewPaneDisplayMode.LeftCompact;
+                    window.SetDemoNavigationPaneDisplayMode(NavigationViewPaneDisplayMode.LeftCompact);
                     nav.IsPaneOpen = false;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
@@ -1922,6 +2422,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// At minimum width, the top navigation leaves space between Trees, the overflow button and Settings.
+        /// </summary>
         [Fact]
         public Task MainWindow_TopPane_OverflowButtonDoesNotOverlapTreesAtMinimumWidthAsync()
         {
@@ -1969,6 +2472,9 @@ namespace Fluence.Wpf.Tests.Gallery
         // This test drives the shell's title-bar pane toggle to observe the sidebar-width
         // animation, so it is a shell test even though its name carries the GallerySettingsPage
         // prefix. See Task 26's method-to-class mapping for the reconciliation.
+        /// <summary>
+        /// The navigation style selector follows the title-bar pane toggle as the left pane animates between expanded and compact widths.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_NavigationStyleCombo_FollowsShellPaneToggleAsync()
         {
@@ -2037,6 +2543,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// A long window title is trimmed to preserve the gap before the centered search box.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_TrimsTitleToSearchClearanceAsync()
         {
@@ -2075,6 +2584,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// At a narrow width the title leaves space for search while the app icon remains visible.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_HidesTitleTextWhenItOverlapsSearchAsync()
         {
@@ -2118,6 +2630,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// At minimum window width the search box stays centered and visible title text keeps its clearance.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_DoesNotLetTitleOverlapSearchAtMinimumWidthAsync()
         {
@@ -2161,6 +2676,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Widening the window restores space for the title text beside search.
+        /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_RestoresTitleTextWhenSearchHasRoomAsync()
         {
@@ -2215,6 +2733,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Hiding the app icon, title or caption buttons leaves the horizontal search position unchanged.
+        /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_DoesNotShiftWhenChromeOptionsChangeAsync()
         {
@@ -2251,6 +2772,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Every catalog page registered for inline samples exposes at least one nonempty XAML example.
+        /// </summary>
         [Fact]
         public Task MainWindow_NonHomePagesExposeInlineSourceSamplesAsync()
         {
@@ -2288,8 +2812,8 @@ namespace Fluence.Wpf.Tests.Gallery
 
             window.NavigateTo(itemContent);
             WpfTestSta.DrainDispatcher(dispatcher);
-            await dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.Loaded, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
-            await dispatcher.InvokeAsync(static () => { }, priority: DispatcherPriority.ContextIdle, cancellationToken: TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(dispatcher, DispatcherPriority.Loaded).ConfigureAwait(true);
+            await WpfTestSta.WaitForDispatcherPriorityAsync(dispatcher, DispatcherPriority.ContextIdle).ConfigureAwait(true);
             window.UpdateLayout();
             WpfTestSta.DrainDispatcher(dispatcher);
 

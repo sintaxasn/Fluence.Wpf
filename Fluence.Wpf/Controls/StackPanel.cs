@@ -35,6 +35,8 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Stack panel with uniform spacing between children.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class StackPanel : System.Windows.Controls.StackPanel
     {
         /// <summary>

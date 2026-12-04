@@ -47,6 +47,10 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class CardTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public CardTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -56,6 +60,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 C21  Card elevation shadow
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Renders the default card with a flat surface.
+        /// </summary>
         [Fact]
         public Task Card_DefaultVariant_IsFlatAsync()
         {
@@ -80,6 +87,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Paints the card background on exactly one layer.
+        /// </summary>
         [Fact]
         public Task Card_Background_IsPaintedByExactlyOneLayerAsync()
         {
@@ -111,6 +121,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Renders the subtle card without an elevation shadow.
+        /// </summary>
         [Fact]
         public Task Card_SubtleVariant_NoElevationShadowAsync()
         {
@@ -134,6 +147,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Renders the outlined card without an elevation shadow.
+        /// </summary>
         [Fact]
         public Task Card_OutlinedVariant_NoElevationShadowAsync()
         {
@@ -157,6 +173,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Renders the filled card without an elevation shadow.
+        /// </summary>
         [Fact]
         public Task Card_FilledVariant_NoElevationShadowAsync()
         {
@@ -180,6 +199,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the card stroke and corner radius on the same surface element.
+        /// </summary>
         [Fact]
         public Task Card_Surface_CarriesStrokeAndRadiusOnTheSameElementAsync()
         {
@@ -205,6 +227,18 @@ namespace Fluence.Wpf.Tests.Control
 
                     // The style routes the radius through OverlayCornerRadius so a consumer can retheme it.
                     Assert.Equal(app.TryFindResource("OverlayCornerRadius"), card.CornerRadius);
+
+                    card.BorderBrush = Brushes.Magenta;
+                    Assert.Same(Brushes.Magenta, outerBorder.BorderBrush);
+
+                    card.Variant = CardVariant.Outlined;
+                    Assert.Equal(app.TryFindResource("ControlStrokeColorDefaultBrush"), outerBorder.BorderBrush);
+
+                    card.Variant = CardVariant.Default;
+                    Assert.Same(Brushes.Magenta, outerBorder.BorderBrush);
+
+                    card.IsEnabled = false;
+                    Assert.Equal(expectedStroke, outerBorder.BorderBrush);
                 }
                 finally
                 {
@@ -218,6 +252,9 @@ namespace Fluence.Wpf.Tests.Control
         // reveal uses the Subtle fill family, not a 50% white ControlFill overlay.
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Uses subtle fill resources for the clickable card's hover and press layers.
+        /// </summary>
         [Fact]
         public Task Card_ClickHoverAndPressLayers_UseSubtleFillFamilyAsync()
         {
@@ -247,6 +284,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the outlined card's background transparent when disabled.
+        /// </summary>
         [Fact]
         public Task Card_OutlinedVariant_DisabledKeepsTransparentBackgroundAsync()
         {
@@ -279,6 +319,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Dims the default card's background and border when it is disabled.
+        /// </summary>
         [Fact]
         public Task Card_DefaultVariant_DisabledDimsBackgroundAndBorderAsync()
         {
@@ -311,6 +354,9 @@ namespace Fluence.Wpf.Tests.Control
         // Clickable Card - automation peer
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Creates a CardAutomationPeer for a clickable card.
+        /// </summary>
         [Fact]
         public Task ClickableCard_AutomationPeer_IsCardAutomationPeerAsync()
         {
@@ -343,6 +389,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes a clickable card as a button to automation clients.
+        /// </summary>
         [Fact]
         public Task ClickableCard_AutomationControlType_IsButtonAsync()
         {
@@ -375,6 +424,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes an Invoke provider for a clickable card.
+        /// </summary>
         [Fact]
         public Task ClickableCard_GetPattern_Invoke_ReturnsInvokeProviderAsync()
         {
@@ -408,6 +460,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Raises Click when an automation client invokes the card.
+        /// </summary>
         [Fact]
         public Task ClickableCard_InvokePattern_RaisesClickEventAsync()
         {
@@ -448,6 +503,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Includes clickable cards in keyboard tab navigation.
+        /// </summary>
         [Fact]
         public Task ClickableCard_IsTabStop_IsTrueAsync()
         {
@@ -461,6 +519,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Exposes a passive card to automation without a button role.
+        /// </summary>
         [Fact]
         public Task NonClickableCard_AutomationControlType_IsNotButtonAsync()
         {
@@ -493,6 +554,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Omits the automation Invoke provider for a passive card.
+        /// </summary>
         [Fact]
         public Task NonClickableCard_GetPattern_Invoke_ReturnsNullAsync()
         {
@@ -526,6 +590,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Skips passive cards in keyboard tab navigation.
+        /// </summary>
         [Fact]
         public Task NonClickableCard_IsTabStop_IsFalseAsync()
         {
@@ -537,6 +604,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selects the default variant on a newly created card.
+        /// </summary>
         [Fact]
         public Task Stage3_Card_DefaultVariant_IsDefaultAsync()
         {
@@ -547,6 +617,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Leaves a newly created clickable card in the unpressed state.
+        /// </summary>
         [Fact]
         public Task Stage3_Card_IsClickable_ExposesIsPressedAsync()
         {

@@ -38,6 +38,7 @@ using Fluence.Wpf.Controls;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
+using static Fluence.Wpf.Tests.Infrastructure.InputSimulation;
 using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
@@ -48,11 +49,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class RadioButtonTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -70,6 +73,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Checking a radio button changes the dot opacity while preserving its size.
+        /// </summary>
         [Fact]
         public Task RadioButton_CheckSelection_SwitchesOpacityWithoutResizingDotAsync()
         {
@@ -113,6 +119,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pressed and disabled radio buttons use the WinUI glyph dimensions.
+        /// </summary>
         [Fact]
         public Task RadioButton_PressedAndDisabled_ReachWinUiGlyphSizesAsync()
         {
@@ -176,6 +185,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rapid hover reversals resolve to the radio button's current interaction state.
+        /// </summary>
         [Fact]
         public Task RadioButton_HoverAndRapidReversal_UseCurrentCommonStateAsync()
         {
@@ -229,6 +241,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing hover during a press preserves the running glyph animation.
+        /// </summary>
         [Fact]
         public Task RadioButton_HoverChangesDuringPress_DoNotRestartGlyphClockAsync()
         {
@@ -338,20 +353,9 @@ namespace Fluence.Wpf.Tests.Control
             return clock;
         }
 
-        private static void SetHoverStateForTest(UIElement element, bool value)
-        {
-            // WPF's IsMouseOver getter reads an internal cache as well as its read-only DP.
-            // Update both for a bounded programmatic state test; this does not simulate a physical pointer.
-            FieldInfo keyField = Assert.IsType<FieldInfo>(typeof(UIElement).GetField(
-                "IsMouseOverPropertyKey", BindingFlags.Static | BindingFlags.NonPublic), exactMatch: false);
-            DependencyPropertyKey key = Assert.IsType<DependencyPropertyKey>(keyField.GetValue(null));
-            Type flagsType = Assert.IsType<Type>(typeof(UIElement).Assembly.GetType("System.Windows.CoreFlags"), exactMatch: false);
-            MethodInfo writeFlag = Assert.IsType<MethodInfo>(typeof(UIElement).GetMethod(
-                "WriteFlag", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
-            _ = writeFlag.Invoke(element, [Enum.Parse(flagsType, "IsMouseOverCache"), value]);
-            element.SetValue(key, value);
-        }
-
+        /// <summary>
+        /// Replacing the template or unloading the radio button clears the old glyph animations.
+        /// </summary>
         [Fact]
         public Task RadioButton_RetemplateAndUnload_ClearOldGlyphClocksAsync()
         {
@@ -411,6 +415,9 @@ namespace Fluence.Wpf.Tests.Control
         // RadioButton Description -> HelpText
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The radio button description supplies its automation help text.
+        /// </summary>
         [Fact]
         public Task RadioButton_Description_SetsAutomationHelpTextAsync()
         {
@@ -429,6 +436,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Editing a radio button's description updates its automation help text.
+        /// </summary>
         [Fact]
         public Task RadioButton_DescriptionChanges_UpdatesAutomationHelpTextAsync()
         {
@@ -448,6 +458,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clearing the radio button description clears its automation help text.
+        /// </summary>
         [Fact]
         public Task RadioButton_NullDescription_ClearsAutomationHelpTextAsync()
         {
@@ -467,6 +480,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A checked radio button uses the accent fill.
+        /// </summary>
         [Fact]
         public Task RadioButton_Checked_HasAccentFillAsync()
         {
@@ -517,6 +533,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The checked radio button's outer stroke follows live high contrast resources.
+        /// </summary>
         [Fact]
         public Task RadioButton_CheckedOuterStroke_TracksLiveHighContrastRolesAsync()
         {
@@ -583,6 +602,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The radio circle and label align with the spacing from the WinUI reference.
+        /// </summary>
         [Fact]
         public Task RadioButton_GlyphRow_AlignsCircleAndContentWithWinUiSpacingAsync()
         {
@@ -624,6 +646,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Checking a radio button clears the previous selection in its group.
+        /// </summary>
         [Fact]
         public Task RadioButton_GroupExclusivity_UnchecksOthersAsync()
         {

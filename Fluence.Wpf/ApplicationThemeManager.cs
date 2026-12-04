@@ -106,7 +106,7 @@ namespace Fluence.Wpf
         /// brush depends on). <see cref="Changed"/> therefore fires when either the computed
         /// dictionary was republished or the requested theme or backdrop actually changed, and is
         /// suppressed only when the call was a true no-op in both respects. A publish that fails
-        /// because <see cref="System.Windows.Application.Current"/> is null counts as no publish, so
+        /// because no WPF application is running counts as no publish, so
         /// an early-startup call that also repeats the current request raises nothing; the state
         /// assignments still happen and the next call retries the publish.
         /// </para>

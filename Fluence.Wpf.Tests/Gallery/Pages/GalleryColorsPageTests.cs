@@ -28,10 +28,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
@@ -41,6 +38,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Fluence.Wpf.Demo;
+using Fluence.Wpf.Demo.Helpers;
 using Fluence.Wpf.Demo.Pages;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
@@ -55,9 +53,6 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GalleryColorsPageTests : IAsyncLifetime
     {
-        private const int ClipboardCannotOpenHResult = unchecked((int)0x800401D0);
-        private const int CopyCompletionTimeoutMilliseconds = 12000;
-
         // Transcribed from WinUIGallery/Controls/DesignGuidance/ColorSections/*Section.xaml: the
         // ColorPageExample titles in order and the tile-row column counts in order, per SelectorBar item.
         private static readonly SectionExpectation[] Sections =
@@ -70,11 +65,20 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             new("High Contrast", [], [4, 4, 4, 4, 4]),
         ];
 
+        private static readonly (string BrushKey, string RecipeKey)[] AcrylicSwatches =
+        [
+            ("AcrylicBackgroundFillColorBaseBrush", "AcrylicInAppBaseRecipe"),
+            ("AcrylicBackgroundFillColorDefaultBrush", "AcrylicInAppDefaultRecipe"),
+            ("AccentAcrylicBackgroundFillColorBaseBrush", "AcrylicInAppAccentBaseRecipe"),
+            ("AccentAcrylicBackgroundFillColorDefaultBrush", "AcrylicInAppAccentDefaultRecipe"),
+        ];
+
         private const int ExpectedTileCount = 138;
 
         private Window? _host;
         private GalleryColorsPage? _page;
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(() =>
@@ -85,6 +89,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             }));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(() =>
@@ -101,6 +106,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test needs the real shell NavigationView to reach the Colors page by route, so
         // it builds its own MainWindow rather than the page the class shares.
+        /// <summary>
+        /// The Colors navigation route opens the Colors page.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_NavigationRoute_LoadsConcretePageAsync()
         {
@@ -128,6 +136,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Colors page displays its name in the shared gallery header.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_ExposesGalleryPageHeaderWithColorsTitleAsync()
         {
@@ -154,6 +165,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Colors selector exposes the WinUI Gallery color sections in their expected order.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_MirrorsWinUiGalleryColorSectionsAsync()
         {
@@ -162,7 +176,6 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 GalleryColorsPage page = Page();
                 _ = Assert.IsType<Controls.SmoothScrollViewer>(DemoTestHost.FindVisualChildren<Controls.SmoothScrollViewer>(page).FirstOrDefault(), exactMatch: false);
                 Assert.Empty(DemoTestHost.FindVisualChildren<DemoSampleControl>(page));
-                Assert.Empty(DemoTestHost.FindVisualChildren<WrapPanel>(page));
 
                 Controls.SelectorBar selector = ColorSelector(page);
                 Assert.Equal(Sections.Length, selector.Items.Count);
@@ -175,6 +188,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Assert.Equal(expected.Title, item.Text, StringComparer.Ordinal);
 
                     SelectSection(selector, i, page.Dispatcher);
+                    // The shared header can use a WrapPanel for related links; palette sections
+                    // themselves retain WinUI's fixed tile-row grids.
+                    Assert.Empty(DemoTestHost.FindVisualChildren<WrapPanel>(SectionPanel(page)));
 
                     List<string> exampleTitles = [.. DemoTestHost.FindVisualChildren<ColorPageExample>(SectionPanel(page)).Select(static example => example.Title)];
                     Assert.Equal(expected.ExampleTitles, exampleTitles, StringComparer.Ordinal);
@@ -193,6 +209,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Each color tile displays its resolved brush, with dedicated preview surfaces for Mica entries.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_TilesArePaintedWithTheirOwnBrushAsync()
         {
@@ -254,6 +273,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Colors example panels use the matching gallery layer brushes for each selected theme.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_ExamplePanelsUseGalleryLayeringAsync()
         {
@@ -263,13 +285,13 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 Application application = WpfTestSta.EnsureApplication();
                 Controls.SelectorBar selector = ColorSelector(page);
 
-                List<Controls.AcrylicElement> acrylicPreviews = [];
+                List<Controls.Border> acrylicSurfaces = [];
                 for (int i = 0; i < selector.Items.Count; i++)
                 {
                     SelectSection(selector, i, page.Dispatcher);
                     DependencyObject section = SectionPanel(page);
-                    Assert.Equal(string.Equals(Sections[i].Title, "Background", StringComparison.Ordinal) ? 2 : 0,
-                        DemoTestHost.FindVisualChildren<Controls.AcrylicElement>(section).Count());
+                    Assert.Empty(DemoTestHost.FindVisualChildren<Controls.AcrylicElement>(section));
+
                     foreach (ColorPageExample example in DemoTestHost.FindVisualChildren<ColorPageExample>(section))
                     {
                         // The Mica Alt example exposes the same host material as its swatches.
@@ -281,72 +303,101 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                             _ => "SolidBackgroundFillColorQuarternaryBrush",
                         };
                         Assert.Same(application.TryFindResource(expectedKey), example.Background);
-                        Assert.NotNull(example.ExampleContent);
-                        if (string.Equals(example.Title, "Mica Background", StringComparison.Ordinal))
+
+                        switch (example.Title)
                         {
-                            Assert.Contains("Inline previews use solid fallback colors", example.Description, StringComparison.Ordinal);
-                            Assert.Same(application.TryFindResource("SolidBackgroundFillColorBaseBrush"),
-                                Assert.IsType<Controls.Border>(example.ExampleContent, exactMatch: false).Background);
+                            case "Mica Background":
+                                {
+                                    Assert.Contains("Inline previews use solid fallback colors", example.Description, StringComparison.Ordinal);
+                                    Assert.Same(application.TryFindResource("SolidBackgroundFillColorBaseBrush"),
+                                        Assert.IsType<Controls.Border>(example.ExampleContent, exactMatch: false).Background);
+                                    break;
+                                }
+                            case "Acrylic Background":
+                            case "Accent Acrylic Background":
+                                {
+                                    Assert.Null(example.ExampleContent);
+                                    break;
+                                }
+                            case "Layer":
+                            case "Surface Stroke":
+                            case "Divider Stroke":
+                                {
+                                    Grid layering = Assert.IsType<Grid>(example.ExampleContent);
+                                    Controls.Border surface = Assert.IsType<Controls.Border>(layering.Children[1]);
+                                    _ = AssertAcrylicSurface(surface, "AcrylicInAppBaseRecipe");
+                                    acrylicSurfaces.Add(surface);
+                                    break;
+                                }
+                            case "Layer on Acrylic":
+                                {
+                                    Assert.Contains("desktop acrylic", example.Description, StringComparison.Ordinal);
+                                    Assert.Same(application.TryFindResource("AcrylicBackgroundFillColorBaseBrush"),
+                                        Assert.IsType<Controls.Border>(example.ExampleContent).Background);
+                                    break;
+                                }
+                            default:
+                                {
+                                    Assert.NotNull(example.ExampleContent);
+                                    break;
+                                }
                         }
-                        else if (string.Equals(example.Title, "Acrylic Background", StringComparison.Ordinal))
+                    }
+
+                    ColorTile[] acrylicTiles = [.. DemoTestHost.FindVisualChildren<ColorTile>(section)
+                        .Where(static tile => AcrylicSwatches.Any(swatch => string.Equals(swatch.BrushKey, tile.ColorBrushName, StringComparison.Ordinal)))];
+                    if (string.Equals(Sections[i].Title, "Background", StringComparison.Ordinal))
+                    {
+                        Assert.Equal(AcrylicSwatches.Length, acrylicTiles.Length);
+                        foreach ((string brushKey, string recipeKey) in AcrylicSwatches)
                         {
-                            acrylicPreviews.Add(AssertAcrylicPreview(example, "Acrylic recipe",
-                                "AcrylicInAppDefaultRecipe", "AcrylicInAppBaseRecipe"));
+                            ColorTile tile = Assert.Single(acrylicTiles, candidate => string.Equals(candidate.ColorBrushName, brushKey, StringComparison.Ordinal));
+                            Assert.Equal(brushKey, tile.CopyPayload, StringComparer.Ordinal);
+                            Assert.Same(application.TryFindResource(brushKey), tile.Background);
+                            Controls.Border painted = AcrylicTileSurface(tile);
+                            _ = AssertAcrylicSurface(painted, recipeKey);
+                            Assert.Equal(tile.TileCornerRadius, painted.CornerRadius);
+                            acrylicSurfaces.Add(painted);
                         }
-                        else if (string.Equals(example.Title, "Accent Acrylic Background", StringComparison.Ordinal))
-                        {
-                            acrylicPreviews.Add(AssertAcrylicPreview(example, "Accent acrylic recipe",
-                                "AcrylicInAppAccentDefaultRecipe", "AcrylicInAppAccentBaseRecipe"));
-                        }
+                    }
+                    else
+                    {
+                        Assert.Empty(acrylicTiles);
                     }
                 }
 
-                Assert.Equal(2, acrylicPreviews.Count);
-                Assert.All(acrylicPreviews, static preview => Assert.False(preview.IsLoaded));
+                Assert.Equal(7, acrylicSurfaces.Count);
+                Assert.All(acrylicSurfaces, static surface => Assert.False(surface.IsLoaded));
             });
         }
 
-        private static Controls.AcrylicElement AssertAcrylicPreview(ColorPageExample example, string selectorName,
-            string defaultRecipeKey, string baseRecipeKey)
+        private static Controls.Border AcrylicTileSurface(ColorTile tile)
+        {
+            return Assert.IsType<Controls.Border>(DemoTestHost.FindByName<Controls.Border>(tile, "TileBackground"));
+        }
+
+        private static AcrylicMaterialRecipe AssertAcrylicSurface(Controls.Border surface, string recipeKey)
         {
             Application application = WpfTestSta.EnsureApplication();
-            Controls.AcrylicElement acrylic = Assert.Single(DemoTestHost.FindVisualChildren<Controls.AcrylicElement>(example));
-            FrameworkElement source = Assert.IsType<FrameworkElement>(acrylic.BackdropSource, exactMatch: false);
-            Assert.Same(VisualTreeHelper.GetParent(acrylic), VisualTreeHelper.GetParent(source));
+            AcrylicMaterialController controller = Assert.IsType<AcrylicMaterialController>(GalleryAcrylicSurface.GetController(surface));
+            Assert.Same(controller.Output, surface.Background);
 
-            acrylic.BringIntoView();
-            WpfTestSta.DrainDispatcher(example.Dispatcher);
-            example.UpdateLayout();
-            WpfTestSta.DrainDispatcher(example.Dispatcher);
-            Assert.Equal(AcrylicFallbackReason.None, AcrylicSourceMap.Evaluate(acrylic, source,
-                acrylic.RenderSize, AcrylicMaterialRenderer.BlurRadiusDip).Reason);
+            Grid parent = Assert.IsType<Grid>(VisualTreeHelper.GetParent(surface));
+            Assert.Same(surface, parent.Children[1]);
+            Controls.Border source = Assert.IsType<Controls.Border>(parent.Children[0]);
+            _ = Assert.IsType<ImageBrush>(source.Background);
+            Assert.False(source.IsHitTestVisible);
+            Assert.Equal(surface.CornerRadius, source.CornerRadius);
 
-            ComboBox recipeSelector = AcrylicRecipeSelector(example, selectorName);
-            Assert.Collection(recipeSelector.Items.Cast<object>(),
-                static item => Assert.Equal("Default", Assert.IsType<ComboBoxItem>(item).Content as string, StringComparer.Ordinal),
-                static item => Assert.Equal("Base", Assert.IsType<ComboBoxItem>(item).Content as string, StringComparer.Ordinal));
-            Assert.Equal(0, recipeSelector.SelectedIndex);
-            _ = AssertPublishedAcrylicRecipe(application, acrylic, defaultRecipeKey);
+            surface.BringIntoView();
+            WpfTestSta.DrainDispatcher(surface.Dispatcher);
+            surface.UpdateLayout();
+            WpfTestSta.DrainDispatcher(surface.Dispatcher);
+            Assert.Equal(AcrylicFallbackReason.None, AcrylicSourceMap.Evaluate(surface, source,
+                surface.RenderSize, AcrylicMaterialRenderer.BlurRadiusDip).Reason);
 
-            recipeSelector.SelectedIndex = 1;
-            WpfTestSta.DrainDispatcher(example.Dispatcher);
-            _ = AssertPublishedAcrylicRecipe(application, acrylic, baseRecipeKey);
-            Assert.Same(acrylic, Assert.Single(DemoTestHost.FindVisualChildren<Controls.AcrylicElement>(example)));
-            Assert.Same(source, acrylic.BackdropSource);
-            return acrylic;
-        }
-
-        private static ComboBox AcrylicRecipeSelector(ColorPageExample example, string selectorName)
-        {
-            Controls.ComboBox selector = Assert.Single(DemoTestHost.FindVisualChildren<Controls.ComboBox>(example));
-            Assert.Equal(selectorName, AutomationProperties.GetName(selector), StringComparer.Ordinal);
-            return selector;
-        }
-
-        private static AcrylicMaterialRecipe AssertPublishedAcrylicRecipe(Application application, Controls.AcrylicElement acrylic, string recipeKey)
-        {
             AcrylicMaterialRecipe recipe = Assert.IsType<AcrylicMaterialRecipe>(application.TryFindResource(recipeKey));
-            Assert.Same(recipe, acrylic.Recipe);
+            Assert.Same(recipe, GalleryAcrylicSurface.GetRecipe(surface));
             return recipe;
         }
 
@@ -379,6 +430,13 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Assert.True(tile.AutoContrastForeground, brushKey + " should pick its foreground by contrast.");
                     Assert.NotSame(alwaysWhite, tile.Foreground);
                 }
+
+                ApplicationThemeManager.Apply(ApplicationTheme.Dark, WindowBackdropType.None);
+                Color medium = Color.FromRgb(120, 120, 120);
+                ColorTile midtone = new() { Background = new SolidColorBrush(medium), AutoContrastForeground = true };
+                SolidColorBrush foreground = Assert.IsType<SolidColorBrush>(midtone.Foreground, exactMatch: false);
+                Assert.Equal(Colors.Black, foreground.Color);
+                Assert.True(ColorContrast.GetRatio(foreground.Color, medium) >= 4.5);
             });
         }
 
@@ -402,6 +460,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// A color tile copies its brush key, or its backdrop setting for a Mica example.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_TileCopyButtonsCarryBrushKeysAsync()
         {
@@ -453,6 +514,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         }
 
         // This test cycles the app theme, so it builds its own page rather than mutating the one the class shares.
+        /// <summary>
+        /// The Colors catalog resolves its brush keys in each supported theme, including the fallback surfaces for Mica previews.
+        /// </summary>
         [Fact]
         public Task GalleryColorsPage_BrushKeys_ResolveAcrossThemesAsync()
         {
@@ -487,15 +551,10 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     ColorTile[] micaBackgroundTiles = [.. DemoTestHost.FindVisualChildren<ColorTile>(SectionPanel(page))
                         .Where(static tile => tile.IsBackdropReference)];
                     Assert.Equal(2, micaBackgroundTiles.Length);
-                    ColorPageExample[] backgroundExamples = [.. DemoTestHost.FindVisualChildren<ColorPageExample>(SectionPanel(page))];
-                    ColorPageExample acrylicExample = Assert.Single(backgroundExamples, static example => string.Equals(example.Title, "Acrylic Background", StringComparison.Ordinal));
-                    Controls.AcrylicElement acrylic = Assert.Single(DemoTestHost.FindVisualChildren<Controls.AcrylicElement>(acrylicExample));
-                    ComboBox acrylicRecipeSelector = AcrylicRecipeSelector(acrylicExample, "Acrylic recipe");
-                    acrylicRecipeSelector.SelectedIndex = 1;
-                    ColorPageExample accentAcrylicExample = Assert.Single(backgroundExamples, static example => string.Equals(example.Title, "Accent Acrylic Background", StringComparison.Ordinal));
-                    Controls.AcrylicElement accentAcrylic = Assert.Single(DemoTestHost.FindVisualChildren<Controls.AcrylicElement>(accentAcrylicExample));
-                    ComboBox accentAcrylicRecipeSelector = AcrylicRecipeSelector(accentAcrylicExample, "Accent acrylic recipe");
-                    accentAcrylicRecipeSelector.SelectedIndex = 1;
+                    ColorTile[] acrylicTiles = [.. DemoTestHost.FindVisualChildren<ColorTile>(SectionPanel(page))
+                        .Where(static tile => AcrylicSwatches.Any(swatch => string.Equals(swatch.BrushKey, tile.ColorBrushName, StringComparison.Ordinal)))];
+                    Controls.Border accentBase = AcrylicTileSurface(Assert.Single(acrylicTiles,
+                        static tile => string.Equals(tile.ColorBrushName, "AccentAcrylicBackgroundFillColorBaseBrush", StringComparison.Ordinal)));
 
                     ApplicationTheme[] themes =
                     [
@@ -525,18 +584,18 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                         Assert.Same(application.TryFindResource("SolidBackgroundFillColorBaseBrush"), micaBackgroundTiles[0].Background);
                         Assert.Same(application.TryFindResource("SolidBackgroundFillColorBaseAltBrush"), micaBackgroundTiles[1].Background);
                         AssertBackdropLinkForegrounds(application, micaBackgroundTiles);
-                        Assert.Equal(1, acrylicRecipeSelector.SelectedIndex);
-                        _ = AssertPublishedAcrylicRecipe(application, acrylic, "AcrylicInAppBaseRecipe");
-                        Assert.Equal(1, accentAcrylicRecipeSelector.SelectedIndex);
-                        AcrylicMaterialRecipe accentRecipe = AssertPublishedAcrylicRecipe(application, accentAcrylic, "AcrylicInAppAccentBaseRecipe");
-                        Assert.Equal(theme is ApplicationTheme.HighContrast, accentRecipe.AlwaysUseFallback);
-                        Assert.Equal(byte.MaxValue, accentRecipe.FallbackColor.A);
+                        foreach ((string brushKey, string recipeKey) in AcrylicSwatches)
+                        {
+                            ColorTile tile = Assert.Single(acrylicTiles, candidate => string.Equals(candidate.ColorBrushName, brushKey, StringComparison.Ordinal));
+                            AcrylicMaterialRecipe recipe = AssertAcrylicSurface(AcrylicTileSurface(tile), recipeKey);
+                            Assert.Equal(theme is ApplicationTheme.HighContrast, recipe.AlwaysUseFallback);
+                            Assert.Equal(byte.MaxValue, recipe.FallbackColor.A);
+                        }
 
-                        // Check the preview recipe and solid swatches after accent publication.
+                        AcrylicMaterialRecipe accentRecipe = Assert.IsType<AcrylicMaterialRecipe>(GalleryAcrylicSurface.GetRecipe(accentBase));
                         ApplicationAccentColorManager.ApplyCustomAccent(Color.FromRgb(0x22, 0x44, 0x66));
                         WpfTestSta.DrainDispatcher(window.Dispatcher);
-                        Assert.Equal(1, accentAcrylicRecipeSelector.SelectedIndex);
-                        AcrylicMaterialRecipe refreshedAccentRecipe = AssertPublishedAcrylicRecipe(application, accentAcrylic, "AcrylicInAppAccentBaseRecipe");
+                        AcrylicMaterialRecipe refreshedAccentRecipe = AssertAcrylicSurface(accentBase, "AcrylicInAppAccentBaseRecipe");
                         if (theme is not ApplicationTheme.HighContrast)
                         {
                             Assert.NotEqual(accentRecipe.TintColor, refreshedAccentRecipe.TintColor);
@@ -565,6 +624,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The Colors page source uses resource tokens for geometry and colors.
+        /// </summary>
         [Fact]
         public async Task GalleryColorsPage_SourceHasNoLiteralGeometryOrColorsAsync()
         {
@@ -639,9 +701,8 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         /// <summary>
         /// A brush tile with only ColorBrushName still copies that key; both material tiles copy
-        /// usable WPF window settings. The success cue and clipboard text agree when a copy lands,
-        /// and the cue returns to its material-specific resting state. The clipboard is machine-wide,
-        /// so a blocked copy may stay in its resting state without claiming success.
+        /// usable WPF window settings. Drive the clipboard completion explicitly so machine-wide
+        /// clipboard activity cannot change the outcome. A failed write leaves the cue at rest.
         /// </summary>
         [Fact]
         public Task GalleryColorsPage_CopyButton_CueAgreesWithWhetherTheCopyLandedAsync()
@@ -674,52 +735,31 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             Assert.True(copy.IsHitTestVisible, "The copy button must stay clickable.");
             Assert.Equal("", glyph.Glyph, StringComparer.Ordinal);
             Assert.Equal(restingTooltip, copy.ToolTip as string, StringComparer.Ordinal);
-            Stopwatch copyTimer = Stopwatch.StartNew();
+            string? payload = null;
+            Action<bool>? complete = null;
+            tile.ClipboardWriter = (text, callback) =>
+            {
+                payload = text;
+                complete = callback;
+            };
+
             copy.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.Equal(expectedText, payload, StringComparer.Ordinal);
+            Assert.Equal("", glyph.Glyph, StringComparer.Ordinal);
+            Assert.Equal(restingTooltip, copy.ToolTip as string, StringComparer.Ordinal);
 
-            // The clipboard callback reports success or exhausted retries. A resting glyph
-            // alone cannot distinguish pending retries from a completed failed copy. WPF's
-            // persistent write has up to 1,810 ms of OLE retry sleeps per attempt.
-            // five attempts and four 40 ms demo retry gaps total 9,210 ms before native
-            // calls and dispatcher scheduling (dotnet/wpf clipboard.cs, 9fe50c7).
-            Assert.True(await DispatcherWaits.WaitUntilAsync(dispatcher, CopyCompletionTimeoutMilliseconds,
-                () => tile.LastCopyResult is not null).ConfigureAwait(true),
-                "The copy attempt must complete within the bounded retry window. " +
-                $"Tile={tile.ColorName}; Result={(tile.LastCopyResult is null ? "pending" : "completed")}; " +
-                $"Elapsed={copyTimer.Elapsed.ToString("c", CultureInfo.InvariantCulture)}.");
-            if (tile.LastCopyResult is true)
-            {
-                Assert.Equal("", glyph.Glyph, StringComparer.Ordinal);
-                Assert.Equal(copiedTooltip, copy.ToolTip as string, StringComparer.Ordinal);
-                string? clipboardText = null;
-                bool clipboardRead = false;
-                Assert.True(await DispatcherWaits.WaitUntilAsync(dispatcher, 1300,
-                    () =>
-                    {
-                        if (!clipboardRead)
-                        {
-                            try
-                            {
-                                clipboardText = Clipboard.GetText();
-                                clipboardRead = true;
-                            }
-                            catch (ExternalException ex) when (ex.ErrorCode == ClipboardCannotOpenHResult)
-                            {
-                                // OpenClipboard is global; another process can briefly own it after our copy succeeds.
-                            }
-                        }
+            Assert.IsType<Action<bool>>(complete)(false);
+            Assert.Equal("", glyph.Glyph, StringComparer.Ordinal);
+            Assert.Equal(restingTooltip, copy.ToolTip as string, StringComparer.Ordinal);
 
-                        return clipboardRead && string.Equals(glyph.Glyph, "", StringComparison.Ordinal);
-                    }).ConfigureAwait(true),
-                    "The copied text must become readable and the cue must return within its reset window.");
-                Assert.Equal(expectedText, clipboardText, StringComparer.Ordinal);
-                Assert.Equal(restingTooltip, copy.ToolTip as string, StringComparer.Ordinal);
-            }
-            else
-            {
-                Assert.Equal("", glyph.Glyph, StringComparer.Ordinal);
-                Assert.Equal(restingTooltip, copy.ToolTip as string, StringComparer.Ordinal);
-            }
+            complete = null;
+            copy.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Assert.IsType<Action<bool>>(complete)(true);
+            Assert.Equal("", glyph.Glyph, StringComparer.Ordinal);
+            Assert.Equal(copiedTooltip, copy.ToolTip as string, StringComparer.Ordinal);
+            Assert.True(await DispatcherWaits.WaitUntilAsync(dispatcher, 1800,
+                () => string.Equals(glyph.Glyph, "", StringComparison.Ordinal)).ConfigureAwait(true));
+            Assert.Equal(restingTooltip, copy.ToolTip as string, StringComparer.Ordinal);
         }
 
         private static void AssertBackdropLinkForegrounds(Application application, IEnumerable<ColorTile> tiles)

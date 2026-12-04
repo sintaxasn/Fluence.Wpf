@@ -1,16 +1,16 @@
 ﻿# Fluence.Wpf.PowerShell
 
-`Fluence.Wpf.PowerShell` is a script module for Fluent dialogs and windows on Windows PowerShell 5.1 and PowerShell 7.6 or later. It uses the [Fluence.Wpf](../README.md) control library. Scripts can show messages, collect validated input, display progress, change appearance, and host custom XAML without compiling a WPF application.
+`Fluence.Wpf.PowerShell` is a script module for Fluent dialogs and windows. Windows PowerShell 5.1 and PowerShell 7.6 LTS are the qualified hosts. It uses the [Fluence.Wpf](../README.md) control library. Scripts can show messages, collect validated input, display progress, change appearance, and host custom XAML without compiling a WPF application.
 
 The [PowerShell documentation](https://fluencewpf.com/docs/powershell/) contains a [first dialog tutorial](https://fluencewpf.com/docs/powershell/usage), task guides, [command reference](https://fluencewpf.com/docs/powershell/reference/), and [module design](https://fluencewpf.com/docs/powershell/explanation). This page covers module setup and development.
 
 ## Requirements
 
-- Windows 10 1809 or later. Mica and Tabbed backdrops require Windows 11.
-- Windows PowerShell 5.1 (`powershell.exe`) or PowerShell 7.6 or later (`pwsh`).
+- Windows PowerShell 5.1 (`powershell.exe`) with .NET Framework 4.7.2 or later and Windows 10 version 1809 or later.
+- PowerShell 7.6 LTS (`pwsh`) on Windows build 26100 or later for Core release qualification. Mica and Tabbed backdrops require Windows 11.
 - A staged or packaged module containing `lib/net472` and `lib/net10.0-windows10.0.26100.0`.
 
-The module manifest declares PowerShell 5.1 as its minimum. The module loader additionally requires PowerShell 7.6 or later for the Core edition because that library build targets .NET 10.
+The module manifest declares PowerShell 5.1 as its minimum. The Core loader requires PowerShell 7.6 or later because the library targets .NET 10. Use PowerShell 7.6 LTS to receive servicing updates. See the [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle).
 
 ## Install a release ZIP
 
@@ -91,7 +91,7 @@ pwsh -NoProfile -File .\Fluence.Wpf.PowerShell.Module\examples\06-ControlsTour.p
 powershell.exe -NoProfile -STA -File .\Fluence.Wpf.PowerShell.Module\examples\06-ControlsTour.ps1
 ```
 
-The tour opens on Inputs. Select a labeled category in the left rail to explore Color, Selection, Commands, Data, Navigation, Status, Surfaces, Acrylic, or Layout. On Acrylic, use **Move source colors** and **Use solid fallback** to compare the available material states. The [result object reference](https://fluencewpf.com/docs/powershell/reference/result-objects) describes the properties returned by each command.
+The tour opens on Inputs. Select a labeled category in the left rail to explore Color, Selection, Commands, Data, Navigation, Status, Surfaces, Acrylic, Layout, Workflows, Editing, or Panels. Open Workflows to try settings, range and date pickers, a command bar, and a split pane. Editing covers rich text, tokens, and image cropping. Panels covers virtualized and responsive layouts. On Acrylic, use **Move source colors** and **Use solid fallback** to compare the available material states. The [result object reference](https://fluencewpf.com/docs/powershell/reference/result-objects) describes the properties returned by each command.
 
 Every window-opening command supports title-bar customization: `-Title` (also `-TitleBarText`) sets its text, and `-TitleBarIcon` accepts a local path, `file:` URI, or `pack:` URI. Only `Show-FluenceWindow` supports `-ShowIcon:$false` to hide the built-in host icon. For dialogs, `-Icon` remains the body severity/question glyph and `-Image` remains a body image; neither sets the title-bar icon. See the [dialog guide](https://fluencewpf.com/docs/powershell/how-to/dialogs) and [hosted-window guide](https://fluencewpf.com/docs/powershell/how-to/windows-from-xaml).
 
@@ -125,7 +125,7 @@ pwsh -NoProfile -File .\Fluence.Wpf.PowerShell.Module\build\Test-Module.ps1
 powershell.exe -NoProfile -STA -File .\Fluence.Wpf.PowerShell.Module\build\Test-Module.ps1
 ```
 
-Run `Test-Module.ps1 -IncludeUi` on an interactive desktop to include tests that open windows. The default gate checks source, build scripts, examples, and tests with PSScriptAnalyzer, then runs the Pester logic suite. It requires the library to have been staged first.
+Run `Test-Module.ps1 -IncludeUi` on an interactive desktop to include tests that open windows. The default gate checks source, build scripts, examples, and tests using the module's PSScriptAnalyzer settings and the `CodeFormattingAllman` preset. Assignment alignment is optional. The gate then runs the Pester logic suite against the staged library.
 
 ## Project layout
 

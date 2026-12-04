@@ -60,6 +60,7 @@ namespace Fluence.Wpf.Controls
     /// tweens for 367 ms with a WinUI-style decelerating key spline when <see cref="Value"/> changes.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_IndeterminateArc, Type = typeof(Path))]
     [TemplatePart(Name = PART_IndeterminateRotate, Type = typeof(RotateTransform))]
     [TemplatePart(Name = PART_DeterminateArc, Type = typeof(Path))]

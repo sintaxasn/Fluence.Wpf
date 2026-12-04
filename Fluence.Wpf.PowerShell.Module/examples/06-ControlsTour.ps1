@@ -33,7 +33,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 # The switch and data-grid selection update a shared InfoBar. The grid binds
 # PowerShell objects; flyouts, dialogs, tabs, tips, and an in-app acrylic host
 # with an explicit moving source and solid fallback show interaction patterns.
+# The Workflows page combines SettingsCard, SettingsExpander, Shimmer, RangeSelector,
+# ColorPickerButton, a styled CalendarDatePicker, NumberBox expressions, segmented
+# selection, SwitchPresenter, RadioButtons, ItemContainer, FlipView, SplitView,
+# GridSplitter, CommandBar, AppBarToggleButton, RadioMenuFlyoutItem, and keyboard shortcuts.
 # FlyoutPresenter is shown directly; CommandBarFlyout creates its presenter.
+# Editing includes an AnimatedIcon with a finite local opacity transition.
 # Run: powershell.exe -STA -File 06-ControlsTour.ps1   OR   pwsh -File 06-ControlsTour.ps1
 
 # The -Initialize block keeps the canonical ($Window, $Data) signature shared by every window example.
@@ -70,6 +75,9 @@ $xaml = @'
                 <fluence:ListBoxItem Content="Surfaces" AutomationProperties.Name="Surfaces controls" />
                 <fluence:ListBoxItem Content="Acrylic" AutomationProperties.Name="Acrylic material" />
                 <fluence:ListBoxItem Content="Layout" AutomationProperties.Name="Layout controls" />
+                <fluence:ListBoxItem Content="Workflows" AutomationProperties.Name="Workspace workflow controls" />
+                <fluence:ListBoxItem Content="Editing" AutomationProperties.Name="Editing and media controls" />
+                <fluence:ListBoxItem Content="Panels" AutomationProperties.Name="Panel and responsive layout controls" />
             </fluence:ListBox>
         </StackPanel>
         <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,16">
@@ -734,16 +742,15 @@ $xaml = @'
                 <fluence:Card Padding="16" Margin="0,0,0,16">
                     <fluence:StackPanel Spacing="8">
                         <TextBlock Text="Smooth scrolling" fluence:TextBlockExtensions.Typography="Subtitle" Margin="0,0,0,4" />
-                        <TextBlock Text="Scroll the numbered list." Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Text="Scroll through 60 numbered items." Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <fluence:SmoothScrollViewer Height="96" VerticalScrollBarVisibility="Visible">
-                            <fluence:StackPanel Spacing="8">
-                                <TextBlock Text="Line 1" />
-                                <TextBlock Text="Line 2" />
-                                <TextBlock Text="Line 3" />
-                                <TextBlock Text="Line 4" />
-                                <TextBlock Text="Line 5" />
-                                <TextBlock Text="Line 6" />
-                            </fluence:StackPanel>
+                            <ItemsControl x:Name="TourSmoothScrollItems">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Margin="0,0,0,8" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </fluence:SmoothScrollViewer>
                         <TextBlock Text="Horizontal scrollbar (hover to expand)" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         <ScrollBar Orientation="Horizontal" Maximum="100" Value="35" ViewportSize="25" Width="240" Height="24" HorizontalAlignment="Left"
@@ -811,6 +818,334 @@ $xaml = @'
                 </fluence:Card>
             </StackPanel>
         </Grid>
+        <Grid x:Name="PageWorkflows" Grid.Row="1" Grid.Column="2" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                <fluence:Card Padding="12" Margin="0,0,0,12">
+                    <fluence:StackPanel Spacing="6">
+                        <TextBlock Text="Workspace settings" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:SettingsCard Header="User details" Description="Show placeholders while a profile loads.">
+                            <fluence:CheckBox x:Name="TourWorkflowLoading" Content="Show loading" IsChecked="True" AutomationProperties.Name="Show user details loading placeholders" />
+                        </fluence:SettingsCard>
+                        <Grid Margin="0,4,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="56" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <fluence:Shimmer Width="48" Height="48" CornerRadius="24" VerticalAlignment="Top"
+                                             IsActive="{Binding IsChecked, ElementName=TourWorkflowLoading}" AutomationProperties.Name="User portrait loading placeholder">
+                                <fluence:PersonPicture Initials="AQ" DisplayName="Avery Quinn" Width="48" Height="48" />
+                            </fluence:Shimmer>
+                            <fluence:StackPanel Grid.Column="1" Spacing="4">
+                                <fluence:Shimmer Height="20" CornerRadius="5" IsActive="{Binding IsChecked, ElementName=TourWorkflowLoading}"
+                                                 AutomationProperties.Name="User name loading placeholder">
+                                    <TextBlock Text="Avery Quinn" fluence:TextBlockExtensions.Typography="BodyStrong" />
+                                </fluence:Shimmer>
+                                <fluence:Shimmer Height="16" CornerRadius="4" IsActive="{Binding IsChecked, ElementName=TourWorkflowLoading}"
+                                                 AutomationProperties.Name="User position and department loading placeholder">
+                                    <TextBlock Text="Service designer · Product" />
+                                </fluence:Shimmer>
+                                <fluence:Shimmer Height="16" CornerRadius="4" IsActive="{Binding IsChecked, ElementName=TourWorkflowLoading}"
+                                                 AutomationProperties.Name="User email loading placeholder">
+                                    <TextBlock Text="avery.quinn@example.com" />
+                                </fluence:Shimmer>
+                                <fluence:Shimmer Height="16" CornerRadius="4" IsActive="{Binding IsChecked, ElementName=TourWorkflowLoading}"
+                                                 AutomationProperties.Name="User phone loading placeholder">
+                                    <TextBlock Text="+1 (416) 555-0142" />
+                                </fluence:Shimmer>
+                                <fluence:Shimmer Height="16" CornerRadius="4" IsActive="{Binding IsChecked, ElementName=TourWorkflowLoading}"
+                                                 AutomationProperties.Name="User location loading placeholder">
+                                    <TextBlock Text="Toronto · Eastern Time" />
+                                </fluence:Shimmer>
+                            </fluence:StackPanel>
+                        </Grid>
+                        <fluence:SettingsExpander x:Name="TourWorkflowDetails" Header="Workspace details" Description="See which settings are affected.">
+                            <fluence:SettingsExpander.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Margin="12,4" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </fluence:SettingsExpander.ItemTemplate>
+                        </fluence:SettingsExpander>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12" Margin="0,0,0,12">
+                    <fluence:StackPanel Spacing="6">
+                        <TextBlock Text="Schedule and budget" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <TextBlock Text="Enter arithmetic such as 2+3*4 in Estimate." TextWrapping="Wrap" />
+                        <fluence:RangeSelector Minimum="0" Maximum="100" LowerValue="20" UpperValue="70" StepFrequency="5" AutomationProperties.Name="Budget range" />
+                        <fluence:NumberBox Header="Estimate" Value="14" AcceptsExpression="True" AutomationProperties.Name="Budget estimate expression" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Target date" />
+                                <DatePicker Style="{DynamicResource FluentCalendarDatePickerStyle}" AutomationProperties.Name="Target date" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                <TextBlock Text="Label color" />
+                                <fluence:ColorPickerButton Color="{DynamicResource AccentFillColorDefault}" HorizontalAlignment="Left" AutomationProperties.Name="Choose label color" />
+                            </StackPanel>
+                        </Grid>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="6">
+                        <TextBlock Text="Resizable columns" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <Grid Height="42">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="56" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" MinWidth="56" />
+                            </Grid.ColumnDefinitions>
+                            <fluence:Border Variant="Subtle" Padding="8">
+                                <TextBlock Text="Planned" />
+                            </fluence:Border>
+                            <GridSplitter Grid.Column="1" Style="{DynamicResource FluentGridSplitterStyle}" ResizeDirection="Columns"
+                                          ResizeBehavior="PreviousAndNext" AutomationProperties.Name="Resize planning columns" />
+                            <fluence:Border Grid.Column="2" Variant="Subtle" Padding="8">
+                                <TextBlock Text="Actual" />
+                            </fluence:Border>
+                        </Grid>
+                    </fluence:StackPanel>
+                </fluence:Card>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                <fluence:Card Padding="12" Margin="0,0,0,12">
+                    <fluence:StackPanel Spacing="6">
+                        <TextBlock Text="Choose a view" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:SelectorBar x:Name="TourWorkflowSelector" Style="{DynamicResource SegmentedSelectorBarStyle}" SelectedIndex="0"
+                                             AutomationProperties.Name="Workspace period">
+                            <fluence:SelectorBarItem Text="Week" />
+                            <fluence:SelectorBarItem Text="Month" />
+                        </fluence:SelectorBar>
+                        <fluence:SwitchPresenter x:Name="TourWorkflowPeriodDescription" Value="{Binding SelectedItem.Text, ElementName=TourWorkflowSelector}">
+                            <fluence:SwitchCase Value="Week" Content="Showing one week of activity." />
+                            <fluence:SwitchCase Value="Month" Content="Showing one month of activity." />
+                        </fluence:SwitchPresenter>
+                        <fluence:RadioButtons Header="Group by" Orientation="Horizontal" SelectedIndex="0" AutomationProperties.Name="Group workspace items by"
+                                              x:Name="TourWorkflowGrouping" />
+                        <fluence:ItemContainer x:Name="TourWorkflowPinnedView" AutomationProperties.Name="Pin the current view" Content="Pin the current view" />
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12" Margin="0,0,0,12">
+                    <fluence:StackPanel Spacing="6">
+                        <TextBlock Text="Workspace views" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:CheckBox x:Name="TourWorkflowPaneToggle" Content="Keep view pane open" IsChecked="True" AutomationProperties.Name="Keep workspace view pane open" />
+                        <fluence:SplitView Height="146" DisplayMode="Inline" OpenPaneLength="162"
+                                           IsPaneOpen="{Binding IsChecked, ElementName=TourWorkflowPaneToggle, Mode=TwoWay}" AutomationProperties.Name="Workspace preview">
+                            <fluence:SplitView.Pane>
+                                <fluence:StackPanel Margin="8" Spacing="4">
+                                    <TextBlock Text="Open a view" fluence:TextBlockExtensions.Typography="BodyStrong" />
+                                    <fluence:Button x:Name="TourWorkflowBoardView" Content="Board" AutomationProperties.Name="Show board view" />
+                                    <fluence:Button x:Name="TourWorkflowListView" Content="List" AutomationProperties.Name="Show list view" />
+                                </fluence:StackPanel>
+                            </fluence:SplitView.Pane>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Project Atlas" Margin="10,6,0,0" fluence:TextBlockExtensions.Typography="BodyStrong" />
+                                <fluence:FlipView x:Name="TourWorkflowPreview" Grid.Row="1" SelectedIndex="0" AutomationProperties.Name="Cycle workspace previews">
+                                    <fluence:FlipView.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding}" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </fluence:FlipView.ItemTemplate>
+                                </fluence:FlipView>
+                            </Grid>
+                        </fluence:SplitView>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="6">
+                        <TextBlock Text="Workspace commands" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <TextBlock x:Name="TourWorkflowGestureHint" TextWrapping="Wrap" />
+                        <fluence:CommandBar x:Name="TourWorkflowCommands" Width="152" HorizontalAlignment="Left" AutomationProperties.Name="Workspace commands" />
+                        <fluence:Menu>
+                            <fluence:MenuItem Header="_Density">
+                                <fluence:RadioMenuFlyoutItem x:Name="TourWorkflowCompact" Header="Compact" GroupName="WorkspaceDensity" IsChecked="True" />
+                                <fluence:RadioMenuFlyoutItem x:Name="TourWorkflowComfortable" Header="Comfortable" GroupName="WorkspaceDensity" />
+                            </fluence:MenuItem>
+                        </fluence:Menu>
+                    </fluence:StackPanel>
+                </fluence:Card>
+            </StackPanel>
+        </Grid>
+        <Grid x:Name="PageEditing" Grid.Row="1" Grid.Column="2" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <fluence:StackPanel Margin="0,0,8,0" Spacing="10">
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Rich notes" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:RichTextEditor Height="135" AutomationProperties.Name="Example formatted notes">
+                            <fluence:RichTextEditor.Document>
+                                <FlowDocument><Paragraph><Run Text="Format this note using the toolbar." /></Paragraph></FlowDocument>
+                            </fluence:RichTextEditor.Document>
+                        </fluence:RichTextEditor>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Recipients" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:TokenizingTextBox x:Name="TourToolkitTokens" PlaceholderText="Add a recipient" AutomationProperties.Name="Recipient tokens" />
+                        <fluence:TextBox Text="Select this text with Tab" fluence:TextBoxExtensions.AutoSelectOnFocus="True"
+                                         AutomationProperties.Name="Select text on keyboard focus" />
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Reorder tabs" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:TabView CanReorderTabs="True" Height="96" AutomationProperties.Name="Reorderable workspace tabs">
+                            <fluence:TabViewItem Header="Notes" Content="Notes" />
+                            <fluence:TabViewItem Header="Tasks" Content="Tasks" />
+                            <fluence:TabViewItem Header="History" Content="History" />
+                        </fluence:TabView>
+                    </fluence:StackPanel>
+                </fluence:Card>
+            </fluence:StackPanel>
+            <fluence:StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="10">
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Crop a picture" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:ImageCropper x:Name="TourToolkitCrop" Height="147" AspectRatio="1" AutomationProperties.Name="Crop a sample picture" />
+                        <fluence:Button x:Name="TourToolkitPreviewCrop" Content="Report crop size" HorizontalAlignment="Left" />
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Metadata and icons" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:MetadataControl>
+                            <fluence:MetadataItem Label="Report" />
+                            <fluence:MetadataItem Label="4 min" AccessibleLabel="Four minutes" />
+                            <fluence:MetadataItem x:Name="TourToolkitOwner" Label="Dana" AccessibleLabel="Owner Dana" CommandParameter="Dana" />
+                        </fluence:MetadataControl>
+                        <fluence:IconSourceElement Width="28" Height="28" HorizontalAlignment="Left"
+                                                   Foreground="{DynamicResource SystemControlHighlightAccentBrush}"
+                                                   AutomationProperties.Name="Vector badge">
+                            <fluence:IconSourceElement.Source>
+                                <fluence:PathIconSource Data="M 8,1 L 15,8 L 8,15 L 1,8 Z" />
+                            </fluence:IconSourceElement.Source>
+                        </fluence:IconSourceElement>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:Card.Resources>
+                        <fluence:AnimatedIconSource x:Key="TourAnimatedSource">
+                            <fluence:AnimatedIconSource.Icon>
+                                <fluence:PathIconSource Data="M 8,1 L 15,8 L 8,15 L 1,8 Z" />
+                            </fluence:AnimatedIconSource.Icon>
+                            <fluence:AnimatedIconSource.Transitions>
+                                <fluence:AnimatedIconTransition FromState="Idle" ToState="Active">
+                                    <fluence:AnimatedIconTransition.Storyboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.2" To="1" Duration="0:0:0.25" />
+                                        </Storyboard>
+                                    </fluence:AnimatedIconTransition.Storyboard>
+                                </fluence:AnimatedIconTransition>
+                            </fluence:AnimatedIconSource.Transitions>
+                        </fluence:AnimatedIconSource>
+                    </fluence:Card.Resources>
+                    <fluence:StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <fluence:AnimatedIcon x:Name="TourAnimatedIcon" Width="28" Height="28" State="Idle"
+                                              Source="{StaticResource TourAnimatedSource}" AutomationProperties.Name="Animated status icon" />
+                        <fluence:Button x:Name="TourAnimateIcon" Content="Animate icon" AutomationProperties.Name="Animate status icon" />
+                    </fluence:StackPanel>
+                </fluence:Card>
+            </fluence:StackPanel>
+        </Grid>
+        <Grid x:Name="PagePanels" Grid.Row="1" Grid.Column="2" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <fluence:StackPanel Margin="0,0,8,0" Spacing="10">
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Staggered cards" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:StaggeredPanel DesiredColumnWidth="91" ColumnSpacing="7" RowSpacing="7">
+                            <fluence:Card Height="46" Content="Brief" />
+                            <fluence:Card Height="62" Content="Longer" />
+                            <fluence:Card Height="41" Content="Short" />
+                            <fluence:Card Height="53" Content="Medium" />
+                        </fluence:StaggeredPanel>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Spaced wrapping" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:ComboBox x:Name="TourToolkitOrientation" ItemsSource="{fluence:EnumValues {x:Type Orientation}}" SelectedIndex="0"
+                                         MaxWidth="180" HorizontalAlignment="Left" AutomationProperties.Name="Wrap orientation" />
+                        <fluence:SpacedWrapPanel Orientation="{Binding SelectedItem, ElementName=TourToolkitOrientation}" HorizontalSpacing="8"
+                                                 VerticalSpacing="8" Padding="4" StretchMode="Last" Height="130">
+                            <fluence:Card MinWidth="76" Height="33" Padding="6" Content="North" />
+                            <fluence:Card MinWidth="76" Height="33" Padding="6" Content="South" />
+                            <fluence:Card MinWidth="76" Height="33" Padding="6" Content="West" />
+                            <fluence:Card MinWidth="76" Height="33" Padding="6" Content="East" />
+                        </fluence:SpacedWrapPanel>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Sibling positioning" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:RelativePanel Height="42">
+                            <fluence:Card x:Name="TourToolkitAnchor" fluence:RelativePanel.AlignLeftWithPanel="True"
+                                          fluence:RelativePanel.AlignTopWithPanel="True" Padding="6" Content="Anchor" />
+                            <fluence:Card fluence:RelativePanel.RightOf="{Binding ElementName=TourToolkitAnchor}"
+                                          fluence:RelativePanel.AlignTopWith="{Binding ElementName=TourToolkitAnchor}"
+                                          Margin="8,0,0,0" Padding="6" Content="Beside it" />
+                        </fluence:RelativePanel>
+                    </fluence:StackPanel>
+                </fluence:Card>
+            </fluence:StackPanel>
+            <fluence:StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="10">
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="Resize past the breakpoint" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <StackPanel Orientation="Horizontal">
+                            <fluence:Card x:Name="TourToolkitResponsive" Width="{Binding Value, ElementName=TourToolkitSizer}"
+                                          fluence:ControlSizeTrigger.IsEnabled="True" fluence:ControlSizeTrigger.MinWidth="220" Padding="8">
+                                <fluence:StackPanel Spacing="8">
+                                    <fluence:StackPanel.Style>
+                                        <Style TargetType="fluence:StackPanel">
+                                            <Setter Property="Orientation" Value="Vertical" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Path=(fluence:ControlSizeTrigger.IsActive), ElementName=TourToolkitResponsive}" Value="True">
+                                                    <Setter Property="Orientation" Value="Horizontal" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </fluence:StackPanel.Style>
+                                    <TextBlock Text="Report preview" />
+                                    <TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="Ready for review" />
+                                </fluence:StackPanel>
+                            </fluence:Card>
+                            <fluence:PropertySizer x:Name="TourToolkitSizer" Orientation="Horizontal" Width="12" Minimum="132" Maximum="264"
+                                                    Value="170" AutomationProperties.Name="Panel preview width" />
+                        </StackPanel>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="7">
+                        <TextBlock Text="10,000 virtualized rows" fluence:TextBlockExtensions.Typography="Subtitle" />
+                        <fluence:ListView x:Name="TourToolkitVirtual" Height="180" ScrollViewer.CanContentScroll="True"
+                                          AutomationProperties.Name="Virtualizing uniform grid">
+                            <fluence:ListView.ItemsPanel>
+                                <ItemsPanelTemplate><fluence:VirtualizingUniformGrid ItemWidth="102" ItemHeight="35" /></ItemsPanelTemplate>
+                            </fluence:ListView.ItemsPanel>
+                        </fluence:ListView>
+                    </fluence:StackPanel>
+                </fluence:Card>
+            </fluence:StackPanel>
+        </Grid>
         <Grid Grid.Row="2" Grid.ColumnSpan="3" Margin="0,16,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -827,7 +1162,7 @@ Show-FluenceWindow -Xaml $xaml -WatchSystemTheme -Initialize {
     param($Window, $Data)
     $bar = $Window.FindName('StatusBar')
     $Window.FindName('CloseButton').add_Click({ Close-FluenceWindow -Window $Window }.GetNewClosure())
-    $categories = @('Inputs', 'Color', 'Selection', 'Commands', 'Data', 'Navigation', 'Status', 'Surfaces', 'Acrylic', 'Layout')
+    $categories = @('Inputs', 'Color', 'Selection', 'Commands', 'Data', 'Navigation', 'Status', 'Surfaces', 'Acrylic', 'Layout', 'Workflows', 'Editing', 'Panels')
     $purposes = @(
         'Enter text, choose values, and try date and time controls.'
         'Choose a color and inspect its live value.'
@@ -839,6 +1174,9 @@ Show-FluenceWindow -Xaml $xaml -WatchSystemTheme -Initialize {
         'Open dialogs and tips, and inspect reusable surfaces.'
         'Move an explicit same-window source and switch its acrylic host to solid fallback.'
         'Explore layout, icons, images, scrolling, and type.'
+        'Set a budget, pick a view, and try commands in a compact workspace.'
+        'Edit formatted notes, tokenize input, reorder tabs, and crop an image.'
+        'Try relative, wrapping, and virtualized layout and resize across a breakpoint.'
     )
     $categoryList = $Window.FindName('CategoryList')
     $categoryList.add_SelectionChanged({
@@ -852,6 +1190,128 @@ Show-FluenceWindow -Xaml $xaml -WatchSystemTheme -Initialize {
             $Window.FindName('CategoryPurpose').Text = $purposes[$index]
             $bar.Message = "Showing $($categories[$index]) controls."
         }.GetNewClosure())
+    $tokens = $Window.FindName('TourToolkitTokens')
+    $tokens.SuggestionItemsSource = [string[]]@('Ada', 'Grace', 'Katherine')
+    $null = $tokens.TryAddToken('Ada')
+
+    $cropper = $Window.FindName('TourToolkitCrop')
+    $pixelWidth = 48
+    $pixelHeight = 32
+    $stride = $pixelWidth * 4
+    $pixels = [byte[]]::new($pixelHeight * $stride)
+    for ($y = 0; $y -lt $pixelHeight; $y++)
+    {
+        for ($x = 0; $x -lt $pixelWidth; $x++)
+        {
+            $offset = ($y * $stride) + ($x * 4)
+            $pixels[$offset] = [byte](190 - ($x * 3))
+            $pixels[$offset + 1] = [byte](70 + ($y * 4))
+            $pixels[$offset + 2] = [byte](30 + ($x * 4))
+            $pixels[$offset + 3] = 255
+        }
+    }
+    $cropper.Source = [System.Windows.Media.Imaging.BitmapSource]::Create(
+        $pixelWidth, $pixelHeight, 96, 96, [System.Windows.Media.PixelFormats]::Bgra32, $null, $pixels, $stride)
+    $Window.FindName('TourToolkitPreviewCrop').add_Click({
+            $preview = $cropper.GetCroppedBitmap()
+            if ($null -ne $preview)
+            {
+                $bar.Message = "Crop: $($preview.PixelWidth) by $($preview.PixelHeight) pixels."
+            }
+        }.GetNewClosure())
+    $animatedIcon = $Window.FindName('TourAnimatedIcon')
+    $Window.FindName('TourAnimateIcon').add_Click({
+            $animatedIcon.State = 'Idle'
+            $animatedIcon.State = 'Active'
+            $bar.Message = 'AnimatedIcon played its finite status transition.'
+        }.GetNewClosure())
+
+    $virtual = $Window.FindName('TourToolkitVirtual')
+    $virtual.ItemsSource = [System.Linq.Enumerable]::Range(1, 10000)
+    $Window.FindName('TourSmoothScrollItems').ItemsSource = [System.Linq.Enumerable]::Range(1, 60)
+    $openReport = [System.Windows.Input.RoutedCommand]::new()
+    $openBinding = [System.Windows.Input.CommandBinding]::new($openReport)
+    $openBinding.add_Executed({
+            param($list, $commandArgs)
+            $list.FindName('StatusBar').Message = "Invoked item $($commandArgs.Parameter)."
+            $commandArgs.Handled = $true
+        })
+    $null = $virtual.CommandBindings.Add($openBinding)
+    [Fluence.Wpf.Controls.ListViewExtensions]::SetItemInvokedCommand($virtual, $openReport)
+
+    $visitOwner = [System.Windows.Input.RoutedCommand]::new()
+    $ownerBinding = [System.Windows.Input.CommandBinding]::new($visitOwner)
+    $ownerBinding.add_Executed({
+            param($windowOwner, $commandArgs)
+            $windowOwner.FindName('StatusBar').Message = "Selected owner $($commandArgs.Parameter)."
+            $commandArgs.Handled = $true
+        })
+    $null = $Window.CommandBindings.Add($ownerBinding)
+    $Window.FindName('TourToolkitOwner').Command = $visitOwner
+
+    $workflow = $Window.FindName('PageWorkflows')
+    $Window.FindName('TourWorkflowDetails').ItemsSource = [string[]]@('Changes apply to this workspace only.')
+    $Window.FindName('TourWorkflowGrouping').ItemsSource = [string[]]@('Status', 'Owner')
+    $Window.FindName('TourWorkflowGrouping').SelectedIndex = 0
+    $Window.FindName('TourWorkflowPreview').ItemsSource = [string[]]@('Board preview', 'List preview', 'Calendar preview')
+    $Window.FindName('TourWorkflowPreview').SelectedIndex = 0
+    $workflowPreview = $Window.FindName('TourWorkflowPreview')
+    $Window.FindName('TourWorkflowBoardView').add_Click({
+            $workflowPreview.SelectedIndex = 0
+            $bar.Message = 'Board view selected in the workspace preview.'
+        }.GetNewClosure())
+    $Window.FindName('TourWorkflowListView').add_Click({
+            $workflowPreview.SelectedIndex = 1
+            $bar.Message = 'List view selected in the workspace preview.'
+        }.GetNewClosure())
+    $Window.FindName('TourWorkflowPinnedView').add_Invoked({
+            param($item)
+            $item.IsSelected = -not $item.IsSelected
+            $bar.Message = if ($item.IsSelected) { 'Current view pinned.' } else { 'Current view unpinned.' }
+        }.GetNewClosure())
+    $Window.FindName('TourWorkflowCompact').add_Click({ $bar.Message = 'Compact commands selected.' }.GetNewClosure())
+    $Window.FindName('TourWorkflowComfortable').add_Click({ $bar.Message = 'Comfortable commands selected.' }.GetNewClosure())
+
+    $workflowCommand = [System.Windows.Input.RoutedCommand]::new()
+    $workflowBinding = [System.Windows.Input.CommandBinding]::new($workflowCommand)
+    $workflowBinding.add_Executed({
+            param($routeOwner, $commandArgs)
+            $routeOwner.FindName('StatusBar').Message = "Workspace command: $($commandArgs.Parameter)."
+            $commandArgs.Handled = $true
+        })
+    $null = $workflow.CommandBindings.Add($workflowBinding)
+    $workflowCommands = $Window.FindName('TourWorkflowCommands')
+    $refresh = [Fluence.Wpf.Controls.CommandBarItem]::new()
+    $refresh.Label = 'Refresh'
+    $refresh.Glyph = [string][char]0xE72C
+    $refresh.Command = $workflowCommand
+    $refresh.CommandParameter = 'Refresh'
+    $refresh.OverflowPriority = 10
+    $divider = [Fluence.Wpf.Controls.CommandBarItem]::new()
+    $divider.IsSeparator = $true
+    $pin = [Fluence.Wpf.Controls.CommandBarItem]::new()
+    $pin.Label = 'Pin'
+    $pin.Glyph = [string][char]0xE718
+    $pin.Command = $workflowCommand
+    $pin.CommandParameter = 'Pin view'
+    $pin.IsToggle = $true
+    $pin.OverflowPriority = 5
+    $export = [Fluence.Wpf.Controls.CommandBarItem]::new()
+    $export.Label = 'Export'
+    $export.Command = $workflowCommand
+    $export.CommandParameter = 'Export list'
+    $reset = [Fluence.Wpf.Controls.CommandBarItem]::new()
+    $reset.Label = 'Reset'
+    $reset.Command = $workflowCommand
+    $reset.CommandParameter = 'Reset preview'
+    $workflowCommands.PrimaryItemsSource = [Fluence.Wpf.Controls.CommandBarItem[]]@($refresh, $divider, $pin, $export)
+    $workflowCommands.SecondaryItemsSource = [Fluence.Wpf.Controls.CommandBarItem[]]@($reset)
+    $gesture = [System.Windows.Input.KeyGesture]::new([System.Windows.Input.Key]::F9)
+    $accelerator = [Fluence.Wpf.Commands.KeyboardAccelerator]::new($gesture, $workflowCommand, 'Refresh from keyboard')
+    $registration = [Fluence.Wpf.Commands.KeyboardAccelerators]::Add($workflow, $accelerator)
+    $Window.add_Closed({ $registration.Dispose() }.GetNewClosure())
+    $Window.FindName('TourWorkflowGestureHint').Text = "Press $($accelerator.DisplayText) while a control here has focus. More commands includes Export and Reset."
+
     $toggle = $Window.FindName('DemoToggle')
     $toggle.add_Checked({ $bar.Message = 'The switch is ON (handled in PowerShell).' }.GetNewClosure())
     $toggle.add_Unchecked({ $bar.Message = 'The switch is OFF (handled in PowerShell).' }.GetNewClosure())

@@ -39,8 +39,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests which visual sources can safely supply an acrylic element.
+    /// </summary>
     public sealed class AcrylicSourceMapTests
     {
+        /// <summary>
+        /// Accepts a disjoint sibling as the acrylic source.
+        /// </summary>
         [Fact]
         public Task DisjointSiblingIsAcceptedAsync()
         {
@@ -48,6 +54,9 @@ namespace Fluence.Wpf.Tests.Control
                 Assert.Equal(AcrylicFallbackReason.None, AcrylicSourceMap.Evaluate(owner, source, new Size(80, 60), 8).Reason));
         }
 
+        /// <summary>
+        /// Rejects a visual that names itself as its acrylic source.
+        /// </summary>
         [Fact]
         public Task SelfSourceIsRejectedAsync()
         {
@@ -55,6 +64,9 @@ namespace Fluence.Wpf.Tests.Control
                 Assert.Equal(AcrylicFallbackReason.CyclicSource, AcrylicSourceMap.Evaluate(owner, owner, new Size(80, 60), 8).Reason));
         }
 
+        /// <summary>
+        /// Rejects an ancestor as the acrylic source.
+        /// </summary>
         [Fact]
         public Task AncestorSourceIsRejectedAsync()
         {
@@ -62,6 +74,9 @@ namespace Fluence.Wpf.Tests.Control
                 Assert.Equal(AcrylicFallbackReason.CyclicSource, AcrylicSourceMap.Evaluate(owner, root, new Size(80, 60), 8).Reason));
         }
 
+        /// <summary>
+        /// Rejects a descendant as the acrylic source.
+        /// </summary>
         [Fact]
         public Task DescendantSourceIsRejectedAsync()
         {
@@ -75,6 +90,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects a source detached from the visual tree.
+        /// </summary>
         [Fact]
         public Task DetachedSourceIsRejectedAsync()
         {
@@ -83,6 +101,9 @@ namespace Fluence.Wpf.Tests.Control
                     AcrylicSourceMap.Evaluate(owner, new Border(), new Size(80, 60), 8).Reason));
         }
 
+        /// <summary>
+        /// Reports an unavailable source for a sampling rectangle outside its bounds.
+        /// </summary>
         [Fact]
         public Task OutsideSourceBoundsReturnsUnavailableSourceAsync()
         {
@@ -96,6 +117,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects an acrylic source hosted in a different window.
+        /// </summary>
         [Fact]
         public Task DifferentWindowSourceIsRejectedAsync()
         {
@@ -118,6 +142,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects a popup source hosted in a separate native window.
+        /// </summary>
         [Fact]
         public Task PopupSourceIsRejectedAsDifferentHwndAsync()
         {
@@ -140,6 +167,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects a reference to a registered output inside a nested drawing brush.
+        /// </summary>
         [Fact]
         public Task NestedDrawingBrushReferenceToRegisteredOutputIsRejectedAsync()
         {
@@ -154,6 +184,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Accepts an ordinary visual brush with no feedback into the output.
+        /// </summary>
         [Fact]
         public Task OrdinaryVisualBrushDoesNotCreateFeedbackAsync()
         {
@@ -167,6 +200,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects a styled border brush that references a registered output.
+        /// </summary>
         [Fact]
         public Task StyledBorderBrushReferenceToRegisteredOutputIsRejectedAsync()
         {
@@ -183,6 +219,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Accepts a shared border brush that introduces no feedback.
+        /// </summary>
         [Fact]
         public Task StyledSafeSharedBorderBrushIsAcceptedAsync()
         {
@@ -198,6 +237,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects a feedback reference introduced by a control trigger and recovers when the trigger clears.
+        /// </summary>
         [Fact]
         public Task TriggeredControlBorderBrushReferenceToOutputIsRejectedAndRecoversAsync()
         {
@@ -225,6 +267,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects a cycle through two linked brushes.
+        /// </summary>
         [Fact]
         public Task TwoHopBrushCycleIsRejectedAsync()
         {
@@ -237,6 +282,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects a cycle that spans several linked brushes.
+        /// </summary>
         [Fact]
         public Task LongerBrushCycleIsRejectedAsync()
         {
@@ -253,6 +301,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Accepts shared visual-brush content with no reference cycle.
+        /// </summary>
         [Fact]
         public Task SharedAcyclicVisualBrushContentIsAcceptedAsync()
         {
@@ -269,6 +320,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects an indirect brush reference to a registered output.
+        /// </summary>
         [Fact]
         public Task IndirectBrushReferenceToRegisteredOutputIsRejectedAsync()
         {
@@ -283,6 +337,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects an indirect brush reference to a registered owner.
+        /// </summary>
         [Fact]
         public Task IndirectBrushReferenceToRegisteredOwnerIsRejectedAsync()
         {
@@ -297,6 +354,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects a reference to the output in a drawing group's opacity mask.
+        /// </summary>
         [Fact]
         public Task DrawingGroupOpacityMaskReferenceToOutputIsRejectedAsync()
         {
@@ -311,6 +371,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects a reference to the output inside a drawing image.
+        /// </summary>
         [Fact]
         public Task DrawingImageReferenceToOutputIsRejectedAsync()
         {
@@ -326,6 +389,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects a native window host reached through a visual brush.
+        /// </summary>
         [Fact]
         public Task HwndHostBehindVisualBrushIsRejectedAsync()
         {
@@ -338,6 +404,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects an unregistered brush that feeds the owner or source back into itself.
+        /// </summary>
         [Fact]
         public Task UnregisteredBrushReferenceToOwnerOrSourceIsRejectedAsync()
         {
@@ -353,6 +422,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Detects a cycle across owners even when the visuals have no ancestor relationship.
+        /// </summary>
         [Fact]
         public Task CrossOwnerGraphCycleIsRejectedWithoutVisualAncestryAsync()
         {
@@ -370,6 +442,11 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Maps translation, padding and cropping at the device scale.
+        /// </summary>
+        /// <param name="scale">The device scale applied to both axes.</param>
+        /// <param name="expectedPad">The expected padding along each axis in physical pixels.</param>
         [Theory]
         [InlineData(1.0, 8)]
         [InlineData(1.5, 12)]
@@ -393,6 +470,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(new Point(0, 0), result.SourceToOwner.Transform(new Point(10, 20)));
         }
 
+        /// <summary>
+        /// Clamps the padded sample rectangle to the scaled source bounds.
+        /// </summary>
         [Fact]
         public void ScaledSourceClampsPaddedSourceBounds()
         {
@@ -407,6 +487,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(new Point(1, 1), result.SourceToOwner.Transform(new Point(12, 21.5)));
         }
 
+        /// <summary>
+        /// Recomputes the target crop and source rectangle for a rectangular viewport clip.
+        /// </summary>
         [Fact]
         public void RectangularViewportClipChangesTargetCropAndSourceRect()
         {
@@ -420,6 +503,13 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(new Rect(20, 20, 40, 30), result.SourceRect);
         }
 
+        /// <summary>
+        /// Rejects reflected, singular and skewed transformation matrices.
+        /// </summary>
+        /// <param name="m11">The first-row, first-column transform coefficient.</param>
+        /// <param name="m12">The first-row, second-column transform coefficient.</param>
+        /// <param name="m21">The second-row, first-column transform coefficient.</param>
+        /// <param name="m22">The second-row, second-column transform coefficient.</param>
         [Theory]
         [InlineData(-1.0, 0.0, 0.0, 1.0)]
         [InlineData(0.0, 0.0, 0.0, 1.0)]
@@ -434,6 +524,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(AcrylicFallbackReason.UnsupportedTransform, result.Reason);
         }
 
+        /// <summary>
+        /// Rejects a device transform containing a non-finite coefficient.
+        /// </summary>
         [Fact]
         public void NonfiniteDeviceTransformIsUnsupported()
         {
@@ -444,6 +537,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal(AcrylicFallbackReason.UnsupportedTransform, result.Reason);
         }
 
+        /// <summary>
+        /// Rejects a nonrectangular source clip.
+        /// </summary>
         [Fact]
         public Task NonrectangularSourceClipIsUnsupportedAsync()
         {
@@ -455,6 +551,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Recovers after an unsupported rounded source clip is removed.
+        /// </summary>
         [Fact]
         public Task RoundedRectangleSourceClipIsUnsupportedAndRecoversAsync()
         {
@@ -473,6 +572,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects a visual source that contains a native window host.
+        /// </summary>
         [Fact]
         public Task HwndHostBelowSourceIsRejectedAsync()
         {
@@ -484,6 +586,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects reflected and rotated transforms on a live source.
+        /// </summary>
         [Fact]
         public Task ReflectedAndRotatedLiveSourcesAreRejectedAsync()
         {
@@ -504,6 +609,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Maps a live axis-aligned scale to the source coordinates.
+        /// </summary>
         [Fact]
         public Task LiveAxisAlignedScaleMapsWithoutBoundingBoxGuessAsync()
         {
@@ -522,6 +630,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects a non-affine transform even when it agrees at the sampled points.
+        /// </summary>
         [Fact]
         public Task NonAffineTransformMatchingOldSamplesIsRejectedAsync()
         {
@@ -534,6 +645,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Composes nested affine transform groups in their declared order.
+        /// </summary>
         [Fact]
         public Task NestedAffineGeneralTransformGroupsComposeInOrderAsync()
         {
@@ -571,6 +685,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Recomputes the mapped source bounds as the viewport scrolls.
+        /// </summary>
         [Fact]
         public Task ScrollOffsetRecomputesMappedSourceBoundsAsync()
         {
@@ -614,6 +731,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Limits sampling behind a scroll viewer to its visible viewport.
+        /// </summary>
         [Fact]
         public Task SourceBehindClippedScrollViewportCannotBeSampledOutsideViewportAsync()
         {
@@ -652,6 +772,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Allows the registered owner, source and output to be garbage collected.
+        /// </summary>
         [Fact]
         public Task RegistrationDoesNotRootOwnerSourceOrOutputAsync()
         {
