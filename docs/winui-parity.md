@@ -1,6 +1,6 @@
 ﻿# WinUI 3 parity and WPF differences
 
-Fluence.Wpf follows the Windows 11 Fluent visual language and many WinUI 3 control names. It remains a WPF library. This page helps when moving a WinUI example into a WPF application or deciding whether a familiar WinUI pattern is available.
+If you are adapting a WinUI 3 example for WPF, check the control and resource names first. Fluence.Wpf uses many of the same names and follows the Windows 11 Fluent design. The rows below cover what you may need to change in your WPF project.
 
 ## What maps directly
 
@@ -9,7 +9,7 @@ Fluence.Wpf follows the Windows 11 Fluent visual language and many WinUI 3 contr
 - Light, Dark, and High Contrast are supported, with live theme and accent updates through published WPF resources.
 - `ThemeResourceExtension` and `ThemeDictionary` provide WPF equivalents of theme-aware markup and per-theme values.
 
-The [control catalog](controls.md) and [theme reference](theming.md) define the actual shipped surface. The public API and resource-key baselines in the repository are the exact inventories.
+Look up a control in the [control catalog](controls.md) or a resource in the [theme reference](theming.md). The repository keeps the full lists as public API and resource-key baselines.
 
 ## Differences to account for
 
@@ -55,7 +55,7 @@ WinUI documents these semantic elevation values, with a 1 px contour for each su
 | Flyout | 32 |
 | Dialog or window | 128 |
 
-A button stays at elevation 2 for rest and hover, then drops to 1 when pressed. Shadow size and softness increase with elevation, while the rendered intensity changes by theme. The control elevation border gradients in Fluence follow the WinUI CommonStyles definitions. Popup shadows are a WPF approximation: one fixed `DropShadowEffect` currently serves several transient surface types. WinUI's documentation does not provide a numeric conversion from those semantic elevation values to WPF blur, opacity, or offset. Changing those parameters without controlled Light and Dark reference captures would substitute guesswork for measured parity. See the [WinUI elevation guidance](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/layering), [WinUI CommonStyles](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml), and [ThemeShadow API](https://learn.microsoft.com/en-us/uwp/api/windows.ui.xaml.media.themeshadow?view=winrt-28000).
+A button stays at elevation 2 for rest and hover, then drops to 1 when pressed. Shadow size and softness increase with elevation, while the rendered intensity changes by theme. The control elevation border gradients in Fluence follow the WinUI CommonStyles definitions. Popup shadows are a WPF approximation: one fixed `DropShadowEffect` currently serves several transient surface types. WinUI's documentation does not provide a numeric conversion from those semantic elevation values to WPF blur, opacity, or offset. A closer match would need controlled reference captures in both Light and Dark. See the [WinUI elevation guidance](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/layering), [WinUI CommonStyles](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/Common_themeresources_any.xaml), and [ThemeShadow API](https://learn.microsoft.com/en-us/uwp/api/windows.ui.xaml.media.themeshadow?view=winrt-28000).
 
 ## Toolkit and WinUI additions
 

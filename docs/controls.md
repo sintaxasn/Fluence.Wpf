@@ -1,6 +1,6 @@
 ﻿# Control catalog
 
-This catalog lists the public controls in `Fluence.Wpf.Controls`. Add `xmlns:fluence="http://schemas.fluencewpf.com"` in XAML and call `ApplicationThemeManager.Apply` before creating the first window. The [gallery](../Fluence.Wpf.Demo/README.md) groups live examples by task. The [C# API reference](api/index.md) documents each type's constructors, properties, methods, and events. Follow the [Basic walkthrough](csharp/usage.md) for a runnable XAML example.
+Choose a control from `Fluence.Wpf.Controls` by the job you need it to do. Add `xmlns:fluence="http://schemas.fluencewpf.com"` to your XAML and call `ApplicationThemeManager.Apply` before you create the first window. The [Basic walkthrough](csharp/usage.md) gives you a runnable window. Try the controls in the [gallery](../Fluence.Wpf.Demo/README.md) or look up constructors, properties, methods, and events in the [C# API reference](api/index.md).
 
 ## Window and application shell
 

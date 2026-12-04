@@ -2,13 +2,11 @@
 
 <span id="theme-resources-and-publication"></span>
 
-This page describes the resource keys applications can use. For a first app, begin with the [Basic walkthrough](csharp/usage.md).
-
-This page is the supported resource-key reference for Fluence.Wpf. Use it when styling application content or writing a control template. The complete, build-checked key inventory is [`PublicKeys.txt`](../Fluence.Wpf.Tests/Theming/golden/PublicKeys.txt); the families below explain how to use those keys.
+Use these keys to style your own XAML or write a control template. The build checks the full list in [`PublicKeys.txt`](../Fluence.Wpf.Tests/Theming/golden/PublicKeys.txt). If you still need to set up your first window, start with the [Basic walkthrough](csharp/usage.md).
 
 ## Initialize and consume resources
 
-Call `ApplicationThemeManager.Apply` before showing the first window. It creates a resource dictionary with colors and brushes, then loads typography and control templates. Theme and accent updates replace the computed dictionary, so use `DynamicResource` for live values:
+Call `ApplicationThemeManager.Apply` before showing your first window. It creates a dictionary of colors and brushes, then loads typography and control templates. The manager replaces the computed dictionary when you change the theme or accent. Use `DynamicResource` to pick up the new values.
 
 ```xml
 <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
@@ -16,7 +14,7 @@ Call `ApplicationThemeManager.Apply` before showing the first window. It creates
         CornerRadius="{DynamicResource OverlayCornerRadius}" />
 ```
 
-Each published color normally has a frozen `SolidColorBrush` sibling with `Brush` appended. Use the brush key for brush properties. Some special brush keys have no color sibling, and a few accent brushes intentionally differ from the same-named color's direct conversion. Consult the frozen inventory for exact spelling.
+Most color keys have a matching frozen `SolidColorBrush` with `Brush` at the end of its name. Use that key for brush properties. Some brushes have no matching color, and a few accent brushes use a different value from the corresponding color. Check the inventory for the exact key.
 
 For theme resolution and transition behavior, see [Theme pipeline internals](explanation/theme-pipeline.md).
 
