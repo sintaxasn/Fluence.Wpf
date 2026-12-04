@@ -4,11 +4,11 @@
 
 Fluence.Wpf brings native Windows 11-style (Fluent) windows and controls - including automatic light / dark mode and customisable accent colors - without requiring you to rewrite your app for WinUI or upgrade to the latest .NET release. It comes as a NuGet package for C# developers, and a handy PowerShell module for administrators who need to create modern user experiences. 
 
-The **.NET Framework 4.7.2** asset supports Windows 10 version 1809 and later. For new applications, use **.NET 10** and target `net10.0-windows10.0.26100.0` or a later Windows API version. The shipped modern assets declare Windows build 26100 as the minimum OS. The **.NET 8** asset remains available for compatibility with existing applications. It uses WPF with no Windows App SDK or WinUI runtime dependency. See the [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) for runtime servicing dates.
+The **.NET Framework 4.7.2** asset supports Windows 10 version 1809 and later. For new applications, use **.NET 10** and target `net10.0-windows10.0.26100.0` or a later Windows API version. The .NET 10 asset declares Windows build 26100 as the minimum OS. Both assets use WPF with no Windows App SDK or WinUI runtime dependency. See the [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) for runtime servicing dates.
 
 When a modern consumer targets an earlier Windows API version, NuGet can select the .NET Framework asset and emit `NU1701`. Target Windows build 26100 or later to select a modern asset.
 
-[![NuGet](https://img.shields.io/nuget/v/Fluence.Wpf.svg)](https://www.nuget.org/packages/Fluence.Wpf) [![Downloads](https://img.shields.io/nuget/dt/Fluence.Wpf.svg)](https://github.com/sintaxasn/Fluence.Wpf/releases/latest) [![Build](https://github.com/sintaxasn/Fluence.Wpf/actions/workflows/build.yml/badge.svg)](https://github.com/sintaxasn/Fluence.Wpf/actions/workflows/build.yml) [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE) [![Targets](https://img.shields.io/badge/targets-net472%20%7C%20net8.0--windows%20%7C%20net10.0--windows-informational.svg)](https://fluencewpf.com/docs/csharp/requirements)
+[![NuGet](https://img.shields.io/nuget/v/Fluence.Wpf.svg)](https://www.nuget.org/packages/Fluence.Wpf) [![Downloads](https://img.shields.io/nuget/dt/Fluence.Wpf.svg)](https://github.com/sintaxasn/Fluence.Wpf/releases/latest) [![Build](https://github.com/sintaxasn/Fluence.Wpf/actions/workflows/build.yml/badge.svg)](https://github.com/sintaxasn/Fluence.Wpf/actions/workflows/build.yml) [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE) [![Targets](https://img.shields.io/badge/targets-net472%20%7C%20net10.0--windows-informational.svg)](https://fluencewpf.com/docs/csharp/requirements)
 
 ## Choose a starting point
 
@@ -66,7 +66,7 @@ dotnet build Fluence.Wpf/Fluence.Wpf.csproj -c Release
 pwsh -NoProfile -File Fluence.Wpf.PowerShell.Module/build/Build-Module.ps1 -Configuration Release
 ```
 
-Follow [PowerShell basic usage](https://fluencewpf.com/docs/powershell/usage) for import and a first dialog. The module qualifies Windows PowerShell 5.1 and PowerShell 7.6 LTS. The [module requirements](Fluence.Wpf.PowerShell.Module/README.md#requirements) describe the compatibility floor for older hosts. The [functions reference](https://fluencewpf.com/docs/powershell/reference) lists the exported commands.
+Follow [PowerShell basic usage](https://fluencewpf.com/docs/powershell/usage) for import and a first dialog. The module supports Windows PowerShell 5.1 and PowerShell 7.6 or later. See the [module requirements](Fluence.Wpf.PowerShell.Module/README.md#requirements) for platform and host details. The [functions reference](https://fluencewpf.com/docs/powershell/reference) lists the exported commands.
 
 ## Explore the demos
 

@@ -25,7 +25,7 @@
       <_FluenceUnreviewedSuppression Include="$([MSBuild]::Unescape($([System.Text.RegularExpressions.Regex]::Replace('$(NoWarn);$(WarningsNotAsErrors)', '[,\s]+', ';'))))" />
       <_FluenceUnreviewedSuppression Remove="1701;1702;CS1701;CS1702" />
       <_FluenceUnreviewedSuppression Remove="SYSLIB1045;SYSLIB1054" Condition="'$(MSBuildProjectName)' == 'Fluence.Wpf'" />
-      <_FluenceUnreviewedSuppression Remove="CA1707" Condition="'$(MSBuildProjectName)' == 'Fluence.Wpf.Tests' Or '$(MSBuildProjectName)' == 'Fluence.Wpf.Tests.Smoke'" />
+      <_FluenceUnreviewedSuppression Remove="CA1707" Condition="'$(MSBuildProjectName)' == 'Fluence.Wpf.Tests'" />
     </ItemGroup>
     <Error Condition="'$(AnalysisLevel)' != 'latest-all' Or '$(EnableNETAnalyzers)' != 'true' Or '$(RunAnalyzers)' != 'true' Or '$(RunAnalyzersDuringBuild)' != 'true' Or '$(TreatWarningsAsErrors)' != 'true' Or '$(EnforceCodeStyleInBuild)' != 'true'"
            Text="$(MSBuildProjectName) ($(TargetFramework)) must enable all SDK analyzers and treat warnings as errors." />

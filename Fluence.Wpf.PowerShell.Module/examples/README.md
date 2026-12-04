@@ -1,6 +1,6 @@
 ﻿# PowerShell examples
 
-These six scripts demonstrate the packaged module from a source checkout. Each imports the local module, so [stage the library](../README.md#use-the-module-from-a-source-checkout) first. Run commands below from the `Fluence.Wpf.PowerShell.Module` directory with Windows PowerShell 5.1 or PowerShell 7.4 or later on Windows.
+These six scripts demonstrate the packaged module from a source checkout. Each imports the local module, so [stage the library](../README.md#use-the-module-from-a-source-checkout) first. Run commands below from the `Fluence.Wpf.PowerShell.Module` directory with Windows PowerShell 5.1 or PowerShell 7.6 or later on Windows.
 
 ```powershell
 pwsh -NoProfile -File .\examples\01-Message.ps1

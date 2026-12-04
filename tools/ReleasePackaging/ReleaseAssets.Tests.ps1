@@ -7,7 +7,6 @@
     $script:releaseRepository = 'fixture/fluence'
     $script:expectedNames = @(
         'Fluence.Wpf-v0.9.8-rc.1-net472.zip'
-        'Fluence.Wpf-v0.9.8-rc.1-net8.0-windows.zip'
         'Fluence.Wpf-v0.9.8-rc.1-net10.0-windows.zip'
         'Fluence.Wpf.Demo-v0.9.8-rc.1-net472.zip'
         'Fluence.Wpf.0.9.8-rc.1.nupkg'
@@ -156,7 +155,7 @@ Describe 'Recoverable GitHub release' {
         }
     }
 
-    It 'retries with the original bytes after <After> successful uploads' -ForEach @(0..8 | ForEach-Object { @{ After = $_ } }) {
+    It 'retries with the original bytes after <After> successful uploads' -ForEach @(0..7 | ForEach-Object { @{ After = $_ } }) {
         $script:fixture.FailAfter = $After
         { Invoke-ReleaseFixture 1 } | Should -Throw '*Injected interrupted upload*'
         $script:fixture.Release.draft | Should -BeTrue
@@ -167,7 +166,7 @@ Describe 'Recoverable GitHub release' {
 
         $script:fixture.Release.draft | Should -BeFalse
         $script:fixture.ArchiveDownloads | Should -Be 1
-        $script:fixture.Uploads.Count | Should -Be 9
+        $script:fixture.Uploads.Count | Should -Be ($script:expectedNames.Count + 1)
         $script:fixture.Deleted.Count | Should -Be 0
         $script:fixture.Publications | Should -Be 1
         foreach ($name in $script:expectedNames)
@@ -188,7 +187,7 @@ Describe 'Recoverable GitHub release' {
 
         $script:fixture.Deleted.Count | Should -Be 1
         $script:fixture.Deleted[0] | Should -Be $starterId
-        $script:fixture.Uploads.Count | Should -Be 9
+        $script:fixture.Uploads.Count | Should -Be ($script:expectedNames.Count + 1)
     }
 
     It 'reads a newly created draft through a temporary listing delay without recreating it' {
@@ -211,7 +210,7 @@ Describe 'Recoverable GitHub release' {
         Invoke-ReleaseFixture 3
 
         $script:fixture.ArchiveDownloads | Should -Be 0
-        $script:fixture.Uploads.Count | Should -Be 9
+        $script:fixture.Uploads.Count | Should -Be ($script:expectedNames.Count + 1)
         $script:fixture.Publications | Should -Be 1
         foreach ($name in $script:expectedNames | Where-Object { $_ -match '\.s?nupkg$' })
         {
@@ -236,7 +235,7 @@ Describe 'Recoverable GitHub release' {
 
         { Invoke-ReleaseFixture 2 } | Should -Throw
 
-        $script:fixture.Uploads.Count | Should -Be 9
+        $script:fixture.Uploads.Count | Should -Be ($script:expectedNames.Count + 1)
         $script:fixture.Deleted.Count | Should -Be 0
         $script:fixture.Publications | Should -Be 0
     }

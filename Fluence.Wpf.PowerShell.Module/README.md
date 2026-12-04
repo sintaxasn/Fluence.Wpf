@@ -8,9 +8,9 @@ The [PowerShell documentation](https://fluencewpf.com/docs/powershell/) contains
 
 - Windows PowerShell 5.1 (`powershell.exe`) with .NET Framework 4.7.2 or later and Windows 10 version 1809 or later.
 - PowerShell 7.6 LTS (`pwsh`) on Windows build 26100 or later for Core release qualification. Mica and Tabbed backdrops require Windows 11.
-- A staged or packaged module containing `lib/net472` and `lib/net8.0-windows10.0.26100.0`.
+- A staged or packaged module containing `lib/net472` and `lib/net10.0-windows10.0.26100.0`.
 
-The module manifest declares PowerShell 5.1 as its minimum. The Core loader continues to accept PowerShell 7.4 and later based on assembly compatibility. PowerShell 7.4 and 7.5 have reached end of support. Use PowerShell 7.6 LTS to receive servicing updates. See the [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle).
+The module manifest declares PowerShell 5.1 as its minimum. The Core loader requires PowerShell 7.6 or later because the library targets .NET 10. Use PowerShell 7.6 LTS to receive servicing updates. See the [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle).
 
 ## Install a release ZIP
 
@@ -21,7 +21,7 @@ Import-Module Fluence.Wpf.PowerShell
 Get-Command -Module Fluence.Wpf.PowerShell
 ```
 
-The loader selects the `net472` library on Windows PowerShell and the `net8.0-windows10.0.26100.0` library on PowerShell 7. A release ZIP already contains both builds.
+The loader selects the `net472` library on Windows PowerShell and the `net10.0-windows10.0.26100.0` library on PowerShell 7. A release ZIP already contains both builds.
 
 ## Install from PowerShell Gallery
 

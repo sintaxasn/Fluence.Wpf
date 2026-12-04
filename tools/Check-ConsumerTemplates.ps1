@@ -681,7 +681,7 @@ function Test-PackageConsumer {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'PackageConsumerProbe.cs') -Destination (Join-Path $probe 'Program.cs')
     $sampleData = @{ Count = 0; Assets = @() }
     if ($GalleryTestExecutable) { $sampleData = Export-GallerySamples $probe }
-    $frameworks = @('net472', 'net8.0-windows10.0.26100.0', 'net10.0-windows10.0.26100.0')
+    $frameworks = @('net472', 'net10.0-windows10.0.26100.0')
     $project = Join-Path $probe 'PackageConsumer.csproj'
     $projectContents = @"
 <Project Sdk="Microsoft.NET.Sdk">

@@ -9,7 +9,6 @@ function Get-ReleaseFileName
     $version = $Tag.Substring(1)
     @(
         "Fluence.Wpf-$Tag-net472.zip"
-        "Fluence.Wpf-$Tag-net8.0-windows.zip"
         "Fluence.Wpf-$Tag-net10.0-windows.zip"
         "Fluence.Wpf.Demo-$Tag-net472.zip"
         "Fluence.Wpf.$version.nupkg"

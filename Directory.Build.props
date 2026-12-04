@@ -1,7 +1,7 @@
 ﻿<Project>
   <!-- Common properties for all Fluence.Wpf projects -->
   <PropertyGroup>
-    <LangVersion>latest</LangVersion>
+    <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
     <Deterministic>true</Deterministic>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -111,7 +111,7 @@
 
   <!--
     Meziantou.Polyfill opt-in allowlist (prefix-matched XML doc IDs, pipe-separated). This is the
-    shared core every project needs on net472 (and net8 where the package is referenced); projects
+    shared core every project needs on net472; projects
     append their own entries by prefixing $(MeziantouPolyfill_IncludedPolyfills). The two attribute
     entries are the dependency closure of the generated Index/Range types.
   -->

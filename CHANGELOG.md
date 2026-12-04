@@ -32,6 +32,8 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 
 #### Breaking changes and migration
 
+- **.NET 8 and PowerShell 7.4 or 7.5.** The library now ships `net472` and `net10.0-windows10.0.26100.0` after .NET 8 reached end of support on 2026-11-10. Move .NET 8 applications to .NET 10 to use new releases. The PowerShell module loads the .NET 10 asset in PowerShell 7.6 and later. Windows PowerShell 5.1 continues to load the .NET Framework asset.
+
 - **Picker XAML resource keys.** `DatePickerColumnItemTemplate` and `TimePickerColumnItemTemplate` were removed. If a custom template references either key, remove the `ItemTemplate` assignment to use the stock column presentation, or supply an application-owned `DataTemplate`.
 - **Asynchronous suggestions.** `AutoSuggestBoxTextChangedEventArgs.CheckCurrent()` now identifies the exact edit that raised the event. If the user types A, then B, then A again, results from the first A are stale. Check the event after awaiting the lookup and apply results only for the current edit.
 
@@ -41,7 +43,7 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 - The Gallery organizes its 19 browse pages into six families shared by Home and the navigation pane. Search opens individual examples and matches multiple query words. The Data page now includes data binding, and the former Forms page appears as Pickers. Long pages offer an **On this page** menu, related controls, and copyable examples.
 - Gallery layouts now group range inputs, collection browsing, pane sizing, and editing controls with their related examples. Pickers demonstrates a US date and 12-hour time. Acrylic demonstrates the default material, tint, fallback, and luminosity. The PowerShell Controls Tour adds Workflows, Editing, and Panels pages.
 - Compact `NumberBox` shows stacked chevrons at rest. Focusing the field opens its spin popup. `RatingControl` uses 16-DIP stars with 8-DIP spacing, and `TreeView` uses a 28-DIP minimum row height. Empty date and time pickers display individual segments unless a custom `PlaceholderText` is supplied.
-- CI checks the exact cases assigned to each test lane. The ordinary suite now covers 2,126 cases on .NET 10 and 2,119 on .NET Framework 4.7.2. The collapsed-column regression adds one case on each target.
+- The .NET 8 smoke lane and release ZIP were removed with that target. CI checks the exact cases assigned to each full test lane. The ordinary suite now covers 2,126 cases on .NET 10 and 2,119 on .NET Framework 4.7.2. The collapsed-column regression adds one case on each target.
 - The .NET Framework 4.7.2 package now accepts `Microsoft.Bcl.Memory` 10.0.12, so applications using PSADT's dependency version can restore Fluence without upgrading it.
 - Release retries reuse verified artifacts, and PowerShell packaging checks both library builds for the target framework, version, and source revision. The window diagnostic probe can save paired WPF and composed-screen captures.
 

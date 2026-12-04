@@ -37,8 +37,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-          # Keep the .NET 8 desktop runtime available for compatibility tests.
-          dotnet-version: '8.0.428'
           cache: true
           cache-dependency-path: |
             **/packages.lock.json
@@ -153,10 +151,6 @@ jobs:
           ./tools/Test-XunitLanes.ps1 -Framework net472 -ResultsDirectory TestResults/net472
           ./tools/Test-XunitLanes.ps1 -Framework net10 -ResultsDirectory TestResults/net10
 
-      - name: Test (.NET 8, smoke lane)
-        run: Fluence.Wpf.Tests.Smoke\bin\Release\net8.0-windows10.0.26100.0\Fluence.Wpf.Tests.Smoke.exe --report-xunit-trx --report-xunit-trx-filename net8.smoke.trx --results-directory TestResults/net8 --no-ansi --progress off
-        shell: cmd
-
       - name: Upload library artifacts (.NET 10.x)
         uses: actions/upload-artifact@v7
         with:
@@ -167,18 +161,6 @@ jobs:
             Fluence.Wpf/bin/Release/net10.0-windows10.0.26100.0/Fluence.Wpf.xml
             Fluence.Wpf/bin/Release/net10.0-windows10.0.26100.0/Microsoft.Windows.SDK.NET.dll
             Fluence.Wpf/bin/Release/net10.0-windows10.0.26100.0/WinRT.Runtime.dll
-          retention-days: 30
-
-      - name: Upload library artifacts (.NET 8)
-        uses: actions/upload-artifact@v7
-        with:
-          name: fluence-wpf-release-dotnet8
-          path: |
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/Fluence.Wpf.dll
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/Fluence.Wpf.pdb
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/Fluence.Wpf.xml
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/Microsoft.Windows.SDK.NET.dll
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/WinRT.Runtime.dll
           retention-days: 30
 
       - name: Upload library artifacts (.NET Framework 4.7.2)
@@ -252,12 +234,6 @@ jobs:
         with:
           name: fluence-wpf-release-dotnet472
           path: Fluence.Wpf/bin/Release/net472
-
-      - name: Download library binaries (.NET 8)
-        uses: actions/download-artifact@v8
-        with:
-          name: fluence-wpf-release-dotnet8
-          path: Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0
 
       - name: Download library binaries (.NET 10)
         uses: actions/download-artifact@v8
@@ -482,7 +458,6 @@ jobs:
           if ($sdk -cne $env:BUILD_SDK) { throw "Release SDK $sdk differs from build SDK $env:BUILD_SDK." }
           New-Item -ItemType Directory dist | Out-Null
           Compress-Archive -Path artifacts/fluence-wpf-release-dotnet472/* -DestinationPath "dist/Fluence.Wpf-${env:TAG}-net472.zip"
-          Compress-Archive -Path artifacts/fluence-wpf-release-dotnet8/* -DestinationPath "dist/Fluence.Wpf-${env:TAG}-net8.0-windows.zip"
           Compress-Archive -Path artifacts/fluence-wpf-release-dotnet10/* -DestinationPath "dist/Fluence.Wpf-${env:TAG}-net10.0-windows.zip"
           Compress-Archive -Path artifacts/fluence-wpf-demo/* -DestinationPath "dist/Fluence.Wpf.Demo-${env:TAG}-net472.zip"
           Copy-Item artifacts/fluence-wpf-nupkg/*.nupkg dist/

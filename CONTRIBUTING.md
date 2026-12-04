@@ -4,14 +4,14 @@ Fluence.Wpf welcomes bug fixes and focused control work. Read the [developer han
 
 ## Build
 
-Build on Windows with the exact .NET 10 SDK version pinned in `global.json`. Run these commands from the repository root.
+Build on Windows with a stable .NET 10 SDK at or above the version in `global.json`. When none is installed, the SDK resolver uses a later stable major version. Run these commands from the repository root.
 
 ```powershell
 dotnet restore Fluence.Wpf.sln
 dotnet build Fluence.Wpf.sln -c Debug
 ```
 
-The library targets .NET Framework 4.7.2, .NET 8 for Windows, and .NET 10 for Windows. The gallery targets .NET Framework 4.7.2 and .NET 10; the MVVM demo targets .NET 10. The PowerShell module is outside the solution and has its own build and verification scripts.
+The library targets .NET Framework 4.7.2 and .NET 10 for Windows. The gallery targets .NET Framework 4.7.2 and .NET 10; the MVVM demo targets .NET 10. The PowerShell module is outside the solution and has its own build and verification scripts.
 
 ## Run the .NET tests
 
@@ -21,7 +21,7 @@ The xunit.v3 suite uses Microsoft Testing Platform. Build the solution, then run
 Fluence.Wpf.Tests/bin/Debug/net10.0-windows10.0.26100.0/Fluence.Wpf.Tests.exe --filter-not-trait "Category=Screenshots" --no-ansi --progress off
 ```
 
-The .NET 8 smoke suite is a separate project. Run tests relevant to a change across each affected target framework. UI tests need Windows and an interactive desktop.
+Run tests relevant to a change across each affected target framework. UI tests need Windows and an interactive desktop.
 
 CI uses `tools/Test-XunitLanes.ps1` for complementary lanes on both full test targets. The same commands work locally after a Debug build:
 

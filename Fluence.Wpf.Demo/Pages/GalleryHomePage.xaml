@@ -121,7 +121,7 @@
                         Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                         Style="{StaticResource BodyTextBlockStyle}"
                         TextWrapping="Wrap"
-                        Text=".NET Framework 4.7.2, .NET 8, and .NET 10 or later &#xB7; Windows PowerShell 5.1 and PowerShell 7.4 or later" />
+                        Text=".NET Framework 4.7.2 and .NET 10 or later &#xB7; Windows PowerShell 5.1 and PowerShell 7.6 or later" />
                 </StackPanel>
 
                 <TextBlock
