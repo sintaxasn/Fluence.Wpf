@@ -38,6 +38,11 @@
     <PackageValidationBaselineVersion Condition="'$(EnablePackageValidation)' == 'true' and '$(PackageValidationBaselineVersion)' == ''">0.9.7</PackageValidationBaselineVersion>
   </PropertyGroup>
 
+  <ItemGroup Condition="'$(EnablePackageValidation)' == 'true' and '$(PackageValidationBaselineVersion)' == '0.9.7'">
+    <!-- The 0.9.7 baseline shipped .NET 8. The current package retires it. -->
+    <PackageValidationBaselineFrameworkToIgnore Include="net8.0-windows10.0.26100" />
+  </ItemGroup>
+
   <ItemGroup Label="NuGet package content">
     <None Include="..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\assets\Fluence_Icon_128.png" Pack="true" PackagePath="\" />
