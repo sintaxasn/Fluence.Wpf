@@ -40,6 +40,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     remain under artifacts/feature-animation for review.
 .PARAMETER Only
     Optional animation name, for example controls-light.
+.PARAMETER SegmentIndex
+    Capture one state of the selected variant as a 50 fps, two-second segment.
+    Use a separate process per segment, then run Compose-FeatureAnimations.ps1.
+.PARAMETER MaxCaptureGapMilliseconds
+    Reject segmented captures with a gap longer than this number of milliseconds.
+    Defaults to 50 ms; inspect timeline.json for all actual sample times.
 .PARAMETER WallpaperPath
     Path to the website backdrop wallpaper image. Required when capturing either
     backdrop variant so Acrylic samples that image from a real window behind it.
@@ -56,6 +62,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     Skip the default reversible minimization of other desktop windows during capture.
 .EXAMPLE
     powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File build/Capture-FeatureAnimations.ps1 -WallpaperPath C:\Images\backdrops-coronascape.webp
+.EXAMPLE
+    powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File build/Capture-FeatureAnimations.ps1 -Only themes-light -SegmentIndex 0
 #>
 [CmdletBinding()]
 [OutputType([void])]
@@ -65,6 +73,14 @@ param
     [ValidateSet('controls-light', 'controls-dark', 'themes-light', 'themes-dark',
         'accents-light', 'accents-dark', 'backdrops-light', 'backdrops-dark')]
     [string]$Only,
+
+    [Parameter()]
+    [ValidateRange(-1, 8)]
+    [int]$SegmentIndex = -1,
+
+    [Parameter()]
+    [ValidateRange(20, 1000)]
+    [double]$MaxCaptureGapMilliseconds = 50,
 
     [Parameter()]
     [string]$WallpaperPath,
@@ -102,6 +118,12 @@ function Get-CaptureSha256([string]$Path)
 if ([System.Threading.Thread]::CurrentThread.GetApartmentState() -ne [System.Threading.ApartmentState]::STA)
 {
     throw 'Run Capture-FeatureAnimations.ps1 with powershell.exe -STA.'
+}
+
+$segmented = $SegmentIndex -ge 0
+if ($segmented -and -not $Only)
+{
+    throw 'Supply -Only when capturing one segment.'
 }
 
 $captureBackdrops = -not $Only -or $Only.StartsWith('backdrops-', [System.StringComparison]::OrdinalIgnoreCase)
@@ -218,7 +240,7 @@ Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Windows.Forms
 $ffmpeg = (Get-Command ffmpeg -ErrorAction Stop).Source
 
-$fps = 30
+$fps = if ($segmented) { 50 } else { 30 }
 $progressDurationTime = 2.0
 $framesPerState = [int]($fps * $progressDurationTime)
 $hues = @(
@@ -243,6 +265,23 @@ $variants = @(
     [pscustomobject]@{ Name = 'backdrops-light'; Theme = 'Light'; Kind = 'backdrops'; States = @('LightMica', 'LightAcrylic', 'DarkAcrylic') }
     [pscustomobject]@{ Name = 'backdrops-dark'; Theme = 'Dark'; Kind = 'backdrops'; States = @('DarkMica', 'DarkAcrylic', 'LightAcrylic') }
 )
+
+if ($segmented)
+{
+    $variants = @($variants | Where-Object { $_.Name -eq $Only })
+    $selectedVariant = $variants[0]
+    if ($SegmentIndex -ge $selectedVariant.States.Count)
+    {
+        throw "Segment index $SegmentIndex is outside the states for $Only."
+    }
+    $selectedState = $selectedVariant.States[$SegmentIndex]
+    $selectedVariant.States = @($selectedState)
+    if ($selectedVariant.Kind -eq 'themes') { $selectedVariant.Theme = [string]$selectedState }
+    if ($selectedVariant.Kind -eq 'backdrops')
+    {
+        $selectedVariant.Theme = if ([string]$selectedState -like 'Dark*') { 'Dark' } else { 'Light' }
+    }
+}
 
 $resolvedWallpaperPath = $null
 if ($captureBackdrops)
@@ -311,8 +350,15 @@ foreach ($variant in $variants)
         throw "Backdrop capture requires an unlocked Windows session before $($variant.Name)."
     }
 
-    $frameDirectory = Join-Path $captureDirectory $variant.Name
+    $frameName = if ($segmented) { '{0}-segment-{1}' -f $variant.Name, $SegmentIndex } else { $variant.Name }
+    $frameDirectory = Join-Path $captureDirectory $frameName
     $null = [System.IO.Directory]::CreateDirectory($frameDirectory)
+    if ($segmented)
+    {
+        # Invalidate an earlier timeline before writing frames so an interrupted
+        # capture cannot be mistaken for a complete new segment.
+        [System.IO.File]::Delete((Join-Path $frameDirectory 'timeline.json'))
+    }
     $data = @{
         Variant = $variant
         FramesPerState = $framesPerState
@@ -322,6 +368,8 @@ foreach ($variant in $variants)
         Failure = $null
         Clock = $null
         Frames = [System.Collections.Generic.List[object]]::new()
+        Bitmaps = [System.Collections.Generic.List[object]]::new()
+        Segmented = $segmented
         CurrentState = $variant.States[0]
         ProgressTranslate = $null
         ProgressTranslate2 = $null
@@ -331,9 +379,13 @@ foreach ($variant in $variants)
         BackdropCaptureY = if ($hasBackdropCaptureY) { $BackdropCaptureY } else { $null }
         RequestedCapture = $null
     }
-    if ($variant.Kind -eq 'accents') { Set-FluenceAccent -Color $hues[0].Color }
+    if ($variant.Kind -eq 'accents') { Set-FluenceAccent -Color $variant.States[0].Color }
     else { Set-FluenceAccent -System }
-    $initialBackdrop = if ($variant.Kind -eq 'backdrops') { 'Mica' } else { 'None' }
+    $initialBackdrop = if ($variant.Kind -eq 'backdrops')
+    {
+        if ($segmented -and [string]$variant.States[0] -like '*Acrylic') { 'Acrylic' } else { 'Mica' }
+    }
+    else { 'None' }
     $desktopStatePath = Join-Path ([System.IO.Path]::GetTempPath()) ('fluence-feature-desktop-{0}-{1}.json' -f $variant.Name, [guid]::NewGuid().ToString('N'))
     $desktopState = [ordered]@{
         capture = 'Capture-FeatureAnimations.ps1'
@@ -473,6 +525,10 @@ foreach ($variant in $variants)
                 }
                 $Window.UpdateLayout()
                 if (-not $Window.IsActive) { $null = $Window.Activate() }
+                if ($Data.Segmented -and -not $Window.IsActive)
+                {
+                    throw 'Segment capture requires the foreground window.'
+                }
 
                 $nativeForeground = $null
                 $windowCloak = $null
@@ -529,6 +585,7 @@ foreach ($variant in $variants)
                 }
                 $framePath = Join-Path $Data.FrameDirectory ('frame-{0:D4}.png' -f $index)
                 $bitmap = [System.Drawing.Bitmap]::new($width, $height)
+                $buffered = $false
                 try
                 {
                     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
@@ -538,13 +595,18 @@ foreach ($variant in $variants)
                             [System.Drawing.Size]::new($width, $height))
                     }
                     finally { $graphics.Dispose() }
-                    $bitmap.Save($framePath, [System.Drawing.Imaging.ImageFormat]::Png)
+                    if ($Data.Segmented)
+                    {
+                        $Data.Bitmaps.Add($bitmap)
+                        $buffered = $true
+                    }
+                    else { $bitmap.Save($framePath, [System.Drawing.Imaging.ImageFormat]::Png) }
                 }
                 catch
                 {
                     throw "Screen capture failed at ($($origin.X), $($origin.Y)), size ${width}x${height}, virtual screen $([System.Windows.Forms.SystemInformation]::VirtualScreen): $($_.Exception.Message)"
                 }
-                finally { $bitmap.Dispose() }
+                finally { if (-not $buffered) { $bitmap.Dispose() } }
 
                 $stateLabel = if ($Data.Variant.Kind -eq 'accents') { $Data.CurrentState.Name } else { [string]$Data.CurrentState }
                 $wallpaperHostVisible = if ($null -ne $Data.WallpaperHost) { [bool]$Data.WallpaperHost.Visible } else { $null }
@@ -728,6 +790,22 @@ foreach ($variant in $variants)
         if ($desktopState.wallpaperCleanupError) { throw "Backdrop wallpaper host could not be cleaned up: $($desktopState.wallpaperCleanupError). State: $desktopStatePath" }
     }
 
+    if ($segmented)
+    {
+        try
+        {
+            for ($saveIndex = 0; $saveIndex -lt $data.Bitmaps.Count; $saveIndex++)
+            {
+                $savePath = Join-Path $frameDirectory ('frame-{0:D4}.png' -f $saveIndex)
+                $data.Bitmaps[$saveIndex].Save($savePath, [System.Drawing.Imaging.ImageFormat]::Png)
+                $data.Frames[$saveIndex]['sha256'] = Get-CaptureSha256 $savePath
+            }
+        }
+        finally
+        {
+            foreach ($bitmap in $data.Bitmaps) { $bitmap.Dispose() }
+        }
+    }
     if ($data.Failure) { throw "$($variant.Name): $($data.Failure)" }
     if ($data.Frames.Count -ne ($variant.States.Count * $framesPerState))
     {
@@ -737,6 +815,7 @@ foreach ($variant in $variants)
     $metadata = [ordered]@{
         source = 'Fluence.Wpf.PowerShell.Module/build/Capture-FeatureAnimations.ps1'
         variant = $variant.Name
+        segmentIndex = if ($segmented) { $SegmentIndex } else { $null }
         progressDurationTimeSeconds = $progressDurationTime
         framesPerSecond = $fps
         framesPerState = $framesPerState
@@ -757,8 +836,28 @@ foreach ($variant in $variants)
         else { $null }
         frames = $data.Frames.ToArray()
     }
+    if ($segmented)
+    {
+        $maxGap = 0.0
+        for ($frameIndex = 1; $frameIndex -lt $data.Frames.Count; $frameIndex++)
+        {
+            $gap = $data.Frames[$frameIndex].actualMilliseconds - $data.Frames[$frameIndex - 1].actualMilliseconds
+            if ($gap -lt 0) { throw "Negative capture gap in $($variant.Name) segment $SegmentIndex." }
+            $maxGap = [Math]::Max($maxGap, $gap)
+        }
+        $elapsed = $data.Frames[$data.Frames.Count - 1].actualMilliseconds - $data.Frames[0].actualMilliseconds
+        if ($maxGap -gt $MaxCaptureGapMilliseconds -or [Math]::Abs($elapsed - 1980) -gt 150)
+        {
+            throw "$($variant.Name) segment $SegmentIndex failed timing validation: gap $maxGap ms; elapsed $elapsed ms."
+        }
+    }
     [System.IO.File]::WriteAllText((Join-Path $frameDirectory 'timeline.json'),
         (($metadata | ConvertTo-Json -Depth 7) + "`n"), [System.Text.UTF8Encoding]::new($true))
+    if ($segmented)
+    {
+        Write-Output "Captured $($variant.Name) segment ${SegmentIndex}: $($data.Frames.Count) frames, maximum gap $maxGap ms, $frameDirectory"
+        continue
+    }
 
     $poster = Join-Path $assetDirectory ($variant.Name + '.png')
     $posterIndex = if ($variant.Kind -eq 'backdrops') { $framesPerState + 30 } else { 0 }

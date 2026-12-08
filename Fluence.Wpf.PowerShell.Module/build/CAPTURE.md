@@ -59,3 +59,84 @@ rendering skips Shader Model 3 effects.
 
 `Capture-Documentation.ps1` remains the producer for the separate PowerShell command scenes
 described above; it does not capture the Controls Tour categories.
+
+## Feature animations
+
+`Capture-FeatureAnimations.ps1` records screen pixels from a live `FluenceWindow`. Its original
+whole-clip mode remains at 30 fps. For a 50 fps candidate, capture each state separately with
+`-SegmentIndex` and compose the states with `Compose-FeatureAnimations.ps1`. This approach
+avoids sampling while theme or accent changes block the WPF dispatcher. It buffers 100 frames
+per state before writing PNGs, so allow memory for the capture. The capture and composition
+scripts require Windows, an unlocked desktop, a staged Release module, and `ffmpeg` on PATH.
+Backdrop segments also require the website's backdrop wallpaper. Capture each light and dark
+pair with the same wallpaper, positioning, overscan, display scaling, and desktop geometry.
+
+The following example captures the three Light theme states in separate Windows PowerShell
+STA processes. Run from the repository root after staging the Release module:
+
+```powershell
+$variant = 'themes-light'
+foreach ($index in 0..2)
+{
+    powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File Fluence.Wpf.PowerShell.Module/build/Capture-FeatureAnimations.ps1 -Only $variant -SegmentIndex $index
+    if ($LASTEXITCODE -ne 0) { throw "Capture failed for $variant segment $index." }
+}
+pwsh -NoProfile -File Fluence.Wpf.PowerShell.Module/build/Compose-FeatureAnimations.ps1 -Only $variant
+if ($LASTEXITCODE -ne 0) { throw "Composition failed for $variant." }
+```
+
+Use index `0` for controls, `0..2` for themes and backdrops, and `0..8` for accents. For each
+backdrop capture, add `-WallpaperPath <path>` and, if needed, the same `-WallpaperOverscan`
+or explicit paired capture coordinates. Each segment writes PNG frames and `timeline.json`
+under ignored `artifacts/feature-animation/<variant>-segment-<index>/`. The default capture
+rejects sampling gaps over 50 ms; `-MaxCaptureGapMilliseconds` changes that bound. A failed
+or interrupted capture must be repeated before composition. Check actual frame times rather
+than treating the requested frame rate as a playback guarantee.
+
+Composition validates state order, frame counts, each captured PNG hash, dimensions, source library hash, timing and,
+for backdrops, matching wallpaper and foreground capture geometry. It writes the GIF, a
+reduced-motion poster, the first capture timeline and `composition.json` into a unique ignored
+`artifacts/feature-animation/composition-<variant>-<id>/` directory. Multi-state clips include
+an editorial 12-frame crossfade between actual captured states, including the loop boundary;
+those fades are not a recording of a runtime transition. Review the frames and browser playback,
+then copy the approved media and capture provenance to the website checkout. Frame hashes are
+recorded in new segment timelines; older prototype timelines without hashes cannot be composed
+by this workflow.
+
+For backdrop geometry, the website script reads the first timeline and composed files from
+specific paths in this source checkout. After independently reviewing both candidates, set the
+three paths below to the two `composition-...` directories and the website checkout. The
+following stages the files at those required paths, copies them to the website and regenerates
+geometry. It overwrites candidate media at those exact paths.
+
+```powershell
+$source = (Get-Location).Path
+$lightRun = '<reviewed light composition directory>'
+$darkRun = '<reviewed dark composition directory>'
+$website = '<website checkout>'
+foreach ($theme in @('light', 'dark'))
+{
+    $candidate = if ($theme -eq 'light') { $lightRun } else { $darkRun }
+    $timelineDirectory = Join-Path $source "artifacts/feature-animation/backdrops-$theme"
+    $sourceMedia = Join-Path $source 'website/static/images/features'
+    $websiteMedia = Join-Path $website 'website/static/images/features'
+    New-Item -ItemType Directory -Force -Path $timelineDirectory, $sourceMedia | Out-Null
+    Copy-Item -LiteralPath (Join-Path $candidate 'timeline.json') -Destination $timelineDirectory -Force
+    foreach ($extension in @('gif', 'png'))
+    {
+        $name = "backdrops-$theme.$extension"
+        Copy-Item -LiteralPath (Join-Path $candidate $name) -Destination $sourceMedia -Force
+        Copy-Item -LiteralPath (Join-Path $candidate $name) -Destination $websiteMedia -Force
+    }
+}
+Push-Location (Join-Path $website 'website')
+try
+{
+    node scripts/backdrop-geometry.mjs --write $source
+    if ($LASTEXITCODE -ne 0) { throw 'Backdrop geometry update failed.' }
+}
+finally { Pop-Location }
+```
+
+Earlier website GIFs may have been produced using separate prototypes, so this workflow
+reproduces the method and checks rather than guaranteeing byte-identical historical outputs.
