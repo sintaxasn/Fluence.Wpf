@@ -8,6 +8,8 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 
 ## [Unreleased]
 
+## [0.9.8] - Unreleased
+
 ### Added
 
 #### New controls and panels
@@ -913,7 +915,8 @@ This is the last preview before 1.0 and it carries the whole 1.0 readiness pass,
 
 - Initial release.
 
-[Unreleased]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.7...main
+[Unreleased]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.8...main
+[0.9.8]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.7...v0.9.8
 [0.9.7]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.5...v0.9.6
 [0.9.5]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.4...v0.9.5
