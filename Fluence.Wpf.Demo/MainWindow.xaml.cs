@@ -83,7 +83,6 @@ namespace Fluence.Wpf.Demo
         private string _userTitle;
         private readonly DemoNavigationShellState _navigationState;
         private bool _isNavigatingBack;
-        private bool _isUpdatingExtendedTitleOverlap;
         private readonly TranslateTransform _navSearchCenterTransform = new();
         private NavigationViewItem? _currentNavigationItem;
         private string? _currentSampleId;
@@ -1063,123 +1062,59 @@ namespace Fluence.Wpf.Demo
 
         private void UpdateTitleBarLayout()
         {
-            CenterTitleBarSearchInWindow();
-            UpdateExtendedTitleOverlap();
-        }
-
-        private void CenterTitleBarSearchInWindow()
-        {
             if (ShellTitleBar is null || NavSearchBox is null || ShellTitleBar.ActualWidth <= 0.0
                 || !IsVisualAncestorOf(this, ShellTitleBar))
             {
                 return;
             }
 
-            Rect titleBarBounds = ShellTitleBar.TransformToAncestor(this).TransformBounds(
-                new Rect(new Size(ShellTitleBar.ActualWidth, ShellTitleBar.ActualHeight)));
-            double center = ActualWidth / 2.0;
-            _navSearchCenterTransform.X = center - (titleBarBounds.Left + (titleBarBounds.Width / 2.0));
-
-            // The caption buttons sit outside ShellTitleBar. Keep the field centered in the
-            // window while allowing it to shrink before either end reaches the window chrome.
-            double halfAvailable = Math.Min(center - titleBarBounds.Left, titleBarBounds.Right - center);
-            double searchWidth = Math.Min(NavSearchBox.MaxWidth, Math.Max(0, (halfAvailable - 8.0) * 2.0));
-            if (!NavSearchBox.Width.Equals(searchWidth))
-            {
-                NavSearchBox.Width = searchWidth;
-            }
-        }
-
-        // Hide the title text when the centered search box would overlap it; runs after every
-        // layout pass that could change the title-bar geometry.
-        private void UpdateExtendedTitleOverlap()
-        {
-            if (_isUpdatingExtendedTitleOverlap)
+            System.Windows.Controls.TextBlock? titleText = GetTitleBarTemplatePart<System.Windows.Controls.TextBlock>("PART_TitleText");
+            if (titleText is null || !TryGetVisualX(titleText, this, out double identityRight))
             {
                 return;
             }
 
-            _isUpdatingExtendedTitleOverlap = true;
-            try
+            Rect titleBarBounds = ShellTitleBar.TransformToAncestor(this).TransformBounds(
+                new Rect(new Size(ShellTitleBar.ActualWidth, ShellTitleBar.ActualHeight)));
+            const double titleClearance = 12.0;
+            const double chromeClearance = 8.0;
+            const double minimumSearchWidth = 200.0;
+            double right = titleBarBounds.Right - chromeClearance;
+
+            // Measure the complete title independently of the current compact state. The template
+            // part can be collapsed on the previous pass, so its ActualWidth is not a reliable
+            // measure for deciding when to restore it.
+            double titleWidth = 0.0;
+            if (_userShowTitle && !string.IsNullOrWhiteSpace(_userTitle))
             {
-                if (!ExtendsContentIntoTitleBar || ShellTitleBar is null)
-                {
-                    return;
-                }
-
-                string desiredTitle = _userShowTitle ? (_userTitle ?? string.Empty) : string.Empty;
-                if (string.IsNullOrWhiteSpace(desiredTitle))
-                {
-                    ShellTitleBar.Title = string.Empty;
-                    return;
-                }
-
-                if (!string.Equals(ShellTitleBar.Title, desiredTitle, StringComparison.Ordinal))
-                {
-                    ShellTitleBar.Title = desiredTitle;
-                    _ = ShellTitleBar.ApplyTemplate();
-                    ShellTitleBar.UpdateLayout();
-                    NavSearchBox?.UpdateLayout();
-                }
-
-                System.Windows.Controls.TextBlock? titleText = GetTitleBarTemplatePart<System.Windows.Controls.TextBlock>("PART_TitleText");
-                if (titleText is null
-                    || NavSearchBox is null
-                    || titleText.Visibility is not Visibility.Visible
-                    || NavSearchBox.Visibility is not Visibility.Visible
-                    || !titleText.IsVisible
-                    || !NavSearchBox.IsVisible)
-                {
-                    return;
-                }
-
-                if (!TryGetVisualX(titleText, this, out double titleLeft)
-                    || !TryGetVisualX(NavSearchBox, this, out double searchLeft))
-                {
-                    return;
-                }
-
-                // If the app icon itself already overlaps the search box there is no room for the
-                // title at all; clear it and bail early rather than attempting to constrain width.
-                ContentPresenter? titleIcon = GetTitleBarTemplatePart<ContentPresenter>("PART_IconPresenter");
-                if (titleIcon?.Visibility is Visibility.Visible
-                    && titleIcon.IsVisible
-                    && TryGetVisualX(titleIcon, this, out double titleIconLeft)
-                    && titleIconLeft + titleIcon.ActualWidth > searchLeft - 12.0)
-                {
-                    titleText.ClearValue(MaxWidthProperty);
-                    ShellTitleBar.Title = string.Empty;
-                    return;
-                }
-
-                double availableTitleWidth = searchLeft - titleLeft - 12.0;
-                if (availableTitleWidth < 48.0)
-                {
-                    titleText.ClearValue(MaxWidthProperty);
-                    ShellTitleBar.Title = string.Empty;
-                    return;
-                }
-
-                // Constrain the title width so it cannot bleed into the search box, then check
-                // whether even the truncated text still collides (can happen with very long titles
-                // and narrow windows).
-                titleText.MaxWidth = availableTitleWidth;
-                titleText.UpdateLayout();
-                if (!TryGetVisualX(titleText, this, out titleLeft))
-                {
-                    return;
-                }
-
-                double titleRight = titleLeft + titleText.ActualWidth;
-                if (titleRight > searchLeft - 11.0)
-                {
-                    ShellTitleBar.Title = string.Empty;
-                }
+                Typeface typeface = new(titleText.FontFamily, titleText.FontStyle, titleText.FontWeight, titleText.FontStretch);
+                FormattedText titleMeasure = new(
+                    _userTitle,
+                    titleText.Language.GetSpecificCulture(),
+                    titleText.FlowDirection,
+                    typeface,
+                    titleText.FontSize,
+                    Brushes.Black,
+                    VisualTreeHelper.GetDpi(titleText).PixelsPerDip);
+                titleWidth = titleMeasure.WidthIncludingTrailingWhitespace;
             }
-            finally
+            bool showTitle = _userShowTitle && !string.IsNullOrWhiteSpace(_userTitle)
+                && identityRight + titleWidth + titleClearance + minimumSearchWidth <= right;
+            if (showTitle || !_userShowTitle || string.IsNullOrWhiteSpace(_userTitle))
             {
-                _isUpdatingExtendedTitleOverlap = false;
+                titleText.ClearValue(VisibilityProperty);
             }
+            else
+            {
+                titleText.Visibility = Visibility.Collapsed;
+            }
+
+            double leftLimit = identityRight + (showTitle ? titleWidth : 0.0) + titleClearance;
+            double preferredLeft = (ActualWidth - NavSearchBox.MaxWidth) / 2.0;
+            double searchLeft = Math.Max(leftLimit, preferredLeft);
+            double searchWidth = Math.Min(NavSearchBox.MaxWidth, Math.Max(0.0, right - searchLeft));
+            NavSearchBox.Width = searchWidth;
+            _navSearchCenterTransform.X = searchLeft - (titleBarBounds.Left + ((titleBarBounds.Width - searchWidth) / 2.0));
         }
 
         // Returns the element's left-edge X position relative to the given ancestor; guards

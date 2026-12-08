@@ -2003,7 +2003,7 @@ namespace Fluence.Wpf.Tests.Gallery
         }
 
         /// <summary>
-        /// The title-bar search box stays horizontally centered relative to the window.
+        /// Search centers when space permits, then keeps its left edge beside the full title while shrinking.
         /// </summary>
         [Fact]
         public Task MainWindow_TitleBarSearch_IsCenteredInWindowAsync()
@@ -2041,13 +2041,45 @@ namespace Fluence.Wpf.Tests.Gallery
                     Assert.Equal(580.0, search.ActualWidth, 0.5);
                     Assert.Equal(window.ActualWidth / 2.0, GetVisualCenterX(search, window), 1.0);
 
-                    window.Width = 640;
+                    window.Width = 900;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.InRange(search.ActualWidth, 200d, 579d);
-                    Assert.Equal(window.ActualWidth / 2.0, GetVisualCenterX(search, window), 1.0);
+                    TextBlock titleText = Assert.IsType<TextBlock>(DemoTestHost.FindByName<TextBlock>(shellTitleBar, "PART_TitleText"), exactMatch: false);
+                    Assert.True(titleText.IsVisible, "The full title should remain visible before the compact transition.");
+                    double leftAt900 = GetVisualX(search, window);
+                    double rightAt900 = leftAt900 + search.ActualWidth;
+                    Assert.True(GetVisualX(titleText, window) + titleText.ActualWidth + 11.0 <= leftAt900);
+
+                    window.Width = 800;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.True(titleText.IsVisible, "The title should stay whole while search can shrink.");
+                    double leftAt800 = GetVisualX(search, window);
+                    Assert.Equal(leftAt900, leftAt800, 2.0);
+                    Assert.True(leftAt800 + search.ActualWidth < rightAt900 - 50.0,
+                        "The search field should shrink from its right edge while its left edge is pinned.");
+
+                    window.Width = 560;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.False(titleText.IsVisible, "The full title should collapse at compact widths.");
+                    Button backButton = Assert.IsType<Button>(DemoTestHost.FindByName<Button>(shellTitleBar, "PART_BackButton"), exactMatch: false);
+                    ContentPresenter icon = Assert.IsType<ContentPresenter>(DemoTestHost.FindByName<ContentPresenter>(shellTitleBar, "PART_IconPresenter"), exactMatch: false);
+                    Assert.Equal(Visibility.Collapsed, backButton.Visibility);
+                    Assert.True(icon.IsVisible, "The compact Home title bar must retain its app icon.");
+                    Assert.Equal(window.Title, shellTitleBar.Title);
+                    Assert.True(GetVisualX(search, window) < leftAt800);
                     Assert.True(search.TranslatePoint(new Point(search.ActualWidth, 0), shellTitleBar).X <= shellTitleBar.ActualWidth);
+
+                    window.Width = 900;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.True(titleText.IsVisible, "Expanding should restore the complete title.");
+                    Assert.Equal(leftAt900, GetVisualX(search, window), 2.0);
                 }
                 finally
                 {
@@ -2347,19 +2379,42 @@ namespace Fluence.Wpf.Tests.Gallery
         [Fact]
         public Task MainWindow_AutomaticPaneAdaptsToWidthAndRespectsSettingsAsync()
         {
-            return WpfTestSta.RunOnStaAsync(static () =>
+            return WpfTestSta.RunOnStaAsync(async static () =>
             {
+                bool? previousMotion = MotionHelper.OverrideIsMotionEnabled;
                 MainWindow window = DemoTestHost.CreateShownMainWindow();
                 try
                 {
+                    MotionHelper.OverrideIsMotionEnabled = true;
+                    Controls.NavigationView nav = Assert.IsType<Controls.NavigationView>(DemoTestHost.FindByName<Controls.NavigationView>(window, "DemoNav"), exactMatch: false);
                     window.NavigateTo("settings");
+                    window.Width = 1100;
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.Width = 700;
                     window.UpdateLayout();
+                    Assert.True(nav.GetPaneColumnWidthForTesting() > 48.0,
+                        "Automatic collapse should animate from the expanded pane width.");
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
 
                     Assert.True(window.IsDemoNavigationAutomatic);
                     Assert.Equal(NavigationViewPaneDisplayMode.LeftCompact, window.GetDemoNavigationPaneDisplayMode());
                     Assert.False(window.IsDemoNavigationPaneOpen());
+                    Assert.True(await DispatcherWaits.WaitUntilAsync(window.Dispatcher, 3000,
+                        () => Math.Abs(nav.GetPaneColumnWidthForTesting() - 48.0) <= 0.5).ConfigureAwait(true));
+                    Controls.NavigationViewItem settings = Assert.IsType<Controls.NavigationViewItem>(DemoTestHost.FindByName<Controls.NavigationViewItem>(window, "SettingsNavigationItem"), exactMatch: false);
+                    ContentPresenter label = Assert.IsType<ContentPresenter>(DemoTestHost.FindByName<ContentPresenter>(settings, "ContentPresenter"), exactMatch: false);
+                    Assert.Equal(Visibility.Collapsed, label.Visibility);
+                    Assert.Equal(Visibility.Visible, settings.Visibility);
+
+                    window.Width = 1100;
+                    window.UpdateLayout();
+                    Assert.True(nav.GetPaneColumnWidthForTesting() < 320.0,
+                        "Automatic expansion should begin at the compact pane width.");
+                    Assert.True(await DispatcherWaits.WaitUntilAsync(window.Dispatcher, 3000,
+                        () => Math.Abs(nav.GetPaneColumnWidthForTesting() - 320.0) <= 0.5).ConfigureAwait(true));
+                    Assert.Equal(NavigationViewPaneDisplayMode.Left, nav.PaneDisplayMode);
+                    Assert.True(nav.IsPaneOpen);
 
                     Controls.ComboBox navigationStyle = Assert.IsType<Controls.ComboBox>(
                         FindVisualChildByName<Controls.ComboBox>(window, "NavigationStyleComboBox"), exactMatch: false);
@@ -2379,6 +2434,7 @@ namespace Fluence.Wpf.Tests.Gallery
                 finally
                 {
                     CloseWindowAndDrain(window);
+                    MotionHelper.OverrideIsMotionEnabled = previousMotion;
                 }
             });
         }
@@ -2544,7 +2600,7 @@ namespace Fluence.Wpf.Tests.Gallery
         }
 
         /// <summary>
-        /// A long window title is trimmed to preserve the gap before the centered search box.
+        /// A long window title is kept whole with a gap before the search box.
         /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_TrimsTitleToSearchClearanceAsync()
@@ -2574,8 +2630,8 @@ namespace Fluence.Wpf.Tests.Gallery
                     double titleRight = GetVisualX(titleText, window) + titleText.ActualWidth;
                     double searchLeft = GetVisualX(search, window);
                     double titleClearanceRight = searchLeft - 12.0;
-                    Assert.True(titleRight <= titleClearanceRight, "The title text should not cross the 12px search clearance.");
-                    Assert.Equal(titleClearanceRight, titleRight, 10.0);
+                    Assert.InRange(titleRight, 0.0, titleClearanceRight + 0.5);
+                    Assert.Equal(double.PositiveInfinity, titleText.MaxWidth);
                 }
                 finally
                 {
@@ -2631,7 +2687,7 @@ namespace Fluence.Wpf.Tests.Gallery
         }
 
         /// <summary>
-        /// At minimum window width the search box stays centered and visible title text keeps its clearance.
+        /// At minimum window width the search box stays clear of the caption and title.
         /// </summary>
         [Fact]
         public Task MainWindow_ExtendedTitleBar_DoesNotLetTitleOverlapSearchAtMinimumWidthAsync()
@@ -2659,7 +2715,7 @@ namespace Fluence.Wpf.Tests.Gallery
 
                     Controls.TitleBar shellTitleBar = Assert.IsType<Controls.TitleBar>(DemoTestHost.FindByName<Controls.TitleBar>(window, "ShellTitleBar"), exactMatch: false);
                     Controls.AutoSuggestBox search = Assert.IsType<Controls.AutoSuggestBox>(DemoTestHost.FindByName<Controls.AutoSuggestBox>(window, "NavSearchBox"), exactMatch: false);
-                    Assert.Equal(window.ActualWidth / 2.0, GetVisualCenterX(search, window), 1.0);
+                    Assert.True(search.TranslatePoint(new Point(search.ActualWidth, 0), shellTitleBar).X <= shellTitleBar.ActualWidth);
 
                     TextBlock titleText = Assert.IsType<TextBlock>(DemoTestHost.FindByName<TextBlock>(shellTitleBar, "PART_TitleText"), exactMatch: false);
                     if (titleText.Visibility is Visibility.Visible)
