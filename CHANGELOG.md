@@ -84,6 +84,7 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 - The control catalog links all 24 new controls and panels to guides with XAML examples and Light and Dark screenshots. The theming and WinUI parity guides describe the updated picker, rating, acrylic, and interaction behavior. The known-issue briefs distinguish supported setups from remaining platform limits.
 - The C# API reference generator shows generic type and member signatures and links to the corresponding pages. Gallery examples include matching XAML and C#, share spacing resources, and group helpers with the controls that use them. Layout samples include larger datasets for scrolling.
 - The PowerShell Controls Tour guide covers all 13 pages, including Workflows, Editing, and Panels, with screenshots in both themes. Screenshot capture uses the Gallery route for navigation and its slug for filenames. Contributor guidance now calls for independent review of new controls and Gallery samples, and the text-policy check can include untracked files.
+- Website feature GIFs now use 50 fps loops. The capture tooling supports timed, hashed state captures and composited transitions for future updates.
 
 ## [0.9.7] - 2026-11-21
 
