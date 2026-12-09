@@ -33,6 +33,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A Fluent Design styled ListBoxItem with accent selection indicator.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class ListBoxItem : System.Windows.Controls.ListBoxItem
     {
         /// <summary>
@@ -42,6 +43,7 @@ namespace Fluence.Wpf.Controls
         /// ensuring that the correct style is applied to all instances of the class.</remarks>
         static ListBoxItem()
         {
+            ItemPressState.Register<ListBoxItem>();
             DefaultStyleKeyProperty.OverrideMetadata(typeof(ListBoxItem),
                 new FrameworkPropertyMetadata(typeof(ListBoxItem)));
         }

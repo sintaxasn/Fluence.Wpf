@@ -49,6 +49,10 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class SliderTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public SliderTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -58,6 +62,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 B11  Slider thumb scale
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The applied slider style exposes its named track part.
+        /// </summary>
         [Fact]
         public Task Slider_StyleApplies_PartTrackFoundAsync()
         {
@@ -79,6 +86,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Dragging a slider with tick snapping enabled lands on a tick.
+        /// </summary>
+        /// <param name="orientation">The layout orientation.</param>
         [Theory]
         [InlineData(System.Windows.Controls.Orientation.Horizontal)]
         [InlineData(System.Windows.Controls.Orientation.Vertical)]
@@ -126,6 +137,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// At rest the slider's inner thumb dot uses its default scale.
+        /// </summary>
         [Fact]
         public Task Slider_DefaultState_ThumbInnerDotScaleIsRestValueAsync()
         {
@@ -156,6 +170,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The thumb template contains an outer ellipse and an inner dot.
+        /// </summary>
         [Fact]
         public Task Slider_ThumbTemplate_HasEllipseAndInnerDotAsync()
         {
@@ -182,6 +199,9 @@ namespace Fluence.Wpf.Tests.Control
         // A3  Unfilled track painted exactly once
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The slider paints its unfilled track once.
+        /// </summary>
         [Fact]
         public Task Slider_UnfilledTrack_PaintedOnceAsync()
         {
@@ -213,6 +233,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The slider template contains a track.
+        /// </summary>
         [Fact]
         public Task Slider_Template_HasTrackAsync()
         {
@@ -237,6 +260,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The thumb scale animation uses the duration of the state being entered.
+        /// </summary>
         [Fact]
         public Task Slider_ThumbScale_TakesTheDurationOfTheStateItEntersAsync()
         {

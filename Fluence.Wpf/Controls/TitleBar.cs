@@ -46,6 +46,7 @@ namespace Fluence.Wpf.Controls
     /// <see cref="BackRequested"/> and <see cref="PaneToggleRequested"/> events or the command
     /// properties <see cref="BackCommand"/> and <see cref="PaneToggleCommand"/>.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_BackButton, Type = typeof(System.Windows.Controls.Button))]
     [TemplatePart(Name = PART_PaneToggleButton, Type = typeof(System.Windows.Controls.Button))]
     [TemplatePart(Name = "PART_IconPresenter", Type = typeof(ContentPresenter))]

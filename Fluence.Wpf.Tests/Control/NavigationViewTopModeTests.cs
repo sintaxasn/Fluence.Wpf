@@ -32,6 +32,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Fluence.Wpf.Controls;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
@@ -48,11 +49,18 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class NavigationViewTopModeTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public NavigationViewTopModeTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// The top footer indicator is centered beneath its selected item.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopFooterIndicator_CentersUnderFooterItemAsync()
         {
@@ -95,6 +103,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The top navigation footer displays its icon without a text label.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopFooterItem_RendersIconOnlyAsync()
         {
@@ -125,6 +136,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Switching the footer to left navigation restores its text label.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopFooterItem_KeepsLabel_InLeftAsync()
         {
@@ -151,6 +165,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A top navigation main item retains its text label.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMainItem_KeepsLabelAsync()
         {
@@ -165,7 +182,7 @@ namespace Fluence.Wpf.Tests.Control
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
 
-                    NavigationViewItem mainItem = (NavigationViewItem)nav.Items[0]!;
+                    NavigationViewItem mainItem = Assert.IsType<NavigationViewItem>(nav.Items[0], exactMatch: false);
                     ContentPresenter label = FindVisualChildByName<ContentPresenter>(mainItem, "ContentPresenter")
                         ?? throw new Xunit.Sdk.XunitException("Main item template should expose the label content presenter.");
 
@@ -179,6 +196,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The top footer indicator animates into and out of the selected state.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopFooterIndicator_AnimatesOnSelectionAsync()
         {
@@ -199,8 +219,9 @@ namespace Fluence.Wpf.Tests.Control
 
                     // Selecting the footer item should fade/scale the indicator in (animate), not snap.
                     nav.SelectFooterMenuItem(footer);
-                    WpfTestSta.DrainDispatcher(window.Dispatcher); // runs the queued RefreshIndicators that starts the animation
-                    Assert.True(footerIndicator.HasAnimatedProperties,
+                    // Inspect the clock immediately after the queued indicator update. Waiting
+                    // for dispatcher idle can let the entire short animation finish first.
+                    Assert.True(await IsFooterAnimatingAsync().ConfigureAwait(true),
                         "Selecting a footer item in Top mode should animate the indicator in, not snap it to full opacity.");
 
                     bool shown = await WaitUntilAsync(window.Dispatcher, 600, () => footerIndicator.Opacity >= 0.9).ConfigureAwait(true);
@@ -208,12 +229,18 @@ namespace Fluence.Wpf.Tests.Control
 
                     // Navigating away (exiting Settings) should animate the indicator back out.
                     nav.SelectedIndex = 1;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.True(footerIndicator.HasAnimatedProperties,
+                    Assert.True(await IsFooterAnimatingAsync().ConfigureAwait(true),
                         "Leaving the footer item should animate the indicator out, not hide it instantly.");
 
                     bool hidden = await WaitUntilAsync(window.Dispatcher, 600, () => footerIndicator.Opacity <= 0.1).ConfigureAwait(true);
                     Assert.True(hidden, "The footer indicator should fade to hidden after the footer item is deselected.");
+
+                    async Task<bool> IsFooterAnimatingAsync()
+                    {
+                        await Dispatcher.Yield(DispatcherPriority.Loaded);
+                        TestContext.Current.CancellationToken.ThrowIfCancellationRequested();
+                        return footerIndicator.HasAnimatedProperties;
+                    }
                 }
                 finally
                 {
@@ -222,6 +249,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The host window's title-bar extension follows the navigation view's Left or Top mode.
+        /// </summary>
         [Fact]
         public Task NavigationView_InFluenceWindow_LeftAndTopCoerceTitleBarExtensionAsync()
         {
@@ -263,6 +293,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Top mode keeps the pane open and hides the pane toggle.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_CoercesPaneOpenAndToggleHiddenAsync()
         {
@@ -305,6 +338,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Top navigation keeps the item's icon and text visible without an enclosing scroll viewer.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_KeepsItemIconAndTextVisibleWithoutScrollViewerAsync()
         {
@@ -373,6 +409,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Invoking a hidden item from the overflow menu invokes the corresponding navigation item.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_OverflowMenuInvokesHiddenItemAsync()
         {
@@ -449,6 +488,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The strip moves its last otherwise fitting item into overflow to make room for the overflow button.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_ReservesOverflowButtonByMovingLastFittingItemToMenuAsync()
         {
@@ -501,6 +543,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The overflow button stays to the left of the item that would be clipped.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_OverflowButtonStaysLeftOfClippedItemAsync()
         {
@@ -556,6 +601,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing a top item's width recalculates which items enter overflow.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_ItemWidthChangeReflowsOverflowAsync()
         {
@@ -612,6 +660,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An overflowed item returns to the top strip when its width falls enough to fit.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_ShrinkingOverflowedItemRecoversItToStripAsync()
         {
@@ -662,6 +713,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Replacing the content of a hidden item can return it to the strip.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_ReplacingHiddenContentRecoversItemAsync()
         {
@@ -711,6 +765,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing a hidden item's child text can make it fit in the top strip again.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_ChangingHiddenChildTextRecoversItemAsync()
         {
@@ -754,6 +811,47 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A width change in nested text can return a hidden item to the top strip.
+        /// </summary>
+        [Fact]
+        public Task NavigationView_TopMode_NestedHiddenTextRecoversItemAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Window window = new();
+                try
+                {
+                    NavigationView nav = new() { Width = 360, Height = 240, PaneDisplayMode = NavigationViewPaneDisplayMode.Top };
+                    _ = nav.Items.Add(new NavigationViewItem { Content = "One", Width = 80 });
+                    _ = nav.Items.Add(new NavigationViewItem { Content = "Two", Width = 80 });
+                    System.Windows.Controls.TextBlock label = new() { Text = "A very long navigation destination that cannot fit in the top strip" };
+                    System.Windows.Controls.StackPanel content = new();
+                    _ = content.Children.Add(label);
+                    NavigationViewItem last = new() { Content = content };
+                    _ = nav.Items.Add(last);
+                    window.Content = nav;
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(Visibility.Collapsed, last.Visibility);
+                    label.Text = "X";
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(Visibility.Visible, last.Visibility);
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        /// <summary>
+        /// A templated data item retains its presentation and accessible name in overflow.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_TemplatedModelKeepsOverflowPresentationAndNameAsync()
         {
@@ -850,6 +948,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// At the exact width boundary the last item stays consistently in the strip or overflow.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopMode_ExactFitBoundaryDoesNotFlapLastItemAsync()
         {

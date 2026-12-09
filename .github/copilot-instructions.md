@@ -28,11 +28,10 @@ is a script module outside the solution, and `templates/` holds the
    BOM + LF line endings**. The PostToolUse hook enforces this -- violations
    block writes.
 
-2. **Zero warnings:** `TreatWarningsAsErrors=True`. Never suppress a warning
-   with `#pragma`; fix the root cause.
+2. **Zero warnings:** Fix compiler and analyzer findings at their source.
 
-3. **Banned API:** `string.IsNullOrEmpty()` is banned (RS0030). Always use
-   `string.IsNullOrWhiteSpace()`.
+3. **Banned APIs:** Follow the replacements and ownership requirements in
+   [BannedSymbols.txt](../BannedSymbols.txt).
 
 4. **BSD header:** Every `.cs` file starts with the 27-line BSD 3-Clause header.
    Copy it from any existing library file.
@@ -55,10 +54,11 @@ is a script module outside the solution, and `templates/` holds the
 9. **Overflow in Win32 bit-math:** Wrap HIWORD/LOWORD extractions in
    `unchecked { }`. `CheckForOverflowUnderflow=True` is active.
 
-10. **Discard return values:** `_ = method()` for non-void returns you are not
-    using. Ignored returns are build errors (CA1806).
+10. **Return values:** Observe asynchronous operations and handle failures.
+    Use an explicit discard for a synchronous result only when ignoring it is intentional.
 
-11. **Analyzer rule severity:** Centralize analyzer rule severity overrides (e.g., VSTHRD001) in `.editorconfig` rather than per-project NoWarn entries in `.csproj` files. Inline `#pragma` suppressions are only permitted in the documented "exceptional third-party interop" carve-out (NativeMethods.cs).
+11. **Analyzer exceptions:** Follow the PSADT baseline and exception policy in
+    [the repository handbook](../AGENTS.md).
 
 ---
 
@@ -126,7 +126,7 @@ that TFM as two complementary lanes (see `Fluence.Wpf.Tests/README.md` and
 5. Docs synced: `CHANGELOG.md` updated; `docs/controls.md` / `docs/theming.md`
    updated when public surface changes.
 6. No new third-party runtime dependencies without explicit user approval.
-7. Do not commit without the user's explicit instruction.
+7. Commit only when the user authorizes it and the applicable [pre-commit checks](../CONTRIBUTING.md#pre-commit-checks) pass.
 
 ---
 

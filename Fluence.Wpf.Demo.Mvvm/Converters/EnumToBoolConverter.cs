@@ -39,7 +39,8 @@ namespace Fluence.Wpf.Demo.Mvvm.Converters
     /// radio buttons, based on whether a bound value matches a specific enumeration value. When used in a binding, the
     /// converter compares the bound value to the parameter and returns a Boolean indicating equality. The reverse
     /// conversion returns the parameter if the input is true, or Binding.DoNothing otherwise.</remarks>
-    public class EnumToBoolConverter : IValueConverter
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "MA0182:Use or remove unused types", Justification = "MainWindow.xaml instantiates this converter as a binding resource.")]
+    internal sealed class EnumToBoolConverter : IValueConverter
     {
         /// <inheritdoc />
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

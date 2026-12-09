@@ -42,6 +42,7 @@ namespace Fluence.Wpf.Automation
     /// that conveys information but takes no input.
     /// </remarks>
     /// <param name="owner">The <see cref="InfoBadge"/> control represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class InfoBadgeAutomationPeer(InfoBadge owner) : FrameworkElementAutomationPeer(owner)
     {
         /// <inheritdoc />

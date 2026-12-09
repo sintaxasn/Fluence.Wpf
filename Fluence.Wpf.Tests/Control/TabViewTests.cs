@@ -53,6 +53,10 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TabViewTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Overflow buttons update their visibility and scroll the headers according to the current offset.
+        /// </summary>
+        /// <param name="flow">The layout flow direction.</param>
         [Theory]
         [InlineData(FlowDirection.LeftToRight)]
         [InlineData(FlowDirection.RightToLeft)]
@@ -133,6 +137,10 @@ namespace Fluence.Wpf.Tests.Control
             throw new InvalidOperationException("No tab header intersects the visible strip.");
         }
 
+        /// <summary>
+        /// Selecting a tab in code scrolls its offscreen header into view.
+        /// </summary>
+        /// <param name="flow">The layout flow direction.</param>
         [Theory]
         [InlineData(FlowDirection.LeftToRight)]
         [InlineData(FlowDirection.RightToLeft)]
@@ -156,6 +164,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keyboard selection scrolls an offscreen header into view.
+        /// </summary>
         [Fact]
         public Task TabView_KeyboardSelection_RevealsOffscreenHeaderAsync()
         {
@@ -170,6 +181,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Collection changes keep the selected tab header in view.
+        /// </summary>
         [Fact]
         public Task TabView_CollectionChanges_KeepSelectedHeaderVisibleAsync()
         {
@@ -197,6 +211,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resizing the tab view or replacing its template keeps the selected header visible.
+        /// </summary>
         [Fact]
         public Task TabView_ResizeAndRetemplate_KeepSelectionVisibleAsync()
         {
@@ -239,6 +256,10 @@ namespace Fluence.Wpf.Tests.Control
 
         private static readonly double[] _oversizedViewportWidths = [280.0, 390.0];
 
+        /// <summary>
+        /// An oversized tab header aligns to its leading edge and settles there.
+        /// </summary>
+        /// <param name="flow">The layout flow direction.</param>
         [Theory]
         [InlineData(FlowDirection.LeftToRight)]
         [InlineData(FlowDirection.RightToLeft)]
@@ -327,6 +348,11 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// When no tab header is available, Tab reaches the add button and Enter raises one add request.
+        /// </summary>
+        /// <param name="flow">The layout flow direction.</param>
+        /// <param name="state">The control state for this case.</param>
         [Theory]
         [InlineData(FlowDirection.LeftToRight, "empty")]
         [InlineData(FlowDirection.RightToLeft, "empty")]
@@ -393,6 +419,11 @@ namespace Fluence.Wpf.Tests.Control
             }, flow, initiallyEmpty: string.Equals(state, "empty", StringComparison.Ordinal));
         }
 
+        /// <summary>
+        /// When no tab header is available, keyboard navigation skips a hidden or disabled add button.
+        /// </summary>
+        /// <param name="flow">The layout flow direction.</param>
+        /// <param name="hide">Whether to hide the element.</param>
         [Theory]
         [InlineData(FlowDirection.LeftToRight, false)]
         [InlineData(FlowDirection.RightToLeft, false)]
@@ -446,6 +477,12 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Arrow navigation reaches the add button and Enter raises one add request.
+        /// </summary>
+        /// <param name="flow">The layout flow direction.</param>
+        /// <param name="forward">The key for forward navigation.</param>
+        /// <param name="back">The key for backward navigation.</param>
         [Theory]
         [InlineData(FlowDirection.LeftToRight, Key.Right, Key.Left)]
         [InlineData(FlowDirection.RightToLeft, Key.Left, Key.Right)]
@@ -472,6 +509,10 @@ namespace Fluence.Wpf.Tests.Control
             }, flow);
         }
 
+        /// <summary>
+        /// Keyboard navigation skips the add button when it is hidden or disabled.
+        /// </summary>
+        /// <param name="hide">Whether to hide the element.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -494,6 +535,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Ctrl+F4 raises one close request for the selected closable tab.
+        /// </summary>
         [Fact]
         public Task TabView_CtrlF4_RequestsSelectedClosableTabOnceAsync()
         {
@@ -520,6 +564,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Ctrl+F4 ignores an unclosable tab and an empty selection.
+        /// </summary>
         [Fact]
         public Task TabView_CtrlF4_GuardsUnclosableAndNoSelectionAsync()
         {
@@ -569,6 +616,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public TabViewTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -576,6 +627,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // ---- TabViewItem defaults ----
 
+        /// <summary>
+        /// A new tab item can be closed by default.
+        /// </summary>
         [Fact]
         public Task TabViewItem_DefaultIsClosable_IsTrueAsync()
         {
@@ -586,6 +640,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A new tab item has no icon.
+        /// </summary>
         [Fact]
         public Task TabViewItem_DefaultIcon_IsNullAsync()
         {
@@ -596,6 +653,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A tab item returns the icon assigned to it.
+        /// </summary>
         [Fact]
         public Task TabViewItem_IconProperty_RoundTripsAsync()
         {
@@ -611,6 +671,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // ---- TabViewItem WinUI parity chrome ----
 
+        /// <summary>
+        /// The tab item has a minimum height of 32 device-independent pixels.
+        /// </summary>
         [Fact]
         public Task TabViewItem_MinHeight_Is32Async()
         {
@@ -634,6 +697,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Tab header metrics match the WinUI reference.
+        /// </summary>
         [Fact]
         public Task TabViewItem_HeaderMetrics_MatchWinUiAsync()
         {
@@ -670,6 +736,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tab item template has no separate selection indicator.
+        /// </summary>
         [Fact]
         public Task TabViewItem_Template_HasNoSelectionIndicatorAsync()
         {
@@ -697,6 +766,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The leading tab separator is centered in the gap between headers.
+        /// </summary>
         [Fact]
         public Task TabViewItem_LeadingSeparator_SitsInTheMiddleOfTheGapAsync()
         {
@@ -744,6 +816,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Directly declared tabs hide their leading separator at the start of the strip and around the selection.
+        /// </summary>
         [Fact]
         public Task TabViewItem_LeadingSeparator_HiddenAroundSelectionAndFirstItem_ForDirectlyDeclaredItemsAsync()
         {
@@ -787,6 +862,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Data-bound tabs hide their leading separator at the start of the strip and around the selection.
+        /// </summary>
         [Fact]
         public Task TabView_LeadingSeparator_HiddenAroundSelectionAndFirstItem_ForItemsSourceBoundTabsAsync()
         {
@@ -833,6 +911,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // ---- TabView defaults ----
 
+        /// <summary>
+        /// The add-tab button is visible by default.
+        /// </summary>
         [Fact]
         public Task TabView_DefaultIsAddTabButtonVisible_IsTrueAsync()
         {
@@ -843,6 +924,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Tab widths default to sizing to their content.
+        /// </summary>
         [Fact]
         public Task TabView_DefaultTabWidthMode_IsSizeToContentAsync()
         {
@@ -853,6 +937,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The close-button overlay mode defaults to Auto.
+        /// </summary>
         [Fact]
         public Task TabView_DefaultCloseButtonOverlayMode_IsAutoAsync()
         {
@@ -863,6 +950,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A TabView generates TabViewItem containers for its data items.
+        /// </summary>
         [Fact]
         public Task TabView_ContainerGeneration_UsesTabViewItemAsync()
         {
@@ -893,6 +983,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An explicitly supplied TabViewItem serves as its own container.
+        /// </summary>
         [Fact]
         public Task TabView_IsItemItsOwnContainerOverride_TrueForTabViewItemAsync()
         {
@@ -914,6 +1007,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // ---- Template parts & events ----
 
+        /// <summary>
+        /// Clicking the add button raises AddTabButtonClick.
+        /// </summary>
         [Fact]
         public Task TabView_AddTabButtonClick_RaisesAddTabButtonClickEventAsync()
         {
@@ -948,6 +1044,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A tab's close button raises CloseRequested and the event bubbles to its TabView.
+        /// </summary>
         [Fact]
         public Task TabViewItem_CloseButton_RaisesCloseRequestedAndBubblesToTabViewAsync()
         {
@@ -992,6 +1091,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Disabling a tab's close action hides its close button.
+        /// </summary>
         [Fact]
         public Task TabViewItem_IsClosableFalse_HidesCloseButtonAsync()
         {
@@ -1021,6 +1123,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clearing IsAddTabButtonVisible hides the add button.
+        /// </summary>
         [Fact]
         public Task TabView_AddTabButtonHidden_WhenIsAddTabButtonVisibleFalseAsync()
         {
@@ -1047,6 +1152,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Adding and removing items updates the tab collection.
+        /// </summary>
         [Fact]
         public Task TabView_Items_AddsAndRemovesTabsOnDemandAsync()
         {
@@ -1087,6 +1195,9 @@ namespace Fluence.Wpf.Tests.Control
 
         // ---- TabView scroll buttons ----
 
+        /// <summary>
+        /// The tab view template includes the named back-scroll button.
+        /// </summary>
         [Fact]
         public Task TabView_PART_ScrollBackButton_ExistsInTemplateAsync()
         {
@@ -1110,6 +1221,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tab view template includes the named forward-scroll button.
+        /// </summary>
         [Fact]
         public Task TabView_PART_ScrollForwardButton_ExistsInTemplateAsync()
         {
@@ -1133,6 +1247,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tab view template includes the named tab content scroller.
+        /// </summary>
         [Fact]
         public Task TabView_PART_TabContentScroller_ExistsInTemplateAsync()
         {
@@ -1155,6 +1272,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The scroll buttons stay hidden when all tab headers fit.
+        /// </summary>
         [Fact]
         public Task TabView_ScrollButtons_HiddenWhenNoTabOverflowAsync()
         {

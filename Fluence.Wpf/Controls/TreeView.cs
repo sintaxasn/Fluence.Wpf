@@ -30,6 +30,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -45,12 +46,27 @@ namespace Fluence.Wpf.Controls
     /// Items are represented by <see cref="TreeViewItem"/> containers.
     /// Authority: WinUI 3 TreeView_themeresources.xaml.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class TreeView : System.Windows.Controls.TreeView
     {
+        private sealed class DataReferenceComparer : IEqualityComparer<object>
+        {
+            public static readonly DataReferenceComparer Instance = new();
+            public new bool Equals(object? x, object? y)
+            {
+                return ReferenceEquals(x, y);
+            }
+            public int GetHashCode(object obj)
+            {
+                return RuntimeHelpers.GetHashCode(obj);
+            }
+        }
         private readonly ArrayList _selectedItems = [];
         private readonly HashSet<TreeViewItem> _parentsWithGeneratedChildren = [];
         private DispatcherOperation? _pendingChildSelectionRefresh;
         private bool _updatingSelectionChecks;
+        private bool _updatingDataSelection;
         private DispatcherOperation? _pendingSelectionRefresh;
 
         /// <summary>
@@ -98,6 +114,241 @@ namespace Fluence.Wpf.Controls
         }
 
         /// <summary>
+        /// Identifies <see cref="DataSelectionAdapter"/>.
+        /// </summary>
+        public static readonly DependencyProperty DataSelectionAdapterProperty =
+            DependencyProperty.Register(nameof(DataSelectionAdapter), typeof(ITreeViewSelectionAdapter), typeof(TreeView),
+                new PropertyMetadata(defaultValue: null, propertyChangedCallback: OnDataSelectionAdapterChanged));
+
+        /// <summary>
+        /// Gets or sets the optional data-owned selection contract. In Multiple mode this
+        /// enables selection of unrealized descendants and virtualized scrolling.
+        /// </summary>
+        public ITreeViewSelectionAdapter? DataSelectionAdapter
+        {
+            get => (ITreeViewSelectionAdapter?)GetValue(DataSelectionAdapterProperty);
+            set => SetValue(DataSelectionAdapterProperty, value);
+        }
+
+        private static readonly DependencyPropertyKey IsDataSelectionActivePropertyKey =
+            DependencyProperty.RegisterReadOnly(nameof(IsDataSelectionActive), typeof(bool), typeof(TreeView),
+                new PropertyMetadata(defaultValue: false));
+
+        /// <summary>
+        /// Identifies the read-only <see cref="IsDataSelectionActive"/> property.
+        /// </summary>
+        public static readonly DependencyProperty IsDataSelectionActiveProperty = IsDataSelectionActivePropertyKey.DependencyProperty;
+
+        /// <summary>
+        /// Gets whether Multiple mode uses the data-owned selection contract.
+        /// </summary>
+        public bool IsDataSelectionActive => (bool)GetValue(IsDataSelectionActiveProperty);
+
+        private void UpdateDataSelectionActive()
+        {
+            SetValue(IsDataSelectionActivePropertyKey,
+                SelectionMode is TreeViewSelectionMode.Multiple && DataSelectionAdapter is not null);
+        }
+
+        private static void OnDataSelectionAdapterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            TreeView tree = (TreeView)d;
+            if (e.OldValue is ITreeViewSelectionAdapter oldAdapter)
+            {
+                WeakEventManager<ITreeViewSelectionAdapter, EventArgs>.RemoveHandler(oldAdapter,
+                    nameof(ITreeViewSelectionAdapter.StateChanged), tree.OnDataSelectionChanged);
+            }
+            if (e.NewValue is ITreeViewSelectionAdapter newAdapter)
+            {
+                WeakEventManager<ITreeViewSelectionAdapter, EventArgs>.AddHandler(newAdapter,
+                    nameof(ITreeViewSelectionAdapter.StateChanged), tree.OnDataSelectionChanged);
+            }
+            tree.UpdateDataSelectionActive();
+            tree.ApplySelectionModeToItems();
+            if (tree.SelectionMode is TreeViewSelectionMode.Multiple && tree.DataSelectionAdapter is null)
+            {
+                tree.RebuildMultipleSelectedItems();
+            }
+            else
+            {
+                tree.RefreshDataSelection();
+            }
+        }
+
+        private void OnDataSelectionChanged(object? sender, EventArgs e)
+        {
+            RefreshDataSelection();
+        }
+
+        /// <summary>
+        /// Reconciles selection after an adapter-owned model change.
+        /// </summary>
+        public void RefreshDataSelection()
+        {
+            ITreeViewSelectionAdapter? adapter = DataSelectionAdapter;
+            if (SelectionMode is not TreeViewSelectionMode.Multiple || adapter is null || _updatingDataSelection)
+            {
+                return;
+            }
+
+            _updatingDataSelection = true;
+            try
+            {
+                HashSet<object> normalizationPath = new(DataReferenceComparer.Instance);
+                foreach (object root in Items)
+                {
+                    _ = NormalizeDataSubtree(root, adapter, normalizationPath);
+                }
+                ArrayList selected = [];
+                HashSet<object> visited = new(DataReferenceComparer.Instance);
+                foreach (object root in Items)
+                {
+                    CollectDataSelection(root, adapter, visited, selected);
+                }
+                if (!MatchesSelectedItems(selected))
+                {
+                    _selectedItems.Clear();
+                    _selectedItems.AddRange(selected);
+                }
+                RefreshRealizedDataSelection(this, adapter);
+            }
+            finally
+            {
+                _updatingDataSelection = false;
+            }
+        }
+
+        private static void CollectDataSelection(object item, ITreeViewSelectionAdapter adapter,
+            HashSet<object> visited, IList selected)
+        {
+            if (!visited.Add(item))
+            {
+                return;
+            }
+            if (adapter.GetChecked(item) is true)
+            {
+                _ = selected.Add(item);
+            }
+            foreach (object child in adapter.GetChildren(item))
+            {
+                CollectDataSelection(child, adapter, visited, selected);
+            }
+        }
+
+        private static void RefreshRealizedDataSelection(ItemsControl owner, ITreeViewSelectionAdapter adapter)
+        {
+            for (int index = 0; index < owner.Items.Count; index++)
+            {
+                object item = owner.Items[index];
+                if (GetChildContainer(owner, index) is not TreeViewItem container)
+                {
+                    continue;
+                }
+                container.SetCurrentValue(TreeViewItem.IsSelectionCheckedProperty, adapter.GetChecked(item));
+                RefreshRealizedDataSelection(container, adapter);
+            }
+        }
+
+        internal void ApplyDataSelectionToContainer(TreeViewItem container, object item)
+        {
+            if (SelectionMode is not TreeViewSelectionMode.Multiple || DataSelectionAdapter is not { } adapter)
+            {
+                return;
+            }
+
+            bool wasUpdating = _updatingDataSelection;
+            _updatingDataSelection = true;
+            try
+            {
+                container.SetCurrentValue(TreeViewItem.IsSelectionCheckedProperty, adapter.GetChecked(item));
+            }
+            finally
+            {
+                _updatingDataSelection = wasUpdating;
+            }
+        }
+
+        private void UpdateDataSelection(object item, bool? value)
+        {
+            ITreeViewSelectionAdapter adapter = DataSelectionAdapter!;
+            _updatingDataSelection = true;
+            try
+            {
+                if (value is bool definite)
+                {
+                    HashSet<object> path = new(DataReferenceComparer.Instance);
+                    SetDataSubtree(item, definite, adapter, path);
+                }
+            }
+            finally
+            {
+                _updatingDataSelection = false;
+            }
+            RefreshDataSelection();
+        }
+
+        private static void SetDataSubtree(object item, bool value, ITreeViewSelectionAdapter adapter, HashSet<object> path)
+        {
+            if (!path.Add(item))
+            {
+                return;
+            }
+            try
+            {
+                adapter.SetChecked(item, value);
+                foreach (object child in adapter.GetChildren(item))
+                {
+                    SetDataSubtree(child, value, adapter, path);
+                }
+            }
+            finally
+            {
+                _ = path.Remove(item);
+            }
+        }
+
+        private static bool? NormalizeDataSubtree(object item, ITreeViewSelectionAdapter adapter, HashSet<object> path)
+        {
+            if (!path.Add(item))
+            {
+                return adapter.GetChecked(item);
+            }
+            try
+            {
+                int count = 0;
+                int checkedCount = 0;
+                bool partial = false;
+                foreach (object child in adapter.GetChildren(item))
+                {
+                    count++;
+                    bool? state = NormalizeDataSubtree(child, adapter, path);
+                    if (state is true)
+                    {
+                        checkedCount++;
+                    }
+                    else if (state is null)
+                    {
+                        partial = true;
+                    }
+                }
+                if (count is 0)
+                {
+                    return adapter.GetChecked(item);
+                }
+                bool? result = checkedCount == count ? true : checkedCount is 0 && !partial ? false : null;
+                if (adapter.GetChecked(item) != result)
+                {
+                    adapter.SetChecked(item, result);
+                }
+                return result;
+            }
+            finally
+            {
+                _ = path.Remove(item);
+            }
+        }
+
+        /// <summary>
         /// Gets the live list of currently selected items.
         /// </summary>
         public IList SelectedItems { get; }
@@ -122,6 +373,7 @@ namespace Fluence.Wpf.Controls
             if (element is TreeViewItem treeViewItem)
             {
                 treeViewItem.CoerceSelectionForOwner(this);
+                ApplyDataSelectionToContainer(treeViewItem, item);
             }
         }
 
@@ -151,6 +403,11 @@ namespace Fluence.Wpf.Controls
         /// <param name="e">The collection change to reconcile.</param>
         internal void ReconcileSelectionAfterItemsChanged(TreeViewItem? parent, NotifyCollectionChangedEventArgs e)
         {
+            if (DataSelectionAdapter is not null)
+            {
+                RefreshDataSelection();
+                return;
+            }
             if (SelectionMode is not TreeViewSelectionMode.Multiple)
             {
                 return;
@@ -226,6 +483,14 @@ namespace Fluence.Wpf.Controls
 
         internal void UpdateSelectionFromItem(TreeViewItem item, bool? isSelected)
         {
+            if (DataSelectionAdapter is not null && SelectionMode is TreeViewSelectionMode.Multiple)
+            {
+                if (!_updatingDataSelection)
+                {
+                    UpdateDataSelection(GetSelectedItemValue(item), isSelected);
+                }
+                return;
+            }
             if (_updatingSelectionChecks)
             {
                 return;
@@ -278,6 +543,11 @@ namespace Fluence.Wpf.Controls
 
         internal void ApplySelectionModeToItems()
         {
+            if (DataSelectionAdapter is not null && SelectionMode is TreeViewSelectionMode.Multiple)
+            {
+                RefreshDataSelection();
+                return;
+            }
             if (SelectionMode is not TreeViewSelectionMode.Multiple)
             {
                 _ = _pendingChildSelectionRefresh?.Abort();
@@ -303,13 +573,14 @@ namespace Fluence.Wpf.Controls
 
         internal void QueueChildSelectionRefresh(TreeViewItem parent)
         {
-            if (SelectionMode is TreeViewSelectionMode.Multiple)
+            if (SelectionMode is TreeViewSelectionMode.Multiple && DataSelectionAdapter is null)
             {
                 _ = _parentsWithGeneratedChildren.Add(parent);
                 ScheduleChildSelectionRefresh();
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         private void ScheduleChildSelectionRefresh()
         {
             if (!_updatingSelectionChecks && _parentsWithGeneratedChildren.Count > 0)
@@ -328,6 +599,11 @@ namespace Fluence.Wpf.Controls
         private void RefreshGeneratedChildSelections()
         {
             _pendingChildSelectionRefresh = null;
+            if (DataSelectionAdapter is not null)
+            {
+                _parentsWithGeneratedChildren.Clear();
+                return;
+            }
             if (_updatingSelectionChecks)
             {
                 return;
@@ -401,11 +677,13 @@ namespace Fluence.Wpf.Controls
             }
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         private void OnContainerStatusChanged(object? sender, EventArgs e)
         {
             // A checked-state binding can be evaluated before its new container has an
             // owner. Reconcile once generation completes, including after retemplating.
             if (SelectionMode is TreeViewSelectionMode.Multiple
+                && DataSelectionAdapter is null
                 && ItemContainerGenerator.Status is GeneratorStatus.ContainersGenerated
                 && !_updatingSelectionChecks
                 && _pendingSelectionRefresh is not { Status: DispatcherOperationStatus.Pending })
@@ -417,6 +695,10 @@ namespace Fluence.Wpf.Controls
         private void RefreshBoundSelection()
         {
             _pendingSelectionRefresh = null;
+            if (DataSelectionAdapter is not null)
+            {
+                return;
+            }
             if (!IsLoaded || SelectionMode is not TreeViewSelectionMode.Multiple)
             {
                 return;
@@ -444,6 +726,7 @@ namespace Fluence.Wpf.Controls
         {
             if (d is TreeView treeView)
             {
+                treeView.UpdateDataSelectionActive();
                 treeView.ApplySelectionModeToItems();
             }
         }

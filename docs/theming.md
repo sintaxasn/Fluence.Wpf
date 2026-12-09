@@ -2,13 +2,11 @@
 
 <span id="theme-resources-and-publication"></span>
 
-This page describes the resource keys applications can use. For a first app, begin with the [Basic walkthrough](csharp/usage.md).
-
-This page is the supported resource-key reference for Fluence.Wpf. Use it when styling application content or writing a control template. The complete, build-checked key inventory is [`PublicKeys.txt`](../Fluence.Wpf.Tests/Theming/golden/PublicKeys.txt); the families below explain how to use those keys.
+Use these keys to style your own XAML or write a control template. The build checks the full list in [`PublicKeys.txt`](../Fluence.Wpf.Tests/Theming/golden/PublicKeys.txt). If you still need to set up your first window, start with the [Basic walkthrough](csharp/usage.md).
 
 ## Initialize and consume resources
 
-Call `ApplicationThemeManager.Apply` before showing the first window. It creates a resource dictionary with colors and brushes, then loads typography and control templates. Theme and accent updates replace the computed dictionary, so use `DynamicResource` for live values:
+Call `ApplicationThemeManager.Apply` before showing your first window. It creates a dictionary of colors and brushes, then loads typography and control templates. The manager replaces the computed dictionary when you change the theme or accent. Use `DynamicResource` to pick up the new values.
 
 ```xml
 <Border Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
@@ -16,7 +14,7 @@ Call `ApplicationThemeManager.Apply` before showing the first window. It creates
         CornerRadius="{DynamicResource OverlayCornerRadius}" />
 ```
 
-Each published color normally has a frozen `SolidColorBrush` sibling with `Brush` appended. Use the brush key for brush properties. Some special brush keys have no color sibling, and a few accent brushes intentionally differ from the same-named color's direct conversion. Consult the frozen inventory for exact spelling.
+Most color keys have a matching frozen `SolidColorBrush` with `Brush` at the end of its name. Use that key for brush properties. Some brushes have no matching color, and a few accent brushes use a different value from the corresponding color. Check the inventory for the exact key.
 
 For theme resolution and transition behavior, see [Theme pipeline internals](explanation/theme-pipeline.md).
 
@@ -27,9 +25,11 @@ For theme resolution and transition behavior, see [Theme pipeline internals](exp
 | Text | `TextFillColorPrimaryBrush`, `TextFillColorSecondaryBrush`, `TextOnAccentFillColorPrimaryBrush`, `AccentTextFillColorPrimaryBrush` | Body text, secondary text, text on accent, and accent text |
 | Controls | `ControlFillColorDefaultBrush`, `ControlFillColorSecondaryBrush`, `ControlFillColorInputActiveBrush`, `ControlFillColorDisabledBrush` | Control surfaces in normal and active states |
 | Alternate and subtle fills | `ControlAltFillColorSecondaryBrush`, `ControlAltFillColorTertiaryBrush`, `SubtleFillColorSecondaryBrush` | Tracks, passive fills, and low emphasis states |
+| Loading placeholders | `ShimmerHighlightColor`, `ShimmerHighlightColorBrush` | Center of the moving highlight. Light and Dark use different opacities. High Contrast uses a stationary placeholder. |
 | Shared accent fills | `AccentFillColorDefaultBrush`, `AccentFillColorSecondaryBrush`, `AccentFillColorTertiaryBrush`, `AccentFillColorDisabledBrush` | Accent surfaces in Light and Dark; neutral window surfaces in High Contrast |
 | Button accent states | `AccentButtonBackgroundBrush`, `AccentButtonBackgroundPressedBrush`, `ToggleButtonBackgroundCheckedBrush`, `SplitButtonBackgroundCheckedBrush` | Button, drop down, split, and toggle split templates |
 | Other control accent states | `CheckBoxCheckBackgroundFillCheckedBrush`, `CheckBoxCheckBackgroundStrokeIndeterminatePointerOverBrush`, `RadioButtonOuterEllipseCheckedFillBrush`, `RadioButtonOuterEllipseCheckedStrokeBrush`, `ToggleSwitchFillOnBrush`, `SliderTrackValueFillBrush`, `HyperlinkButtonForegroundBrush` | Checked, selected, and linked control states with their own High Contrast roles |
+| Rating stars | `RatingControlUnselectedForeground`, `RatingControlPointerOverUnselectedForeground`, `SystemControlHighlightAccentBrush` | Star outlines, unset hover previews, and selected stars. High Contrast uses system button text and highlight colors. |
 | Strokes and focus | `ControlStrokeColorDefaultBrush`, `ControlStrongStrokeColorDefaultBrush`, `CardStrokeColorDefaultBrush`, `SurfaceStrokeColorDefaultBrush`, `DividerStrokeColorDefaultBrush`, `FocusStrokeColorOuterBrush`, `FocusStrokeColorInnerBrush` | Edges, dividers, and focus visuals |
 | Background and layers | `ApplicationBackgroundBrush`, `SolidBackgroundFillColorBaseBrush`, `LayerFillColorDefaultBrush`, `CardBackgroundFillColorDefaultBrush` | Page, layer, and card surfaces |
 | Status | `SystemFillColorSuccessBrush`, `SystemFillColorCautionBrush`, `SystemFillColorCriticalBrush`, `SystemFillColorAttentionBrush`, `SystemFillColorNeutralBrush` | Feedback and severity surfaces |
@@ -38,6 +38,16 @@ For theme resolution and transition behavior, see [Theme pipeline internals](exp
 | Chrome | `TitleBarActiveColor`, `TitleBarInactiveColor`, `WindowBorderColor`, and brush variants | WPF window frame |
 
 The named families contain more keys than the examples shown. The public inventory also includes the `ControlOnImageFillColor*`, `LayerOnMicaBaseAltFillColor*`, acrylic, card, background, and InfoBadge foreground families. `AcrylicBackgroundFillColorDefaultBrush` and `AcrylicBackgroundFillColorBaseBrush` provide painted fallbacks for transient surfaces. `AccentAcrylicBackgroundFillColor*` supplies accent tinted variants. These legacy solid brush keys describe flat surfaces; they do not themselves blur an element's backdrop. For an explicit same-window source, use the separate [in-app acrylic material](controls.md#acrylic-materials).
+
+### Opt-in control styles
+
+| Style key | Apply to | Use |
+| --- | --- | --- |
+| `FluentCalendarStyle` | WPF `Calendar` | Apply Fluent visuals while keeping native date selection. |
+| `FluentCalendarDatePickerStyle` | WPF `DatePicker` | Style the native editor and its calendar popup. |
+| `FluentGridSplitterStyle` | WPF `GridSplitter` | Use the Fluent grip while keeping native resize direction and preview. |
+| `SegmentedSelectorBarStyle`, `VerticalSegmentedSelectorBarStyle` | Fluence `SelectorBar` | Join adjacent items for a horizontal or vertical choice group. |
+| `AppBarSeparatorStyle` | WPF `Separator` | Divide items in a command row. |
 
 ### Acrylic recipes
 
@@ -55,7 +65,7 @@ Accent tint and opaque fallback use the resolved accent ramp. In Light, both rec
                         Recipe="{DynamicResource AcrylicInAppDefaultRecipe}" />
 ```
 
-Use `DynamicResource` on the host's `Recipe` dependency property to follow theme and accent changes. The Colors gallery shows the neutral pair under **Background > Acrylic Background** and the accent pair under **Background > Accent Acrylic Background**. Each group has a Default/Base selector for the material. Its swatches show the corresponding solid paint tokens. For a direct `Border.Background` or supported shape fill, pass a fixed `StaticResource` recipe to `{fluence:AcrylicBrush ...}`. The direct markup extension cannot reevaluate a `DynamicResource` nested in its CLR property. The [rooted example and source rules](controls.md#acrylic-materials) show both patterns. Existing `AcrylicBackground*Brush` keys, `AcrylicNoiseBrush`, popup paints, and window DWM backdrops retain their own behavior.
+Use `DynamicResource` on the host's `Recipe` dependency property to follow theme and accent changes. The Colors gallery shows the neutral pair under **Background > Acrylic Background** and the accent pair under **Background > Accent Acrylic Background**. The actual swatches paint the four in-app recipes and respond to theme and accent changes. The copy buttons provide their corresponding solid fallback brush keys. For a direct `Border.Background` or supported shape fill, pass a fixed `StaticResource` recipe to `{fluence:AcrylicBrush ...}`. The direct markup extension cannot reevaluate a `DynamicResource` nested in its CLR property. The [rooted example and source rules](controls.md#acrylic-materials) show both patterns. Existing `AcrylicBackground*Brush` keys, `AcrylicNoiseBrush`, popup paints, and window DWM backdrops retain their own behavior.
 
 Recipe, theme, and policy refreshes switch directly between acrylic material and its opaque fallback. The 167 ms `ControlFastAnimationDuration` token does not animate this material. The [material limits](controls.md#acrylic-materials) apply to direct brushes and hosts together across windows in the process.
 

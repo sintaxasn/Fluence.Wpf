@@ -35,7 +35,9 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
@@ -53,11 +55,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class LoopingSelectorTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -80,6 +84,68 @@ namespace Fluence.Wpf.Tests.Control
             return values;
         }
 
+        /// <summary>
+        /// Keeps the accent glyph clipped to the highlight band as the glyph moves.
+        /// </summary>
+        [Fact]
+        public Task LoopingSelectorList_AccentGlyphClip_StaysOnBandAsGlyphMovesAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Window window = new() { Width = 300, Height = 600 };
+                Controls.LoopingSelectorList list = new();
+                try
+                {
+                    LoopingSelectorColumns.SetLoopingSource(list, BuildLoopingValues(12), 5);
+                    window.Content = list;
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+
+                    ListBoxItem row = Assert.IsType<ListBoxItem>(
+                        list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex), exactMatch: false);
+                    ContentPresenter accent = Assert.IsType<ContentPresenter>(
+                        row.Template.FindName("AccentHost", row), exactMatch: false);
+                    ScrollViewer viewer = Assert.IsType<ScrollViewer>(
+                        list.Template.FindName("PART_ScrollViewer", list), exactMatch: false);
+                    ContentPresenter normal = Assert.IsType<ContentPresenter>(
+                        row.Template.FindName("ContentHost", row), exactMatch: false);
+                    Assert.Equal(row.Content, accent.Content);
+                    Assert.False(accent.IsHitTestVisible);
+                    Assert.NotEqual(TextElement.GetForeground(normal), TextElement.GetForeground(accent));
+                    Assert.True(ScrollViewer.GetCanContentScroll(list));
+
+                    // The stock virtualizing panel coerces offsets to whole items. Move a
+                    // realized row across the band to exercise the same clip translation at
+                    // an intermediate visual position without changing logical scrolling.
+                    double initialOffset = viewer.VerticalOffset;
+                    double initialGlyphTop = accent.TranslatePoint(new Point(), list).Y;
+                    row.RenderTransform = new TranslateTransform(0, list.ItemHeight / 2);
+                    list.InvalidateArrange();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    Assert.Equal(initialOffset, viewer.VerticalOffset);
+
+                    RectangleGeometry clip = Assert.IsType<RectangleGeometry>(accent.Clip);
+                    double bandTop = (list.ActualHeight - list.ItemHeight) / 2;
+                    Point clipTop = accent.TranslatePoint(new Point(clip.Rect.Left, clip.Rect.Top), list);
+                    Assert.Equal(bandTop, clipTop.Y, 1);
+                    Assert.Equal(list.ItemHeight, clip.Rect.Height, 1);
+                    double glyphTop = accent.TranslatePoint(new Point(), list).Y;
+                    Assert.Equal(initialGlyphTop + (list.ItemHeight / 2), glyphTop, 1);
+                    Assert.True(glyphTop < bandTop + list.ItemHeight);
+                    Assert.True(glyphTop + accent.ActualHeight > bandTop + list.ItemHeight);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            });
+        }
+
+        /// <summary>
+        /// Repeats source values and reports their positions within the looping band.
+        /// </summary>
         [Fact]
         public void LoopingItemsSource_RepeatsSourceValuesAndReportsBandMetadata()
         {
@@ -109,6 +175,9 @@ namespace Fluence.Wpf.Tests.Control
             _ = Assert.Throws<ArgumentOutOfRangeException>(() => looping[looping.Count]);
         }
 
+        /// <summary>
+        /// Rejects attempts to modify the repeating item source.
+        /// </summary>
         [Fact]
         public void LoopingItemsSource_Mutators_ThrowNotSupported()
         {
@@ -122,6 +191,9 @@ namespace Fluence.Wpf.Tests.Control
             _ = Assert.Throws<NotSupportedException>(() => looping[0] = "x");
         }
 
+        /// <summary>
+        /// Provides the required template part and sets the default looping viewport height.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_DefaultStyle_AppliesTemplatePartAndViewportHeightAsync()
         {
@@ -204,6 +276,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the selected item and scroll position synchronized.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_ScrollAndSelection_StayInStepAsync()
         {
@@ -255,6 +330,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the current selection when Home or End is pressed.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_HomeAndEnd_DoNotMoveTheSelectionAsync()
         {
@@ -291,6 +369,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Virtualizes a long looping list so only a small fraction of its containers are realized.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_Virtualizes_RealizesFarFewerContainersThanItemsAsync()
         {
@@ -325,6 +406,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Hides and disables the placeholder rows that pad the column.
+        /// </summary>
         [Fact]
         public Task LoopingSelectorList_PaddedColumn_HidesAndDisablesPlaceholderRowsAsync()
         {
@@ -367,6 +451,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Wraps the time picker's hour column across the looping band boundary.
+        /// </summary>
         [Fact]
         public Task TimePicker_HourColumn_WrapsAroundTheBandBoundaryAsync()
         {
@@ -416,6 +503,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Recenters the day column on the clamped selection when its items are rebuilt.
+        /// </summary>
         [Fact]
         public Task DatePicker_DayColumn_RebuildRecentresTheClampedDayAsync()
         {
@@ -470,6 +560,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Aligns the time picker's selected row with the highlight band.
+        /// </summary>
         [Fact]
         public Task TimePicker_SelectedRow_AlignsWithTheHighlightBandAsync()
         {
@@ -528,6 +621,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the date and time pickers' highlight band brushes after cycling the theme.
+        /// </summary>
         [Fact]
         public Task Pickers_HighlightBand_ResolvesBrushesAcrossAThemeCycleAsync()
         {

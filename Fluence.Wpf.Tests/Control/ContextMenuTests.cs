@@ -42,11 +42,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ContextMenuTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -56,6 +58,9 @@ namespace Fluence.Wpf.Tests.Control
         // ContextMenu
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Registers the default style for context menus.
+        /// </summary>
         [Fact]
         public Task ContextMenu_DefaultStyle_StyleRegisteredAsync()
         {
@@ -67,6 +72,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the default context menu's background and border brushes.
+        /// </summary>
         [Fact]
         public Task ContextMenu_DefaultStyle_BackgroundAndBorderBrushResolveAsync()
         {
@@ -79,6 +87,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Leaves the native HasDropShadow property unset in the default style.
+        /// </summary>
         [Fact]
         public Task ContextMenu_DefaultStyle_HasNoHasDropShadowSetterAsync()
         {
@@ -99,6 +110,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the shadow caster for context menu elevation.
+        /// </summary>
         [Fact]
         public async Task ContextMenuXaml_UsesShadowCasterForElevationAsync()
         {
@@ -118,6 +132,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-5A.2 MenuItem
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Registers the default style for menu items.
+        /// </summary>
         [Fact]
         public Task MenuItem_DefaultStyle_StyleRegisteredAsync()
         {
@@ -129,6 +146,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the hover brush in the default menu item style.
+        /// </summary>
         [Fact]
         public Task MenuItem_DefaultStyle_HoverBrushResolvesAsync()
         {
@@ -141,6 +161,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses a font size of 14 in the default menu item style.
+        /// </summary>
         [Fact]
         public Task MenuItem_DefaultStyle_FontSize14Async()
         {
@@ -157,6 +180,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the menu flyout dimensions to flyout menu items.
+        /// </summary>
         [Fact]
         public Task MenuItem_FlyoutItem_UsesMenuFlyoutItemMetricsAsync()
         {
@@ -214,6 +240,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-5A.2 Theme cycle
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Resolves the menu brushes after each theme change.
+        /// </summary>
         [Fact]
         public Task ContextMenu_ThemeCycle_BrushesResolveAfterEachSwitchAsync()
         {

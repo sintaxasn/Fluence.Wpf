@@ -3,6 +3,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:Fluence.Wpf.Controls">
 
+    <controls:ButtonBorderBrushConverter x:Key="ButtonBorderBrushConverter" />
+
     <Style TargetType="{x:Type controls:Button}">
         <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
@@ -52,17 +54,25 @@
                             CornerRadius="{TemplateBinding CornerRadius}" />
                         <Border
                             x:Name="OuterBorder"
-                            BorderBrush="{TemplateBinding BorderBrush}"
+                            controls:ButtonBorderBrushConverter.SourceBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
-                            IsHitTestVisible="False" />
+                            IsHitTestVisible="False">
+                            <Border.BorderBrush>
+                                <MultiBinding Converter="{StaticResource ButtonBorderBrushConverter}">
+                                    <Binding Path="(controls:ButtonBorderBrushConverter.SourceBrush)" RelativeSource="{RelativeSource Self}" />
+                                    <Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}" />
+                                    <Binding RelativeSource="{RelativeSource TemplatedParent}" />
+                                </MultiBinding>
+                            </Border.BorderBrush>
+                        </Border>
                         <Grid
                             Margin="{TemplateBinding Padding}"
                             HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="Center">
+                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition x:Name="LeftContentColumn" Width="Auto" />
+                                <ColumnDefinition x:Name="RightContentColumn" Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <ContentPresenter
                                 x:Name="IconPresenter"
@@ -145,6 +155,17 @@
                             <Setter TargetName="IconPresenter" Property="Margin" Value="8,0,0,0" />
                             <Setter TargetName="IconPresenter" Property="Visibility" Value="Visible" />
                         </Trigger>
+                        <Trigger Property="HorizontalContentAlignment" Value="Stretch">
+                            <Setter TargetName="RightContentColumn" Property="Width" Value="*" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Condition Property="IconPlacement" Value="Right" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="LeftContentColumn" Property="Width" Value="*" />
+                            <Setter TargetName="RightContentColumn" Property="Width" Value="Auto" />
+                        </MultiTrigger>
                         <Trigger Property="Icon" Value="{x:Null}">
                             <Setter TargetName="IconPresenter" Property="Visibility" Value="Collapsed" />
                         </Trigger>
@@ -163,12 +184,12 @@
 
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
                         </Trigger>
 
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                             <Trigger.EnterActions>
                                 <BeginStoryboard Storyboard="{StaticResource PressedScaleStoryboard}" />
@@ -184,7 +205,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOverBrush}" />
                             <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPointerOverBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource AccentControlElevationBorderBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource AccentControlElevationBorderBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundBrush}" />
                         </MultiTrigger>
                         <MultiTrigger>
@@ -193,7 +214,7 @@
                                 <Condition Property="Appearance" Value="Subtle" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                         </MultiTrigger>
                         <MultiTrigger>
@@ -203,7 +224,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource AccentButtonBackgroundPressedBrush}" />
                             <Setter Property="Background" Value="{DynamicResource AccentButtonBackgroundPressedBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource ControlFillColorTransparentBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource ControlFillColorTransparentBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundPressedBrush}" />
                         </MultiTrigger>
                         <MultiTrigger>
@@ -212,13 +233,13 @@
                                 <Condition Property="Appearance" Value="Subtle" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                         </MultiTrigger>
 
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource ControlFillColorDisabledBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                         </Trigger>
                         <!--  WinUI parity: AccentFillColorDisabled (22% black in Light) composites over the live surface; the Fluence-only opaque AccentFillBackdrop plate must not sit under it while disabled.  -->
@@ -228,7 +249,7 @@
                                 <Condition Property="Appearance" Value="Accent" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource AccentButtonBackgroundDisabledBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource ControlFillColorTransparentBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource ControlFillColorTransparentBrush}" />
                             <Setter TargetName="AccentFillBackdrop" Property="Opacity" Value="0" />
                             <Setter Property="Foreground" Value="{DynamicResource AccentButtonForegroundDisabledBrush}" />
                         </MultiTrigger>
@@ -238,7 +259,7 @@
                                 <Condition Property="Appearance" Value="Subtle" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="RestFill" Property="Background" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
+                            <Setter TargetName="OuterBorder" Property="controls:ButtonBorderBrushConverter.SourceBrush" Value="{DynamicResource SubtleFillColorTransparentBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                         </MultiTrigger>
                     </ControlTemplate.Triggers>

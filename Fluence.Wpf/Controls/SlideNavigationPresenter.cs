@@ -29,8 +29,10 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
 using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
@@ -66,6 +68,7 @@ namespace Fluence.Wpf.Controls
     /// When motion is disabled the content is swapped with no animation at all.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_CurrentPresenter, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = PART_PreviousPresenter, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = PART_CurrentTranslate, Type = typeof(TranslateTransform))]
@@ -149,11 +152,12 @@ namespace Fluence.Wpf.Controls
         /// <returns><see langword="true"/> when the value is a declared member.</returns>
         private static bool IsTransitionEffectDeclared(object value)
         {
-            return value is SlideNavigationTransitionEffect.FromLeft or SlideNavigationTransitionEffect.FromRight;
+            return value is SlideNavigationTransitionEffect.FromLeft or SlideNavigationTransitionEffect.FromRight
+                or SlideNavigationTransitionEffect.Fade or SlideNavigationTransitionEffect.None;
         }
 
         /// <summary>
-        /// Gets or sets the side the incoming content enters from on the next content change.
+        /// Gets or sets the transition to apply on the next content change.
         /// Set it before assigning <see cref="ContentControl.Content"/>, the way a WinUI caller
         /// passes a fresh transition info to each <c language="csharp">Frame.Navigate</c> call:
         /// forward through a set of peers is
@@ -169,6 +173,7 @@ namespace Fluence.Wpf.Controls
         /// <inheritdoc />
         public override void OnApplyTemplate()
         {
+            StopTransition();
             base.OnApplyTemplate();
 
             _currentPresenter = GetTemplateChild(PART_CurrentPresenter) as ContentPresenter;
@@ -179,13 +184,38 @@ namespace Fluence.Wpf.Controls
             // The first content never animates: a presenter that slid its initial content in
             // would play a transition nobody navigated to.
             _previousPresenter?.SetCurrentValue(ContentPresenter.ContentProperty, value: null);
+            _currentPresenter?.SetCurrentValue(ContentPresenter.ContentProperty, Content);
         }
 
         /// <inheritdoc />
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The control retains the native dispatcher operation to coalesce or cancel pending UI work.")]
         protected override void OnContentChanged(object oldContent, object newContent)
         {
+            bool hadFocus = _currentPresenter?.IsKeyboardFocusWithin is true
+                || oldContent is UIElement { IsKeyboardFocusWithin: true };
+            IInputElement? outgoingFocus = hadFocus ? Keyboard.FocusedElement : null;
+
+            StopTransition();
+            // Detach the old element before the outgoing presenter takes it. A UIElement
+            // cannot be displayed by both presenters at the same time.
+            _currentPresenter?.SetCurrentValue(ContentPresenter.ContentProperty, value: null);
             base.OnContentChanged(oldContent, newContent);
+            _currentPresenter?.SetCurrentValue(ContentPresenter.ContentProperty, newContent);
             PlayTransition(oldContent);
+
+            if (outgoingFocus is not null && _pendingFocusRestore is null)
+            {
+                // Layout realizes the incoming page. Coalesce rapid changes so focus goes
+                // to the final page, without taking it from an external navigation control.
+                _pendingFocusRestore = Dispatcher.InvokeAsync(() =>
+                {
+                    _pendingFocusRestore = null;
+                    if (IsLoaded && (Keyboard.FocusedElement is null || ReferenceEquals(Keyboard.FocusedElement, outgoingFocus)))
+                    {
+                        _ = _currentPresenter?.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+                    }
+                }, DispatcherPriority.Loaded);
+            }
         }
 
         /// <summary>
@@ -208,7 +238,7 @@ namespace Fluence.Wpf.Controls
             // current presenter while it is still parented by the outgoing one.
             StopTransition();
 
-            if (oldContent is null || !MotionHelper.IsMotionEnabled)
+            if (oldContent is null || TransitionEffect is SlideNavigationTransitionEffect.None || !MotionHelper.IsMotionEnabled)
             {
                 return;
             }
@@ -217,6 +247,18 @@ namespace Fluence.Wpf.Controls
             // sit in two visual trees at once, and ContentControl has already handed the new
             // content to the current presenter by the time this runs.
             _previousPresenter.SetCurrentValue(ContentPresenter.ContentProperty, oldContent);
+
+            if (TransitionEffect is SlideNavigationTransitionEffect.Fade)
+            {
+                _currentPresenter.SetCurrentValue(OpacityProperty, 0.0);
+                _previousPresenter.SetCurrentValue(OpacityProperty, 1.0);
+                Duration duration = new(TimeSpan.FromMilliseconds(167));
+                DoubleAnimation incoming = new(0.0, 1.0, duration);
+                incoming.Completed += OnEntranceCompleted;
+                _previousPresenter.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, 0.0, duration));
+                _currentPresenter.BeginAnimation(OpacityProperty, incoming);
+                return;
+            }
 
             double direction = TransitionEffect is SlideNavigationTransitionEffect.FromLeft ? 1.0 : -1.0;
 
@@ -372,5 +414,7 @@ namespace Fluence.Wpf.Controls
         /// The outgoing presenter's slide transform, or null until the template is applied.
         /// </summary>
         private TranslateTransform? _previousTranslate;
+
+        private DispatcherOperation? _pendingFocusRestore;
     }
 }

@@ -1,5 +1,6 @@
 ﻿<Page
     x:Class="Fluence.Wpf.Demo.Pages.GalleryMenusPage"
+    x:ClassModifier="internal"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:fluence="http://schemas.fluencewpf.com"
@@ -19,7 +20,7 @@
             </Grid.RowDefinitions>
 
             <local:GalleryPageHeader DocsAnchor="menus-flyouts-and-dialogs" Title="Menus" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Menus group commands, contextual actions, hints, and split choices near the work they affect." />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="Open each menu and flyout to compare persistent, contextual, and modal command surfaces. Try keyboard focus and light dismissal as you move between examples." />
 
             <fluence:SmoothScrollViewer
                 Grid.Row="2"
@@ -71,6 +72,10 @@
                                     Header="Word wrap"
                                     IsCheckable="True"
                                     Tag="View - Word wrap" />
+                                <fluence:MenuItem Header="Reading layout">
+                                    <fluence:RadioMenuFlyoutItem Click="MenuBar_Click" GroupName="ReadingLayout" Header="Compact" Tag="View - Compact layout" />
+                                    <fluence:RadioMenuFlyoutItem Click="MenuBar_Click" GroupName="ReadingLayout" Header="Comfortable" IsChecked="True" Tag="View - Comfortable layout" />
+                                </fluence:MenuItem>
                                 <Separator />
                                 <fluence:MenuItem
                                     Click="MenuBar_Click"
@@ -94,7 +99,7 @@
                             Style="{StaticResource CaptionTextBlockStyle}"
                             Text="Last menu action: None" />
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use Menu for persistent command groups with submenus, keyboard cues, separators, and checked states." />
+                    <local:DemoSampleControl SampleId="menu" SampleDescription="Use Menu for persistent command groups. Open View to toggle individual settings or select one reading layout." />
 
 
                     <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
@@ -170,7 +175,7 @@
                             Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                             Text="Last action: None" />
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use ContextMenu for actions that apply to a selected item or region." />
+                    <local:DemoSampleControl SampleId="context-menu" SampleDescription="Use ContextMenu for actions that apply to a selected item or region." />
 
 
                     <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
@@ -209,7 +214,7 @@
                             </fluence:Button>
                         </WrapPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use ToolTip for short hints that clarify icons, disabled commands, or risky actions." />
+                    <local:DemoSampleControl SampleId="tool-tip" SampleDescription="Use ToolTip for short hints that clarify icons, disabled commands, or risky actions." />
 
 
                     <ContentControl x:Name="DemoSampleSlot04DemoContentHost" Visibility="Collapsed">
@@ -236,7 +241,7 @@
                             </fluence:FlyoutBase.AttachedFlyout>
                         </fluence:Button>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use Flyout for lightweight, light-dismiss popups (details, quick forms, confirmations) anchored to a control." />
+                    <local:DemoSampleControl SampleId="flyout" SampleDescription="Use Flyout for lightweight, light-dismiss popups (details, quick forms, confirmations) anchored to a control." />
 
 
                     <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
@@ -252,7 +257,7 @@
                             Style="{StaticResource CaptionTextBlockStyle}"
                             Text="Dialog result: None" />
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use ContentDialog for modal prompts that require an explicit choice (confirmations, errors, sign-in)." />
+                    <local:DemoSampleControl SampleId="content-dialog" SampleDescription="Use ContentDialog for modal prompts that require an explicit choice (confirmations, errors, sign-in)." />
 
 
                     <ContentControl x:Name="DemoSampleSlot06DemoContentHost" Visibility="Collapsed">
@@ -271,7 +276,7 @@
                                 Subtitle="A TeachingTip points at a target element to coach the user without blocking. Click Got it to dismiss." />
                         </Grid>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use TeachingTip for contextual, non-blocking coaching anchored to a UI element." />
+                    <local:DemoSampleControl SampleId="teaching-tip" SampleDescription="Use TeachingTip for contextual, non-blocking coaching anchored to a UI element." />
 
 
                     <ContentControl x:Name="DemoSampleSlot07DemoContentHost" Visibility="Collapsed">
@@ -336,8 +341,26 @@
                             Style="{StaticResource CaptionTextBlockStyle}"
                             Text="Last command: None" />
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use CommandBarFlyout for a compact command strip with an overflow menu; commands dismiss the flyout when invoked." />
+                    <local:DemoSampleControl SampleId="command-bar-flyout" SampleDescription="Use CommandBarFlyout for a compact command strip with an overflow menu; commands dismiss the flyout when invoked." />
 
+                    <ContentControl x:Name="DemoSampleSlot08DemoContentHost" Visibility="Collapsed">
+                        <fluence:CommandBar Width="132" HorizontalAlignment="Left">
+                            <fluence:CommandBar.PrimaryItemsSource>
+                                <fluence:CommandBarItemCollection>
+                                    <fluence:CommandBarItem Label="Pin" Glyph="&#xE718;" IsToggle="True" OverflowPriority="10" />
+                                    <fluence:CommandBarItem IsSeparator="True" />
+                                    <fluence:CommandBarItem Label="Favorite" Glyph="&#xE734;" IsToggle="True" />
+                                    <fluence:CommandBarItem Label="Protect" Glyph="&#xEA18;" IsToggle="True" />
+                                </fluence:CommandBarItemCollection>
+                            </fluence:CommandBar.PrimaryItemsSource>
+                            <fluence:CommandBar.SecondaryItemsSource>
+                                <fluence:CommandBarItemCollection>
+                                    <fluence:CommandBarItem Label="Mark as reviewed" IsToggle="True" />
+                                </fluence:CommandBarItemCollection>
+                            </fluence:CommandBar.SecondaryItemsSource>
+                        </fluence:CommandBar>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="command-bar" SampleDescription="CommandBar. Pin and Favorite use AppBarToggleButton. Open More commands to find Protect and Mark as reviewed." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

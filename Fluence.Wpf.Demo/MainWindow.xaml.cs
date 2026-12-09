@@ -29,22 +29,33 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Navigation;
 using System.Windows.Threading;
 using Fluence.Wpf.Controls;
+using Fluence.Wpf.Demo.Pages;
+using Fluence.Wpf.Helpers;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.Graphics.Gdi;
 
 namespace Fluence.Wpf.Demo
 {
     /// <summary>
     /// The main gallery window: a <c language="csharp">FluenceWindow</c> with a <c language="csharp">NavigationView</c> shell that
     /// drives the gallery pages listed in <see cref="DemoNavigationCatalog"/>. It owns the title-bar
-    /// layout, the search box filtering, the back-navigation stack, and the page cache; each page is
+    /// layout, search suggestions, the back-navigation stack, and the page cache; each page is
     /// created by its catalog entry's factory the first time it is shown.
     /// </summary>
-    public partial class MainWindow : FluenceWindow
+    internal sealed partial class MainWindow : FluenceWindow
     {
         internal const string GalleryWindowTitle = "Fluence.Wpf \u2014 Control Gallery";
 
@@ -63,19 +74,21 @@ namespace Fluence.Wpf.Demo
         private readonly Dictionary<NavigationViewItem, object> _pageByContainer =
             [];
 
-        // Lightweight history stack used only to enable the title-bar back button; entries are
-        // pushed on forward navigation and popped on back navigation.
-        private readonly List<NavigationViewItem> _navigationBackStack =
-            [];
+        // Shell history carries the prior page, sample and same-page scroll position so Back
+        // can restore a manually positioned page before its first sample link was followed.
+        private readonly List<PageHistoryEntry> _navigationBackStack = [];
         private bool _userShowIcon;
         private bool _userShowTitle;
         private ImageSource? _userIcon;
         private string _userTitle;
         private readonly DemoNavigationShellState _navigationState;
         private bool _isNavigatingBack;
-        private bool _isUpdatingExtendedTitleOverlap;
         private readonly TranslateTransform _navSearchCenterTransform = new();
         private NavigationViewItem? _currentNavigationItem;
+        private string? _currentSampleId;
+        private (string Route, string SampleId)? _pendingSampleTarget;
+        private object? _pendingPageContent;
+        private bool _pageContentRendered;
         private System.Windows.Controls.Image? _titleBarIconView;
         private DependencyPropertyDescriptor? _extendsDpd;
         private DependencyPropertyDescriptor? _paneModeDpd;
@@ -83,7 +96,6 @@ namespace Fluence.Wpf.Demo
         private DependencyPropertyDescriptor? _backEnabledDpd;
         private DependencyPropertyDescriptor? _backVisibleDpd;
         private DependencyPropertyDescriptor? _paneToggleVisibleDpd;
-        private object? _lastAnimatedPageContent;
 
         internal event EventHandler? DemoNavigationPaneStateChanged;
 
@@ -110,6 +122,40 @@ namespace Fluence.Wpf.Demo
             PopulateNavigation();
             WatchTitleBarDependencies();
             ApplyTitleBarContentVisibility();
+        }
+
+        internal void FitStartupWindowToWorkArea()
+        {
+            // WPF chooses the startup monitor for CenterScreen. Use the created window's DPI
+            // transform to interpret that monitor's work area in WPF layout units.
+            Size workArea = SystemParameters.WorkArea.Size;
+            HWND handle = (HWND)new WindowInteropHelper(this).Handle;
+            HMONITOR monitor = PInvoke.MonitorFromWindow(handle, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST);
+            MONITORINFO monitorInfo = new() { cbSize = (uint)Marshal.SizeOf<MONITORINFO>() };
+            if (monitor != IntPtr.Zero && PInvoke.GetMonitorInfo(monitor, ref monitorInfo) &&
+                HwndSource.FromHwnd(handle) is { CompositionTarget: { } target })
+            {
+                RECT work = monitorInfo.rcWork;
+                Matrix toLayoutUnits = target.TransformFromDevice;
+                workArea = new Size((work.right - work.left) * toLayoutUnits.M11, (work.bottom - work.top) * toLayoutUnits.M22);
+            }
+
+            if (workArea.Width > 0 && workArea.Height > 0)
+            {
+                MinWidth = Math.Min(MinWidth, workArea.Width);
+                MinHeight = Math.Min(MinHeight, workArea.Height);
+                Width = Math.Min(Width, workArea.Width);
+                Height = Math.Min(Height, workArea.Height);
+            }
+        }
+
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+        {
+            base.OnRenderSizeChanged(sizeInfo);
+            if (sizeInfo.WidthChanged)
+            {
+                _navigationState?.UpdateAutomaticPaneLayout(sizeInfo.NewSize.Width);
+            }
         }
 
         protected override void OnClosed(EventArgs e)
@@ -160,10 +206,17 @@ namespace Fluence.Wpf.Demo
             _pageByContainer.Clear();
             _navigationBackStack.Clear();
             _currentNavigationItem = null;
+            _currentSampleId = null;
 
             NavigationViewItem? defaultItem = null;
+            DemoNavigationItem? previousItem = null;
             foreach (DemoNavigationItem item in DemoNavigationCatalog.Items)
             {
+                if (DemoNavigationCatalog.GetSectionHeading(previousItem, item) is string heading)
+                {
+                    _ = DemoNav.Items.Add(new NavigationViewItemHeader { Content = heading });
+                }
+
                 NavigationViewItem navItem = CreateNavigationItem(item);
                 _ = DemoNav.Items.Add(navItem);
                 _navigationItemByContainer[navItem] = item;
@@ -171,6 +224,8 @@ namespace Fluence.Wpf.Demo
                 {
                     defaultItem = navItem;
                 }
+
+                previousItem = item;
             }
 
             // Settings is a FooterMenuItems entry (authored in XAML). Register its catalog entry so
@@ -201,50 +256,34 @@ namespace Fluence.Wpf.Demo
 
         private void DemoNav_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (DemoNav.SelectedItem is not NavigationViewItem selected)
+            if (DemoNav.SelectedItem is NavigationViewItem selected)
             {
-                return;
+                ShowPage(selected);
             }
-
-            if (!ReferenceEquals(_currentNavigationItem, selected))
-            {
-                if (!_isNavigatingBack && _currentNavigationItem is not null)
-                {
-                    _navigationBackStack.Add(_currentNavigationItem);
-                }
-
-                _currentNavigationItem = selected;
-            }
-
-            object? page = EnsurePageContent(selected);
-            if (page is not null)
-            {
-                ShowPage(page);
-                AnimatePageInIfChanged(page);
-            }
-
-            UpdateBackNavigationState();
         }
 
         /// <summary>
-        /// Selects the pane item whose title, route, or keywords contain the supplied tag.
+        /// Selects the pane item whose title, route, or keywords match the supplied tag.
         /// </summary>
         /// <param name="tag">Search tag such as "buttons", "progress ring", or "settings".</param>
         public void NavigateTo(string tag)
         {
+            if (string.Equals(tag, "data binding", StringComparison.OrdinalIgnoreCase))
+            {
+                tag = "data";
+            }
+
             if (DemoNav is null || string.IsNullOrWhiteSpace(tag))
             {
                 return;
             }
 
+            _pendingSampleTarget = null;
+
             if (NavSearchBox is not null && !string.IsNullOrWhiteSpace(NavSearchBox.Text))
             {
                 NavSearchBox.Text = string.Empty;
                 NavSearchBox.ItemsSource = null;
-
-                // The programmatic clear above raises TextChanged with ProgrammaticChange, which
-                // the handler ignores, so restore the pane filter explicitly.
-                ApplyNavSearchFilter();
             }
 
             if (string.Equals(tag.Trim(), DemoNavigationCatalog.SettingsItem.Route, StringComparison.OrdinalIgnoreCase))
@@ -257,6 +296,60 @@ namespace Fluence.Wpf.Demo
             }
 
             NavigateToItem(FindFirstMatchingItem(tag));
+        }
+
+        /// <summary>
+        /// Opens a gallery page and brings its named sample into view. The sample identifier is
+        /// stable across card reordering and is shared by search results and page links.
+        /// </summary>
+        /// <param name="route">The page route from <see cref="DemoNavigationCatalog"/>.</param>
+        /// <param name="sampleId">The card's <see cref="DemoSampleControl.SampleId"/>.</param>
+        public void NavigateToSample(string route, string sampleId)
+        {
+            if (string.IsNullOrWhiteSpace(route) || string.IsNullOrWhiteSpace(sampleId)
+                || !DemoSampleSearchCatalog.Contains(route, sampleId))
+            {
+                return;
+            }
+
+            NavigationViewItem? item = EnumerateSearchNavigationItems()
+                .FirstOrDefault(candidate => _navigationItemByContainer.TryGetValue(candidate, out DemoNavigationItem? metadata)
+                    && string.Equals(metadata.Route, route, StringComparison.OrdinalIgnoreCase));
+            if (item is null)
+            {
+                return;
+            }
+
+            ClearNavSearch();
+            bool isSamePage = ReferenceEquals(_currentNavigationItem, item)
+                && ReferenceEquals(PageFrame.Content, EnsurePageContent(item));
+            if (isSamePage && !string.Equals(_currentSampleId, sampleId, StringComparison.OrdinalIgnoreCase))
+            {
+                _navigationBackStack.Add(new PageHistoryEntry(item, _currentSampleId,
+                    FindPageScrollViewer(PageFrame.Content)?.VerticalOffset));
+                UpdateBackNavigationState();
+            }
+
+            _pendingSampleTarget = (route, sampleId);
+            if (isSamePage)
+            {
+                _currentSampleId = sampleId;
+            }
+
+            NavigateToItem(item);
+            if (isSamePage)
+            {
+                SchedulePendingSampleFocus();
+            }
+        }
+
+        private void ClearNavSearch()
+        {
+            if (NavSearchBox is not null)
+            {
+                NavSearchBox.Text = string.Empty;
+                NavSearchBox.ItemsSource = null;
+            }
         }
 
         private void NavigateToItem(NavigationViewItem? item)
@@ -274,12 +367,9 @@ namespace Fluence.Wpf.Demo
                 return;
             }
 
-            if (ReferenceEquals(DemoNav.SelectedItem, item) && EnsurePageContent(item) is object page)
+            if (ReferenceEquals(DemoNav.SelectedItem, item))
             {
-                _currentNavigationItem ??= item;
-                ShowPage(page);
-                AnimatePageInIfChanged(page);
-                UpdateBackNavigationState();
+                ShowPage(item);
             }
             else
             {
@@ -301,21 +391,7 @@ namespace Fluence.Wpf.Demo
                 return;
             }
 
-            object? page = EnsurePageContent(SettingsNavigationItem);
-            if (page is null)
-            {
-                return;
-            }
-
-            if (!ReferenceEquals(PageFrame.Content, page) && !_isNavigatingBack && _currentNavigationItem is not null)
-            {
-                _navigationBackStack.Add(_currentNavigationItem);
-            }
-
-            _currentNavigationItem = SettingsNavigationItem;
-            ShowPage(page);
-            AnimatePageInIfChanged(page);
-            UpdateBackNavigationState();
+            ShowPage(SettingsNavigationItem);
         }
 
         private void UpdateBackNavigationState()
@@ -348,19 +424,24 @@ namespace Fluence.Wpf.Demo
 
         private void NavSearchBox_TextChanged(object sender, AutoSuggestBoxTextChangedEventArgs e)
         {
-            // Only user typing refilters and rebuilds suggestions; suggestion previews while
+            // Only user edits rebuild suggestions; suggestion previews while
             // cycling with the arrow keys and programmatic clears must not reopen the popup.
             if (e.Reason is not AutoSuggestionBoxTextChangeReason.UserInput)
             {
                 return;
             }
 
-            ApplyNavSearchFilter();
             UpdateNavSearchSuggestions();
         }
 
         private void NavSearchBox_QuerySubmitted(object sender, AutoSuggestBoxQuerySubmittedEventArgs e)
         {
+            if (e.ChosenSuggestion is DemoSampleSearchItem sample)
+            {
+                NavigateToSample(sample.Route, sample.SampleId);
+                return;
+            }
+
             if (e.ChosenSuggestion is DemoNavigationItem chosen)
             {
                 NavigateTo(chosen.Route);
@@ -373,7 +454,20 @@ namespace Fluence.Wpf.Demo
                 return;
             }
 
-            NavigateToItem(FindFirstMatchingItem(query));
+            DemoSampleSearchItem? sampleMatch = DemoSampleSearchCatalog.Search(query).FirstOrDefault();
+            NavigationViewItem? pageMatch = FindFirstMatchingItem(query);
+            if (pageMatch is not null && GetSearchMatchRank(pageMatch, query, query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)) >= 3)
+            {
+                NavigateToItem(pageMatch);
+            }
+            else if (sampleMatch is not null)
+            {
+                NavigateToSample(sampleMatch.Route, sampleMatch.SampleId);
+            }
+            else
+            {
+                NavigateToItem(pageMatch);
+            }
         }
 
         private void UpdateNavSearchSuggestions()
@@ -390,28 +484,23 @@ namespace Fluence.Wpf.Demo
                 return;
             }
 
-            List<DemoNavigationItem> matches = [];
-            foreach (object obj in DemoNav.Items)
+            List<object> matches = [];
+            string[] terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            NavigationViewItem? exactPage = FindMatchingNavigationItems(query)
+                .FirstOrDefault(item => GetSearchMatchRank(item, query, terms) is 3);
+            if (exactPage is not null && _navigationItemByContainer.TryGetValue(exactPage, out DemoNavigationItem? exactMetadata))
             {
-                if (obj is not NavigationViewItem item)
-                {
-                    continue;
-                }
+                matches.Add(exactMetadata);
+            }
 
-                if (_navigationItemByContainer.TryGetValue(item, out DemoNavigationItem? metadata) &&
-                    ItemMatches(item, metadata, query))
+            matches.AddRange(DemoSampleSearchCatalog.Search(query).Take(12));
+            foreach (NavigationViewItem item in FindMatchingNavigationItems(query))
+            {
+                if (!ReferenceEquals(item, exactPage)
+                    && _navigationItemByContainer.TryGetValue(item, out DemoNavigationItem? metadata))
                 {
                     matches.Add(metadata);
                 }
-            }
-
-            // Settings lives in FooterMenuItems, not DemoNav.Items; include it so the footer
-            // page is reachable from the suggestion list too (WinUI Gallery does the same).
-            if (SettingsNavigationItem is NavigationViewItem settingsItem &&
-                _navigationItemByContainer.TryGetValue(settingsItem, out DemoNavigationItem? settingsMetadata) &&
-                ItemMatches(settingsItem, settingsMetadata, query))
-            {
-                matches.Add(settingsMetadata);
             }
 
             NavSearchBox.ItemsSource = matches.Count is 0 ? null : matches;
@@ -419,34 +508,41 @@ namespace Fluence.Wpf.Demo
 
         private NavigationViewItem? FindFirstMatchingItem(string query)
         {
-            if (DemoNav is null || string.IsNullOrWhiteSpace(query))
+            return DemoNav is null || string.IsNullOrWhiteSpace(query)
+                ? null
+                : FindMatchingNavigationItems(query.Trim()).FirstOrDefault();
+        }
+
+        private IEnumerable<NavigationViewItem> FindMatchingNavigationItems(string query)
+        {
+            string[] terms = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            return EnumerateSearchNavigationItems()
+                .Select(item => (Item: item, Rank: GetSearchMatchRank(item, query, terms)))
+                .Where(static match => match.Rank > 0)
+                .OrderByDescending(static match => match.Rank)
+                .Select(static match => match.Item);
+        }
+
+        private int GetSearchMatchRank(NavigationViewItem item, string query, string[] terms)
+        {
+            string title = (item.Content as string) ?? string.Empty;
+            _ = _navigationItemByContainer.TryGetValue(item, out DemoNavigationItem? metadata);
+            if (string.Equals(title, query, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(metadata?.Route, query, StringComparison.OrdinalIgnoreCase) ||
+                (string.Equals(metadata?.Route, DemoNavigationCatalog.SettingsItem.Route, StringComparison.Ordinal)
+                    && string.Equals(query, "preferences", StringComparison.OrdinalIgnoreCase)))
             {
-                return null;
+                return 3;
             }
 
-            string trimmed = query.Trim();
-            foreach (NavigationViewItem item in EnumerateSearchNavigationItems())
+            string searchableText = title + " " + item.Tag + " " + metadata?.Keywords;
+            if (searchableText.Contains(query, StringComparison.OrdinalIgnoreCase))
             {
-                string title = (item.Content as string) ?? string.Empty;
-                _ = _navigationItemByContainer.TryGetValue(item, out DemoNavigationItem? metadata);
-                if (string.Equals(title, trimmed, StringComparison.OrdinalIgnoreCase) ||
-                    (metadata is not null && string.Equals(metadata.Route, trimmed, StringComparison.OrdinalIgnoreCase)))
-                {
-                    return item;
-                }
-
+                return 2;
             }
 
-            foreach (NavigationViewItem item in EnumerateSearchNavigationItems())
-            {
-                _ = _navigationItemByContainer.TryGetValue(item, out DemoNavigationItem? metadata);
-                if (ItemMatches(item, metadata, trimmed))
-                {
-                    return item;
-                }
-            }
-
-            return null;
+            bool matchesAllTerms = terms.All(term => searchableText.Contains(term, StringComparison.OrdinalIgnoreCase));
+            return matchesAllTerms ? 1 : 0;
         }
 
         private IEnumerable<NavigationViewItem> EnumerateSearchNavigationItems()
@@ -467,87 +563,182 @@ namespace Fluence.Wpf.Demo
             }
         }
 
-        private static bool ItemMatches(NavigationViewItem item, DemoNavigationItem? metadata, string needle)
-        {
-            string title = (item.Content as string) ?? string.Empty;
-            string tag = (item.Tag as string) ?? string.Empty;
-            string route = metadata is null ? string.Empty : metadata.Route;
-            string keywords = metadata is null ? string.Empty : metadata.Keywords;
-            return ContainsOrdinalIgnoreCase(title + " " + tag + " " + route + " " + keywords, needle);
-        }
-
-        private static bool ContainsOrdinalIgnoreCase(string value, string needle)
-        {
-            return value.Contains(needle, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private void ApplyNavSearchFilter()
-        {
-            if (DemoNav is null || NavSearchBox is null)
-            {
-                return;
-            }
-
-            string query = (NavSearchBox.Text ?? string.Empty).Trim();
-            if (query.Length is 0)
-            {
-                foreach (object obj in DemoNav.Items)
-                {
-                    if (obj is NavigationViewItem item)
-                    {
-                        item.Visibility = Visibility.Visible;
-                    }
-                }
-
-                return;
-            }
-
-            foreach (object obj in DemoNav.Items)
-            {
-                if (obj is not NavigationViewItem item)
-                {
-                    continue;
-                }
-
-                _ = _navigationItemByContainer.TryGetValue(item, out DemoNavigationItem? metadata);
-                item.Visibility = ItemMatches(item, metadata, query)
-                    ? Visibility.Visible
-                    : Visibility.Collapsed;
-            }
-        }
-
         /// <summary>
         /// Shows a gallery page in the shell frame. The pages are <see cref="Page"/> objects, which
         /// WPF only lets a <see cref="Window"/> or a <see cref="Frame"/> parent, so the shell
-        /// navigates the frame rather than assigning the navigation view's content directly. The
-        /// frame's own journal is dropped immediately: this window owns the back stack, and a
-        /// second history would let Backspace or a mouse back button walk a different one.
+        /// navigates the frame. The window owns the back stack and clears the frame's journal
+        /// after WPF records the new navigation.
         /// </summary>
-        /// <param name="page">The page to show.</param>
-        private void ShowPage(object page)
+        /// <param name="item">The navigation entry for the page to show.</param>
+        private void ShowPage(NavigationViewItem item)
         {
-            if (ReferenceEquals(PageFrame.Content, page))
+            if (EnsurePageContent(item) is not object page)
             {
                 return;
             }
 
-            _ = PageFrame.Navigate(page);
+            if (_pendingSampleTarget is { } target && _navigationItemByContainer.TryGetValue(item, out DemoNavigationItem? requested)
+                && !string.Equals(requested.Route, target.Route, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingSampleTarget = null;
+            }
 
+            if (ReferenceEquals(PageFrame.Content, page))
+            {
+                if (_pendingPageContent is not null)
+                {
+                    _pendingPageContent = null;
+                    PageFrame.StopLoading();
+                }
+
+                return;
+            }
+
+            if (!ReferenceEquals(_pendingPageContent, page))
+            {
+                _pendingPageContent = PageFrame.Navigate(page, new PageNavigation(item, _isNavigatingBack)) ? page : null;
+            }
+        }
+
+        private void PageFrame_Navigated(object sender, NavigationEventArgs e)
+        {
+            _pageContentRendered = false;
             while (PageFrame.CanGoBack)
             {
                 _ = PageFrame.RemoveBackEntry();
             }
-        }
 
-        private void AnimatePageInIfChanged(object page)
-        {
-            if (page is null || ReferenceEquals(_lastAnimatedPageContent, page))
+            if (e.ExtraData is not PageNavigation navigation)
             {
                 return;
             }
 
-            _lastAnimatedPageContent = page;
-            AnimatePageIn(page);
+            _pendingPageContent = null;
+            if (navigation.IsBack)
+            {
+                _currentSampleId = _navigationBackStack[^1].SampleId;
+                _navigationBackStack.RemoveAt(_navigationBackStack.Count - 1);
+            }
+            else if (_currentNavigationItem is not null)
+            {
+                _navigationBackStack.Add(new PageHistoryEntry(_currentNavigationItem, _currentSampleId, scrollOffset: null));
+                _currentSampleId = null;
+            }
+
+            _currentNavigationItem = navigation.Item;
+            if (_pendingSampleTarget is (string targetRoute, string targetId)
+                && _navigationItemByContainer.TryGetValue(navigation.Item, out DemoNavigationItem? destination)
+                && string.Equals(destination.Route, targetRoute, StringComparison.OrdinalIgnoreCase))
+            {
+                _currentSampleId = targetId;
+            }
+            else
+            {
+                _pendingSampleTarget = navigation.IsBack && _currentSampleId is not null
+                    && _navigationItemByContainer.TryGetValue(navigation.Item, out DemoNavigationItem? previous)
+                        ? (previous.Route, _currentSampleId)
+                        : null;
+            }
+
+            AnimatePageIn(e.Content);
+            UpdateBackNavigationState();
+        }
+
+        private void PageFrame_ContentRendered(object sender, EventArgs e)
+        {
+            // Frame restores the page's logical focus before raising ContentRendered.
+            // Its visual descendants are ready for an explicit sample link at this point.
+            _pageContentRendered = true;
+            FocusPendingSample();
+        }
+
+        /// <inheritdoc />
+        protected override void OnActivated(EventArgs e)
+        {
+            base.OnActivated(e);
+            SchedulePendingSampleFocus();
+        }
+
+        private void SchedulePendingSampleFocus()
+        {
+            if (_pageContentRendered && _pendingSampleTarget is not null)
+            {
+                DispatcherCallbacks.Post(Dispatcher, FocusPendingSample, DispatcherPriority.Input);
+            }
+        }
+
+        private void FocusPendingSample()
+        {
+            if (!_pageContentRendered || !IsActive || _pendingSampleTarget is not (string route, string sampleId) target
+                || PageFrame.Content is not DependencyObject page || _currentNavigationItem is null
+                || !_navigationItemByContainer.TryGetValue(_currentNavigationItem, out DemoNavigationItem? metadata)
+                || !string.Equals(metadata.Route, route, StringComparison.OrdinalIgnoreCase)
+                || FindSample(page, sampleId) is not DemoSampleControl sample)
+            {
+                return;
+            }
+
+            sample.Focusable = true;
+            AutomationProperties.SetName(sample, sample.SampleDescription);
+            sample.BringIntoView(new Rect(0, 0, Math.Max(1, sample.ActualWidth), Math.Min(40, Math.Max(1, sample.ActualHeight))));
+            if (sample.Focus() && _pendingSampleTarget == target)
+            {
+                _pendingSampleTarget = null;
+            }
+        }
+
+        private static DemoSampleControl? FindSample(DependencyObject parent, string sampleId)
+        {
+            if (parent is DemoSampleControl sample && string.Equals(sample.SampleId, sampleId, StringComparison.OrdinalIgnoreCase))
+            {
+                return sample;
+            }
+
+            for (int index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+            {
+                if (FindSample(VisualTreeHelper.GetChild(parent, index), sampleId) is DemoSampleControl found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        private static SmoothScrollViewer? FindPageScrollViewer(object? page)
+        {
+            if (page is not DependencyObject root)
+            {
+                return null;
+            }
+
+            if (root is SmoothScrollViewer viewer)
+            {
+                return viewer;
+            }
+
+            for (int index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+            {
+                if (FindPageScrollViewer(VisualTreeHelper.GetChild(root, index)) is SmoothScrollViewer found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
+        private readonly struct PageHistoryEntry(NavigationViewItem item, string? sampleId, double? scrollOffset)
+        {
+            internal NavigationViewItem Item { get; } = item;
+            internal string? SampleId { get; } = sampleId;
+            internal double? ScrollOffset { get; } = scrollOffset;
+        }
+
+        private sealed class PageNavigation(NavigationViewItem item, bool isBack)
+        {
+            internal NavigationViewItem Item { get; } = item;
+            internal bool IsBack { get; } = isBack;
         }
 
         /// <summary>
@@ -579,12 +770,8 @@ namespace Fluence.Wpf.Demo
                 element.RenderTransform = translate;
             }
 
-            // Motion disabled (OS "Show animations" off, or software rendering where every
-            // animated frame is a CPU composite): land at rest immediately, mirroring the
-            // library-internal MotionHelper gate the demo assembly cannot reference. The rest
-            // pose is stamped explicitly because an interrupted earlier transition can leave
-            // its seeded start value behind as the local value.
-            if (!SystemParameters.ClientAreaAnimation || (RenderCapability.Tier >> 16) <= 0)
+            // Reset the local start values as well as removing the animation clocks.
+            if (!MotionHelper.IsMotionEnabled)
             {
                 translate.BeginAnimation(TranslateTransform.YProperty, animation: null);
                 element.BeginAnimation(OpacityProperty, animation: null);
@@ -620,7 +807,7 @@ namespace Fluence.Wpf.Demo
         /// <summary>
         /// Builds one track of the page refresh: a discrete start at time zero settling at the
         /// rest value over the page-refresh duration on the decelerating Fluent key spline
-        /// (see <see cref="AnimatePageIn"/> for the mirrored motion tokens). The clock holds
+        /// (see <see cref="AnimatePageIn"/>). The clock holds
         /// its end value; the caller's Completed handler stamps the rest pose and releases it.
         /// </summary>
         /// <param name="from">The discrete start value.</param>
@@ -637,7 +824,7 @@ namespace Fluence.Wpf.Demo
                     new SplineDoubleKeyFrame(
                         to,
                         KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(PageRefreshMilliseconds)),
-                        new KeySpline(0.0, 0.0, 0.0, 1.0)),
+                        MotionHelper.FastOutSlowInKeySpline),
                 },
             };
         }
@@ -662,6 +849,13 @@ namespace Fluence.Wpf.Demo
         internal bool IsDemoNavigationPaneOpen()
         {
             return _navigationState.IsPaneOpen;
+        }
+
+        internal bool IsDemoNavigationAutomatic => _navigationState.UsesAutomaticPaneLayout;
+
+        internal void UseAutomaticDemoNavigation()
+        {
+            _navigationState.UseAutomaticPaneLayout(ActualWidth > 0 ? ActualWidth : Width);
         }
 
         internal void SetDemoNavigationPaneDisplayMode(NavigationViewPaneDisplayMode mode)
@@ -793,15 +987,63 @@ namespace Fluence.Wpf.Demo
 
         private void ShellTitleBar_BackRequested(object sender, EventArgs e)
         {
+            NavigateBack();
+        }
+
+        private void BrowseBack_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+        {
+            e.CanExecute = _navigationBackStack.Count > 0;
+            e.Handled = true;
+        }
+
+        private void BrowseBack_Executed(object sender, ExecutedRoutedEventArgs e)
+        {
+            NavigateBack();
+            e.Handled = true;
+        }
+
+        private void NavigateBack()
+        {
             if (DemoNav is null || _navigationBackStack.Count is 0)
             {
                 UpdateBackNavigationState();
                 return;
             }
 
-            NavigationViewItem previousItem = _navigationBackStack[^1];
-            _navigationBackStack.RemoveAt(_navigationBackStack.Count - 1);
+            PageHistoryEntry previous = _navigationBackStack[^1];
+            NavigationViewItem previousItem = previous.Item;
+            string? previousSampleId = previous.SampleId;
+            double? previousScrollOffset = previous.ScrollOffset;
+            if (ReferenceEquals(previousItem, _currentNavigationItem))
+            {
+                _navigationBackStack.RemoveAt(_navigationBackStack.Count - 1);
+                _currentSampleId = previousSampleId;
+                _pendingSampleTarget = previousSampleId is not null
+                    && _navigationItemByContainer.TryGetValue(previousItem, out DemoNavigationItem? samePage)
+                        ? (samePage.Route, previousSampleId)
+                        : null;
+                UpdateBackNavigationState();
+                SchedulePendingSampleFocus();
+                if (previousSampleId is null && previousScrollOffset is double offset)
+                {
+                    object page = PageFrame.Content;
+                    DispatcherCallbacks.Post(Dispatcher, () =>
+                    {
+                        if (ReferenceEquals(PageFrame.Content, page)
+                            && ReferenceEquals(_currentNavigationItem, previousItem)
+                            && _currentSampleId is null)
+                        {
+                            FindPageScrollViewer(page)?.ScrollToVerticalOffset(offset);
+                        }
+                    }, DispatcherPriority.Loaded);
+                }
+                return;
+            }
 
+            _pendingSampleTarget = previousSampleId is not null
+                && _navigationItemByContainer.TryGetValue(previousItem, out DemoNavigationItem? previousMetadata)
+                    ? (previousMetadata.Route, previousSampleId)
+                    : null;
             _isNavigatingBack = true;
             try
             {
@@ -810,22 +1052,15 @@ namespace Fluence.Wpf.Demo
             finally
             {
                 _isNavigatingBack = false;
-                UpdateBackNavigationState();
             }
         }
 
         private void ScheduleExtendedTitleOverlapCheck()
         {
-            _ = Dispatcher.BeginInvoke(new Action(UpdateTitleBarLayout), DispatcherPriority.Loaded);
+            DispatcherCallbacks.Post(Dispatcher, UpdateTitleBarLayout, DispatcherPriority.Loaded);
         }
 
         private void UpdateTitleBarLayout()
-        {
-            CenterTitleBarSearchInWindow();
-            UpdateExtendedTitleOverlap();
-        }
-
-        private void CenterTitleBarSearchInWindow()
         {
             if (ShellTitleBar is null || NavSearchBox is null || ShellTitleBar.ActualWidth <= 0.0
                 || !IsVisualAncestorOf(this, ShellTitleBar))
@@ -833,101 +1068,53 @@ namespace Fluence.Wpf.Demo
                 return;
             }
 
-            Rect titleBarBounds = ShellTitleBar.TransformToAncestor(this).TransformBounds(
-                new Rect(new Size(ShellTitleBar.ActualWidth, ShellTitleBar.ActualHeight)));
-            _navSearchCenterTransform.X = (ActualWidth / 2.0) - (titleBarBounds.Left + (titleBarBounds.Width / 2.0));
-        }
-
-        // Hide the title text when the centered search box would overlap it; runs after every
-        // layout pass that could change the title-bar geometry.
-        private void UpdateExtendedTitleOverlap()
-        {
-            if (_isUpdatingExtendedTitleOverlap)
+            System.Windows.Controls.TextBlock? titleText = GetTitleBarTemplatePart<System.Windows.Controls.TextBlock>("PART_TitleText");
+            if (titleText is null || !TryGetVisualX(titleText, this, out double identityRight))
             {
                 return;
             }
 
-            _isUpdatingExtendedTitleOverlap = true;
-            try
+            Rect titleBarBounds = ShellTitleBar.TransformToAncestor(this).TransformBounds(
+                new Rect(new Size(ShellTitleBar.ActualWidth, ShellTitleBar.ActualHeight)));
+            const double titleClearance = 12.0;
+            const double chromeClearance = 8.0;
+            const double minimumSearchWidth = 200.0;
+            double right = titleBarBounds.Right - chromeClearance;
+
+            // Measure the complete title independently of the current compact state. The template
+            // part can be collapsed on the previous pass, so its ActualWidth is not a reliable
+            // measure for deciding when to restore it.
+            double titleWidth = 0.0;
+            if (_userShowTitle && !string.IsNullOrWhiteSpace(_userTitle))
             {
-                if (!ExtendsContentIntoTitleBar || ShellTitleBar is null)
-                {
-                    return;
-                }
-
-                string desiredTitle = _userShowTitle ? (_userTitle ?? string.Empty) : string.Empty;
-                if (string.IsNullOrWhiteSpace(desiredTitle))
-                {
-                    ShellTitleBar.Title = string.Empty;
-                    return;
-                }
-
-                if (!string.Equals(ShellTitleBar.Title, desiredTitle, StringComparison.Ordinal))
-                {
-                    ShellTitleBar.Title = desiredTitle;
-                    _ = ShellTitleBar.ApplyTemplate();
-                    ShellTitleBar.UpdateLayout();
-                    NavSearchBox?.UpdateLayout();
-                }
-
-                System.Windows.Controls.TextBlock? titleText = GetTitleBarTemplatePart<System.Windows.Controls.TextBlock>("PART_TitleText");
-                if (titleText is null
-                    || NavSearchBox is null
-                    || titleText.Visibility is not Visibility.Visible
-                    || NavSearchBox.Visibility is not Visibility.Visible
-                    || !titleText.IsVisible
-                    || !NavSearchBox.IsVisible)
-                {
-                    return;
-                }
-
-                if (!TryGetVisualX(titleText, this, out double titleLeft)
-                    || !TryGetVisualX(NavSearchBox, this, out double searchLeft))
-                {
-                    return;
-                }
-
-                // If the app icon itself already overlaps the search box there is no room for the
-                // title at all; clear it and bail early rather than attempting to constrain width.
-                ContentPresenter? titleIcon = GetTitleBarTemplatePart<ContentPresenter>("PART_IconPresenter");
-                if (titleIcon?.Visibility is Visibility.Visible
-                    && titleIcon.IsVisible
-                    && TryGetVisualX(titleIcon, this, out double titleIconLeft)
-                    && titleIconLeft + titleIcon.ActualWidth > searchLeft - 12.0)
-                {
-                    titleText.ClearValue(MaxWidthProperty);
-                    ShellTitleBar.Title = string.Empty;
-                    return;
-                }
-
-                double availableTitleWidth = searchLeft - titleLeft - 12.0;
-                if (availableTitleWidth < 48.0)
-                {
-                    titleText.ClearValue(MaxWidthProperty);
-                    ShellTitleBar.Title = string.Empty;
-                    return;
-                }
-
-                // Constrain the title width so it cannot bleed into the search box, then check
-                // whether even the truncated text still collides (can happen with very long titles
-                // and narrow windows).
-                titleText.MaxWidth = availableTitleWidth;
-                titleText.UpdateLayout();
-                if (!TryGetVisualX(titleText, this, out titleLeft))
-                {
-                    return;
-                }
-
-                double titleRight = titleLeft + titleText.ActualWidth;
-                if (titleRight > searchLeft - 11.0)
-                {
-                    ShellTitleBar.Title = string.Empty;
-                }
+                Typeface typeface = new(titleText.FontFamily, titleText.FontStyle, titleText.FontWeight, titleText.FontStretch);
+                FormattedText titleMeasure = new(
+                    _userTitle,
+                    titleText.Language.GetSpecificCulture(),
+                    titleText.FlowDirection,
+                    typeface,
+                    titleText.FontSize,
+                    Brushes.Black,
+                    VisualTreeHelper.GetDpi(titleText).PixelsPerDip);
+                titleWidth = titleMeasure.WidthIncludingTrailingWhitespace;
             }
-            finally
+            bool showTitle = _userShowTitle && !string.IsNullOrWhiteSpace(_userTitle)
+                && identityRight + titleWidth + titleClearance + minimumSearchWidth <= right;
+            if (showTitle || !_userShowTitle || string.IsNullOrWhiteSpace(_userTitle))
             {
-                _isUpdatingExtendedTitleOverlap = false;
+                titleText.ClearValue(VisibilityProperty);
             }
+            else
+            {
+                titleText.Visibility = Visibility.Collapsed;
+            }
+
+            double leftLimit = identityRight + (showTitle ? titleWidth : 0.0) + titleClearance;
+            double preferredLeft = (ActualWidth - NavSearchBox.MaxWidth) / 2.0;
+            double searchLeft = Math.Max(leftLimit, preferredLeft);
+            double searchWidth = Math.Min(NavSearchBox.MaxWidth, Math.Max(0.0, right - searchLeft));
+            NavSearchBox.Width = searchWidth;
+            _navSearchCenterTransform.X = searchLeft - (titleBarBounds.Left + ((titleBarBounds.Width - searchWidth) / 2.0));
         }
 
         // Returns the element's left-edge X position relative to the given ancestor; guards

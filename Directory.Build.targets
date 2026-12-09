@@ -1,0 +1,43 @@
+﻿<Project>
+  <!-- The StaticAnalysis package sets AnalysisLevel in its NuGet props, after Directory.Build.props. -->
+  <PropertyGroup>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+  </PropertyGroup>
+
+  <!-- Test-CodePolicy.ps1 requests this target explicitly after restore. Inspect compiler inputs for every inner build. -->
+  <Target Name="CheckFluenceCodePolicy" DependsOnTargets="_CheckFluenceCodePolicyForFrameworks;_CheckFluenceCodePolicyForTarget" />
+  <Target Name="_CheckFluenceCodePolicyForFrameworks" Condition="'$(TargetFramework)' == ''">
+    <ItemGroup>
+      <_FluenceFramework Include="$(TargetFrameworks)" />
+    </ItemGroup>
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="CheckFluenceCodePolicy" Properties="TargetFramework=%(_FluenceFramework.Identity)" />
+  </Target>
+  <Target Name="_CheckFluenceCodePolicyForTarget" Condition="'$(TargetFramework)' != ''"
+          DependsOnTargets="ResolveLockFileAnalyzers;AddGlobalAnalyzerConfigForPackage_MicrosoftCodeAnalysisNetAnalyzers">
+    <ItemGroup>
+      <_FluenceRequiredAnalyzer Include="Microsoft.CodeAnalysis.CSharp.BannedApiAnalyzers;Meziantou.Analyzer;Roslynator.CSharp.Analyzers;SonarAnalyzer.CSharp;Microsoft.VisualStudio.Threading.Analyzers.CSharp" />
+      <_FluenceRequiredAnalyzer Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Condition="'$(MSBuildProjectName)' == 'Fluence.Wpf'" />
+      <_FluenceRequiredAnalyzer Remove="@(Analyzer->'%(Filename)')" />
+      <_FluenceBannedList Include="@(AdditionalFiles)" Condition="'%(AdditionalFiles.FullPath)' == '$(MSBuildThisFileDirectory)BannedSymbols.txt'" />
+      <_FluenceEditorConfig Include="@(EditorConfigFiles)" Condition="'%(EditorConfigFiles.FullPath)' == '$(MSBuildThisFileDirectory).editorconfig'" />
+      <_FluenceAllRules Include="@(EditorConfigFiles)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(EditorConfigFiles.Filename)%(EditorConfigFiles.Extension)', '^analysislevel_[0-9.]+_all\.globalconfig$'))" />
+      <!-- SDK assembly-binding warnings, legacy interop diagnostics, and xUnit method names are the reviewed exceptions. -->
+      <_FluenceUnreviewedSuppression Include="$([MSBuild]::Unescape($([System.Text.RegularExpressions.Regex]::Replace('$(NoWarn);$(WarningsNotAsErrors)', '[,\s]+', ';'))))" />
+      <_FluenceUnreviewedSuppression Remove="1701;1702;CS1701;CS1702" />
+      <_FluenceUnreviewedSuppression Remove="SYSLIB1045;SYSLIB1054" Condition="'$(MSBuildProjectName)' == 'Fluence.Wpf'" />
+      <_FluenceUnreviewedSuppression Remove="CA1707" Condition="'$(MSBuildProjectName)' == 'Fluence.Wpf.Tests'" />
+    </ItemGroup>
+    <Error Condition="'$(AnalysisLevel)' != 'latest-all' Or '$(EnableNETAnalyzers)' != 'true' Or '$(RunAnalyzers)' != 'true' Or '$(RunAnalyzersDuringBuild)' != 'true' Or '$(TreatWarningsAsErrors)' != 'true' Or '$(EnforceCodeStyleInBuild)' != 'true'"
+           Text="$(MSBuildProjectName) ($(TargetFramework)) must enable all SDK analyzers and treat warnings as errors." />
+    <Error Condition="'@(_FluenceRequiredAnalyzer)' != ''" Text="$(MSBuildProjectName) ($(TargetFramework)) is missing required analyzers: @(_FluenceRequiredAnalyzer)." />
+    <Error Condition="'@(_FluenceBannedList)' == '' Or '@(_FluenceEditorConfig)' == '' Or '@(_FluenceAllRules)' == ''"
+           Text="$(MSBuildProjectName) ($(TargetFramework)) must load BannedSymbols.txt, repository .editorconfig, and the SDK all-rules globalconfig." />
+    <Error Condition="'$(GenerateDocumentationFile)' != 'true'" Text="$(MSBuildProjectName) ($(TargetFramework)) must generate XML documentation." />
+    <Error Condition="'$(Nullable)' != 'enable' Or '$(WarningLevel)' != '9999' Or '$(CheckForOverflowUnderflow)' != 'true'"
+           Text="$(MSBuildProjectName) ($(TargetFramework)) must enable nullable analysis, all compiler warning levels, and checked arithmetic." />
+    <Error Condition="'$(MeziantouAnalysisMode)' != 'all-errors' Or '$(StaticAnalysisCodeType)' != 'General'"
+           Text="$(MSBuildProjectName) ($(TargetFramework)) must use the reviewed Meziantou and StaticAnalysis profiles." />
+    <Error Condition="'@(_FluenceUnreviewedSuppression)' != ''" Text="$(MSBuildProjectName) ($(TargetFramework)) weakens diagnostics through an unreviewed project-wide exception: @(_FluenceUnreviewedSuppression)." />
+    <Message Importance="High" Text="$(MSBuildProjectName) ($(TargetFramework)): code policy verified." />
+  </Target>
+</Project>

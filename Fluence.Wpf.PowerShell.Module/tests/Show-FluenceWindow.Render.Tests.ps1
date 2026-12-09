@@ -61,8 +61,8 @@ Describe 'Show-FluenceWindow render' -Tag UI {
             $okButton.Content = 'OK'
             $okButton.Appearance = [Fluence.Wpf.ControlAppearance]::Accent
             $okButton.add_Click({
-                Close-FluenceWindow -Window $Window -Result 'clicked'
-            }.GetNewClosure())
+                    Close-FluenceWindow -Window $Window -Result 'clicked'
+                }.GetNewClosure())
             $null = $stack.Children.Add($okButton)
 
             $label = [System.Windows.Controls.TextBlock]::new()
@@ -77,10 +77,10 @@ Describe 'Show-FluenceWindow render' -Tag UI {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(800)
             $timer.add_Tick({
-                $timer.Stop()
-                $okButton.RaiseEvent(
-                    [System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
-            }.GetNewClosure())
+                    $timer.Stop()
+                    $okButton.RaiseEvent(
+                        [System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+                }.GetNewClosure())
             $timer.Start()
         }
 
@@ -116,12 +116,12 @@ Describe 'Show-FluenceWindow render' -Tag UI {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(600)
             $timer.add_Tick({
-                $timer.Stop()
-                if ($Window.IsVisible)
-                {
-                    $Window.Close()
-                }
-            }.GetNewClosure())
+                    $timer.Stop()
+                    if ($Window.IsVisible)
+                    {
+                        $Window.Close()
+                    }
+                }.GetNewClosure())
             $timer.Start()
         }
 
@@ -169,12 +169,12 @@ Describe 'Show-FluenceWindow render' -Tag UI {
                 $timer = [System.Windows.Threading.DispatcherTimer]::new()
                 $timer.Interval = [timespan]::FromMilliseconds(600)
                 $timer.add_Tick({
-                    $timer.Stop()
-                    if ($Window.IsVisible)
-                    {
-                        $Window.Close()
-                    }
-                }.GetNewClosure())
+                        $timer.Stop()
+                        if ($Window.IsVisible)
+                        {
+                            $Window.Close()
+                        }
+                    }.GetNewClosure())
                 $timer.Start()
             }
 

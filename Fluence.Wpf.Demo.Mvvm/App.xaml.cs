@@ -30,7 +30,7 @@ using System.Windows;
 
 namespace Fluence.Wpf.Demo.Mvvm
 {
-    public partial class App : Application
+    internal sealed partial class App : Application
     {
         protected override void OnStartup(StartupEventArgs e)
         {

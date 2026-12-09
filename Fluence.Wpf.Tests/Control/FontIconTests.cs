@@ -42,11 +42,18 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class FontIconTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public FontIconTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Uses Segoe Fluent Icons as the default font family.
+        /// </summary>
         [Fact]
         public Task FontIcon_DefaultFontFamily_IsSegoeFluentAsync()
         {
@@ -58,6 +65,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Returns the glyph assigned to the font icon.
+        /// </summary>
         [Fact]
         public Task FontIcon_GlyphProperty_RoundtripsAsync()
         {
@@ -72,6 +82,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Retains the configured rotation angle.
+        /// </summary>
         [Fact]
         public Task Stage3_FontIcon_Rotation_RoundtripsAsync()
         {
@@ -82,6 +95,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Retains the configured spinning state.
+        /// </summary>
         [Fact]
         public Task Stage3_FontIcon_IsSpinning_RoundtripsAsync()
         {
@@ -92,6 +108,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pauses a spinning icon when collapsed and resumes it when visible.
+        /// </summary>
         [Fact]
         public Task Stage3_FontIcon_Spin_PausesWhenCollapsed_ResumesWhenVisibleAsync()
         {
@@ -130,6 +149,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Stops the spinning animation when the icon unloads.
+        /// </summary>
         [Fact]
         public Task Stage3_FontIcon_Spin_StopsWhenUnloadedAsync()
         {
@@ -164,6 +186,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Enables icon transitions by default.
+        /// </summary>
         [Fact]
         public Task Stage3_FontIcon_EnableTransitions_DefaultTrueAsync()
         {

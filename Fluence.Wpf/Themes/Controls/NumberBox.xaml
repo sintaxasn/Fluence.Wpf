@@ -133,7 +133,11 @@
                                         FontSize="{TemplateBinding FontSize}"
                                         Foreground="{TemplateBinding Foreground}"
                                         SelectionBrush="{DynamicResource TextControlSelectionHighlightBrush}"
-                                        Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                        <TextBox.Style>
+                                            <controls:TextSelectionStyle TargetType="{x:Type TextBox}" />
+                                        </TextBox.Style>
+                                    </TextBox>
 
                                     <!--
                                         The placeholder sits over PART_TextBox on the same Padding, so
@@ -196,11 +200,76 @@
                                                 StrokeThickness="1.5" />
                                         </RepeatButton>
                                     </StackPanel>
+                                    <!--  WinUI shows a compact-mode indicator at rest; the actual spin buttons open on focus.  -->
+                                    <TextBlock
+                                        x:Name="PopupIndicator"
+                                        Grid.Column="1"
+                                        Margin="0,0,8,0"
+                                        VerticalAlignment="Center"
+                                        HorizontalAlignment="Center"
+                                        FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                        FontSize="12"
+                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                        IsHitTestVisible="False"
+                                        Text="&#xEC8F;"
+                                        Visibility="Collapsed" />
                                 </Grid>
                                 <!--  Preserve the former Auto footer's rounded layout space without painting it.  -->
                                 <Border Grid.Row="1" Height="1.5" IsHitTestVisible="False" />
                             </Grid>
                         </Border>
+                        <!--  Compact spin buttons share the field's trailing edge and stack vertically.  -->
+                        <Popup
+                            x:Name="PART_CompactPopup"
+                            AllowsTransparency="True"
+                            Placement="Custom"
+                            PlacementTarget="{Binding ElementName=MainBorder}"
+                            StaysOpen="True">
+                            <Border
+                                Padding="6"
+                                Background="{DynamicResource AcrylicBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource SurfaceStrokeColorFlyoutBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource OverlayCornerRadius}">
+                                <StackPanel>
+                                    <RepeatButton
+                                        x:Name="PART_CompactUpButton"
+                                        Width="36"
+                                        Height="36"
+                                        Margin="0,0,0,4"
+                                        AutomationProperties.Name="Increase"
+                                        Style="{StaticResource NumberBoxSpinButton}"
+                                        ToolTip="Increase">
+                                        <Path
+                                            Width="8"
+                                            Height="5"
+                                            Data="M 0,4 L 4,0 L 8,4"
+                                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RepeatButton}}}"
+                                            StrokeEndLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            StrokeStartLineCap="Round"
+                                            StrokeThickness="1.5" />
+                                    </RepeatButton>
+                                    <RepeatButton
+                                        x:Name="PART_CompactDownButton"
+                                        Width="36"
+                                        Height="36"
+                                        AutomationProperties.Name="Decrease"
+                                        Style="{StaticResource NumberBoxSpinButton}"
+                                        ToolTip="Decrease">
+                                        <Path
+                                            Width="8"
+                                            Height="5"
+                                            Data="M 0,0 L 4,4 L 8,0"
+                                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type RepeatButton}}}"
+                                            StrokeEndLineCap="Round"
+                                            StrokeLineJoin="Round"
+                                            StrokeStartLineCap="Round"
+                                            StrokeThickness="1.5" />
+                                    </RepeatButton>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Header" Value="{x:Null}">
@@ -228,30 +297,15 @@
                             <Setter TargetName="SpinPanel" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="SpinButtonPlacementMode" Value="{x:Static fluence:NumberBoxSpinButtonPlacementMode.Compact}">
-                            <Setter TargetName="SpinPanel" Property="IsHitTestVisible" Value="False" />
-                            <Setter TargetName="SpinPanel" Property="Opacity" Value="0" />
+                            <Setter TargetName="SpinPanel" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PopupIndicator" Property="Visibility" Value="Visible" />
                         </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="SpinButtonPlacementMode" Value="{x:Static fluence:NumberBoxSpinButtonPlacementMode.Compact}" />
-                                <Condition Property="IsMouseOver" Value="True" />
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="SpinPanel" Property="IsHitTestVisible" Value="True" />
-                            <Setter TargetName="SpinPanel" Property="Opacity" Value="1" />
-                        </MultiTrigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="SpinButtonPlacementMode" Value="{x:Static fluence:NumberBoxSpinButtonPlacementMode.Compact}" />
-                                <Condition Property="IsKeyboardFocusWithin" Value="True" />
-                            </MultiTrigger.Conditions>
-                            <Setter TargetName="SpinPanel" Property="IsHitTestVisible" Value="True" />
-                            <Setter TargetName="SpinPanel" Property="Opacity" Value="1" />
-                        </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="HeaderPresenter" Property="TextBlock.Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                             <Setter TargetName="MainBorder" Property="Background" Value="{DynamicResource ControlFillColorDisabledBrush}" />
                             <Setter TargetName="MainBorder" Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
                             <Setter TargetName="PlaceholderTextBlock" Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                            <Setter TargetName="PopupIndicator" Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>

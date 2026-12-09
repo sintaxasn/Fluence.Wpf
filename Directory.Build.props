@@ -15,7 +15,6 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <AnalysisLevel>latest-all</AnalysisLevel>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Platforms>AnyCPU</Platforms>
     <DebugSymbols>true</DebugSymbols>
@@ -26,13 +25,9 @@
   </PropertyGroup>
 
   <!--
-    Restore writes a packages.lock.json beside each project, pinning the exact resolved version and content
-    hash of every dependency, transitive ones included. Several entries in Directory.Packages.props can
-    resolve to more than one version over time, so without a lock file the restored graph can shift with no
-    change to this repository. Commit the updated lock files alongside whatever changed them.
-
-    In CI, RestoreLockedMode makes restore fail with NU1004 instead of quietly rewriting the lock file, so
-    a dependency change nobody committed cannot ride along in a build.
+    Each project's standalone and PSADT lock files pin resolved versions and content hashes, including
+    transitive dependencies. Directory.Packages.props selects the lock file for the build context.
+    CI checks that both files are tracked and that both restore in locked mode.
 
     NuGet writes lock files with CRLF on Windows. This repository mandates LF, so normalise regenerated
     lock files before committing them.
@@ -59,7 +54,7 @@
     <Authors>Dan Cunningham</Authors>
     <Company>Dan Cunningham</Company>
     <AssemblyCompany>Dan Cunningham</AssemblyCompany>
-    <VersionPrefix>0.9.7</VersionPrefix>
+    <VersionPrefix>0.9.8</VersionPrefix>
     <VersionSuffix></VersionSuffix>
     <Copyright>Copyright © 2026 Dan Cunningham. All rights reserved.</Copyright>
   </PropertyGroup>

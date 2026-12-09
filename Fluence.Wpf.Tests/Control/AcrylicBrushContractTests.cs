@@ -39,8 +39,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests brush creation and source isolation when XAML instantiates acrylic resources.
+    /// </summary>
     public sealed class AcrylicBrushContractTests
     {
+        /// <summary>
+        /// Gives each compiled border, rectangle and ellipse its own live brush.
+        /// </summary>
         [Fact]
         public Task CompiledDirectBorderRectangleAndEllipseGetDistinctLiveBrushesAsync()
         {
@@ -86,6 +92,11 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects shared XAML contexts that would share a mutable brush.
+        /// </summary>
+        /// <param name="file">The compiled dictionary containing the unsupported brush use.</param>
+        /// <param name="key">The resource key that instantiates that brush use.</param>
         [Theory]
         [InlineData("StyleProbe.xaml", "ProbeStyle")]
         [InlineData("ExtensionResourceProbe.xaml", "SharedConsumer")]
@@ -120,6 +131,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Checks that deferred XAML resource uses receive separate acrylic brushes.
+        /// </summary>
         [Fact]
         public Task CompiledDeferredUsesRemainDistinctAsync()
         {
@@ -134,6 +148,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Creates a separate acrylic brush for each compiled template instance.
+        /// </summary>
         [Fact]
         public Task CompiledTemplateCreatesOneBrushPerInstanceAsync()
         {
@@ -169,6 +186,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects nested bindings into the CLR recipe when XAML loads.
+        /// </summary>
         [Fact]
         public Task NestedBindingIntoClrRecipeIsRejectedByCompiledXamlAsync()
         {
@@ -184,6 +204,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Retargets a missing source and reloads the element using the original brush.
+        /// </summary>
         [Fact]
         public Task CompiledMissingSourceRetargetsAndReloadsWithTheSameBrushAsync()
         {
@@ -238,6 +261,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves the acrylic source from the nearest XAML namescope.
+        /// </summary>
         [Fact]
         public Task CompiledDirectBrushPrefersNearestNamescopeSourceAsync()
         {
@@ -275,6 +301,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects a compiled acrylic fill on an unsupported path target.
+        /// </summary>
         [Fact]
         public Task CompiledPathFillRejectsUnsupportedTargetAsync()
         {

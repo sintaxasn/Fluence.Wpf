@@ -40,6 +40,7 @@ namespace Fluence.Wpf.Automation
     /// </summary>
     /// <remarks>Initializes a new instance of the <see cref="PersonPictureAutomationPeer"/> class.</remarks>
     /// <param name="owner">The <see cref="PersonPicture"/> control represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class PersonPictureAutomationPeer(PersonPicture owner) : FrameworkElementAutomationPeer(owner)
     {
         /// <inheritdoc />

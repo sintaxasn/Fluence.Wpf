@@ -57,11 +57,13 @@ namespace Fluence.Wpf.Tests.Control
             public string Label { get; } = label;
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -71,6 +73,9 @@ namespace Fluence.Wpf.Tests.Control
             }));
         }
 
+        /// <summary>
+        /// The default selector bar style applies and the bar generates item containers.
+        /// </summary>
         [Fact]
         public Task SelectorBar_DefaultStyle_AppliesAndGeneratesSelectorBarItemContainersAsync()
         {
@@ -80,7 +85,7 @@ namespace Fluence.Wpf.Tests.Control
                 _ = Assert.IsType<Style>(app.TryFindResource(typeof(Controls.SelectorBar)));
                 _ = Assert.IsType<Style>(app.TryFindResource(typeof(Controls.SelectorBarItem)));
 
-                Window window = new() { Width = 500, Height = 200 };
+                Window window = new() { Width = 500, Height = 200, ShowActivated = false };
                 Controls.SelectorBar bar = new() { ItemsSource = SectionLabels };
 
                 try
@@ -109,6 +114,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The selector bar enforces single selection.
+        /// </summary>
         [Fact]
         public Task SelectorBar_SelectionMode_IsClampedToSingleAsync()
         {
@@ -122,6 +130,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An inline selector item retains its own text when added to the bar.
+        /// </summary>
         [Fact]
         public Task SelectorBarItem_DeclaredInline_KeepsItsOwnTextAsync()
         {
@@ -187,6 +198,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// When keyboard focus enters a selector bar with no selection, the bar selects its first item.
+        /// </summary>
         [Fact]
         public Task SelectorBar_KeyboardFocus_SelectsTheFirstItemWhenNothingIsSelectedAsync()
         {
@@ -222,6 +236,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selecting a bar item reveals its accent pill.
+        /// </summary>
         [Fact]
         public Task SelectorBarItem_Selected_RevealsAccentPillAsync()
         {
@@ -273,6 +290,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// With reduced motion, the selection pill reaches its final state immediately.
+        /// </summary>
         [Fact]
         public Task SelectorBarItem_ReducedMotion_StampsPillWithoutAnimatingAsync()
         {
@@ -310,6 +330,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The selector item exposes its text as its accessible name.
+        /// </summary>
         [Fact]
         public Task SelectorBarItem_AutomationPeer_ReportsTextAsNameAsync()
         {
@@ -323,6 +346,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The selection pill and label brushes resolve after a theme cycle.
+        /// </summary>
         [Fact]
         public Task SelectorBar_ThemeCycle_KeepsPillAndLabelBrushesResolvableAsync()
         {
@@ -343,17 +369,17 @@ namespace Fluence.Wpf.Tests.Control
                     bar.SelectedItem = item;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
 
-                    ThemeTestHelpers.ApplyStandardThemeCycle();
+                    ThemeTestHelpers.ApplyStandardThemeCycle(_ =>
+                    {
+                        WpfTestSta.DrainDispatcher(window.Dispatcher);
+                        Rectangle pill = FindVisualChildByName<Rectangle>(item, "PART_SelectionVisual")
+                            ?? throw new System.InvalidOperationException("The SelectorBarItem template has no PART_SelectionVisual.");
+                        Assert.NotNull(pill.Fill);
 
-                    Rectangle pill = FindVisualChildByName<Rectangle>(item, "PART_SelectionVisual")
-                        ?? throw new System.InvalidOperationException("The SelectorBarItem template has no PART_SelectionVisual.");
-                    Assert.NotNull(pill.Fill);
-
-                    // The key, not a colour that happens to match it: the pill takes the library's
-                    // shared selection accent, which is the key that carries the high contrast
-                    // override. AccentFillColorDefaultBrush has the same value in Light and Dark,
-                    // so asserting that one would pass on coincidence and miss a regression here.
-                    BrushAssert.AssertBrushColor(pill.Fill, "NavigationViewSelectionIndicatorForeground");
+                        // Assert the semantic selection role after each theme, including its
+                        // High Contrast override, rather than checking only the final Light state.
+                        BrushAssert.AssertBrushColor(pill.Fill, "NavigationViewSelectionIndicatorForeground");
+                    });
                 }
                 finally
                 {
@@ -362,6 +388,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clearing selection restores the previously selected item.
+        /// </summary>
         [Fact]
         public Task SelectorBar_EmptiedSelection_PutsThePreviousItemBackAsync()
         {

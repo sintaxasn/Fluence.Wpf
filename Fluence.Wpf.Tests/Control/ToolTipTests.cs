@@ -40,16 +40,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ToolTipTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The default tooltip style resolves its background brush.
+        /// </summary>
         [Fact]
         public Task ToolTip_DefaultStyle_BackgroundBrushResolvesAsync()
         {
@@ -61,6 +66,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The default tooltip style resolves its border brush.
+        /// </summary>
         [Fact]
         public Task ToolTip_DefaultStyle_BorderBrushResolvesAsync()
         {
@@ -72,6 +80,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tooltip style is keyed to its control type and applies a 12-pixel font and asymmetric content padding.
+        /// </summary>
         [Fact]
         public Task ToolTip_DefaultStyle_StyleRegisteredWithCorrectPropertiesAsync()
         {
@@ -99,6 +110,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tooltip finishes its opening fade at full opacity.
+        /// </summary>
         [Fact]
         public Task ToolTip_OpenFade_SettlesAtFullOpacityAsync()
         {
@@ -145,6 +159,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The theme resource disables the system popup fade for tooltips.
+        /// </summary>
         [Fact]
         public Task ToolTip_SystemPopupFade_IsSuppressedByThemeResourceAsync()
         {
@@ -160,6 +177,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tooltip brushes resolve after each theme switch.
+        /// </summary>
         [Fact]
         public Task ToolTip_ThemeCycle_BrushesResolveAfterEachSwitchAsync()
         {

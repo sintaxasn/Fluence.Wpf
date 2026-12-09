@@ -44,11 +44,18 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class AccessibilityNameTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public AccessibilityNameTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Glyph-only buttons in pickers and spinners expose accessible names.
+        /// </summary>
         [Fact]
         public Task GlyphButtons_InPickersAndSpinners_HaveAutomationNamesAsync()
         {
@@ -87,6 +94,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The window's caption buttons each expose an accessible name.
+        /// </summary>
         [Fact]
         public Task FluenceWindow_CaptionButtons_HaveAutomationNamesAsync()
         {
@@ -120,6 +130,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The suggestion box's query button exposes an accessible name.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_QueryButton_HasAutomationNameAsync()
         {
@@ -154,6 +167,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The date picker's accept and cancel buttons expose accessible names.
+        /// </summary>
         [Fact]
         public Task DatePicker_AcceptCancelButtons_HaveAutomationNamesAsync()
         {
@@ -190,6 +206,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The time picker's accept and cancel buttons expose accessible names.
+        /// </summary>
         [Fact]
         public Task TimePicker_AcceptCancelButtons_HaveAutomationNamesAsync()
         {
@@ -226,6 +245,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The info bar and pager expose accessible names for their glyph buttons.
+        /// </summary>
         [Fact]
         public Task InfoBarAndPipsPager_GlyphButtons_HaveAutomationNamesAsync()
         {
@@ -291,6 +313,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The tab close button exposes an accessible name.
+        /// </summary>
         [Fact]
         public Task TabViewItem_CloseButton_HasAutomationNameAsync()
         {
@@ -328,6 +353,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The navigation pane's toggle and back buttons expose accessible names.
+        /// </summary>
         [Fact]
         public Task NavigationView_PaneToggleAndBackButtons_HaveAutomationNamesAsync()
         {
@@ -365,6 +393,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The back button in top navigation exposes an accessible name.
+        /// </summary>
         [Fact]
         public Task NavigationView_TopPane_BackButton_HasAutomationNameAsync()
         {
@@ -399,6 +430,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Decorative font icons are excluded from the automation control tree.
+        /// </summary>
         [Fact]
         public Task FontIcon_AutomationPeer_IsExcludedFromControlTreeAsync()
         {
@@ -425,6 +459,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
         // outside the current test harness scope; the XAML-level name is verified in the Task 5
         // report (TeachingTip.xaml line 209, AutomationProperties.Name="Close").
 
+        /// <summary>
+        /// The app bar button's label supplies its accessible name.
+        /// </summary>
         [Fact]
         public Task AppBarButton_Label_BecomesAccessibleNameAsync()
         {

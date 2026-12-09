@@ -38,6 +38,9 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
+    /// <summary>
+    /// Tests publication of acrylic resources across themes.
+    /// </summary>
     public sealed class AcrylicRecipePublicationTests : IAsyncLifetime
     {
         private const string AccentDefaultRecipeKey = "AcrylicInAppAccentDefaultRecipe";
@@ -51,6 +54,19 @@ namespace Fluence.Wpf.Tests.Theming
             AccentBaseRecipeKey,
         ];
 
+        /// <summary>
+        /// Theme application publishes a frozen in-app acrylic recipe with the specified theme values.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
+        /// <param name="key">The resource key for the case.</param>
+        /// <param name="tintR">The tint red channel.</param>
+        /// <param name="tintG">The tint green channel.</param>
+        /// <param name="tintB">The tint blue channel.</param>
+        /// <param name="opacity">The opacity supplied to the material recipe.</param>
+        /// <param name="fallbackR">The fallback red channel.</param>
+        /// <param name="fallbackG">The fallback green channel.</param>
+        /// <param name="fallbackB">The fallback blue channel.</param>
+        /// <param name="luminosity">The luminosity supplied to the material recipe.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light, "AcrylicInAppDefaultRecipe", 0xFC, 0xFC, 0xFC, 0, 0xF9, 0xF9, 0xF9, 0.85)]
         [InlineData(ApplicationTheme.Light, "AcrylicInAppBaseRecipe", 0xF3, 0xF3, 0xF3, 0, 0xEE, 0xEE, 0xEE, 0.9)]
@@ -63,7 +79,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(() =>
             {
                 ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
-                ResourceDictionary slotZero = Application.Current.Resources.MergedDictionaries[0];
+                ResourceDictionary slotZero = WpfTestSta.CurrentApplication.Resources.MergedDictionaries[0];
                 AcrylicMaterialRecipe recipe = Assert.IsType<AcrylicMaterialRecipe>(slotZero[key]);
                 Assert.True(recipe.IsFrozen);
                 Assert.Equal(Color.FromRgb(tintR, tintG, tintB), recipe.TintColor);
@@ -83,12 +99,15 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// A theme change replaces only the computed dictionary, and applying the same theme again preserves it.
+        /// </summary>
         [Fact]
         public Task Apply_ChangedThemeReplacesOnlyComputedSlot_AndRepeatIsNoOpAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = Application.Current;
+                Application app = WpfTestSta.CurrentApplication;
                 ApplicationThemeManager.Apply(ApplicationTheme.Light, WindowBackdropType.None);
                 Collection<ResourceDictionary> dictionaries = app.Resources.MergedDictionaries;
                 ResourceDictionary light = dictionaries[0];
@@ -116,13 +135,16 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// High Contrast publishes frozen acrylic recipes that use the opaque system window color and force fallback.
+        /// </summary>
         [Fact]
         public Task Apply_HighContrastRecipesUseOpaqueLiveWindowColorAndFallbackAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
                 ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, WindowBackdropType.None);
-                ResourceDictionary computed = Application.Current.Resources.MergedDictionaries[0];
+                ResourceDictionary computed = WpfTestSta.CurrentApplication.Resources.MergedDictionaries[0];
                 Color window = SystemColors.WindowColor;
                 Color opaqueWindow = Color.FromRgb(window.R, window.G, window.B);
                 foreach (string key in RecipeKeys)
@@ -138,6 +160,12 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Publishing new acrylic recipes preserves the existing solid acrylic brushes and noise resource.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
+        /// <param name="expectedDefault">The expected grayscale channel in the default acrylic brush.</param>
+        /// <param name="expectedBase">The expected grayscale channel in the base acrylic brush.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light, 0xF9, 0xEE)]
         [InlineData(ApplicationTheme.Dark, 0x2C, 0x1C)]
@@ -146,7 +174,7 @@ namespace Fluence.Wpf.Tests.Theming
             return WpfTestSta.RunOnStaAsync(() =>
             {
                 ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
-                ResourceDictionary computed = Application.Current.Resources.MergedDictionaries[0];
+                ResourceDictionary computed = WpfTestSta.CurrentApplication.Resources.MergedDictionaries[0];
                 SolidColorBrush defaultBrush = Assert.IsType<SolidColorBrush>(computed["AcrylicBackgroundFillColorDefaultBrush"]);
                 SolidColorBrush baseBrush = Assert.IsType<SolidColorBrush>(computed["AcrylicBackgroundFillColorBaseBrush"]);
                 Assert.True(defaultBrush.IsFrozen);
@@ -164,6 +192,10 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Standalone theme dictionaries contain independent, frozen acrylic recipes.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]
@@ -194,6 +226,9 @@ namespace Fluence.Wpf.Tests.Theming
             });
         }
 
+        /// <summary>
+        /// Changing theme updates the dynamic acrylic recipe on an already realized host.
+        /// </summary>
         [Fact]
         public Task Apply_UpdatesRealizedHostDynamicRecipeAsync()
         {
@@ -227,7 +262,7 @@ namespace Fluence.Wpf.Tests.Theming
 
         private static void AssertAccentRecipeUpdates(AcrylicElement host)
         {
-            Application app = Application.Current;
+            Application app = WpfTestSta.CurrentApplication;
             host.SetResourceReference(AcrylicElement.RecipeProperty, AccentDefaultRecipeKey);
             WpfTestSta.DrainDispatcher(host.Dispatcher);
 
@@ -280,11 +315,13 @@ namespace Fluence.Wpf.Tests.Theming
             return recipe;
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;

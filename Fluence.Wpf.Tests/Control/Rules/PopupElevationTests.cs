@@ -45,19 +45,26 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// size, with no margin and no clip. A <see cref="DropShadowEffect"/> on a child that fills the
     /// popup is therefore clipped away entirely and survives only in the rounded-corner notches,
     /// where it reads as a dark square plate behind a rounded card. Every popup presenter reserves a
-    /// 16px transparent margin so the effect has somewhere to render, and every host popup subtracts
-    /// the same 16px from its offset so the plate lands where it did before. These tests pin both
-    /// halves, because it is the layout gutter, not the effect, that was missing.
+    /// 16px transparent margin so the effect has somewhere to render. Noncentered hosts compensate
+    /// with a -16px offset; centered picker hosts keep symmetric gutters and align their selection
+    /// band with the field. These tests pin each host's placement and its layout gutter.
     /// </summary>
     public sealed class PopupElevationTests : IClassFixture<LightThemeFixture>
     {
         private const double ShadowGutter = 16.0;
 
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public PopupElevationTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// The flyout presenter root reserves the shadow gutter around its surface.
+        /// </summary>
         [Fact]
         public Task FlyoutPresenter_TemplateRoot_ReservesTheShadowGutterAsync()
         {
@@ -82,6 +89,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The flyout template applies its shadow effect to the shadow caster.
+        /// </summary>
         [Fact]
         public Task FlyoutPresenter_ShadowCaster_CarriesTheFlyoutShadowEffectAsync()
         {
@@ -106,6 +116,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The flyout's desired size includes a shadow gutter on both sides of each dimension.
+        /// </summary>
         [Fact]
         public Task FlyoutPresenter_DesiredSize_ExceedsThePlateByTwiceTheGutterAsync()
         {
@@ -133,6 +146,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The tooltip root reserves space for the tooltip shadow.
+        /// </summary>
         [Fact]
         public Task ToolTip_TemplateRoot_ReservesTheShadowGutterAsync()
         {
@@ -174,6 +190,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The teaching tip root reserves space around the tip for its shadow.
+        /// </summary>
         [Fact]
         public Task TeachingTip_TipRoot_ReservesTheShadowGutterAsync()
         {
@@ -214,6 +233,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The teaching tip surface uses the minimum width from the WinUI reference.
+        /// </summary>
         [Fact]
         public Task TeachingTip_TipSurface_PlateWidthMatchesWinUiMinWidthAsync()
         {
@@ -257,6 +279,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The command bar flyout presenter reserves space around the command surface for its shadow.
+        /// </summary>
         [Fact]
         public Task CommandBarFlyoutPresenter_TemplateRoot_ReservesTheShadowGutterAsync()
         {
@@ -281,6 +306,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The combo box dropdown reserves space around its surface for the shadow.
+        /// </summary>
         [Fact]
         public Task ComboBox_DropdownPopup_ReservesTheShadowGutterAsync()
         {
@@ -307,6 +335,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The suggestions popup reserves space around its surface for the shadow.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_SuggestionsPopup_ReservesTheShadowGutterAsync()
         {
@@ -333,6 +364,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The date picker dropdown reserves space for its shadow.
+        /// </summary>
         [Fact]
         public Task DatePicker_DropdownPopup_ReservesTheShadowGutterAsync()
         {
@@ -348,9 +382,18 @@ namespace Fluence.Wpf.Tests.Control.Rules
                     _ = picker.ApplyTemplate();
 
                     Popup popup = Assert.IsType<Popup>(picker.Template.FindName("PART_Popup", picker));
+                    Grid root = Assert.IsType<Grid>(popup.Child);
+                    System.Windows.Controls.Border caster = Assert.IsType<System.Windows.Controls.Border>(root.Children[0]);
+                    System.Windows.Controls.Border surface = Assert.IsType<System.Windows.Controls.Border>(root.Children[1]);
 
-                    Assert.Equal(-ShadowGutter, popup.HorizontalOffset, 0.01);
-                    Assert.Equal(-ShadowGutter, popup.VerticalOffset, 0.01);
+                    Assert.Equal(PlacementMode.Center, popup.Placement);
+                    Assert.Equal(0.0, popup.HorizontalOffset, 0.01);
+                    Assert.Equal(20.5, popup.VerticalOffset, 0.01);
+                    Assert.Equal(new Thickness(ShadowGutter), root.Margin);
+                    Assert.Equal("ShadowCaster", caster.Name);
+                    _ = Assert.IsType<DropShadowEffect>(caster.Effect);
+                    Assert.Equal("FlyoutSurface", surface.Name);
+                    Assert.Null(surface.Effect);
                 }
                 finally
                 {
@@ -359,6 +402,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The time picker dropdown reserves space for its shadow.
+        /// </summary>
         [Fact]
         public Task TimePicker_DropdownPopup_ReservesTheShadowGutterAsync()
         {
@@ -374,9 +420,18 @@ namespace Fluence.Wpf.Tests.Control.Rules
                     _ = picker.ApplyTemplate();
 
                     Popup popup = Assert.IsType<Popup>(picker.Template.FindName("PART_Popup", picker));
+                    Grid root = Assert.IsType<Grid>(popup.Child);
+                    System.Windows.Controls.Border caster = Assert.IsType<System.Windows.Controls.Border>(root.Children[0]);
+                    System.Windows.Controls.Border surface = Assert.IsType<System.Windows.Controls.Border>(root.Children[1]);
 
-                    Assert.Equal(-ShadowGutter, popup.HorizontalOffset, 0.01);
-                    Assert.Equal(-ShadowGutter, popup.VerticalOffset, 0.01);
+                    Assert.Equal(PlacementMode.Center, popup.Placement);
+                    Assert.Equal(0.0, popup.HorizontalOffset, 0.01);
+                    Assert.Equal(20.5, popup.VerticalOffset, 0.01);
+                    Assert.Equal(new Thickness(ShadowGutter), root.Margin);
+                    Assert.Equal("ShadowCaster", caster.Name);
+                    _ = Assert.IsType<DropShadowEffect>(caster.Effect);
+                    Assert.Equal("FlyoutSurface", surface.Name);
+                    Assert.Null(surface.Effect);
                 }
                 finally
                 {
@@ -385,6 +440,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The drop-down button's flyout reserves space for its shadow.
+        /// </summary>
         [Fact]
         public Task DropDownButton_FlyoutPopup_ReservesTheShadowGutterAsync()
         {
@@ -411,6 +469,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The split button's flyout reserves space for its shadow.
+        /// </summary>
         [Fact]
         public Task SplitButton_FlyoutPopup_ReservesTheShadowGutterAsync()
         {
@@ -437,6 +498,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The toggle split button's flyout reserves space for its shadow.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_FlyoutPopup_ReservesTheShadowGutterAsync()
         {
@@ -463,6 +527,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The context menu template reserves space for the menu shadow.
+        /// </summary>
         [Fact]
         public Task ContextMenu_TemplateRoot_ReservesTheShadowGutterAsync()
         {

@@ -1,4 +1,4 @@
-﻿name: Generate and sync source documentation
+name: Generate and sync source documentation
 
 on:
   push:

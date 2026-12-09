@@ -27,24 +27,35 @@
  */
 
 using System;
+using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Fluence.Wpf.Controls;
+using Fluence.Wpf.Demo.Helpers;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryHomePage : Page
+    internal sealed partial class GalleryHomePage : Page
     {
         // The rounded cards in the brand vector meet at this normalized coordinate.
         private static readonly Point BrandFanCenter = new(0.50, 0.713);
-        private (Size CatalogSize, int Columns, CornerRadius CornerRadius) _maskLayout;
         private Size _artworkSize;
+        private int _materialColumnCount;
 
         public GalleryHomePage()
         {
             InitializeComponent();
+            PopulateTaskDirectory();
+#if NET10_0_OR_GREATER
+            AutomationProperties.SetHeadingLevel(HeroBanner, AutomationHeadingLevel.Level1);
+            AutomationProperties.SetHeadingLevel(HeroTitle, AutomationHeadingLevel.Level1);
+            AutomationProperties.SetHeadingLevel(ControlsCatalogHeading, AutomationHeadingLevel.Level2);
+            AutomationProperties.SetHeadingLevel(GalleryPreferencesHeading, AutomationHeadingLevel.Level2);
+#endif
             Loaded += GalleryHomePage_Loaded;
             Unloaded += GalleryHomePage_Unloaded;
         }
@@ -52,7 +63,7 @@ namespace Fluence.Wpf.Demo.Pages
         private void GalleryHomePage_Loaded(object sender, RoutedEventArgs e)
         {
             ApplicationThemeManager.Changed += ApplicationThemeManager_Changed;
-            UpdateArtworkVisibility();
+            UpdateBrandVisibility();
         }
 
         private void GalleryHomePage_Unloaded(object sender, RoutedEventArgs e)
@@ -62,58 +73,109 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void ApplicationThemeManager_Changed(object? sender, ThemeChangedEventArgs e)
         {
-            UpdateArtworkVisibility();
+            UpdateBrandVisibility();
         }
 
-        private void UpdateArtworkVisibility()
+        private void UpdateBrandVisibility()
         {
-            HeroArtwork.Visibility = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.HighContrast
-                ? Visibility.Collapsed
-                : Visibility.Visible;
+            bool highContrast = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.HighContrast;
+            bool dark = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.Dark;
+            HeroArtwork.Visibility = highContrast ? Visibility.Collapsed : Visibility.Visible;
+            HeroBanner.Visibility = highContrast ? Visibility.Collapsed : Visibility.Visible;
+            HeroTextLockup.Visibility = highContrast ? Visibility.Visible : Visibility.Collapsed;
+            HeroBanner.Source = (ImageSource)FindResource(dark
+                ? "FluenceLockupHorizontalDarkDrawingImage"
+                : "FluenceLockupHorizontalLightDrawingImage");
         }
 
         private void PageContent_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            int columns = e.NewSize.Width >= 720 ? 3 : e.NewSize.Width >= 480 ? 2 : 1;
-            FeaturedControlsGrid.Columns = columns;
-            ControlsCatalogGrid.Columns = columns;
-            FoundationLinksGrid.Columns = columns is 3 ? 3 : 1;
-            UpdateFeaturedCards(columns);
-        }
-
-        private void UpdateFeaturedCards(int columns)
-        {
-            int current = FeaturedControlsGrid.Children.Count;
-            if (current == columns)
+            FeaturedControlsGrid.Columns = e.NewSize.Width >= 720 ? 4 : e.NewSize.Width >= 400 ? 2 : 1;
+            foreach (UniformGrid grid in ControlsCatalogGrid.Children.OfType<System.Windows.Controls.StackPanel>()
+                .SelectMany(static group => group.Children.OfType<UniformGrid>()))
             {
-                return;
+                grid.Columns = FeaturedControlsGrid.Columns;
             }
 
-            bool promote = current < columns;
-            UniformGrid source = promote ? ControlsCatalogGrid : FeaturedControlsGrid;
-            UniformGrid destination = promote ? FeaturedControlsGrid : ControlsCatalogGrid;
-            int moves = Math.Abs(current - columns);
-
-            // Keep the same card instances and reading order when a breakpoint moves the row.
-            for (int index = 0; index < moves; index++)
+            if (_materialColumnCount != FeaturedControlsGrid.Columns)
             {
-                int sourceIndex = promote ? 0 : source.Children.Count - 1;
-                Card card = (Card)source.Children[sourceIndex];
-                bool restoreFocus = card.IsKeyboardFocused;
-                source.Children.RemoveAt(sourceIndex);
-                card.Variant = promote ? CardVariant.Outlined : CardVariant.Default;
-                card.SetResourceReference(StyleProperty, promote ? "HomeFeaturedCardStyle" : "HomeCatalogCardStyle");
-                destination.Children.Insert(promote ? destination.Children.Count : 0, card);
-                if (restoreFocus)
+                _materialColumnCount = FeaturedControlsGrid.Columns;
+                UpdateFeaturedMaterials();
+            }
+        }
+
+        private void PopulateTaskDirectory()
+        {
+            GalleryControlFamily firstGroup = DemoNavigationCatalog.Families[0].Family;
+            foreach ((GalleryControlFamily group, string title, string description) in DemoNavigationCatalog.Families)
+            {
+                UniformGrid tiles = group.Equals(firstGroup) ? FeaturedControlsGrid : new UniformGrid
                 {
-                    _ = card.Focus();
+                    Columns = FeaturedControlsGrid.Columns,
+                    Margin = (Thickness)FindResource("HomeCatalogGridMargin"),
+                };
+                foreach (DemoNavigationItem item in DemoNavigationCatalog.Items.Where(item => item.Family == group))
+                {
+                    System.Windows.Controls.Image artwork = new()
+                    {
+                        Source = new BitmapImage(new Uri($"pack://application:,,,/Fluence.Wpf.Demo;component/Resources/ControlImages/{item.ImageAsset}", UriKind.Absolute)),
+                        Stretch = Stretch.Uniform,
+                        Style = (Style)FindResource("HomeTileImageStyle"),
+                        CacheMode = new BitmapCache { EnableClearType = false },
+                    };
+                    RenderOptions.SetBitmapScalingMode(artwork, BitmapScalingMode.HighQuality);
+                    Card card = new()
+                    {
+                        Header = new System.Windows.Controls.TextBlock { Text = item.Title, Style = (Style)FindResource("BodyStrongTextBlockStyle") },
+                        Icon = artwork,
+                        Content = new System.Windows.Controls.TextBlock
+                        {
+                            Text = item.Examples,
+                            TextWrapping = TextWrapping.Wrap,
+                            Style = (Style)FindResource("CaptionTextBlockStyle"),
+                        },
+                        Tag = item.Route,
+                        Style = (Style)FindResource("HomeFeaturedCardStyle"),
+                    };
+                    AutomationProperties.SetName(card, item.Title);
+                    AutomationProperties.SetHelpText(card, item.Examples);
+                    card.Click += Card_Click;
+                    _ = tiles.Children.Add(card);
                 }
+
+                if (group.Equals(firstGroup))
+                {
+                    ControlsCatalogHeading.Text = title;
+                    ControlsCatalogDescription.Text = description;
+                    continue;
+                }
+
+                System.Windows.Controls.StackPanel content = new() { Style = (Style)FindResource("HomeFamilyGroupStyle") };
+                System.Windows.Controls.TextBlock heading = new()
+                {
+                    Text = title,
+                    Style = (Style)FindResource("SubtitleTextBlockStyle"),
+                };
+#if NET10_0_OR_GREATER
+                AutomationProperties.SetHeadingLevel(heading, AutomationHeadingLevel.Level2);
+#endif
+                _ = content.Children.Add(heading);
+                System.Windows.Controls.TextBlock hint = new()
+                {
+                    Text = description,
+                    TextWrapping = TextWrapping.Wrap,
+                    Style = (Style)FindResource("HomeTaskGroupDescriptionStyle"),
+                };
+                _ = content.Children.Add(hint);
+
+                _ = content.Children.Add(tiles);
+                _ = ControlsCatalogGrid.Children.Add(content);
             }
         }
 
         private void UpdateArtwork(double rowTop, double rowHeight)
         {
-            // Fade behind the bottom of the featured cards, leaving the catalog entirely clear.
+            // Fade behind the bottom of the featured family, leaving the other families clear.
             double artworkHeight = rowTop + (rowHeight * 0.82);
             HeroBackdropSource.Height = rowTop + rowHeight;
 
@@ -137,45 +199,84 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void FeaturedControlsGrid_LayoutUpdated(object? sender, EventArgs e)
         {
-            if (!IsLoaded || !FeaturedControlsGrid.IsArrangeValid || ButtonsCard.ActualHeight <= 0)
+            if (!IsLoaded || !FeaturedControlsGrid.IsArrangeValid
+                || FeaturedControlsGrid.Children.Count is 0
+                || FeaturedControlsGrid.ActualHeight <= 0)
             {
                 return;
             }
 
-            double rowHeight = ButtonsCard.ActualHeight;
             double rowTop = FeaturedControlsGrid.TranslatePoint(default, HeroBackdropCanvas).Y;
-            UpdateArtwork(rowTop, rowHeight);
+            UpdateArtwork(rowTop, FeaturedControlsGrid.ActualHeight);
+            UpdateArtworkClip();
 
-            (Size, int, CornerRadius) layout = (FeaturedControlsGrid.RenderSize, FeaturedControlsGrid.Columns, ButtonsCard.CornerRadius);
-            if (_maskLayout == layout)
+            UpdateFeaturedMaterials();
+        }
+
+        private void UpdateFeaturedMaterials()
+        {
+            // Only the first visible row samples the hero. Tall or narrow layouts do not
+            // create an unbounded collection of live acrylic surfaces.
+            for (int index = 0; index < FeaturedControlsGrid.Children.Count; index++)
             {
-                return;
+                Card card = (Card)FeaturedControlsGrid.Children[index];
+                if (card.SurfaceBorder is System.Windows.Controls.Border surface)
+                {
+                    if (index < FeaturedControlsGrid.Columns)
+                    {
+                        _ = GalleryAcrylicSurface.Set(surface, System.Windows.Controls.Border.BackgroundProperty,
+                            HeroBackdropSource, "AcrylicInAppDefaultRecipe");
+                    }
+                    else if (GalleryAcrylicSurface.GetController(surface) is not null)
+                    {
+                        GalleryAcrylicSurface.Clear(surface);
+                    }
+                }
+            }
+        }
+
+        private void UpdateArtworkClip()
+        {
+            if (Window.GetWindow(this) is MainWindow host
+                && host.DemoNav.Template?.FindName(NavigationView.PART_ContentPresenter, host.DemoNav) is ContentPresenter presenter
+                && VisualTreeHelper.GetParent(presenter) is System.Windows.Controls.Border { CornerRadius.TopLeft: > 0 } contentBorder
+                && contentBorder.IsAncestorOf(HeroArtwork))
+            {
+                GeneralTransform toArtwork = contentBorder.TransformToDescendant(HeroArtwork);
+                Rect viewport = toArtwork.TransformBounds(new Rect(contentBorder.RenderSize));
+                if (RenderTransform is TranslateTransform pageRefresh)
+                {
+                    // The incoming page starts below its settled corner. The clock does
+                    // not run layout, so build the clip for the position it will return to.
+                    viewport.Offset(0, pageRefresh.Y);
+                }
+
+                if (viewport.Width > 0 && viewport.Height > 0 && viewport.Top < HeroArtwork.ActualHeight)
+                {
+                    double radiusX = Math.Min(contentBorder.CornerRadius.TopLeft, viewport.Width);
+                    double radiusY = Math.Min(contentBorder.CornerRadius.TopLeft, viewport.Height);
+                    bool mirrored = toArtwork.Transform(default).X > viewport.Left;
+                    Rect bounds = new(viewport.Left - (mirrored ? radiusX : 0), viewport.Top,
+                        viewport.Width + radiusX, viewport.Height + radiusY);
+
+                    // Extend the other rounded corners past the shell's rectangular layout clip.
+                    // Clip only the artwork, so its parent can still be sampled for the live acrylic cards.
+                    if (HeroArtwork.Clip is not RectangleGeometry current || current.Rect != bounds
+                        || !current.RadiusX.Equals(radiusX) || !current.RadiusY.Equals(radiusY))
+                    {
+                        RectangleGeometry clip = new(bounds, radiusX, radiusY);
+                        clip.Freeze();
+                        HeroArtwork.Clip = clip;
+                    }
+
+                    return;
+                }
             }
 
-            _maskLayout = layout;
-            FeaturedRowAcrylic.Height = rowHeight;
-
-            // One live surface supplies the whole row. The mask leaves the gaps between cards clear.
-            DrawingGroup mask = new();
-            double radius = ButtonsCard.CornerRadius.TopLeft;
-            for (int column = 0; column < FeaturedControlsGrid.Columns; column++)
+            if (HeroArtwork.Clip is not null)
             {
-                Card card = (Card)FeaturedControlsGrid.Children[column];
-                Rect bounds = new(card.TranslatePoint(default, FeaturedControlsGrid), card.RenderSize);
-                mask.Children.Add(new GeometryDrawing(Brushes.White, pen: null, new RectangleGeometry(bounds, radius, radius)));
+                HeroArtwork.Clip = null;
             }
-
-            Rect row = new(0, 0, FeaturedControlsGrid.ActualWidth, rowHeight);
-            DrawingBrush opacityMask = new(mask)
-            {
-                Viewbox = row,
-                ViewboxUnits = BrushMappingMode.Absolute,
-                Viewport = row,
-                ViewportUnits = BrushMappingMode.Absolute,
-                Stretch = Stretch.Fill,
-            };
-            opacityMask.Freeze();
-            FeaturedRowAcrylic.OpacityMask = opacityMask;
         }
 
         private void Card_Click(object sender, RoutedEventArgs e)

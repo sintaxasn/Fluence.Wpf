@@ -42,7 +42,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// accent group can invert them, exactly as the WinUI Gallery does.
     /// </remarks>
     [ContentProperty(nameof(ExampleContent))]
-    public partial class ColorPageExample : UserControl
+    internal sealed partial class ColorPageExample : UserControl
     {
         /// <summary>
         /// Identifies the <see cref="Title"/> dependency property.

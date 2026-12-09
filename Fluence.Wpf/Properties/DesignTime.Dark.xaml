@@ -109,6 +109,7 @@
     <Color x:Key="RadioButtonOuterEllipseCheckedStrokeDisabled">#28FFFFFF</Color>
     <Color x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver">#E658B6FF</Color>
     <Color x:Key="RadioButtonOuterEllipseCheckedStrokePressed">#CC58B6FF</Color>
+    <Color x:Key="ShimmerHighlightColor">#3FFFFFFF</Color>
     <Color x:Key="SliderThumbBackground">#FF58B6FF</Color>
     <Color x:Key="SliderThumbBackgroundDisabled">#28FFFFFF</Color>
     <Color x:Key="SliderThumbBackgroundPointerOver">#E658B6FF</Color>
@@ -312,7 +313,10 @@
     <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokeDisabledBrush" Color="#28FFFFFF" />
     <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOverBrush" Color="#E658B6FF" />
     <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePressedBrush" Color="#CC58B6FF" />
+    <SolidColorBrush x:Key="RatingControlPointerOverUnselectedForeground" Color="#0BFFFFFF" />
+    <SolidColorBrush x:Key="RatingControlUnselectedForeground" Color="#C5FFFFFF" />
     <SolidColorBrush x:Key="ScrollBarTrackFillBrush" Color="#FF2C2C2C" />
+    <SolidColorBrush x:Key="ShimmerHighlightColorBrush" Color="#3FFFFFFF" />
     <SolidColorBrush x:Key="SliderThumbBackgroundBrush" Color="#FF58B6FF" />
     <SolidColorBrush x:Key="SliderThumbBackgroundDisabledBrush" Color="#28FFFFFF" />
     <SolidColorBrush x:Key="SliderThumbBackgroundPointerOverBrush" Color="#E658B6FF" />

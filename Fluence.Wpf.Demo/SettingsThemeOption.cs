@@ -32,7 +32,7 @@ namespace Fluence.Wpf.Demo
     /// <summary>
     /// Theme choices shown on the demo Settings page.
     /// </summary>
-    public enum SettingsThemeOption
+    internal enum SettingsThemeOption
     {
         /// <summary>
         /// Follow the operating system app theme.

@@ -53,11 +53,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TimePickerTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -102,16 +104,15 @@ namespace Fluence.Wpf.Tests.Control
                 selectedPeriod.TranslatePoint(new Point(0, 0), selectorsGrid).Y, 1);
             Assert.Equal(highlight.ActualHeight, selectedPeriod.ActualHeight, 1);
 
-            TextBlock selectedPeriodGlyph = Assert.IsType<TextBlock>(VisualTree.FindVisualChild<TextBlock>(selectedPeriod));
-            TextBlock otherPeriodGlyph = Assert.IsType<TextBlock>(VisualTree.FindVisualChild<TextBlock>(otherPeriod));
-            TextBlock selectedHourGlyph = Assert.IsType<TextBlock>(VisualTree.FindVisualChild<TextBlock>(selectedHour));
-            TextBlock otherHourGlyph = Assert.IsType<TextBlock>(VisualTree.FindVisualChild<TextBlock>(otherHour));
-            BrushAssert.AssertBrushColor(selectedPeriodGlyph.Foreground, "PickerSelectedForegroundBrush");
-            BrushAssert.AssertBrushColor(otherPeriodGlyph.Foreground, "TextFillColorPrimaryBrush");
-            Assert.Equal(BrushAssert.SolidColor(selectedHourGlyph.Foreground), BrushAssert.SolidColor(selectedPeriodGlyph.Foreground));
-            Assert.Equal(BrushAssert.SolidColor(otherHourGlyph.Foreground), BrushAssert.SolidColor(otherPeriodGlyph.Foreground));
+            AssertPickerGlyph(selectedPeriod, inBand: true);
+            AssertPickerGlyph(otherPeriod, inBand: false);
+            AssertPickerGlyph(selectedHour, inBand: true);
+            AssertPickerGlyph(otherHour, inBand: false);
         }
 
+        /// <summary>
+        /// The default time picker style creates its named template parts.
+        /// </summary>
         [Fact]
         public Task TimePicker_DefaultStyle_AppliesTemplatePartsAsync()
         {
@@ -140,11 +141,43 @@ namespace Fluence.Wpf.Tests.Control
                     Selector periodList = Assert.IsType<Selector>(template.FindName("PART_PeriodList", picker), exactMatch: false);
                     ButtonBase acceptButton = Assert.IsType<ButtonBase>(template.FindName("PART_AcceptButton", picker), exactMatch: false);
                     ButtonBase cancelButton = Assert.IsType<ButtonBase>(template.FindName("PART_CancelButton", picker), exactMatch: false);
+                    Grid segmentsHost = Assert.IsType<Grid>(template.FindName("SegmentsHost", picker));
+                    FrameworkElement placeholder = Assert.IsType<FrameworkElement>(template.FindName("PlaceholderTextBlock", picker), exactMatch: false);
+                    TextBlock hourSegment = Assert.IsType<TextBlock>(template.FindName("HourSegmentText", picker));
+                    TextBlock minuteSegment = Assert.IsType<TextBlock>(template.FindName("MinuteSegmentText", picker));
+                    TextBlock periodSegment = Assert.IsType<TextBlock>(template.FindName("PeriodSegmentText", picker));
+                    Border firstDivider = Assert.IsType<Border>(template.FindName("FirstDivider", picker));
+                    Border secondDivider = Assert.IsType<Border>(template.FindName("SecondDivider", picker));
 
                     _ = Assert.IsType<Controls.ListBox>(hourList, exactMatch: false);
                     _ = Assert.IsType<Controls.Button>(flyoutButton, exactMatch: false);
                     Assert.False(popup.StaysOpen, "The selector flyout must be light-dismiss (StaysOpen=false).");
                     Assert.True(popup.AllowsTransparency, "The selector flyout must allow transparency for the rounded surface.");
+                    Assert.Equal(Visibility.Visible, segmentsHost.Visibility);
+                    Assert.Equal(Visibility.Collapsed, placeholder.Visibility);
+                    Assert.Equal("hour", hourSegment.Text, StringComparer.Ordinal);
+                    Assert.Equal("minute", minuteSegment.Text, StringComparer.Ordinal);
+                    Assert.Equal(ExpectedAmDesignator(CultureInfo.CurrentCulture), periodSegment.Text, StringComparer.Ordinal);
+
+                    picker.ClockIdentifier = "12HourClock";
+                    window.UpdateLayout();
+                    Assert.InRange(Math.Abs(flyoutButton.ActualWidth - segmentsHost.ActualWidth), 0, 3);
+                    double usableWidth = segmentsHost.ActualWidth - firstDivider.ActualWidth - secondDivider.ActualWidth;
+                    Assert.InRange(Math.Abs(firstDivider.TranslatePoint(new Point(), segmentsHost).X - (usableWidth / 3)), 0, 2);
+                    Assert.InRange(Math.Abs(secondDivider.TranslatePoint(new Point(), segmentsHost).X - ((usableWidth * 2 / 3) + firstDivider.ActualWidth)), 0, 2);
+                    Assert.InRange(firstDivider.ActualHeight, segmentsHost.ActualHeight - 1, segmentsHost.ActualHeight);
+                    Assert.InRange(secondDivider.ActualHeight, segmentsHost.ActualHeight - 1, segmentsHost.ActualHeight);
+                    Assert.InRange(flyoutButton.ActualHeight - firstDivider.ActualHeight, 0, 3);
+                    Assert.InRange(flyoutButton.ActualHeight - secondDivider.ActualHeight, 0, 3);
+
+                    picker.ClockIdentifier = "24HourClock";
+                    window.UpdateLayout();
+                    Assert.InRange(Math.Abs(flyoutButton.ActualWidth - segmentsHost.ActualWidth), 0, 3);
+                    Assert.Equal(Visibility.Collapsed, secondDivider.Visibility);
+                    Assert.Equal(Visibility.Collapsed, periodSegment.Visibility);
+                    Assert.InRange(Math.Abs(firstDivider.TranslatePoint(new Point(), segmentsHost).X - ((segmentsHost.ActualWidth - firstDivider.ActualWidth) / 2)), 0, 2);
+                    Assert.InRange(firstDivider.ActualHeight, segmentsHost.ActualHeight - 1, segmentsHost.ActualHeight);
+                    Assert.InRange(flyoutButton.ActualHeight - firstDivider.ActualHeight, 0, 3);
                 }
                 finally
                 {
@@ -153,6 +186,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changing the selected time updates the field segments and placeholder visibility.
+        /// </summary>
         [Fact]
         public Task TimePicker_SelectedTime_UpdatesFieldSegmentsAndPlaceholderAsync()
         {
@@ -183,6 +219,13 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(Visibility.Visible, placeholder.Visibility);
                     Assert.Equal(Visibility.Collapsed, segmentsHost.Visibility);
                     Assert.Equal("Pick a time", placeholder.Text, StringComparer.Ordinal);
+
+                    picker.PlaceholderText = string.Empty;
+                    Assert.Equal(Visibility.Collapsed, placeholder.Visibility);
+                    Assert.Equal(Visibility.Visible, segmentsHost.Visibility);
+                    picker.PlaceholderText = "Pick a time";
+                    Assert.Equal(Visibility.Visible, placeholder.Visibility);
+                    Assert.Equal(Visibility.Collapsed, segmentsHost.Visibility);
 
                     CultureInfo culture = CultureInfo.CurrentCulture;
                     picker.SelectedTime = new TimeSpan(9, 5, 0);
@@ -215,12 +258,15 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the time field opens the popup and fills its selector columns.
+        /// </summary>
         [Fact]
         public Task TimePicker_FieldClick_OpensPopupAndPopulatesColumnsAsync()
         {
             return WpfTestSta.RunOnStaAsync(static async () =>
             {
-                Window window = new() { Width = 500, Height = 400 };
+                Window window = new() { Width = 500, Height = 400, WindowStartupLocation = WindowStartupLocation.CenterScreen };
 
                 // ClockIdentifier is pinned because this test asserts the 12-hour column
                 // layout; the property default follows the machine's regional clock.
@@ -278,6 +324,11 @@ namespace Fluence.Wpf.Tests.Control
                             periodList.ItemContainerGenerator.ContainerFromIndex(periodList.SelectedIndex) is FrameworkElement realized
                             && realized.ActualHeight > 0
                             && highlight.ActualHeight > 0).ConfigureAwait(true));
+                    Point fieldCenter = flyoutButton.PointToScreen(new Point(flyoutButton.ActualWidth / 2, flyoutButton.ActualHeight / 2));
+                    Point bandCenter = highlight.PointToScreen(new Point(highlight.ActualWidth / 2, highlight.ActualHeight / 2));
+                    Assert.Equal(flyoutButton.ActualWidth, surface.ActualWidth, 1);
+                    Assert.InRange(Math.Abs(bandCenter.X - fieldCenter.X), 0, 2);
+                    Assert.InRange(Math.Abs(bandCenter.Y - fieldCenter.Y), 0, 2);
 
                     AssertPeriodColorParity(hourList, periodList, highlight, selectorsGrid);
 
@@ -308,6 +359,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The 24-hour clock populates its hour column and hides the period selector.
+        /// </summary>
         [Fact]
         public Task TimePicker_TwentyFourHourClock_PopulatesHoursAndHidesPeriodColumnAsync()
         {
@@ -368,6 +422,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Invalid clock identifiers and minute increments are coerced to supported values.
+        /// </summary>
         [Fact]
         public Task TimePicker_ClockIdentifierAndMinuteIncrement_CoerceInvalidValuesAsync()
         {
@@ -398,6 +455,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Accepting a time commits the pending selection and raises SelectedTimeChanged.
+        /// </summary>
         [Fact]
         public Task TimePicker_Accept_CommitsSelectionAndRaisesSelectedTimeChangedAsync()
         {
@@ -475,6 +535,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Canceling the time picker discards the pending selection.
+        /// </summary>
         [Fact]
         public Task TimePicker_Cancel_RevertsPendingSelectionAsync()
         {
@@ -527,6 +590,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The time picker exposes its selected time or placeholder as its accessible name.
+        /// </summary>
         [Fact]
         public Task TimePicker_AutomationPeer_ReportsNameFromTimeOrPlaceholderAsync()
         {
@@ -561,6 +627,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Cultures with blank period designators use the invariant AM and PM labels.
+        /// </summary>
         [Fact]
         public Task TimePicker_BlankCultureDesignators_FallBackToInvariantAmPmAsync()
         {
@@ -617,6 +686,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opening the time flyout moves keyboard focus into the popup and Tab cycles within it.
+        /// </summary>
         [Fact]
         public Task TimePicker_FlyoutOpen_MovesKeyboardFocusIntoPopupAndCyclesTabAsync()
         {
@@ -660,6 +732,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Escape closes the time flyout and discards its pending selection.
+        /// </summary>
         [Fact]
         public Task TimePicker_FlyoutEscape_ClosesWithoutCommittingAsync()
         {
@@ -711,6 +786,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pressing Enter in the time flyout commits the pending selection.
+        /// </summary>
         [Fact]
         public Task TimePicker_FlyoutEnter_CommitsPendingSelectionAsync()
         {
@@ -759,6 +837,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An out-of-range selected time produces normalized text in the field.
+        /// </summary>
         [Fact]
         public Task TimePicker_OutOfRangeSelectedTime_NormalizesFieldTextAsync()
         {
@@ -804,6 +885,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the field immediately after light dismissal keeps the popup closed.
+        /// </summary>
         [Fact]
         public Task TimePicker_FieldClickAfterLightDismiss_DoesNotImmediatelyReopenAsync()
         {
@@ -859,6 +943,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The time picker surface brushes resolve after a theme cycle.
+        /// </summary>
         [Fact]
         public Task TimePicker_SurfaceBrushes_ResolveAfterThemeCycleAsync()
         {

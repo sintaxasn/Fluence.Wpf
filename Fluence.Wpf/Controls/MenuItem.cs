@@ -35,6 +35,7 @@ namespace Fluence.Wpf.Controls
     /// <see cref="System.Windows.Controls.Menu"/>. Supports icon, header, keyboard
     /// shortcut display, checkmark, and nested submenu.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class MenuItem : System.Windows.Controls.MenuItem
     {
         /// <summary>

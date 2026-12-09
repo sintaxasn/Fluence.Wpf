@@ -35,6 +35,8 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A Fluent Design enhanced TextBlock that supports the FluentTypography type ramp.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_TextBlock, Type = typeof(System.Windows.Controls.TextBlock))]
     public class TextBlock : ContentControl
     {

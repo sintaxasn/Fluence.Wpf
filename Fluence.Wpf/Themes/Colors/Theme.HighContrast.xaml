@@ -163,4 +163,7 @@
     -->
     <Color x:Key="TeachingTipTopHighlight">#00000000</Color>
 
+    <!--  Motion is suppressed in High Contrast; keep the sheen color transparent.  -->
+    <Color x:Key="ShimmerHighlightColor">#00000000</Color>
+
 </ResourceDictionary>

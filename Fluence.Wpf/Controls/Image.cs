@@ -48,6 +48,8 @@ namespace Fluence.Wpf.Controls
     /// Authority: in-tree precedent (PersonPicture stroke tokens, FontIcon non-interactive shape);
     /// WinUI 3 ships no styled Image control, so the frame follows the Card stroke idiom.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_Image, Type = typeof(System.Windows.Controls.Image))]
     [TemplatePart(Name = PART_ImageBorder, Type = typeof(System.Windows.Controls.Border))]
     public class Image : Control

@@ -81,9 +81,9 @@ Describe 'Title bar customization' {
         }
 
         $iconUri = (& (Get-Module Fluence.Wpf.PowerShell) {
-            param($path)
-            Resolve-FluenceImageSource -Image $path -ParameterName 'TitleBarIcon'
-        } $iconPath)
+                param($path)
+                Resolve-FluenceImageSource -Image $path -ParameterName 'TitleBarIcon'
+            } $iconPath)
 
         $facts = & (Get-Module Fluence.Wpf.PowerShell) {
             param($uri)
@@ -156,9 +156,9 @@ Describe 'Title bar customization' {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(100)
             $timer.add_Tick({
-                $timer.Stop()
-                $Window.Close()
-            }.GetNewClosure())
+                    $timer.Stop()
+                    $Window.Close()
+                }.GetNewClosure())
             $timer.Start()
         }
         $null = Show-FluenceWindow -Xaml $xaml -Initialize $initialize -TitleBarText 'Public title' -TitleBarIcon $iconPath -Data $data
@@ -199,9 +199,9 @@ Describe 'Title bar customization' {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(100)
             $timer.add_Tick({
-                $timer.Stop()
-                $Window.Close()
-            }.GetNewClosure())
+                    $timer.Stop()
+                    $Window.Close()
+                }.GetNewClosure())
             $timer.Start()
         }
         $null = Show-FluenceWindow -Xaml $xaml -Initialize $initialize -TitleBarIcon $iconSource -Data $data
@@ -224,9 +224,9 @@ Describe 'Title bar customization' {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(100)
             $timer.add_Tick({
-                $timer.Stop()
-                $Window.Close()
-            }.GetNewClosure())
+                    $timer.Stop()
+                    $Window.Close()
+                }.GetNewClosure())
             $timer.Start()
         }
         $null = Show-FluenceWindow -Xaml $xaml -Initialize $initialize -Data $data

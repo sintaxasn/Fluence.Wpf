@@ -40,6 +40,7 @@ namespace Fluence.Wpf
     /// <param name="invokedItem">The data item that was invoked.</param>
     /// <param name="invokedItemContainer">The navigation item container that was invoked.</param>
     /// <param name="isSettingsInvoked">A value indicating whether the settings entry was invoked.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The published API permits consumers to derive from this type.")]
     public class NavigationViewItemInvokedEventArgs(object invokedItem, NavigationViewItem invokedItemContainer, bool isSettingsInvoked) : EventArgs
     {
         /// <summary>

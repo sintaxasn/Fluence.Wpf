@@ -40,6 +40,7 @@ namespace Fluence.Wpf.Automation
     /// </summary>
     /// <remarks>Initializes a new instance.</remarks>
     /// <param name="owner">The <see cref="FontIcon"/> that owns this peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class FontIconAutomationPeer(FontIcon owner) : FrameworkElementAutomationPeer(owner)
     {
         /// <inheritdoc />

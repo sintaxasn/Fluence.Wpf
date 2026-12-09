@@ -171,4 +171,7 @@
     -->
     <Color x:Key="TeachingTipTopHighlight">#99FFFFFF</Color>
 
+    <!--  Shimmer sheen: soft white lift over the Light loading surface.  -->
+    <Color x:Key="ShimmerHighlightColor">#B3FFFFFF</Color>
+
 </ResourceDictionary>

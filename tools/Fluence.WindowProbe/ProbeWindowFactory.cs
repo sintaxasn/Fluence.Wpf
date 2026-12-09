@@ -44,7 +44,7 @@ namespace Fluence.WindowProbe
 
         internal static Window Create(ProbeOptions options)
         {
-            Window window = string.Equals(options.Mode, "fluence", StringComparison.Ordinal) ? new Fluence.Wpf.Controls.FluenceWindow { SystemBackdropType = ToBackdrop(options.Backdrop) } : new Window();
+            Window window = string.Equals(options.Mode, "fluence", StringComparison.Ordinal) ? new Wpf.Controls.FluenceWindow { SystemBackdropType = ToBackdrop(options.Backdrop) } : new Window();
             window.Title = "Fluence window probe - " + options.Mode;
             window.WindowStartupLocation = WindowStartupLocation.Manual;
             window.Left = 80;
@@ -75,7 +75,7 @@ namespace Fluence.WindowProbe
 #pragma warning disable S1075 // WPF's documented Fluent resource pack URI is intentionally fixed.
                 window.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/PresentationFramework.Fluent;component/Themes/Fluent.xaml", UriKind.Absolute) });
 #pragma warning restore S1075
-                window.ThemeMode = string.Equals(options.Theme, "Dark", StringComparison.Ordinal) ? ThemeMode.Dark : ThemeMode.Light;
+                ApplyWpfTheme(window, options.Theme);
             }
 #endif
             if (string.Equals(options.Mode, "chrome-dwm", StringComparison.Ordinal))
@@ -170,7 +170,7 @@ namespace Fluence.WindowProbe
                 if (string.Equals(options.Mode, "wpf-fluent", StringComparison.Ordinal))
                 {
 #if NET10_0_OR_GREATER
-                    window.ThemeMode = string.Equals(options.Theme, "Dark", StringComparison.Ordinal) ? ThemeMode.Dark : ThemeMode.Light;
+                    ApplyWpfTheme(window, options.Theme);
 #endif
                 }
                 else
@@ -196,7 +196,7 @@ namespace Fluence.WindowProbe
             {
                 options.Backdrop = options.Backdrop switch { "Mica" => "Acrylic", "Acrylic" => "Tabbed", "Tabbed" => "None", _ => "Mica" };
                 statusText.Text = "Mode: " + options.Mode + "  |  Requested backdrop: " + options.Backdrop;
-                if (window is Fluence.Wpf.Controls.FluenceWindow fluence)
+                if (window is Wpf.Controls.FluenceWindow fluence)
                 {
                     fluence.SystemBackdropType = ToBackdrop(options.Backdrop);
                     ApplicationThemeManager.Apply(ToTheme(options.Theme), ToBackdrop(options.Backdrop));
@@ -279,6 +279,15 @@ namespace Fluence.WindowProbe
                 action();
             }
         }
+
+#if NET10_0_OR_GREATER
+        private static void ApplyWpfTheme(Window window, string theme)
+        {
+#pragma warning disable WPF0001 // The wpf-fluent probe explicitly compares the experimental WPF ThemeMode with Fluence.
+            window.ThemeMode = string.Equals(theme, "Dark", StringComparison.Ordinal) ? ThemeMode.Dark : ThemeMode.Light;
+#pragma warning restore WPF0001
+        }
+#endif
 
         private static ApplicationTheme ToTheme(string theme)
         {

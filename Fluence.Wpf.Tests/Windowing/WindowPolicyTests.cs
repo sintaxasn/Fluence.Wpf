@@ -43,7 +43,10 @@ namespace Fluence.Wpf.Tests.Windowing
     // and a template frame plan. These tests pin those mappings so a future OS-caps
     // refactor cannot silently regress the downgrade behaviour WPF hosts rely on for
     // Windows 10 1809+ baseline support.
-    public class WindowPolicyTests
+    /// <summary>
+    /// Tests platform, theme, and capability decisions for window chrome.
+    /// </summary>
+    public sealed class WindowPolicyTests
     {
         private static WindowCapabilities Caps(
             bool systemBackdrop = false,
@@ -76,6 +79,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region ResolveEffectiveBackdrop - capability matrix
 
+        /// <summary>
+        /// Automatic backdrop selection chooses Mica on Windows 11 22H2.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Auto_Win11_22H2_ReturnsMica()
         {
@@ -86,6 +92,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Mica, effective);
         }
 
+        /// <summary>
+        /// Automatic backdrop selection uses legacy Mica on Windows 11 builds before 22H2.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Auto_Win11Pre22H2_LegacyMicaOnly_ReturnsMica()
         {
@@ -96,6 +105,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Mica, effective);
         }
 
+        /// <summary>
+        /// Automatic backdrop selection leaves Windows 10 windows without a backdrop.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Auto_Win10_ReturnsNone()
         {
@@ -106,6 +118,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// An explicit request for no backdrop is honored on Windows 11.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_None_Win11_PassesThrough()
         {
@@ -116,6 +131,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// An explicit Mica request stays Mica on Windows 11 22H2.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Mica_Win22H2_PassesThrough()
         {
@@ -126,6 +144,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Mica, effective);
         }
 
+        /// <summary>
+        /// An explicit Mica request uses the legacy effect on Windows 11 builds before 22H2.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Mica_Win11Pre22H2_UsesLegacyMica()
         {
@@ -136,6 +157,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Mica, effective);
         }
 
+        /// <summary>
+        /// Windows 10 resolves a Mica request to no backdrop.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Mica_Win10_DowngradesToNone()
         {
@@ -146,6 +170,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// Windows 11 22H2 supports an explicit Acrylic request.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win22H2_PassesThrough()
         {
@@ -156,6 +183,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Acrylic, effective);
         }
 
+        /// <summary>
+        /// Windows 11 falls back to Mica for Acrylic when only the legacy Mica effect is available.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win11Pre22H2_DowngradesToMica()
         {
@@ -166,6 +196,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Mica, effective);
         }
 
+        /// <summary>
+        /// Windows 10 resolves Acrylic to no backdrop when legacy Acrylic is unavailable.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win10_DowngradesToNone()
         {
@@ -176,6 +209,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// Windows 11 22H2 supports an explicit Tabbed backdrop.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Tabbed_Win22H2_PassesThrough()
         {
@@ -186,6 +222,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Tabbed, effective);
         }
 
+        /// <summary>
+        /// Windows 11 falls back to Mica for a Tabbed backdrop on builds before 22H2.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Tabbed_Win11Pre22H2_DowngradesToMica()
         {
@@ -196,6 +235,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Mica, effective);
         }
 
+        /// <summary>
+        /// Windows 10 resolves a Tabbed request to no backdrop.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Tabbed_Win10_DowngradesToNone()
         {
@@ -219,6 +261,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // These rows pin that every requested backdrop downgrades to None once resolvedTheme is
         // HighContrast, on every OS capability tier, not only the Windows 10 legacy acrylic path.
 
+        /// <summary>
+        /// High Contrast disables Mica even when Windows 11 22H2 supports system backdrops.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Mica_Win22H2_HighContrast_ReturnsNone()
         {
@@ -231,6 +276,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// High Contrast disables Acrylic even when Windows 11 22H2 supports system backdrops.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win22H2_HighContrast_ReturnsNone()
         {
@@ -243,6 +291,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// High Contrast disables the Tabbed backdrop even when Windows 11 22H2 supports it.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Tabbed_Win22H2_HighContrast_ReturnsNone()
         {
@@ -255,6 +306,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// Automatic backdrop selection leaves the backdrop off in High Contrast on Windows 11 22H2.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Auto_Win22H2_HighContrast_ReturnsNone()
         {
@@ -267,6 +321,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// High Contrast disables the legacy Mica effect on Windows 11 21H2.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Mica_Win21H2_HighContrast_ReturnsNone()
         {
@@ -281,6 +338,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// In High Contrast, a Mica request on Windows 11 22H2 disables the DWM backdrop and uses the opaque fallback color.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Mica_Win22H2_HighContrast_SuppressesToNone_OpaqueFallback()
         {
@@ -299,6 +359,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.False(plan.UseLegacyMicaEffect);
         }
 
+        /// <summary>
+        /// In High Contrast, an Acrylic request on Windows 11 22H2 disables the DWM backdrop and uses the opaque fallback color.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_Win22H2_HighContrast_SuppressesToNone_OpaqueFallback()
         {
@@ -316,6 +379,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(fallback, plan.BackgroundColor);
         }
 
+        /// <summary>
+        /// In High Contrast, a Tabbed request on Windows 11 22H2 disables the DWM backdrop and uses the opaque fallback color.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Tabbed_Win22H2_HighContrast_SuppressesToNone_OpaqueFallback()
         {
@@ -333,6 +399,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(fallback, plan.BackgroundColor);
         }
 
+        /// <summary>
+        /// In High Contrast, automatic selection on Windows 11 22H2 disables the DWM backdrop and uses the opaque fallback color.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Auto_Win22H2_HighContrast_SuppressesToNone_OpaqueFallback()
         {
@@ -350,6 +419,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(fallback, plan.BackgroundColor);
         }
 
+        /// <summary>
+        /// On Windows 11 21H2, a High Contrast Mica plan uses the opaque fallback and leaves both native backdrop effects off.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Mica_Win21H2_HighContrast_SuppressesToNone_NoLegacyMicaEffect()
         {
@@ -374,6 +446,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region BuildBackdropPlan - None
 
+        /// <summary>
+        /// A plan without a backdrop restores the fallback background, default caption color and disabled DWM backdrop.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_None_UsesFallbackBackground_EmitsDwmsbtNone()
         {
@@ -394,6 +469,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.False(plan.UseLegacyMicaEffect);
         }
 
+        /// <summary>
+        /// A Windows 10 plan without a backdrop omits the unsupported DWM system backdrop attribute.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_None_OnWin10_OmitsSystemBackdropType()
         {
@@ -413,6 +491,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region BuildBackdropPlan - Mica (legacy path on pre-22H2)
 
+        /// <summary>
+        /// Legacy Mica uses the Mica effect with a transparent background and leaves the system backdrop attribute unset.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Mica_LegacyPath_UsesDwmMicaEffect_NotSystemBackdrop()
         {
@@ -433,6 +514,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 "Pre-22H2 Win11 must set the legacy DWMWA_MICA_EFFECT attribute.");
         }
 
+        /// <summary>
+        /// Windows 11 22H2 implements Mica through the DWM main-window backdrop with a transparent background.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Mica_Win22H2_UsesDwmSystemBackdropType_NotLegacy()
         {
@@ -455,6 +539,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region BuildBackdropPlan - Acrylic + Tabbed (SystemBackdropType mapping)
 
+        /// <summary>
+        /// Windows 11 22H2 maps Acrylic to the DWM transient-window backdrop.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_Win22H2_MapsToTransientWindow()
         {
@@ -470,6 +557,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(DWM_SYSTEMBACKDROP_TYPE.DWMSBT_TRANSIENTWINDOW, plan.SystemBackdropType);
         }
 
+        /// <summary>
+        /// Windows 11 22H2 maps the Tabbed material to the DWM tabbed-window backdrop.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Tabbed_Win22H2_MapsToTabbedWindow()
         {
@@ -489,6 +579,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region Windows 10 legacy acrylic (SetWindowCompositionAttribute accent policy)
 
+        /// <summary>
+        /// Windows 10 can keep an Acrylic request when legacy Acrylic and transparency are enabled.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win10Legacy_TransparencyOn_StaysAcrylic()
         {
@@ -501,6 +594,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Acrylic, effective);
         }
 
+        /// <summary>
+        /// Omitting the transparency setting leaves legacy Acrylic disabled on Windows 10.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win10Legacy_DefaultTransparencyArgument_ReturnsNone()
         {
@@ -513,6 +609,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// High Contrast suppresses Windows 10 legacy Acrylic even when transparency is enabled.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win10Legacy_HighContrast_ReturnsNone()
         {
@@ -525,6 +624,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// An Acrylic request resolves to no backdrop on Windows 10 builds without legacy Acrylic support.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win10PreLegacyBuild_ReturnsNone()
         {
@@ -537,6 +639,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// Support for legacy Acrylic on Windows 10 does not enable the Tabbed backdrop.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Tabbed_Win10Legacy_ReturnsNone()
         {
@@ -551,6 +656,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// Support for legacy Acrylic on Windows 10 does not enable Mica.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Mica_Win10Legacy_ReturnsNone()
         {
@@ -563,6 +671,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.None, effective);
         }
 
+        /// <summary>
+        /// On Windows 11 before 22H2, Acrylic resolves to legacy Mica even when transparency is enabled.
+        /// </summary>
         [Fact]
         public void ResolveEffectiveBackdrop_Acrylic_Win11Pre22H2_TransparencyOn_StillDowngradesToMica()
         {
@@ -577,6 +688,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(WindowBackdropType.Mica, effective);
         }
 
+        /// <summary>
+        /// Windows 10 legacy Acrylic uses the supplied tint and a transparent background when transparency is enabled.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_Win10Legacy_TransparencyOn_UsesLegacyAcrylic()
         {
@@ -600,6 +714,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 "The legacy Mica attribute does not exist on Windows 10 and is mutually exclusive with acrylic.");
         }
 
+        /// <summary>
+        /// A dark Windows 10 legacy Acrylic plan carries the dark tint and enables immersive dark mode.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_Win10Legacy_DarkTheme_CarriesDarkTintAndImmersiveDark()
         {
@@ -617,6 +734,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.True(plan.UseImmersiveDarkMode);
         }
 
+        /// <summary>
+        /// Turning transparency off on Windows 10 clears the legacy Acrylic tint and uses the opaque fallback.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_Win10Legacy_TransparencyOff_FallsBackToOpaqueNone()
         {
@@ -637,6 +757,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(Colors.Transparent, plan.LegacyAcrylicTintColor);
         }
 
+        /// <summary>
+        /// High Contrast suppresses legacy Acrylic and uses the opaque fallback color on Windows 10.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_Win10Legacy_HighContrast_FallsBackToOpaqueNone()
         {
@@ -655,6 +778,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(fallback, plan.BackgroundColor);
         }
 
+        /// <summary>
+        /// An Acrylic plan uses the opaque fallback on Windows 10 builds without legacy Acrylic support.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_Win10PreLegacyBuild_FallsBackToOpaqueNone()
         {
@@ -672,6 +798,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(fallback, plan.BackgroundColor);
         }
 
+        /// <summary>
+        /// A Tabbed request uses the opaque fallback even on Windows 10 builds that support legacy Acrylic.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Tabbed_Win10Legacy_FallsBackToOpaqueNone()
         {
@@ -689,6 +818,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(fallback, plan.BackgroundColor);
         }
 
+        /// <summary>
+        /// A Mica request uses the opaque fallback even on Windows 10 builds that support legacy Acrylic.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Mica_Win10Legacy_FallsBackToOpaqueNone()
         {
@@ -707,6 +839,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(fallback, plan.BackgroundColor);
         }
 
+        /// <summary>
+        /// Windows 11 22H2 selects the DWM transient-window backdrop and leaves the legacy Acrylic tint clear.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_Win22H2_DoesNotUseLegacyAcrylic()
         {
@@ -727,6 +862,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(Colors.Transparent, plan.LegacyAcrylicTintColor);
         }
 
+        /// <summary>
+        /// The capability snapshot records support for legacy Acrylic independently of support for Mica and system backdrops.
+        /// </summary>
         [Fact]
         public void WindowCapabilities_LegacyAcrylicFlag_IsPlumbedThroughTheConstructor()
         {
@@ -744,6 +882,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region BuildBackdropPlan - Immersive dark flag
 
+        /// <summary>
+        /// A dark-theme backdrop plan enables immersive dark mode for the window.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_DarkTheme_SetsImmersiveDarkMode()
         {
@@ -759,6 +900,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 "Dark theme must set DWMWA_USE_IMMERSIVE_DARK_MODE so the native caption renders dark.");
         }
 
+        /// <summary>
+        /// A light-theme backdrop plan leaves immersive dark mode off.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_LightTheme_DoesNotSetImmersiveDarkMode()
         {
@@ -777,6 +921,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region GetCornerPreference - enum → DWMWCP_* mapping
 
+        /// <summary>
+        /// An explicit round-corner preference requests standard rounded corners from DWM.
+        /// </summary>
         [Fact]
         public void GetCornerPreference_Round_MapsToDwmwcpRound()
         {
@@ -784,6 +931,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 WindowPolicy.GetCornerPreference(WindowCornerPreference.Round));
         }
 
+        /// <summary>
+        /// The default corner preference requests standard rounded corners from DWM.
+        /// </summary>
         [Fact]
         public void GetCornerPreference_Default_MapsToDwmwcpRound()
         {
@@ -793,6 +943,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 WindowPolicy.GetCornerPreference(WindowCornerPreference.Default));
         }
 
+        /// <summary>
+        /// A request for square corners disables DWM corner rounding.
+        /// </summary>
         [Fact]
         public void GetCornerPreference_DoNotRound_MapsToDwmwcpDoNotRound()
         {
@@ -800,6 +953,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 WindowPolicy.GetCornerPreference(WindowCornerPreference.DoNotRound));
         }
 
+        /// <summary>
+        /// A small-radius corner preference requests the corresponding DWM rounding mode.
+        /// </summary>
         [Fact]
         public void GetCornerPreference_RoundSmall_MapsToDwmwcpRoundSmall()
         {
@@ -811,6 +967,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region GetResizeBorderThickness - maximised / non-resize matrix
 
+        /// <summary>
+        /// A resizable window in its normal state has a four-unit resize border on every edge.
+        /// </summary>
         [Fact]
         public void GetResizeBorderThickness_Normal_CanResize_Returns4()
         {
@@ -818,6 +977,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(new Thickness(4), thickness);
         }
 
+        /// <summary>
+        /// A normal window with a resize grip has a four-unit resize border on every edge.
+        /// </summary>
         [Fact]
         public void GetResizeBorderThickness_Normal_CanResizeWithGrip_Returns4()
         {
@@ -825,6 +987,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(new Thickness(4), thickness);
         }
 
+        /// <summary>
+        /// A maximized window has no resize border.
+        /// </summary>
         [Fact]
         public void GetResizeBorderThickness_Maximized_ReturnsZero()
         {
@@ -832,6 +997,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(new Thickness(0), thickness);
         }
 
+        /// <summary>
+        /// A window with resizing disabled has no resize border.
+        /// </summary>
         [Fact]
         public void GetResizeBorderThickness_NoResize_ReturnsZero()
         {
@@ -839,6 +1007,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(new Thickness(0), thickness);
         }
 
+        /// <summary>
+        /// A window that can only minimize has no resize border.
+        /// </summary>
         [Fact]
         public void GetResizeBorderThickness_CanMinimize_ReturnsZero()
         {
@@ -850,6 +1021,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region BuildFramePlan - accent border selection
 
+        /// <summary>
+        /// An active window with accent borders uses the system accent brush and supplies a custom DWM border color.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_Normal_ActiveWithAccentBorder_UsesAccentKey()
         {
@@ -863,6 +1037,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.NotEqual(PInvoke.DWMWA_COLOR_DEFAULT, plan.DwmBorderColor);
         }
 
+        /// <summary>
+        /// An inactive window uses the default surface stroke brush for its template border.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_Normal_Inactive_UsesSurfaceStrokeKey()
         {
@@ -875,6 +1052,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal("SurfaceStrokeColorDefaultBrush", plan.TemplateBorderBrushResourceKey, StringComparer.Ordinal);
         }
 
+        /// <summary>
+        /// When the system lacks border-color support, the frame plan leaves the DWM border color at its default.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_NoBorderColorCapability_KeepsDwmDefault()
         {
@@ -887,6 +1067,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(PInvoke.DWMWA_COLOR_DEFAULT, plan.DwmBorderColor);
         }
 
+        /// <summary>
+        /// High Contrast keeps the DWM border color at its default and uses the surface stroke for the template border.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_HighContrast_SuppressesAccentBorder()
         {
@@ -905,6 +1088,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region BuildFramePlan - template border thickness and inactive brush key
 
+        /// <summary>
+        /// The active window draws no template border when DWM supports border colors.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_BorderColorSupported_Active_TemplateThicknessIsZero()
         {
@@ -919,6 +1105,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(new Thickness(0), plan.TemplateBorderThickness);
         }
 
+        /// <summary>
+        /// The inactive window draws no template border when DWM supports border colors.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_BorderColorSupported_Inactive_TemplateThicknessIsZero()
         {
@@ -931,6 +1120,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(new Thickness(0), plan.TemplateBorderThickness);
         }
 
+        /// <summary>
+        /// The active window uses a one-unit template border when DWM lacks border-color support.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_BorderColorUnsupported_Active_TemplateThicknessIsOne()
         {
@@ -943,6 +1135,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(new Thickness(1), plan.TemplateBorderThickness);
         }
 
+        /// <summary>
+        /// The inactive window uses a one-unit template border when DWM lacks border-color support.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_BorderColorUnsupported_Inactive_TemplateThicknessIsOne()
         {
@@ -955,6 +1150,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(new Thickness(1), plan.TemplateBorderThickness);
         }
 
+        /// <summary>
+        /// The inactive fallback border uses the default surface stroke brush.
+        /// </summary>
         [Fact]
         public void BuildFramePlan_BorderColorUnsupported_Inactive_UsesSurfaceStrokeKey()
         {
@@ -973,6 +1171,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region WindowCapabilities.Current - sanity
 
+        /// <summary>
+        /// A snapshot of the current window capabilities is available to callers.
+        /// </summary>
         [Fact]
         public void WindowCapabilities_Current_NotNull()
         {
@@ -988,6 +1189,9 @@ namespace Fluence.Wpf.Tests.Windowing
         // backdrop is active and no shadow is requested. The combined check makes sure we
         // don't render a visible glass-frame artifact when SystemBackdropType=None on Win11.
 
+        /// <summary>
+        /// A window without a backdrop or shadow uses a 0.00001-unit glass inset on each edge.
+        /// </summary>
         [Fact]
         public void GetGlassFrameThickness_NoBackdrop_NoShadow_VeryThin()
         {
@@ -998,6 +1202,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(0.00001, t.Bottom, 1e-9);
         }
 
+        /// <summary>
+        /// A shadow requests a full glass frame even when the backdrop is disabled.
+        /// </summary>
         [Fact]
         public void GetGlassFrameThickness_NoBackdrop_WithShadow_FullGlass()
         {
@@ -1005,6 +1212,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(-1, t.Left, 1e-9);
         }
 
+        /// <summary>
+        /// Mica requests a full glass frame even without a window shadow.
+        /// </summary>
         [Fact]
         public void GetGlassFrameThickness_MicaBackdrop_FullGlass()
         {
@@ -1012,6 +1222,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(-1, t.Left, 1e-9);
         }
 
+        /// <summary>
+        /// Acrylic requests a full glass frame even without a window shadow.
+        /// </summary>
         [Fact]
         public void GetGlassFrameThickness_AcrylicBackdrop_FullGlass()
         {
@@ -1019,6 +1232,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(-1, t.Left, 1e-9);
         }
 
+        /// <summary>
+        /// The Tabbed backdrop requests a full glass frame even without a window shadow.
+        /// </summary>
         [Fact]
         public void GetGlassFrameThickness_TabbedBackdrop_FullGlass()
         {
@@ -1026,6 +1242,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(-1, t.Left, 1e-9);
         }
 
+        /// <summary>
+        /// Automatic backdrop selection requests a full glass frame even without a window shadow.
+        /// </summary>
         [Fact]
         public void GetGlassFrameThickness_AutoBackdrop_FullGlass()
         {
@@ -1050,6 +1269,9 @@ namespace Fluence.Wpf.Tests.Windowing
         private static readonly Color DarkSolidBase = Color.FromArgb(0xFF, 0x20, 0x20, 0x20);
         private static readonly Color DarkCanonical = Color.FromArgb(0xFF, 0x2C, 0x2C, 0x2C);
 
+        /// <summary>
+        /// An 8-bit display leaves the content layer color unmodified.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_Bpc8_ReturnsNull()
         {
@@ -1064,6 +1286,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Null(result);
         }
 
+        /// <summary>
+        /// An unknown display color depth leaves the content layer color unmodified.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_BpcUnknown_ReturnsNull()
         {
@@ -1078,6 +1303,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Null(result);
         }
 
+        /// <summary>
+        /// A window with no backdrop receives no pre-blended content layer color.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_BackdropNone_ReturnsNull()
         {
@@ -1092,6 +1320,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Null(result);
         }
 
+        /// <summary>
+        /// High Contrast skips the content layer color pre-blend.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_HighContrast_ReturnsNull()
         {
@@ -1106,6 +1337,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Null(result);
         }
 
+        /// <summary>
+        /// Enabling Advanced Color skips the content layer color pre-blend.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_AdvancedColorEnabled_ReturnsNull()
         {
@@ -1123,6 +1357,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Null(result);
         }
 
+        /// <summary>
+        /// On a 10-bit display with Advanced Color off, light Mica uses the supplied canonical pre-blended color.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_Bpc10AdvancedColorOff_Mica_Light_CanonicalPresent_ReturnsCanonical()
         {
@@ -1137,6 +1374,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(LightCanonical, result);
         }
 
+        /// <summary>
+        /// Without a supplied pre-blend, light Mica on a 10-bit display with Advanced Color off computes the same color from its layers.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_Bpc10AdvancedColorOff_Mica_Light_CanonicalNull_ReturnsComputedFallback()
         {
@@ -1153,6 +1393,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(LightCanonical, result);
         }
 
+        /// <summary>
+        /// The Tabbed backdrop uses the corresponding canonical pre-blend for each theme on a 10-bit display with Advanced Color off.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_Bpc10AdvancedColorOff_Tabbed_LightAndDark_CanonicalPresent_ReturnsCanonical()
         {
@@ -1177,6 +1420,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(DarkCanonical, darkResult);
         }
 
+        /// <summary>
+        /// Dark Mica leaves the content layer color unmodified even when a canonical pre-blend is available.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_Bpc10AdvancedColorOff_Mica_Dark_CanonicalPresent_ReturnsNull()
         {
@@ -1191,6 +1437,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Null(result);
         }
 
+        /// <summary>
+        /// Dark Mica leaves the content layer color unmodified when no canonical pre-blend is available.
+        /// </summary>
         [Fact]
         public void ResolveContentLayerPreBlend_Bpc10AdvancedColorOff_Mica_Dark_CanonicalNull_ReturnsNull()
         {
@@ -1205,6 +1454,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Null(result);
         }
 
+        /// <summary>
+        /// On a 10-bit display with Advanced Color off, the Mica pre-blend applies only in the light theme.
+        /// </summary>
         [Fact]
         public void ShouldApplyContentLayerPreBlend_Bpc10AdvancedColorOff_Mica_LightTrueDarkFalse()
         {
@@ -1218,6 +1470,9 @@ namespace Fluence.Wpf.Tests.Windowing
                 new DisplayColorDepth(10, advancedColorEnabled: false)));
         }
 
+        /// <summary>
+        /// Acrylic is excluded from the content layer pre-blend on a 10-bit display with Advanced Color off.
+        /// </summary>
         [Fact]
         public void ShouldApplyContentLayerPreBlend_Acrylic_ReturnsFalse()
         {
@@ -1232,6 +1487,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region BuildBackdropPlan - Acrylic falls back to Mica when only the legacy Mica effect is available
 
+        /// <summary>
+        /// When only legacy Mica is available, an Acrylic request produces a transparent window background for Mica.
+        /// </summary>
         [Fact]
         public void BuildBackdropPlan_Acrylic_FallsBackToMica_WhenMicaEffectButNoSystemBackdrop()
         {
@@ -1255,6 +1513,11 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region IsStartupShowStateRequested - launcher show state
 
+        /// <summary>
+        /// Hidden, minimized and maximized startup commands require an activating show. Normal and unspecified commands use the ordinary show path.
+        /// </summary>
+        /// <param name="showCommand">The show command supplied at launch, or null if unspecified.</param>
+        /// <param name="expected">Whether the first show must activate the window to honor that command.</param>
         [Theory]
         [InlineData(null, false)]
         [InlineData(1, false)] // SW_SHOWNORMAL, which Explorer passes for a normal launch.
@@ -1279,6 +1542,13 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region ShouldAttachForegroundThread - deferred activation fallback
 
+        /// <summary>
+        /// Foreground activation may attach only to a different, responsive thread that owns a foreground window.
+        /// </summary>
+        /// <param name="currentThreadId">The thread attempting to activate the window.</param>
+        /// <param name="foregroundThreadId">The thread that owns the foreground window, or zero when none exists.</param>
+        /// <param name="foregroundIsHung">Whether the foreground thread is unresponsive.</param>
+        /// <param name="expected">Whether the activation policy allows thread-input attachment.</param>
         [Theory]
         [InlineData(5u, 0u, false, false)] // No foreground window: SetForegroundWindow is already allowed.
         [InlineData(5u, 5u, false, false)] // Own thread: AttachThreadInput fails with ERROR_INVALID_PARAMETER.

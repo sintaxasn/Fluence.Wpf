@@ -50,11 +50,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class InfoBarTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -64,6 +66,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 B14  InfoBar SeverityLevels VSM group
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Resolves the root border when the Fluent info bar style is applied.
+        /// </summary>
         [Fact]
         public Task InfoBar_StyleApplies_RootBorderFoundAsync()
         {
@@ -79,6 +84,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the foreground and background glyphs for each severity.
+        /// </summary>
         [Fact]
         public Task InfoBar_TwoLayerIcon_GlyphAndBackgroundPerSeverityAsync()
         {
@@ -107,6 +115,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses a Fluent subtle backplate on the close button.
+        /// </summary>
         [Fact]
         public Task InfoBar_CloseButton_UsesFluentSubtlePlateAsync()
         {
@@ -161,6 +172,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resolves a foreground for the default severity icon's background glyph.
+        /// </summary>
         [Fact]
         public Task InfoBar_DefaultSeverity_IconBackgroundHasForegroundAsync()
         {
@@ -182,6 +196,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates informational severity brushes when the accent color changes.
+        /// </summary>
         [Fact]
         public Task InfoBar_InformationalAccentBrushes_TrackAccentColorChangeAsync()
         {
@@ -213,6 +230,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the background glyph's foreground when severity changes.
+        /// </summary>
         [Fact]
         public Task InfoBar_SeverityChange_IconBackgroundForegroundUpdatesAsync()
         {
@@ -239,6 +259,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Announces the info bar through a polite automation live setting.
+        /// </summary>
         [Fact]
         public Task InfoBar_DeclaresPoliteLiveSettingAsync()
         {
@@ -255,6 +278,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the action button within the visible bounds of the info bar.
+        /// </summary>
         [Fact]
         public Task InfoBar_ActionButton_IsNotClippedByRootBorderAsync()
         {
@@ -287,6 +313,9 @@ namespace Fluence.Wpf.Tests.Control
         // Severity glyph and brush key lookups
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Keeps the severity glyph lookup in sync with the glyphs in the template.
+        /// </summary>
         [Fact]
         public void InfoBar_GetSeverityGlyph_MatchesTemplateGlyphs()
         {
@@ -298,6 +327,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal("\uF13D", InfoBar.GetSeverityGlyph(InfoBarSeverity.Error), StringComparer.Ordinal);
         }
 
+        /// <summary>
+        /// Resolves each severity brush key from the current theme.
+        /// </summary>
         [Fact]
         public Task InfoBar_GetSeverityBrushKey_ResolvesToThemeBrushAsync()
         {
@@ -309,11 +341,14 @@ namespace Fluence.Wpf.Tests.Control
                     InfoBar.GetSeverityBrushKey(InfoBarSeverity.Warning), InfoBar.GetSeverityBrushKey(InfoBarSeverity.Error),
                 })
                 {
-                    _ = Assert.IsType<Brush>(Application.Current.TryFindResource(key), exactMatch: false);
+                    _ = Assert.IsType<Brush>(WpfTestSta.CurrentApplication.TryFindResource(key), exactMatch: false);
                 }
             });
         }
 
+        /// <summary>
+        /// Uses the error severity background on an error info bar.
+        /// </summary>
         [Fact]
         public Task InfoBar_ErrorSeverity_HasExpectedBackgroundAsync()
         {
@@ -349,6 +384,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clears IsOpen when the close button is clicked.
+        /// </summary>
         [Fact]
         public Task InfoBar_CloseButton_SetsIsOpenFalseAsync()
         {
@@ -387,6 +425,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the info bar open when its Closing event is canceled.
+        /// </summary>
         [Fact]
         public Task InfoBar_ClosingCancel_PreventsCloseAsync()
         {
@@ -681,6 +722,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Raises the close click and executes its command before closing the info bar.
+        /// </summary>
         [Fact]
         public Task InfoBar_CloseButton_RaisesClickAndRunsTheCommandBeforeClosingAsync()
         {
@@ -731,6 +775,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies a custom close button style and restores the default when it is cleared.
+        /// </summary>
         [Fact]
         public Task InfoBar_CloseButtonStyle_ReachesTheButtonAndRestoresOnClearAsync()
         {
@@ -775,6 +822,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Places content below the banner or in the banner row when both title and message are absent.
+        /// </summary>
         [Fact]
         public Task InfoBar_Content_RendersUnderTheBannerAndTakesItWhenThereIsNoneAsync()
         {
@@ -829,6 +879,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the banner on one line while it fits and wraps it when space runs out.
+        /// </summary>
         [Fact]
         public Task InfoBar_Banner_LaysOutOnOneLineUntilItStopsFittingAsync()
         {
@@ -879,6 +932,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Raises Opened for a new open transition and stays silent when a canceled close restores IsOpen.
+        /// </summary>
         [Fact]
         public Task InfoBar_Opened_RaisesOnTheOpenTransitionButNotOnACancelledCloseRevertAsync()
         {
@@ -932,6 +988,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Constrains custom icons to the available icon box.
+        /// </summary>
         [Fact]
         public Task InfoBar_CustomIcon_IsClampedToTheIconBoxAsync()
         {

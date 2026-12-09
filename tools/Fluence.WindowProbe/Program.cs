@@ -87,13 +87,13 @@ namespace Fluence.WindowProbe
             {
                 Record("before-action:" + name);
                 action();
-                _ = window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+                new DispatcherSynchronizationContext(window.Dispatcher, DispatcherPriority.Loaded).Post(_ =>
                 {
                     if (hwnd != IntPtr.Zero)
                     {
                         Record("after-action:" + name);
                     }
-                }));
+                }, state: null);
             };
             window.SourceInitialized += (_, _) =>
             {
@@ -110,7 +110,22 @@ namespace Fluence.WindowProbe
                     timer.Start();
                 }
             };
-            window.ContentRendered += (_, _) => Record("ContentRendered");
+            window.ContentRendered += (_, _) =>
+            {
+                Record("ContentRendered");
+                if (options.CapturePair is not null)
+                {
+                    new DispatcherSynchronizationContext(window.Dispatcher, DispatcherPriority.ApplicationIdle).Post(_ =>
+                    {
+                        if (hwnd != IntPtr.Zero)
+                        {
+                            string result = PairedCapture.TryCapture(window, hwnd, options.CapturePair);
+                            Console.WriteLine("Paired capture: " + result);
+                            Record("paired-capture:" + result);
+                        }
+                    }, state: null);
+                }
+            };
             window.Activated += (_, _) => Record("Activated");
             void OnFirstRendering(object? sender, EventArgs eventArgs)
             {

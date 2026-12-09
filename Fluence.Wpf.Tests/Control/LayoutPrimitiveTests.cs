@@ -38,11 +38,18 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class LayoutPrimitiveTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public LayoutPrimitiveTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Uses no Fluent border variant by default.
+        /// </summary>
         [Fact]
         public Task Stage3_Border_Variant_DefaultIsNoneAsync()
         {
@@ -53,6 +60,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Starts a Fluent stack panel with zero spacing.
+        /// </summary>
         [Fact]
         public Task Stage3_StackPanel_Spacing_DefaultZeroAsync()
         {
@@ -63,6 +73,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Lets the last child fill the dock panel by default.
+        /// </summary>
         [Fact]
         public Task Stage3_DockPanel_LastChildFill_DefaultTrueAsync()
         {

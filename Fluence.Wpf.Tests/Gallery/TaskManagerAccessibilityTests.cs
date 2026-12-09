@@ -54,16 +54,21 @@ namespace Fluence.Wpf.Tests.Gallery
         private const string TaskTitle = "Accessible test task";
         private static readonly XNamespace XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
         }
 
+        /// <summary>
+        /// Checks that task commands expose the task-specific automation names and interaction patterns used by assistive technology.
+        /// </summary>
         [Fact]
         public Task MainWindow_TaskCommandsExposeContextualNamesAndPatternsAsync()
         {
@@ -135,6 +140,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Checks that the settings switches in the navigation starter expose their visible labels to automation.
+        /// </summary>
         [Fact]
         public Task NavigationStarter_SettingsSwitchesExposeTheirVisibleLabelsAsync()
         {

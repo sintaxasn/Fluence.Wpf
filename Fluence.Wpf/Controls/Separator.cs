@@ -35,6 +35,8 @@ namespace Fluence.Wpf.Controls
     /// for standalone content-area use.
     /// Authority: .NET 10 WPF PresentationFramework.Fluent/Styles/Separator.xaml.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class Separator : System.Windows.Controls.Separator
     {
         /// <summary>

@@ -74,8 +74,9 @@ namespace Fluence.Wpf.Helpers
 
         protected override void StopListening(object source)
         {
-            // Freeze clears Changed handlers. Its public event accessor rejects removal afterward.
-            if (source is Freezable { IsFrozen: false } freezable)
+            // WPF may purge its weak event table off the owner dispatcher during process shutdown.
+            // Freeze already clears Changed handlers, and its event accessor rejects removal afterward.
+            if (source is Freezable freezable && freezable.CheckAccess() && !freezable.IsFrozen)
             {
                 freezable.Changed -= DeliverEvent;
             }

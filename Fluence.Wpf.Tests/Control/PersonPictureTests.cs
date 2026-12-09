@@ -48,11 +48,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class PersonPictureTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -62,6 +64,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-6  PersonPicture
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The default PersonPicture style resolves and applies.
+        /// </summary>
         [Fact]
         public Task PersonPicture_DefaultStyle_AppliesAsync()
         {
@@ -78,6 +83,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The person picture template supplies its named visual parts.
+        /// </summary>
         [Fact]
         public Task PersonPicture_TemplateParts_PresentAsync()
         {
@@ -98,6 +106,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An empty person picture displays the placeholder glyph.
+        /// </summary>
         [Fact]
         public Task PersonPicture_NoData_ShowsPlaceholderGlyphAsync()
         {
@@ -117,6 +128,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A display name generates initials for the picture.
+        /// </summary>
         [Fact]
         public Task PersonPicture_DisplayName_GeneratesInitialsAsync()
         {
@@ -133,6 +147,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Explicit initials take precedence over initials derived from the display name.
+        /// </summary>
         [Fact]
         public Task PersonPicture_ExplicitInitials_OverrideAsync()
         {
@@ -149,6 +166,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Group mode displays the people glyph.
+        /// </summary>
         [Fact]
         public Task PersonPicture_IsGroup_ShowsPeopleGlyphAsync()
         {
@@ -166,6 +186,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The template selects the appropriate image or font for each person picture mode.
+        /// </summary>
         [Fact]
         public Task PersonPicture_GroupInitialsPhotoAndPlaceholder_UseCorrectFontAndImageAsync()
         {
@@ -223,6 +246,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Setting a positive badge number displays the badge.
+        /// </summary>
         [Fact]
         public Task PersonPicture_BadgeNumber_MakesBadgeVisibleAsync()
         {
@@ -242,6 +268,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The badge background covers both numeric and glyph badge content.
+        /// </summary>
         [Fact]
         public Task PersonPicture_BadgeBackground_CoversNumberAndGlyphContentAsync()
         {
@@ -278,6 +307,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The person picture collapses the badge when it has no badge content.
+        /// </summary>
         [Fact]
         public Task PersonPicture_NoBadge_BadgeCollapsedAsync()
         {
@@ -294,6 +326,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The default person picture measures 40 by 40 device-independent pixels.
+        /// </summary>
         [Fact]
         public Task PersonPicture_DefaultSize_Is40x40Async()
         {
@@ -310,6 +345,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Switching themes preserves the applied person picture style.
+        /// </summary>
         [Fact]
         public Task PersonPicture_ThemeCycle_StyleRemainsAppliedAsync()
         {
@@ -328,6 +366,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// PersonPicture creates its dedicated automation peer.
+        /// </summary>
         [Fact]
         public Task PersonPicture_AutomationPeer_IsPersonPictureAutomationPeerAsync()
         {
@@ -345,6 +386,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Automation presents a person picture as an image.
+        /// </summary>
         [Fact]
         public Task PersonPicture_AutomationPeer_ControlTypeIsImageAsync()
         {
@@ -362,6 +406,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The display name supplies the person picture's accessible name.
+        /// </summary>
         [Fact]
         public Task PersonPicture_AutomationPeer_GetName_ReturnsDisplayNameAsync()
         {
@@ -379,6 +426,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The person picture uses its initials as the accessible name when the display name is absent.
+        /// </summary>
         [Fact]
         public Task PersonPicture_AutomationPeer_GetName_FallsBackToInitialsAsync()
         {
@@ -397,6 +447,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An explicitly assigned automation name takes precedence over the generated name.
+        /// </summary>
         [Fact]
         public Task PersonPicture_AutomationPeer_ExplicitAutomationName_WinsAsync()
         {

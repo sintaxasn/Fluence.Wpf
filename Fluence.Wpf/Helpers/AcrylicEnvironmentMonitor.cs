@@ -46,6 +46,9 @@ namespace Fluence.Wpf.Helpers
         internal static readonly Guid PowerSavingStatusGuid = new(
             unchecked((int)0xE00958C0), unchecked((short)0xC213), 0x4ACE,
             0xAC, 0x77, 0xFE, 0xCC, 0xED, 0x2E, 0xEE, 0xA5);
+        internal static readonly Guid EnergySaverStatusGuid = new(
+            0x550E8400, unchecked((short)0xE29B), 0x41D4,
+            0xA7, 0x16, 0x44, 0x66, 0x55, 0x44, 0x00, 0x00);
         private const int WmNcDestroy = 0x0082;
         private static readonly ConcurrentDictionary<HwndSource, MonitorEntry> Entries = new();
 
@@ -74,16 +77,22 @@ namespace Fluence.Wpf.Helpers
         internal static bool TryDecodePowerSetting(Guid guid, uint length, int value, out bool enabled)
         {
             enabled = false;
-            if (guid != PowerSavingStatusGuid || length is not 4 || value is not (0 or 1))
+            if (length is not 4)
             {
                 return false;
             }
 
-            enabled = value is 1;
-            return true;
+            if ((guid == EnergySaverStatusGuid && value is 0 or 1 or 2)
+                || (guid == PowerSavingStatusGuid && value is 0 or 1))
+            {
+                enabled = value is not 0;
+                return true;
+            }
+
+            return false;
         }
 
-        internal static bool TryParsePowerSetting(IntPtr payload, out bool enabled)
+        internal static bool TryParsePowerSetting(IntPtr payload, Guid expectedSetting, out bool enabled)
         {
             enabled = false;
             if (payload == IntPtr.Zero)
@@ -95,7 +104,7 @@ namespace Fluence.Wpf.Helpers
             // DataLength bytes 16-19, and the four-byte DWORD payload starts at byte 20.
             // No independent allocation length exists; this is not a parser for arbitrary pointers.
             Guid guid = Marshal.PtrToStructure<Guid>(payload);
-            if (guid != PowerSavingStatusGuid)
+            if (guid != expectedSetting)
             {
                 return false;
             }
@@ -178,6 +187,8 @@ namespace Fluence.Wpf.Helpers
             }
 
             internal HwndSource Source { get; }
+
+            private Guid PowerSetting => _native.UsesEnergySaver ? EnergySaverStatusGuid : PowerSavingStatusGuid;
 
             internal Subscription Attach(Action changed)
             {
@@ -285,12 +296,17 @@ namespace Fluence.Wpf.Helpers
                     return;
                 }
 
-                _registration ??= _native.RegisterPowerSaving(Source.Handle);
+                _registration ??= _native.RegisterPowerSaving(Source.Handle, PowerSetting);
 
-                bool? next = _registration is not null && _native.TryGetPowerSaving(out bool saving)
-                    ? saving
-                    : null;
-                SetPower(next, publish);
+                // RegisterPowerSettingNotification delivers Energy Saver's initial value to the
+                // window. GetSystemPowerStatus exposes the older Battery Saver flag.
+                if (!_native.UsesEnergySaver)
+                {
+                    bool? next = _registration is not null && _native.TryGetPowerSaving(out bool saving)
+                        ? saving
+                        : null;
+                    SetPower(next, publish);
+                }
             }
 
             private void SetPower(bool? next, bool publish = true)
@@ -340,7 +356,7 @@ namespace Fluence.Wpf.Helpers
 
                 _deliveryQueued = true;
                 int generation = _generation;
-                _ = Source.Dispatcher.BeginInvoke(DispatcherPriority.DataBind, new Action(() =>
+                DispatcherCallbacks.Post(Source.Dispatcher, () =>
                 {
                     _deliveryQueued = false;
                     if (_closed || generation != _generation)
@@ -357,7 +373,7 @@ namespace Fluence.Wpf.Helpers
                             subscription.Changed();
                         }
                     }
-                }));
+                }, DispatcherPriority.DataBind);
             }
 
             internal IntPtr WndProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -380,7 +396,7 @@ namespace Fluence.Wpf.Helpers
                     uint eventCode = unchecked((uint)wParam.ToInt64());
                     if (eventCode == PInvoke.PBT_POWERSETTINGCHANGE)
                     {
-                        if (TryParsePowerSetting(lParam, out bool enabled))
+                        if (_registration is not null && TryParsePowerSetting(lParam, PowerSetting, out bool enabled))
                         {
                             SetPower(enabled);
                         }
@@ -390,6 +406,12 @@ namespace Fluence.Wpf.Helpers
                         or PInvoke.PBT_APMRESUMECRITICAL
                         or PInvoke.PBT_APMPOWERSTATUSCHANGE)
                     {
+                        if (_native.UsesEnergySaver && eventCode is PInvoke.PBT_APMRESUMEAUTOMATIC)
+                        {
+                            StopPowerNotifications();
+                            SetPower(next: null);
+                        }
+
                         RefreshPower();
                     }
                 }
@@ -445,13 +467,13 @@ namespace Fluence.Wpf.Helpers
                 else
                 {
                     int generation = _generation;
-                    _ = Source.Dispatcher.BeginInvoke(DispatcherPriority.DataBind, new Action(() =>
+                    DispatcherCallbacks.Post(Source.Dispatcher, () =>
                     {
                         if (!_closed && generation == _generation)
                         {
                             RefreshEnvironment();
                         }
-                    }));
+                    }, DispatcherPriority.DataBind);
                 }
             }
 
@@ -490,17 +512,22 @@ namespace Fluence.Wpf.Helpers
                     Source.RemoveHook(WndProc);
                     _hookAdded = false;
                 }
-                IDisposable? registration = _registration;
-                _registration = null;
-                if (registration is not null)
-                {
-                    _native.UnregisterPowerSaving(registration);
-                }
+                StopPowerNotifications();
 
                 if (Entries.TryGetValue(Source, out MonitorEntry? current)
                     && ReferenceEquals(current, this))
                 {
                     _ = Entries.TryRemove(Source, out _);
+                }
+            }
+
+            private void StopPowerNotifications()
+            {
+                IDisposable? registration = _registration;
+                _registration = null;
+                if (registration is not null)
+                {
+                    _native.UnregisterPowerSaving(registration);
                 }
             }
         }
@@ -509,14 +536,16 @@ namespace Fluence.Wpf.Helpers
         {
             internal static readonly Win32PowerNative Instance = new();
 
+            public bool UsesEnergySaver => OsVersionHelper.OsBuild >= 26100;
+
             public bool TryGetPowerSaving(out bool enabled)
             {
                 return NativeMethods.TryGetPowerSaving(out enabled);
             }
 
-            public IDisposable? RegisterPowerSaving(IntPtr hwnd)
+            public IDisposable? RegisterPowerSaving(IntPtr hwnd, Guid setting)
             {
-                return NativeMethods.RegisterPowerSaving(hwnd);
+                return NativeMethods.RegisterPowerSaving(hwnd, setting);
             }
 
             public void UnregisterPowerSaving(IDisposable registration)

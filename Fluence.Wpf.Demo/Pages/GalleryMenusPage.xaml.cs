@@ -33,7 +33,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryMenusPage : Page
+    internal sealed partial class GalleryMenusPage : Page
     {
         private static readonly string MenuBarXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Menus.MenuBar",
@@ -81,6 +81,10 @@ namespace Fluence.Wpf.Demo.Pages
                                                  "                    Header=\"Word wrap\"\n" +
                                                  "                    IsCheckable=\"True\"\n" +
                                                  "                    Tag=\"View - Word wrap\" />\n" +
+                                                 "                <fluence:MenuItem Header=\"Reading layout\">\n" +
+                                                 "                    <fluence:RadioMenuFlyoutItem Click=\"MenuBar_Click\" GroupName=\"ReadingLayout\" Header=\"Compact\" Tag=\"View - Compact layout\" />\n" +
+                                                 "                    <fluence:RadioMenuFlyoutItem Click=\"MenuBar_Click\" GroupName=\"ReadingLayout\" Header=\"Comfortable\" IsChecked=\"True\" Tag=\"View - Comfortable layout\" />\n" +
+                                                 "                </fluence:MenuItem>\n" +
                                                  "                <Separator />\n" +
                                                  "                <fluence:MenuItem\n" +
                                                  "                    Click=\"MenuBar_Click\"\n" +
@@ -298,7 +302,8 @@ namespace Fluence.Wpf.Demo.Pages
             "Fluence.Wpf.Demo.Pages.Menus.ContentDialogSample",
                                                        "    <fluence:Button Click=\"ShowDialogButton_Click\" Content=\"Show dialog\" />\n");
 
-        private const string ContentDialogCSharpSource = "using System.Threading.Tasks;\n" +
+        private const string ContentDialogCSharpSource = "using System.Diagnostics.CodeAnalysis;\n" +
+                                                         "using System.Threading.Tasks;\n" +
                                                          "using System.Windows;\n" +
                                                          "using System.Windows.Controls;\n" +
                                                          "using Fluence.Wpf;\n" +
@@ -313,9 +318,12 @@ namespace Fluence.Wpf.Demo.Pages
                                                          "            InitializeComponent();\n" +
                                                          "        }\n" +
                                                          "\n" +
-                                                         "        private void ShowDialogButton_Click(object sender, RoutedEventArgs e)\n" +
+                                                         "        [SuppressMessage(\"Naming\", \"RCS1046:Add Async suffix\", Justification = \"The routed event handler returns void to WPF. The awaitable operation has the Async suffix.\")]\n" +
+                                                         "        [SuppressMessage(\"Design\", \"MA0155:Do not use async void methods\", Justification = \"WPF requires a void event handler. Await the task here so exceptions reach the owning dispatcher.\")]\n" +
+                                                         "        [SuppressMessage(\"Usage\", \"VSTHRD100:Avoid async void methods\", Justification = \"This is the WPF routed event boundary for the awaited operation.\")]\n" +
+                                                         "        private async void ShowDialogButton_Click(object sender, RoutedEventArgs e)\n" +
                                                          "        {\n" +
-                                                         "            _ = ShowDialogAsync();\n" +
+                                                         "            await ShowDialogAsync();\n" +
                                                          "        }\n" +
                                                          "\n" +
                                                          "        private async Task ShowDialogAsync()\n" +
@@ -379,7 +387,23 @@ namespace Fluence.Wpf.Demo.Pages
                 new DemoSampleSource(4, FlyoutXamlSource, FlyoutCSharpSource),
                 new DemoSampleSource(5, ContentDialogXamlSource, ContentDialogCSharpSource),
                 new DemoSampleSource(6, TeachingTipXamlSource, TeachingTipCSharpSource),
-                new DemoSampleSource(7, CommandBarFlyoutXamlSource, CommandBarFlyoutCSharpSource));
+                new DemoSampleSource(7, CommandBarFlyoutXamlSource, CommandBarFlyoutCSharpSource),
+                DemoSampleXaml.DeclarativeSource(8, "Fluence.Wpf.Samples.CommandBarExample",
+                    "<fluence:CommandBar Width=\"132\" HorizontalAlignment=\"Left\">\n" +
+                    "    <fluence:CommandBar.PrimaryItemsSource>\n" +
+                    "        <fluence:CommandBarItemCollection>\n" +
+                    "            <fluence:CommandBarItem Label=\"Pin\" Glyph=\"&#xE718;\" IsToggle=\"True\" OverflowPriority=\"10\" />\n" +
+                    "            <fluence:CommandBarItem IsSeparator=\"True\" />\n" +
+                    "            <fluence:CommandBarItem Label=\"Favorite\" Glyph=\"&#xE734;\" IsToggle=\"True\" />\n" +
+                    "            <fluence:CommandBarItem Label=\"Protect\" Glyph=\"&#xEA18;\" IsToggle=\"True\" />\n" +
+                    "        </fluence:CommandBarItemCollection>\n" +
+                    "    </fluence:CommandBar.PrimaryItemsSource>\n" +
+                    "    <fluence:CommandBar.SecondaryItemsSource>\n" +
+                    "        <fluence:CommandBarItemCollection>\n" +
+                    "            <fluence:CommandBarItem Label=\"Mark as reviewed\" IsToggle=\"True\" />\n" +
+                    "        </fluence:CommandBarItemCollection>\n" +
+                    "    </fluence:CommandBar.SecondaryItemsSource>\n" +
+                    "</fluence:CommandBar>"));
         }
 
         private void MenuBar_Click(object sender, RoutedEventArgs e)
@@ -400,9 +424,12 @@ namespace Fluence.Wpf.Demo.Pages
             }
         }
 
-        private void ShowDialogButton_Click(object sender, RoutedEventArgs e)
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "RCS1046:Add Async suffix", Justification = "The routed event handler returns void to WPF. The awaitable operation has the Async suffix.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0155:Do not use async void methods", Justification = "WPF requires a void event handler. Await the task here so exceptions reach the owning dispatcher.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "This is the WPF routed event boundary for the awaited operation.")]
+        private async void ShowDialogButton_Click(object sender, RoutedEventArgs e)
         {
-            _ = ShowDialogAsync();
+            await ShowDialogAsync();
         }
 
         private async Task ShowDialogAsync()

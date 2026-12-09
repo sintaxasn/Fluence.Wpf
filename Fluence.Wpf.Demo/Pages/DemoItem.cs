@@ -31,7 +31,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// <summary>
     /// Simple view-model item for the bound list demo.
     /// </summary>
-    public sealed class DemoItem
+    internal sealed class DemoItem
     {
         /// <summary>
         /// Gets or sets the display name.

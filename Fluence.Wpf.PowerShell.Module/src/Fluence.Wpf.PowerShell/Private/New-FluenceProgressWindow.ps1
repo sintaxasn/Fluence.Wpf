@@ -66,12 +66,12 @@ function New-FluenceProgressWindow
     $window.Title = $Spec.Title
     Set-FluenceWindowIcon -Window $window -IconSource $Spec.TitleBarIcon
     $window.add_Closing({
-        param($sourceWindow, $closeEvent)
-        if ($sourceWindow.IsVisible -and -not $State.CloseRequested)
-        {
-            $closeEvent.Cancel = $true
-        }
-    }.GetNewClosure())
+            param($sourceWindow, $closeEvent)
+            if ($sourceWindow.IsVisible -and -not $State.CloseRequested)
+            {
+                $closeEvent.Cancel = $true
+            }
+        }.GetNewClosure())
     # An absent Backdrop in the spec means the caller did not ask for one, so the window follows the
     # backdrop already applied to the process instead of overriding a Set-FluenceBackdrop pin.
     $window.SystemBackdropType = if ([string]::IsNullOrWhiteSpace($Spec.Backdrop))

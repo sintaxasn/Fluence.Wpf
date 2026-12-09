@@ -75,45 +75,45 @@ BeforeAll {
         $timer = [System.Windows.Threading.DispatcherTimer]::new()
         $timer.Interval = [timespan]::FromSeconds(2)
         $timer.add_Tick({
-            $timer.Stop()
-            try
-            {
-                if ($clickFirstButton)
+                $timer.Stop()
+                try
                 {
-                    # Iterative depth-first walk of the visual tree (no nested function, which a
-                    # deferred dispatcher callback cannot resolve) to find the first Fluence Button.
-                    $button = $null
-                    $stack = [System.Collections.Generic.Stack[System.Windows.DependencyObject]]::new()
-                    $stack.Push($window)
-                    while ($stack.Count -gt 0 -and $null -eq $button)
+                    if ($clickFirstButton)
                     {
-                        $node = $stack.Pop()
-                        $childCount = [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($node)
-                        for ($i = 0; $i -lt $childCount; $i++)
+                        # Iterative depth-first walk of the visual tree (no nested function, which a
+                        # deferred dispatcher callback cannot resolve) to find the first Fluence Button.
+                        $button = $null
+                        $stack = [System.Collections.Generic.Stack[System.Windows.DependencyObject]]::new()
+                        $stack.Push($window)
+                        while ($stack.Count -gt 0 -and $null -eq $button)
                         {
-                            $child = [System.Windows.Media.VisualTreeHelper]::GetChild($node, $i)
-                            if ($child -is [Fluence.Wpf.Controls.Button])
+                            $node = $stack.Pop()
+                            $childCount = [System.Windows.Media.VisualTreeHelper]::GetChildrenCount($node)
+                            for ($i = 0; $i -lt $childCount; $i++)
                             {
-                                $button = $child
-                                break
+                                $child = [System.Windows.Media.VisualTreeHelper]::GetChild($node, $i)
+                                if ($child -is [Fluence.Wpf.Controls.Button])
+                                {
+                                    $button = $child
+                                    break
+                                }
+                                $stack.Push($child)
                             }
-                            $stack.Push($child)
+                        }
+                        if ($null -ne $button)
+                        {
+                            $button.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
                         }
                     }
-                    if ($null -ne $button)
+                }
+                finally
+                {
+                    if ($window.IsVisible)
                     {
-                        $button.RaiseEvent([System.Windows.RoutedEventArgs]::new([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))
+                        $window.Close()
                     }
                 }
-            }
-            finally
-            {
-                if ($window.IsVisible)
-                {
-                    $window.Close()
-                }
-            }
-        }.GetNewClosure())
+            }.GetNewClosure())
         $timer.Start()
 
         $null = $window.ShowDialog()
@@ -230,12 +230,12 @@ Describe 'Show-FluenceDialog render' -Tag UI {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(400)
             $timer.add_Tick({
-                $timer.Stop()
-                if ($window.IsVisible)
-                {
-                    $window.Close()
-                }
-            }.GetNewClosure())
+                    $timer.Stop()
+                    if ($window.IsVisible)
+                    {
+                        $window.Close()
+                    }
+                }.GetNewClosure())
             $timer.Start()
 
             $null = $window.ShowDialog()
@@ -354,12 +354,12 @@ Describe 'Show-FluenceDialog render' -Tag UI {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(400)
             $timer.add_Tick({
-                $timer.Stop()
-                if ($window.IsVisible)
-                {
-                    $window.Close()
-                }
-            }.GetNewClosure())
+                    $timer.Stop()
+                    if ($window.IsVisible)
+                    {
+                        $window.Close()
+                    }
+                }.GetNewClosure())
             $timer.Start()
 
             $null = $window.ShowDialog()
@@ -451,12 +451,12 @@ Describe 'Show-FluenceDialog render' -Tag UI {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(400)
             $timer.add_Tick({
-                $timer.Stop()
-                if ($window.IsVisible)
-                {
-                    $window.Close()
-                }
-            }.GetNewClosure())
+                    $timer.Stop()
+                    if ($window.IsVisible)
+                    {
+                        $window.Close()
+                    }
+                }.GetNewClosure())
             $timer.Start()
 
             $null = $window.ShowDialog()
@@ -538,36 +538,36 @@ Describe 'Show-FluenceDialog render' -Tag UI {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(500)
             $timer.add_Tick({
-                $timer.Stop()
-                try
-                {
-                    $theButton = $null
-                    foreach ($child in $buttonGrid.Children)
+                    $timer.Stop()
+                    try
                     {
-                        if ($child -is [Fluence.Wpf.Controls.Button])
+                        $theButton = $null
+                        foreach ($child in $buttonGrid.Children)
                         {
-                            $theButton = $child
+                            if ($child -is [Fluence.Wpf.Controls.Button])
+                            {
+                                $theButton = $child
+                            }
+                        }
+                        $state.Facts = @{
+                            ColumnCount = $buttonGrid.ColumnDefinitions.Count
+                            Col         = [System.Windows.Controls.Grid]::GetColumn($theButton)
+                            HAlign      = $theButton.HorizontalAlignment
+                            MinWidth    = $theButton.MinWidth
+                            IsDefault   = $theButton.IsDefault
+                            Appearance  = $theButton.Appearance
+                            GridWidth   = $buttonGrid.ActualWidth
+                            ButtonWidth = $theButton.ActualWidth
                         }
                     }
-                    $state.Facts = @{
-                        ColumnCount = $buttonGrid.ColumnDefinitions.Count
-                        Col         = [System.Windows.Controls.Grid]::GetColumn($theButton)
-                        HAlign      = $theButton.HorizontalAlignment
-                        MinWidth    = $theButton.MinWidth
-                        IsDefault   = $theButton.IsDefault
-                        Appearance  = $theButton.Appearance
-                        GridWidth   = $buttonGrid.ActualWidth
-                        ButtonWidth = $theButton.ActualWidth
-                    }
-                }
-                finally
-                {
-                    if ($window.IsVisible)
+                    finally
                     {
-                        $window.Close()
+                        if ($window.IsVisible)
+                        {
+                            $window.Close()
+                        }
                     }
-                }
-            }.GetNewClosure())
+                }.GetNewClosure())
             $timer.Start()
 
             $null = $window.ShowDialog()
@@ -628,12 +628,12 @@ Describe 'Show-FluenceDialog render' -Tag UI {
             $fallback = [System.Windows.Threading.DispatcherTimer]::new()
             $fallback.Interval = [timespan]::FromSeconds(10)
             $fallback.add_Tick({
-                $fallback.Stop()
-                if ($window.IsVisible)
-                {
-                    $window.Close()
-                }
-            }.GetNewClosure())
+                    $fallback.Stop()
+                    if ($window.IsVisible)
+                    {
+                        $window.Close()
+                    }
+                }.GetNewClosure())
             $fallback.Start()
 
             $started = [System.Diagnostics.Stopwatch]::StartNew()
@@ -701,12 +701,12 @@ Describe 'Show-FluenceDialog render' -Tag UI {
             $fallback = [System.Windows.Threading.DispatcherTimer]::new()
             $fallback.Interval = [timespan]::FromSeconds(10)
             $fallback.add_Tick({
-                $fallback.Stop()
-                if ($window.IsVisible)
-                {
-                    $window.Close()
-                }
-            }.GetNewClosure())
+                    $fallback.Stop()
+                    if ($window.IsVisible)
+                    {
+                        $window.Close()
+                    }
+                }.GetNewClosure())
             $fallback.Start()
 
             $null = $window.ShowDialog()
@@ -789,29 +789,29 @@ Describe 'Show-FluenceDialog render' -Tag UI {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(600)
             $timer.add_Tick({
-                $timer.Stop()
-                try
-                {
-                    $workArea = [System.Windows.SystemParameters]::WorkArea
-                    $state.Facts = @{
-                        HasImage         = ($null -ne $image)
-                        HasSource        = ($null -ne $image -and $null -ne $image.Source)
-                        ImageMaxHeight   = $image.MaxHeight
-                        ImageAlignment   = $image.HorizontalAlignment.ToString()
-                        MessageAlignment = [string]$messageAlignment
-                        StartupLocation  = $window.WindowStartupLocation.ToString()
-                        RightGap         = $workArea.Right - ($window.Left + $window.ActualWidth)
-                        BottomGap        = $workArea.Bottom - ($window.Top + $window.ActualHeight)
-                    }
-                }
-                finally
-                {
-                    if ($window.IsVisible)
+                    $timer.Stop()
+                    try
                     {
-                        $window.Close()
+                        $workArea = [System.Windows.SystemParameters]::WorkArea
+                        $state.Facts = @{
+                            HasImage         = ($null -ne $image)
+                            HasSource        = ($null -ne $image -and $null -ne $image.Source)
+                            ImageMaxHeight   = $image.MaxHeight
+                            ImageAlignment   = $image.HorizontalAlignment.ToString()
+                            MessageAlignment = [string]$messageAlignment
+                            StartupLocation  = $window.WindowStartupLocation.ToString()
+                            RightGap         = $workArea.Right - ($window.Left + $window.ActualWidth)
+                            BottomGap        = $workArea.Bottom - ($window.Top + $window.ActualHeight)
+                        }
                     }
-                }
-            }.GetNewClosure())
+                    finally
+                    {
+                        if ($window.IsVisible)
+                        {
+                            $window.Close()
+                        }
+                    }
+                }.GetNewClosure())
             $timer.Start()
 
             $null = $window.ShowDialog()

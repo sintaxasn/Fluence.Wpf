@@ -31,7 +31,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryInputsPage : Page
+    internal sealed partial class GalleryInputsPage : Page
     {
         private static readonly string TextBoxInputXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Inputs.TextBoxInput",
@@ -160,13 +160,19 @@ namespace Fluence.Wpf.Demo.Pages
                                                         "            Minimum=\"0\"\n" +
                                                         "            SpinButtonPlacementMode=\"Compact\"\n" +
                                                         "            Value=\"25\" />\n" +
-                                                        "        <fluence:NumberBox\n" +
-                                                        "            Width=\"260\"\n" +
-                                                        "            Header=\"Keyboard only\"\n" +
-                                                        "            Maximum=\"100\"\n" +
-                                                        "            Minimum=\"0\"\n" +
-                                                        "            SpinButtonPlacementMode=\"Hidden\"\n" +
-                                                        "            Value=\"50\" />\n" +
+                                                        "        <fluence:StackPanel Spacing=\"8\">\n" +
+                                                        "            <fluence:NumberBox\n" +
+                                                        "                x:Name=\"ExpressionSample\"\n" +
+                                                        "                Width=\"260\"\n" +
+                                                        "                AcceptsExpression=\"True\"\n" +
+                                                        "                Header=\"Keyboard only\"\n" +
+                                                        "                Maximum=\"100\"\n" +
+                                                        "                Minimum=\"0\"\n" +
+                                                        "                SpinButtonPlacementMode=\"Hidden\"\n" +
+                                                        "                Value=\"50\" />\n" +
+                                                        "            <TextBlock Text=\"Type a calculation such as (2+3)*4 and press Enter.\" TextWrapping=\"Wrap\" />\n" +
+                                                        "            <TextBlock Text=\"{Binding Value, ElementName=ExpressionSample, StringFormat='Result: {0:G}'}\" />\n" +
+                                                        "        </fluence:StackPanel>\n" +
                                                         "        <fluence:NumberBox\n" +
                                                         "            Width=\"260\"\n" +
                                                         "            Header=\"Disabled\"\n" +
@@ -323,7 +329,9 @@ namespace Fluence.Wpf.Demo.Pages
                 new DemoSampleSource(3, AutoSuggestBoxXamlSource, AutoSuggestBoxCSharpSource),
                 new DemoSampleSource(4, PasswordBoxInputXamlSource, PasswordBoxInputCSharpSource),
                 new DemoSampleSource(5, NumberBoxInputXamlSource, NumberBoxInputCSharpSource),
-                new DemoSampleSource(6, SliderInputXamlSource, SliderInputCSharpSource));
+                new DemoSampleSource(6, SliderInputXamlSource, SliderInputCSharpSource),
+                DemoSampleXaml.DeclarativeSource(7, "Fluence.Wpf.Samples.RangeSelectorExample",
+                    "<fluence:RangeSelector Width=\"280\" HorizontalAlignment=\"Left\" Minimum=\"0\" Maximum=\"100\" LowerValue=\"25\" UpperValue=\"75\" />"));
         }
 
         private void DemoAutoSuggestBox_TextChanged(object sender, AutoSuggestBoxTextChangedEventArgs e)

@@ -74,9 +74,9 @@ Describe 'Show-FluenceWindow MTA transport' {
             $timer = [System.Windows.Threading.DispatcherTimer]::new()
             $timer.Interval = [timespan]::FromMilliseconds(500)
             $timer.add_Tick({
-                $timer.Stop()
-                Close-FluenceWindow -Window $Window -Result $Data.CrossedBack
-            }.GetNewClosure())
+                    $timer.Stop()
+                    Close-FluenceWindow -Window $Window -Result $Data.CrossedBack
+                }.GetNewClosure())
             $timer.Start()
         }
         $result = Show-FluenceWindow -Content $content -Theme Light -Backdrop None -Data $data

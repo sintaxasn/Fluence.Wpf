@@ -35,7 +35,7 @@ namespace Fluence.Wpf.Demo.Mvvm
     /// Main window. All logic lives in <see cref="MainViewModel"/>.
     /// This file only calls InitializeComponent.
     /// </summary>
-    public partial class MainWindow : FluenceWindow
+    internal sealed partial class MainWindow : FluenceWindow
     {
         public MainWindow()
         {

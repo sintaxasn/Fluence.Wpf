@@ -34,7 +34,7 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryStatusPage : Page
+    internal sealed partial class GalleryStatusPage : Page
     {
         private static readonly string ProgressBarValueXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Status.ProgressBarValue",
@@ -200,7 +200,7 @@ namespace Fluence.Wpf.Demo.Pages
                                                             "\n" +
                                                             "        private void ProgressStep_Click(object sender, RoutedEventArgs e)\n" +
                                                             "        {\n" +
-                                                            "            string tag = sender is FrameworkElement button && button.Tag is not null ? button.Tag.ToString() : string.Empty;\n" +
+                                                            "            string tag = (sender as FrameworkElement)?.Tag as string ?? string.Empty;\n" +
                                                             "\n" +
                                                             "            if (string.Equals(tag, \"Next\", StringComparison.OrdinalIgnoreCase))\n" +
                                                             "            {\n" +
@@ -428,7 +428,44 @@ namespace Fluence.Wpf.Demo.Pages
                 new DemoSampleSource(2, ProgressBarIndeterminateXamlSource, ProgressBarIndeterminateCSharpSource),
                 new DemoSampleSource(3, ProgressBarStepsXamlSource, ProgressBarStepsCSharpSource),
                 new DemoSampleSource(4, ProgressRingsXamlSource, ProgressRingsCSharpSource),
-                new DemoSampleSource(5, InfoBarsXamlSource, InfoBarsCSharpSource));
+                new DemoSampleSource(5, InfoBarsXamlSource, InfoBarsCSharpSource),
+                DemoSampleXaml.DeclarativeSource(6, "Fluence.Wpf.Samples.ShimmerExample",
+                    "<fluence:StackPanel MaxWidth=\"620\" Spacing=\"12\">\n" +
+                    "    <fluence:ToggleButton x:Name=\"ProfileLoadingToggle\" HorizontalAlignment=\"Left\" Content=\"Show loading state\" IsChecked=\"True\" AutomationProperties.Name=\"Show loading state\" />\n" +
+                    "    <Border Padding=\"18\" Background=\"{DynamicResource CardBackgroundFillColorSecondaryBrush}\"\n" +
+                    "        BorderBrush=\"{DynamicResource CardStrokeColorDefaultBrush}\" BorderThickness=\"1\" CornerRadius=\"8\">\n" +
+                    "        <fluence:StackPanel Spacing=\"12\">\n" +
+                    "            <StackPanel Orientation=\"Horizontal\">\n" +
+                    "                <fluence:Shimmer Width=\"64\" Height=\"64\" Margin=\"0,0,16,0\"\n" +
+                    "                    CornerRadius=\"32\" IsActive=\"{Binding IsChecked, ElementName=ProfileLoadingToggle}\">\n" +
+                    "                    <fluence:FontIcon Glyph=\"&#xE77B;\" IconFontSize=\"36\" />\n" +
+                    "                </fluence:Shimmer>\n" +
+                    "                <fluence:StackPanel Spacing=\"7\" VerticalAlignment=\"Center\">\n" +
+                    "                    <fluence:Shimmer Width=\"220\" Height=\"24\" HorizontalAlignment=\"Left\" CornerRadius=\"6\" IsActive=\"{Binding IsChecked, ElementName=ProfileLoadingToggle}\">\n" +
+                    "                        <TextBlock FontWeight=\"SemiBold\" Text=\"Morgan Chen\" />\n" +
+                    "                    </fluence:Shimmer>\n" +
+                    "                    <fluence:Shimmer Width=\"190\" Height=\"20\" HorizontalAlignment=\"Left\" CornerRadius=\"6\" IsActive=\"{Binding IsChecked, ElementName=ProfileLoadingToggle}\">\n" +
+                    "                        <TextBlock Text=\"Senior product designer\" />\n" +
+                    "                    </fluence:Shimmer>\n" +
+                    "                    <fluence:Shimmer Width=\"145\" Height=\"18\" HorizontalAlignment=\"Left\" CornerRadius=\"6\" IsActive=\"{Binding IsChecked, ElementName=ProfileLoadingToggle}\">\n" +
+                    "                        <TextBlock Text=\"Design department\" />\n" +
+                    "                    </fluence:Shimmer>\n" +
+                    "                </fluence:StackPanel>\n" +
+                    "            </StackPanel>\n" +
+                    "            <fluence:Separator />\n" +
+                    "            <fluence:StackPanel Spacing=\"8\">\n" +
+                    "                <TextBlock Text=\"Email\" Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\" />\n" +
+                    "                <fluence:Shimmer Width=\"250\" Height=\"20\" HorizontalAlignment=\"Left\" CornerRadius=\"6\" IsActive=\"{Binding IsChecked, ElementName=ProfileLoadingToggle}\">\n" +
+                    "                    <TextBlock Text=\"morgan.chen@example.com\" />\n" +
+                    "                </fluence:Shimmer>\n" +
+                    "                <TextBlock Margin=\"0,10,0,0\" Text=\"Phone\" Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\" />\n" +
+                    "                <fluence:Shimmer Width=\"170\" Height=\"20\" HorizontalAlignment=\"Left\" CornerRadius=\"6\" IsActive=\"{Binding IsChecked, ElementName=ProfileLoadingToggle}\">\n" +
+                    "                    <TextBlock Text=\"(416) 555-0187\" />\n" +
+                    "                </fluence:Shimmer>\n" +
+                    "            </fluence:StackPanel>\n" +
+                    "        </fluence:StackPanel>\n" +
+                    "    </Border>\n" +
+                    "</fluence:StackPanel>"));
 
             Loaded += GalleryStatusPage_Loaded;
         }
@@ -446,7 +483,7 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            IndeterminateProgressBar.ProgressMode = IndeterminateToggle.IsChecked is true
+            IndeterminateProgressBar.ProgressMode = IndeterminateToggle.IsChecked.GetValueOrDefault()
                 ? ProgressBarMode.Indeterminate
                 : ProgressBarMode.Standard;
         }
@@ -460,7 +497,7 @@ namespace Fluence.Wpf.Demo.Pages
 
             FrameworkElement? button = sender as FrameworkElement;
 
-            string tag = button?.Tag?.ToString() ?? string.Empty;
+            string tag = button?.Tag as string ?? string.Empty;
             if (string.Equals(tag, "Next", StringComparison.OrdinalIgnoreCase))
             {
                 if (StepProgressBar.CurrentStep < StepProgressBar.Steps)

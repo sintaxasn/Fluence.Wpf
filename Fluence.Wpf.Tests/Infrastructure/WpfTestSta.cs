@@ -33,20 +33,24 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using Fluence.Wpf.Helpers;
+using Xunit;
 
 namespace Fluence.Wpf.Tests.Infrastructure
 {
     /// <summary>
-    /// Shared single-threaded STA dispatcher for WPF tests so <see cref="Application.Current"/>
+    /// Shared single-threaded STA dispatcher for WPF tests so the test application
     /// and all windows share one dispatcher (avoids cross-thread DynamicResource failures).
     /// </summary>
     internal static class WpfTestSta
     {
+        private static Application? _application;
         private static Dispatcher? _dispatcher;
         private static readonly Lock LockObj = new();
 
@@ -64,6 +68,9 @@ namespace Fluence.Wpf.Tests.Infrastructure
 
         internal static Dispatcher Dispatcher => EnsureDispatcher();
 
+        internal static Application CurrentApplication => _application ?? throw new InvalidOperationException("The STA test application has not been initialized.");
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030:Do not use banned APIs", Justification = "The STA test host adopts an existing WPF application or creates the sole application for this AppDomain.")]
         internal static Application EnsureApplication()
         {
             // Callers are already executing on the STA dispatcher thread (inside a
@@ -78,15 +85,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
             // restores this deterministic default.
             MotionHelper.OverrideIsMotionEnabled = true;
 
-            if (Application.Current is null)
-            {
-                _ = new Application
-                {
-                    ShutdownMode = ShutdownMode.OnExplicitShutdown,
-                };
-            }
-
-            return Application.Current!;
+            return _application ??= Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         }
 
         /// <summary>
@@ -96,6 +95,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
         /// the caller expects them. This is the single canonical implementation.
         /// </summary>
         /// <param name="action">The action to run on the STA dispatcher.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "The test host owns a dedicated WPF STA and propagates callback exceptions through its dispatcher operation.")]
         internal static Task RunOnStaAsync(Action action)
         {
             return EnsureDispatcher().InvokeAsync(action).Task;
@@ -108,6 +108,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
         /// state stays single-threaded while the dispatcher keeps pumping between continuations.
         /// </summary>
         /// <param name="body">The asynchronous body to run on the STA dispatcher.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "The test host owns a dedicated WPF STA and propagates callback exceptions through its dispatcher operation.")]
         internal static Task RunOnStaAsync(Func<Task> body)
         {
             return EnsureDispatcher().InvokeAsync(body).Task.Unwrap();
@@ -118,9 +119,39 @@ namespace Fluence.Wpf.Tests.Infrastructure
         /// any queued layout, render, and idle callbacks complete before the caller samples state.
         /// </summary>
         /// <param name="dispatcher">The dispatcher to drain.</param>
-        internal static void DrainDispatcher(Dispatcher dispatcher)
+        /// <param name="priority">The last priority to process before returning.</param>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "Synchronous STA tests must pump the owning dispatcher's queue through the requested WPF priority.")]
+        internal static void DrainDispatcher(Dispatcher dispatcher, DispatcherPriority priority = DispatcherPriority.ApplicationIdle)
         {
-            _ = dispatcher?.Invoke(DispatcherPriority.ApplicationIdle, new Action(static delegate { }));
+            _ = dispatcher?.Invoke(priority, new Action(static delegate { }));
+        }
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001:Avoid legacy thread switching APIs", Justification = "Layout and animation tests wait for a specific WPF priority on the owning dispatcher.")]
+        internal static Task WaitForDispatcherPriorityAsync(Dispatcher dispatcher, DispatcherPriority priority)
+        {
+            return dispatcher.InvokeAsync(static () => { }, priority, TestContext.Current.CancellationToken).Task;
+        }
+
+        /// <summary>
+        /// Connects a shown window's UI Automation root from a dedicated MTA client, while
+        /// pumping the test dispatcher for at most five seconds. ProviderFromPeer requires
+        /// this root connection before it can return providers for child peers.
+        /// </summary>
+        /// <param name="window">The displayed window whose automation tree the client will query.</param>
+        /// <returns>The automation element for the window.</returns>
+        internal static async Task<AutomationElement> ConnectAutomationRootAsync(Window window)
+        {
+            IntPtr windowHandle = new WindowInteropHelper(window).Handle;
+            Task<AutomationElement> rootTask = Task.Factory.StartNew(() =>
+            {
+                Assert.Equal(ApartmentState.MTA, Thread.CurrentThread.GetApartmentState());
+                Assert.False(Thread.CurrentThread.IsThreadPoolThread);
+                return AutomationElement.FromHandle(windowHandle);
+            }, TestContext.Current.CancellationToken, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+            Assert.True(await DispatcherWaits.WaitUntilAsync(window.Dispatcher, 5000,
+                () => rootTask.IsCompleted).ConfigureAwait(true),
+                $"UI Automation did not connect the window root. Client task status: {rootTask.Status}.");
+            return await rootTask.ConfigureAwait(true);
         }
 
         /// <summary>
@@ -135,7 +166,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
             byte[] previous = new byte[256];
             if (!NativeMethods.GetKeyboardState(previous))
             {
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "GetKeyboardState failed.");
+                throw new Win32Exception("GetKeyboardState failed.");
             }
 
             byte[] desired = (byte[])previous.Clone();
@@ -150,7 +181,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
             SetModifier(desired, modifiers, ModifierKeys.Windows, 0x5B, 0x5B);
             return NativeMethods.SetKeyboardState(desired)
                 ? new KeyboardStateScope(previous)
-                : throw new Win32Exception(Marshal.GetLastWin32Error(), "SetKeyboardState failed.");
+                : throw new Win32Exception("SetKeyboardState failed.");
         }
 
         private static void SetModifier(byte[] keyStates, ModifierKeys requested, ModifierKeys modifier, int generalKey, int sideKey)
@@ -175,7 +206,7 @@ namespace Fluence.Wpf.Tests.Infrastructure
             {
                 if (!NativeMethods.SetKeyboardState(_previous))
                 {
-                    throw new Win32Exception(Marshal.GetLastWin32Error(), "Restore keyboard state failed.");
+                    throw new Win32Exception("Restore keyboard state failed.");
                 }
             }
         }

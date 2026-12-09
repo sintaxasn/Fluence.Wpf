@@ -29,6 +29,7 @@
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
@@ -45,11 +46,85 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ListBoxTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Clears the item's pressed state on release, pointer exit, disable or unload.
+        /// </summary>
+        [Fact]
+        public Task ItemPressState_ClearsOnReleaseLeaveDisableAndUnloadAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static () =>
+            {
+                Controls.ListBoxItem item = new() { Content = "Press target" };
+                Window window = new() { Content = item, Width = 240, Height = 100 };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    Assert.True(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonUpEvent,
+                    });
+                    Assert.False(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    item.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0)
+                    {
+                        RoutedEvent = UIElement.MouseLeaveEvent,
+                    });
+                    Assert.False(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    item.IsEnabled = false;
+                    Assert.False(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.IsEnabled = true;
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    Assert.True(Controls.ItemPressState.GetIsPressed(item));
+                    item.DataContext = new object();
+                    Assert.False(Controls.ItemPressState.GetIsPressed(item));
+
+                    item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left)
+                    {
+                        RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent,
+                    });
+                    Assert.True(Controls.ItemPressState.GetIsPressed(item));
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+                Assert.False(Controls.ItemPressState.GetIsPressed(item));
+            });
+        }
+
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public ListBoxTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// Centers a three-by-sixteen accent pill at the leading edge and excludes it from hit testing.
+        /// </summary>
         [Fact]
         public Task ListBox_SelectionIndicator_CanonicalGeometryAndCenteredAsync()
         {
@@ -92,6 +167,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Fades the selection indicator in at its full size.
+        /// </summary>
         [Fact]
         public Task ListBox_SelectionIndicator_FadesInAtFullSizeWhenSelectedAsync()
         {
@@ -125,6 +203,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Creates a Fluent list box item container for each data item.
+        /// </summary>
         [Fact]
         public Task ListBox_GetContainerForItemOverride_ReturnsFluentListBoxItemAsync()
         {

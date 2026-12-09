@@ -33,6 +33,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
 {
@@ -58,6 +59,8 @@ namespace Fluence.Wpf.Controls
     /// with the same color.
     /// </para>
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class DataGrid : System.Windows.Controls.DataGrid
     {
         private const string GroupExpanderName = "GroupExpander";
@@ -70,6 +73,7 @@ namespace Fluence.Wpf.Controls
         private bool _clearSelectionPending;
         private bool _clearingExistingSelection;
         private bool _clearingRejectedSelection;
+        private GroupStyle? _defaultGroupStyle;
         private SolidColorBrush? _horizontalGridLinesBrush;
         private SolidColorBrush? _verticalGridLinesBrush;
 
@@ -113,7 +117,31 @@ namespace Fluence.Wpf.Controls
         public DataGrid()
         {
             Columns.CollectionChanged += OnColumnsCollectionChanged;
+            GroupStyle.CollectionChanged += OnGroupStyleCollectionChanged;
             Loaded += OnDataGridLoaded;
+        }
+
+        private void OnGroupStyleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_defaultGroupStyle is null || e.Action is not NotifyCollectionChangedAction.Add || e.NewItems is null)
+            {
+                return;
+            }
+
+            // The fallback style was inserted only while the collection was empty. A caller style
+            // appended later must become level zero, without shifting every caller level by one.
+            foreach (object item in e.NewItems)
+            {
+                if (!ReferenceEquals(item, _defaultGroupStyle))
+                {
+                    GroupStyle fallback = _defaultGroupStyle;
+                    _defaultGroupStyle = null;
+                    // WPF is also listening to this ObservableCollection. Removing it inside
+                    // CollectionChanged violates its reentrancy guard, so finish this add first.
+                    DispatcherCallbacks.Post(Dispatcher, () => _ = GroupStyle.Remove(fallback), DispatcherPriority.Send);
+                    break;
+                }
+            }
         }
 
         /// <summary>
@@ -189,8 +217,8 @@ namespace Fluence.Wpf.Controls
         /// nested in a cell or the row details are left as they are.
         /// </summary>
         /// <remarks>
-        /// Grouping turns off row virtualization unless <see cref="VirtualizingPanel.IsVirtualizingWhenGroupingProperty"/>
-        /// is set, so by default every group is realized.
+        /// The Fluence theme enables <see cref="VirtualizingPanel.IsVirtualizingWhenGroupingProperty"/>.
+        /// Group headers outside the realized range are left as they are.
         /// </remarks>
         public void ExpandAllGroups()
         {
@@ -372,7 +400,7 @@ namespace Fluence.Wpf.Controls
             }
 
             _clearSelectionPending = true;
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(ClearPendingSelection));
+            DispatcherCallbacks.Post(Dispatcher, ClearPendingSelection, DispatcherPriority.Send);
         }
 
         private void ClearPendingSelection()
@@ -420,7 +448,8 @@ namespace Fluence.Wpf.Controls
 
             if (TryFindResource(GroupItemStyleKey) is Style style && AppliesTo(style, typeof(GroupItem)))
             {
-                GroupStyle.Add(new GroupStyle { ContainerStyle = style });
+                _defaultGroupStyle = new GroupStyle { ContainerStyle = style };
+                GroupStyle.Add(_defaultGroupStyle);
             }
         }
 

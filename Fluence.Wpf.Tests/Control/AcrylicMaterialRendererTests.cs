@@ -44,8 +44,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests the rendering pipeline and premultiplied color calculations for acrylic.
+    /// </summary>
     public sealed class AcrylicMaterialRendererTests
     {
+        /// <summary>
+        /// Loads the packaged pixel shader 3.0 blend bytecode.
+        /// </summary>
         [Fact]
         public Task PackagedPs30BlendBytecodeLoadsAsync()
         {
@@ -59,6 +65,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Produces black when color mode blends black with half-transparent white.
+        /// </summary>
         [Fact]
         public void ColorModeBlackAndHalfWhiteIsBlack()
         {
@@ -70,6 +79,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal((byte)0, result.BluePremul);
         }
 
+        /// <summary>
+        /// Keeps color channels premultiplied for partially transparent inputs.
+        /// </summary>
         [Fact]
         public void PartialAlphaRetainsPremultipliedChannels()
         {
@@ -81,6 +93,9 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal((byte)16, result.BluePremul);
         }
 
+        /// <summary>
+        /// Produces zero RGB channels for fully transparent inputs.
+        /// </summary>
         [Fact]
         public void ZeroAlphaInputsProduceZeroRgb()
         {
@@ -92,6 +107,10 @@ namespace Fluence.Wpf.Tests.Control
             Assert.Equal((byte)0, result.BluePremul);
         }
 
+        /// <summary>
+        /// Compares every independent blend reference with the CPU implementation.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">The embedded reference blend data is missing.</exception>
         [Fact]
         public void AllIndependentBlendGoldensMatchCpuOracle()
         {
@@ -99,7 +118,7 @@ namespace Fluence.Wpf.Tests.Control
                 "Fluence.Wpf.Tests.Assets.Acrylic.blend-goldens.json")
                 ?? throw new InvalidOperationException("The embedded acrylic blend goldens are missing.");
             DataContractJsonSerializer serializer = new(typeof(BlendGoldenDocument));
-            BlendGoldenDocument document = (BlendGoldenDocument)serializer.ReadObject(stream)!;
+            BlendGoldenDocument document = Assert.IsType<BlendGoldenDocument>(serializer.ReadObject(stream));
             Assert.Equal(11, document.Cases.Length);
             foreach (BlendGoldenCase golden in document.Cases)
             {
@@ -178,6 +197,9 @@ namespace Fluence.Wpf.Tests.Control
             public string OutputPremul { get; set; } = string.Empty;
         }
 
+        /// <summary>
+        /// Builds independent retained rendering output for each material consumer.
+        /// </summary>
         [Fact]
         public Task MaterialPolicyBuildsPerConsumerRetainedOutputAsync()
         {

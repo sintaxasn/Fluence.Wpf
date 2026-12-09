@@ -127,7 +127,7 @@ namespace Fluence.Wpf.Theming
         /// <param name="request">The requested application theme.</param>
         /// <returns><see langword="true"/> when a dictionary was rebuilt and published (and
         /// <see cref="Published"/> raised); <see langword="false"/> when the call was gated out as
-        /// redundant or when <see cref="Publish"/> found no <see cref="Application.Current"/>.</returns>
+        /// redundant or when <see cref="Publish"/> found no running WPF application.</returns>
         internal static bool Apply(ApplicationTheme request)
         {
             ApplicationTheme previousTheme = ResolvedTheme;
@@ -167,17 +167,17 @@ namespace Fluence.Wpf.Theming
         /// Returns <see langword="true"/> when the last published computed dictionary and its two
         /// static dictionaries still occupy slots 0-2 without stale owned duplicates. Anything that clears or replaces application resources behind
         /// the engine's back (a test fixture, or a consumer rebuilding
-        /// <see cref="Application.Current"/>.Resources) must force a republish even when the
+        /// <see cref="Application.Resources"/>) must force a republish even when the
         /// fingerprint is unchanged, because the computed dictionary is no longer installed.
         /// </summary>
         private static bool AreOwnedDictionariesInstalled()
         {
-            if (_publishedDictionary is null || Application.Current is null)
+            Collection<ResourceDictionary>? dicts = ApplicationDictionaries;
+            if (_publishedDictionary is null || dicts is null)
             {
                 return false;
             }
 
-            Collection<ResourceDictionary> dicts = Application.Current.Resources.MergedDictionaries;
             if (dicts.Count < 3
                 || !ReferenceEquals(dicts[0], _publishedDictionary)
                 || !ReferenceEquals(dicts[1], _typographyDictionary)
@@ -223,7 +223,7 @@ namespace Fluence.Wpf.Theming
         /// Builds the computed color + brush <see cref="ResourceDictionary"/> for
         /// <paramref name="theme"/> using the default Windows accent (<c language="text">#0078D4</c>),
         /// <b>without</b> publishing into application resources and <b>without</b> reading
-        /// <see cref="Application.Current"/>, the registry, or DWM. The default accent is forced
+        /// the running application, the registry, or DWM. The default accent is forced
         /// through <see cref="AccentResolver.Resolve"/> with an
         /// <see cref="AccentIntent.FromCustomGenerated"/> intent (this design-time path runs the HSV ramp
         /// generator directly and never touches the registry or <c language="csharp">DwmGetColorizationParameters</c>),
@@ -256,11 +256,11 @@ namespace Fluence.Wpf.Theming
         /// </summary>
         /// <param name="computed">The computed dictionary to publish.</param>
         /// <returns><see langword="true"/> if the dictionary was actually published; <see langword="false"/>
-        /// if <see cref="Application.Current"/> was null and the call was a no-op.</returns>
+        /// if no WPF application was running and the call was a no-op.</returns>
         private static bool Publish(ResourceDictionary computed)
         {
-            if (Application.Current is null) { return false; }
-            Collection<ResourceDictionary> dicts = Application.Current.Resources.MergedDictionaries;
+            Collection<ResourceDictionary>? dicts = ApplicationDictionaries;
+            if (dicts is null) { return false; }
             if (!AreOwnedDictionariesInstalled())
             {
                 // Load before touching live resources. Keep foreign dictionaries, including
@@ -281,6 +281,9 @@ namespace Fluence.Wpf.Theming
 
             return true;
         }
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030", Justification = "Publishing the application theme must update the running WPF application's resource dictionaries.")]
+        private static Collection<ResourceDictionary>? ApplicationDictionaries => Application.Current?.Resources.MergedDictionaries;
 
         private static ResourceDictionary Load(string rel)
         {

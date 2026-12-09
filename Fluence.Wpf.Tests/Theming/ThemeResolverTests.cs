@@ -31,8 +31,17 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
+    /// <summary>
+    /// Tests resolution of explicit and system theme preferences.
+    /// </summary>
     public sealed class ThemeResolverTests
     {
+        /// <summary>
+        /// Outside High Contrast, automatic resolution uses the app color preference independently of the theme filename.
+        /// </summary>
+        /// <param name="filename">The candidate file name.</param>
+        /// <param name="appLight">Whether the application requests the light theme.</param>
+        /// <param name="expected">The theme selected for the app color preference.</param>
         [Theory]
         [InlineData("aero", false, ApplicationTheme.Dark)]
         [InlineData("basic", false, ApplicationTheme.Dark)]
@@ -54,6 +63,12 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected, ThemeResolver.ResolveAuto(isHighContrastEnabled: false, filename, appLight));
         }
 
+        /// <summary>
+        /// Automatic theme resolution gives High Contrast precedence over the theme file and application preference.
+        /// </summary>
+        /// <param name="highContrast">Whether High Contrast is active.</param>
+        /// <param name="filename">The candidate file name.</param>
+        /// <param name="appLight">Whether the application requests the light theme.</param>
         [Theory]
         [InlineData(true, null, false)]
         [InlineData(true, null, true)]
@@ -74,6 +89,10 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(ApplicationTheme.HighContrast, ThemeResolver.ResolveAuto(highContrast, filename, appLight));
         }
 
+        /// <summary>
+        /// Resolving a specifically requested theme preserves the requested choice.
+        /// </summary>
+        /// <param name="theme">The application theme to exercise.</param>
         [Theory]
         [InlineData(ApplicationTheme.Light)]
         [InlineData(ApplicationTheme.Dark)]

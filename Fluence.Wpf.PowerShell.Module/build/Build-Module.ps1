@@ -37,7 +37,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     onto later runtimes) from Fluence.Wpf/bin/<Configuration>/<tfm> into
     src/Fluence.Wpf.PowerShell/lib/<tfm>. Stale lib subfolders are removed first so an orphaned TFM
     folder from an earlier run never ships. Before any build or staging, the manifest version
-    and prerelease identifier must exactly match Directory.Build.props.
+    and prerelease identifier must exactly match Directory.Build.props. Both input libraries
+    must match that version and share the same build revision. In a Git checkout, their
+    revision must also match HEAD.
 
     The library is not built here unless -Build is passed: CI builds the solution once and this
     script stages what that build produced. A missing build output fails with the exact dotnet
@@ -95,6 +97,21 @@ if ([string]::IsNullOrWhiteSpace($treePrefix) -or
     throw "Module version '$modulePrefix' (Prerelease='$moduleSuffix') does not match Directory.Build.props VersionPrefix='$treePrefix', VersionSuffix='$treeSuffix'. Align both version fields before staging or packaging."
 }
 
+$expectedVersion = $treePrefix
+if (-not [string]::IsNullOrEmpty($treeSuffix))
+{
+    $expectedVersion = "$treePrefix-$treeSuffix"
+}
+$expectedRevision = ''
+if (Test-Path -LiteralPath (Join-Path $repo '.git'))
+{
+    $expectedRevision = & git -C $repo rev-parse HEAD
+    if ($LASTEXITCODE -ne 0 -or $expectedRevision -notmatch '^[0-9a-f]{40,64}$')
+    {
+        throw 'Could not determine the source revision to validate the module libraries.'
+    }
+}
+
 if ($Build)
 {
     foreach ($tfm in $targetFrameworks)
@@ -109,6 +126,7 @@ if ($Build)
 
 # Verify every source before touching the lib folder, so a partial build never half-stages.
 $sources = @{}
+$buildIdentity = $null
 foreach ($tfm in $targetFrameworks)
 {
     $source = Join-Path $repo "Fluence.Wpf\bin\$Configuration\$tfm"
@@ -117,12 +135,37 @@ foreach ($tfm in $targetFrameworks)
     {
         throw "Fluence.Wpf build output not found: $dll. Build it first with: dotnet build `"$project`" -c $Configuration -f $tfm  (or pass -Build)."
     }
+
+    $versionInfo = (Get-Item -LiteralPath $dll).VersionInfo
+    $expectedDescription = "Fluence.Wpf ($tfm)"
+    if ($versionInfo.FileDescription -cne $expectedDescription)
+    {
+        throw "Build output for $tfm has target identity '$($versionInfo.FileDescription)'. Expected '$expectedDescription'. Rebuild both targets before staging."
+    }
+
+    $informationalVersion = $versionInfo.ProductVersion
+    $identity = $informationalVersion -split '\+', 2
+    if ($identity[0] -cne $expectedVersion -or
+        ($expectedRevision -and ($identity.Count -ne 2 -or $identity[1] -cne $expectedRevision)))
+    {
+        throw "Build output for $tfm has informational version '$informationalVersion'. Expected version '$expectedVersion' and source revision '$expectedRevision'. Rebuild both targets before staging."
+    }
+    if ($null -ne $buildIdentity -and $informationalVersion -cne $buildIdentity)
+    {
+        throw "Build output for $tfm has informational version '$informationalVersion', which differs from '$buildIdentity' for the other target. Rebuild both targets before staging."
+    }
+    $buildIdentity = $informationalVersion
     $sources[$tfm] = $source
 }
 
 # Remove stale lib subfolders left by an earlier target framework.
 if (Test-Path -LiteralPath $lib)
 {
+    if ((Get-Item -LiteralPath $lib).Attributes -band [System.IO.FileAttributes]::ReparsePoint)
+    {
+        throw "Refusing to stage through a reparse point: $lib"
+    }
+
     foreach ($stale in (Get-ChildItem -LiteralPath $lib -Directory))
     {
         try
@@ -148,6 +191,5 @@ foreach ($tfm in $targetFrameworks)
     $destination = Join-Path $lib $tfm
     $null = New-Item -ItemType Directory -Path $destination -Force
     Get-ChildItem -LiteralPath $sources[$tfm] -Filter '*.dll' | Copy-Item -Destination $destination -Force
-    $version = [System.Reflection.AssemblyName]::GetAssemblyName((Join-Path $destination 'Fluence.Wpf.dll')).Version
-    Write-Output "Staged Fluence.Wpf $version ($Configuration, $tfm) into $destination"
+    Write-Output "Staged Fluence.Wpf $buildIdentity ($Configuration, $tfm) into $destination"
 }

@@ -33,6 +33,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A Fluent Design styled ToggleButton with accent checked state.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class ToggleButton : System.Windows.Controls.Primitives.ToggleButton
     {
         /// <summary>

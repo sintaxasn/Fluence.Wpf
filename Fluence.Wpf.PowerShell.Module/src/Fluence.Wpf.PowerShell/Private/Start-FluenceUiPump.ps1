@@ -79,35 +79,35 @@ function Start-FluenceUiPump
         $timer = [System.Windows.Threading.DispatcherTimer]::new()
         $timer.Interval = [timespan]::FromMilliseconds(50)
         $timer.add_Tick({
-            $item = $null
-            while ($pump.Queue.TryDequeue([ref]$item))
-            {
-                try
+                $item = $null
+                while ($pump.Queue.TryDequeue([ref]$item))
                 {
-                    $block = [scriptblock]::Create($item.Text)
-                    $itemArgs = [object[]]$item.Args
-                    $item.Output = & $module $block @itemArgs
+                    try
+                    {
+                        $block = [scriptblock]::Create($item.Text)
+                        $itemArgs = [object[]]$item.Args
+                        $item.Output = & $module $block @itemArgs
+                    }
+                    catch
+                    {
+                        $item.Error = $_
+                    }
+                    finally
+                    {
+                        $item.Done.Set()
+                    }
                 }
-                catch
-                {
-                    $item.Error = $_
-                }
-                finally
-                {
-                    $item.Done.Set()
-                }
-            }
 
-            if ($handle.State.CloseRequested)
-            {
-                $timer.Stop()
-                if ($parts.Window.IsVisible)
+                if ($handle.State.CloseRequested)
                 {
-                    $parts.Window.Close()
+                    $timer.Stop()
+                    if ($parts.Window.IsVisible)
+                    {
+                        $parts.Window.Close()
+                    }
+                    $frame.Continue = $false
                 }
-                $frame.Continue = $false
-            }
-        }.GetNewClosure())
+            }.GetNewClosure())
         $timer.Start()
 
         $Pump.Shown.Set()

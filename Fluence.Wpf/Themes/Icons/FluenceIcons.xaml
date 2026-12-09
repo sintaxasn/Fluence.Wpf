@@ -357,6 +357,36 @@
 
 
 
+    <!--  Converted from assets/Fluence_Lockup_Horizontal_Light.svg (SHA-256 c6793cf818a18f51faefe5ddb071a7de3b3cfd540dd0c7ff54ae7ce95d1f61ee). Nested transforms compose to the identity on the 3878x1025 view box. The drawing keeps the two placed images and drops the empty viewBox margin.  -->
+    <DrawingImage x:Key="FluenceLockupHorizontalLightDrawingImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 H3544.902 V653 H0 Z">
+                <GeometryDrawing Brush="Transparent">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,3544.902,653" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <ImageDrawing Rect="0,0,953.001,653" ImageSource="pack://application:,,,/Fluence.Wpf;component/Themes/Icons/Fluence_Lockup_Horizontal_Mark.png" />
+                <ImageDrawing Rect="1107.902,142.803,2437,364" ImageSource="pack://application:,,,/Fluence.Wpf;component/Themes/Icons/Fluence_Lockup_Horizontal_Wordmark_Light.png" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!--  Converted from assets/Fluence_Lockup_Horizontal_Dark.svg (SHA-256 bcaeb5488004d7bfda2c614b8a1206c0c5c072cb8eda2e814873322182f937c6). The mark matches the light lockup. Placement differs by a fraction of a pixel.  -->
+    <DrawingImage x:Key="FluenceLockupHorizontalDarkDrawingImage">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0,0 H3544.901 V653 H0 Z">
+                <GeometryDrawing Brush="Transparent">
+                    <GeometryDrawing.Geometry>
+                        <RectangleGeometry Rect="0,0,3544.901,653" />
+                    </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <ImageDrawing Rect="0,0,953.001,653" ImageSource="pack://application:,,,/Fluence.Wpf;component/Themes/Icons/Fluence_Lockup_Horizontal_Mark.png" />
+                <ImageDrawing Rect="1107.901,142.803,2437,364" ImageSource="pack://application:,,,/Fluence.Wpf;component/Themes/Icons/Fluence_Lockup_Horizontal_Wordmark_Dark.png" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
     <DrawingImage x:Key="FluenceHeaderLightDrawingImage">
         <DrawingImage.Drawing>
             <ImageDrawing Rect="0,0,3878,1025" ImageSource="pack://application:,,,/Fluence.Wpf;component/Themes/Icons/Fluence_Lockup_Horizontal_Light.png" />

@@ -41,6 +41,7 @@ namespace Fluence.Wpf.Controls
     /// flyout. The canonical WinUI 3 ToggleSplitButton pattern, used when the primary half
     /// switches a mode on or off and the flyout chooses which variant of that mode applies.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class ToggleSplitButton : SplitButton
     {
         /// <summary>

@@ -75,8 +75,8 @@ function Get-FluenceSeverityIcon
     {
         'Success' { [Fluence.Wpf.InfoBarSeverity]::Success }
         'Warning' { [Fluence.Wpf.InfoBarSeverity]::Warning }
-        'Error'   { [Fluence.Wpf.InfoBarSeverity]::Error }
-        default   { $informational }
+        'Error' { [Fluence.Wpf.InfoBarSeverity]::Error }
+        default { $informational }
     }
 
     return @{

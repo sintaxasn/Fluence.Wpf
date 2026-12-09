@@ -87,24 +87,24 @@ Describe 'Dialog keyboard regressions' -Tag UI {
                 $timer = [System.Windows.Threading.DispatcherTimer]::new()
                 $timer.Interval = [timespan]::FromMilliseconds(200)
                 $timer.add_Tick({
-                    $timer.Stop()
-                    try
-                    {
-                        $source = [System.Windows.PresentationSource]::FromVisual($window)
-                        $key = [System.Windows.Input.KeyEventArgs]::new([System.Windows.Input.Keyboard]::PrimaryDevice, $source, 0, [System.Windows.Input.Key]::Escape)
-                        $key.RoutedEvent = [System.Windows.Input.Keyboard]::KeyDownEvent
-                        $window.RaiseEvent($key)
-                        $observed.ClosedByEscape = -not $window.IsVisible
-                    }
-                    catch
-                    {
-                        $observed.Error = $_.ToString()
-                    }
-                    finally
-                    {
-                        if ($window.IsVisible) { $window.Close() }
-                    }
-                }.GetNewClosure())
+                        $timer.Stop()
+                        try
+                        {
+                            $source = [System.Windows.PresentationSource]::FromVisual($window)
+                            $key = [System.Windows.Input.KeyEventArgs]::new([System.Windows.Input.Keyboard]::PrimaryDevice, $source, 0, [System.Windows.Input.Key]::Escape)
+                            $key.RoutedEvent = [System.Windows.Input.Keyboard]::KeyDownEvent
+                            $window.RaiseEvent($key)
+                            $observed.ClosedByEscape = -not $window.IsVisible
+                        }
+                        catch
+                        {
+                            $observed.Error = $_.ToString()
+                        }
+                        finally
+                        {
+                            if ($window.IsVisible) { $window.Close() }
+                        }
+                    }.GetNewClosure())
                 $timer.Start()
                 try
                 {

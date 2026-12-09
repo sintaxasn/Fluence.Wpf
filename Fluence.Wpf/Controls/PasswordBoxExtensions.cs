@@ -35,6 +35,7 @@ using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
 {
@@ -608,17 +609,28 @@ namespace Fluence.Wpf.Controls
                         switch (unchecked((char)Marshal.ReadInt16(buffer, index * sizeof(char))))
                         {
                             case >= 'a' and <= 'z':
-                                hasLowercase = true;
-                                break;
+                                {
+                                    hasLowercase = true;
+                                    break;
+                                }
+
                             case >= 'A' and <= 'Z':
-                                hasUppercase = true;
-                                break;
+                                {
+                                    hasUppercase = true;
+                                    break;
+                                }
+
                             case >= '0' and <= '9':
-                                hasDigit = true;
-                                break;
+                                {
+                                    hasDigit = true;
+                                    break;
+                                }
+
                             default:
-                                hasSymbol = true;
-                                break;
+                                {
+                                    hasSymbol = true;
+                                    break;
+                                }
                         }
                     }
                 }
@@ -677,7 +689,7 @@ namespace Fluence.Wpf.Controls
 
             private void OnKeyboardFocusChanged(object sender, KeyboardFocusChangedEventArgs e)
             {
-                _ = _owner.Dispatcher.BeginInvoke(new Action(OnFocusSettled), DispatcherPriority.Input);
+                DispatcherCallbacks.Post(_owner.Dispatcher, OnFocusSettled, DispatcherPriority.Input);
             }
 
             private void OnFocusSettled()
@@ -697,7 +709,7 @@ namespace Fluence.Wpf.Controls
             {
                 if (e.Key is Key.CapsLock)
                 {
-                    _ = _owner.Dispatcher.BeginInvoke(new Action(UpdateCapsLockIndicator), DispatcherPriority.Input);
+                    DispatcherCallbacks.Post(_owner.Dispatcher, UpdateCapsLockIndicator, DispatcherPriority.Input);
                 }
             }
 

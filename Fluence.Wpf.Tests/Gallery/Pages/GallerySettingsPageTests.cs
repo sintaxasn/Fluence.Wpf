@@ -45,11 +45,13 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
     /// </summary>
     public sealed class GallerySettingsPageTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return default;
@@ -57,6 +59,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test needs the real shell NavigationView to track an externally applied theme
         // change, so it builds its own MainWindow rather than the page the class shares.
+        /// <summary>
+        /// The Settings theme selector follows changes applied outside the page.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_AppThemeCombo_TracksExternalThemeChangeAsync()
         {
@@ -96,6 +101,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test needs the real shell NavigationView pane state, so it builds its own
         // MainWindow rather than the page the class shares.
+        /// <summary>
+        /// Opening or closing the shell pane externally updates the navigation style shown in Settings.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_NavigationStyleCombo_TracksExternalIsPaneOpenChangesAsync()
         {
@@ -113,7 +121,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
                     Controls.ComboBox navigationStyle = Assert.IsType<Controls.ComboBox>(DemoTestHost.FindByName<Controls.ComboBox>(nav.Content as DependencyObject, "NavigationStyleComboBox"), exactMatch: false);
 
-                    nav.PaneDisplayMode = NavigationViewPaneDisplayMode.Left;
+                    window.SetDemoNavigationPaneDisplayMode(NavigationViewPaneDisplayMode.Left);
                     nav.IsPaneOpen = false;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
@@ -137,6 +145,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test needs the real shell NavigationView pane state, so it builds its own
         // MainWindow rather than the page the class shares.
+        /// <summary>
+        /// Changing the navigation style in Settings updates the shell pane and keeps the displayed page live.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_NavigationStyleCombo_SwitchesPaneModeAndKeepsContentLiveAsync()
         {
@@ -186,6 +197,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Window settings use full-width rows with aligned controls.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_UsesFullWidthSettingsRowsForWindowControlsAsync()
         {
@@ -227,6 +241,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test narrows the shared window's width to force the page's compact layout, so
         // it builds its own instance rather than mutating the one the class shares.
+        /// <summary>
+        /// At narrow widths, Settings reduces picker widths and adjusts its layout to fit the content column.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_CompactsControlsAtNarrowWidthsAsync()
         {
@@ -240,6 +257,11 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     window.UpdateLayout();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
+
+                    ScrollViewer scroller = Assert.IsType<ScrollViewer>(
+                        DemoTestHost.FindByName<ScrollViewer>(page, "SettingsScrollViewer"), exactMatch: false);
+                    StackPanel content = Assert.IsType<StackPanel>(scroller.Content);
+                    Assert.Equal(scroller.ActualWidth - content.Margin.Left - content.Margin.Right, content.Width, 0.001);
 
                     ComboBox appTheme = Assert.IsType<ComboBox>(DemoTestHost.FindByName<ComboBox>(page, "AppThemeComboBox"), exactMatch: false);
                     ComboBox minimize = Assert.IsType<ComboBox>(DemoTestHost.FindByName<ComboBox>(page, "MinimizeVisibilityCombo"), exactMatch: false);
@@ -266,6 +288,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The rainbow accent buttons retain the palette and ordering of the Fluence logo.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_RainbowAccentSwatches_PreserveLogoColorsAsync()
         {
@@ -299,6 +324,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // This test sets a swatch's Tag and raises its click event, so it builds its own
         // instance rather than mutating the one the class shares.
+        /// <summary>
+        /// Clicking a swatch with an invalid color tag preserves the current accent.
+        /// </summary>
         [Fact]
         public Task GallerySettingsPage_InvalidAccentSwatchTag_DoesNotChangeAccentAsync()
         {

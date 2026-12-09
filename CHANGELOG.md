@@ -8,14 +8,84 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 
 ## [Unreleased]
 
+## [0.9.8] - Unreleased
+
+### Added
+
+#### New controls and panels
+
+| Area | New controls | What they do |
+| --- | --- | --- |
+| Settings and commands | `SettingsCard`, `SettingsExpander`, `CommandBar`, `AppBarToggleButton`, `RadioMenuFlyoutItem` | Group settings, move lower-priority commands into overflow, and offer mutually exclusive menu choices. |
+| Input and editing | `RangeSelector`, `ColorPickerButton`, `RadioButtons`, `TokenizingTextBox`, `RichTextEditor`, `ImageCropper` | Select two range endpoints, choose a color from a flyout, group radio options, edit tokens or rich text, and crop a bitmap. |
+| Collections and content | `FlipView`, `ItemContainer`, `MetadataControl`, `SwitchPresenter` | Page through items, present selectable content, display inline metadata, and choose content by value. |
+| Navigation and feedback | `SplitView`, `Shimmer` | Show an inline or overlay navigation pane and display a loading placeholder over content. |
+| Icons | `IconSourceElement`, `AnimatedIcon` | Reuse path, bitmap, image, or animated icon definitions across presenters and play named state transitions. |
+| Layout | `PropertySizer`, `RelativePanel`, `SpacedWrapPanel`, `StaggeredPanel`, `VirtualizingUniformGrid` | Resize a bound dimension, position siblings relative to one another, space wrapped items, arrange variable-height columns, or virtualize fixed-size cells. |
+
+#### New capabilities in existing controls
+
+- `TreeView` supports a data selection adapter for collapsed descendants and opt-in virtualization in Multiple mode. `TabView` supports opt-in reordering, transfers between strips, and tear-out requests that let the application choose the destination window.
+- `AutoSuggestBox` supports delayed lookups. `NumberBox` evaluates bounded arithmetic when `AcceptsExpression` is enabled. `ColorPicker` adds box and ring spectra, all six HSV axis orders, selectable channel ranges, and optional live hex updates.
+- `SlideNavigationPresenter` supports crossfade and immediate content changes. Native WPF calendars, date pickers, and grid splitters gain opt-in Fluent styles.
+- Added incremental collection loading, scoped keyboard accelerators, item invocation, automatic text selection, size triggers, visibility and switch converters, enum binding, and color contrast helpers.
+
 ### Changed
 
-- `Fluence.Wpf.PowerShell` loads the `net10.0-windows10.0.26100.0` library on PowerShell 7 and now requires PowerShell 7.6 or later there, the first release built on .NET 10. Windows PowerShell 5.1 support is unchanged.
+#### Breaking changes and migration
 
-### Removed
+- **.NET 8 and PowerShell 7.4 or 7.5.** The library now ships `net472` and `net10.0-windows10.0.26100.0` after .NET 8 reached end of support on 2026-11-10. Move .NET 8 applications to .NET 10 to use new releases. The PowerShell module loads the .NET 10 asset in PowerShell 7.6 and later. Windows PowerShell 5.1 continues to load the .NET Framework asset.
 
-- Removed the `net8.0-windows10.0.26100.0` target framework because .NET 8 reached end of support on 2026-11-10. The library now targets `net472` and `net10.0-windows10.0.26100.0`, and releases no longer include a .NET 8 ZIP. Applications on .NET 8 need to move to .NET 10 to take new versions.
-- Removed the `Fluence.Wpf.Tests.Smoke` project and its CI lane. It existed only to load the .NET 8 build, and the full .NET 10 lanes already load the shipped .NET 10 build.
+- **Picker XAML resource keys.** `DatePickerColumnItemTemplate` and `TimePickerColumnItemTemplate` were removed. If a custom template references either key, remove the `ItemTemplate` assignment to use the stock column presentation, or supply an application-owned `DataTemplate`.
+- **Asynchronous suggestions.** `AutoSuggestBoxTextChangedEventArgs.CheckCurrent()` now identifies the exact edit that raised the event. If the user types A, then B, then A again, results from the first A are stale. Check the event after awaiting the lookup and apply results only for the current edit.
+
+#### Gallery, appearance, and tooling
+
+- `Shimmer` now fades between loading placeholders and their content in place. The highlight uses the new `ShimmerHighlightColor` theme resource and pauses briefly between passes. Reduced motion and High Contrast switch states immediately.
+- The Gallery organizes its 19 browse pages into six families shared by Home and the navigation pane. Search opens individual examples and matches multiple query words. The Data page now includes data binding, and the former Forms page appears as Pickers. Long pages offer an **On this page** menu, related controls, and copyable examples.
+- Gallery layouts now group range inputs, collection browsing, pane sizing, and editing controls with their related examples. Pickers demonstrates a US date and 12-hour time. The Gallery Home page uses the horizontal Fluence lockup, switching between the light and dark SVGs with the theme, with a High Contrast text fallback. The title-bar search field is narrower so the centered box has clearer space on both sides. Scrolling keeps cached Home artwork and does not rebuild in-app acrylic on frames where the sampled region has not moved. The Gallery and PowerShell Controls Tour Acrylic pages show theme-aware default material, tint and luminosity controls, named color swatches, and a solid fallback preview. The PowerShell Controls Tour adds Workflows, Editing, and Panels pages.
+- Compact `NumberBox` shows stacked chevrons at rest. Focusing the field opens its spin popup. `RatingControl` uses 16-DIP stars with 8-DIP spacing, and `TreeView` uses a 28-DIP minimum row height. Empty date and time pickers display individual segments unless a custom `PlaceholderText` is supplied.
+- The .NET 8 smoke lane and release ZIP were removed with that target. CI checks the exact cases assigned to each full test lane. The ordinary suite now covers 2,126 cases on .NET 10 and 2,119 on .NET Framework 4.7.2. The collapsed-column regression adds one case on each target.
+- The .NET Framework 4.7.2 package now accepts `Microsoft.Bcl.Memory` 10.0.12, so applications using PSADT's dependency version can restore Fluence without upgrading it.
+- Release retries reuse verified artifacts, and PowerShell packaging checks both library builds for the target framework, version, and source revision. The window diagnostic probe can save paired WPF and composed-screen captures.
+
+### Fixed
+
+#### Input and accessibility
+
+- Dismissing a `TeachingTip` while it loads keeps its closing animation active. Reopening it during dismissal cancels that close and preserves the correct reason for the next `Closed` event.
+- `TokenizingTextBox` removes the clicked chip from sorted and filtered lists, including duplicate tokens. Its editor inherits the field's accessible name or label. `AutoSuggestBox` restores the typed query on Escape and leaves active IME input to WPF.
+- `RangeSelector` exposes each focused endpoint's value through UI Automation. `ColorPicker` draws the selectable hue interval on its slider. `ColorPickerButton` exposes its label, `ContentDialog` supplies dialog metadata on modern WPF, and `PipsPager` reports position and count where supported.
+- `NumberBox` preserves committed values across input-language changes and retains numeric coercion for plain input. Its compact spin buttons align with the field, follow it during scrolling and window movement, and close when the field leaves the viewport or unloads.
+- `DatePicker` and `TimePicker` align the flyout selection band with the field and use the accent foreground for selected glyphs. The styled native date picker displays the selected date and opens to its month and year. Stock text editors choose a contrasting selection foreground on supported WPF versions.
+- `ImageCropper` exposes its crop surface and help text to automation, waits for inline bitmap initialization, and keeps the resize handle reachable for oversized images. Bitmap icons retain their crop when switching tint modes. `RichTextEditor` initializes its toolbar on first layout and disables formatting in read-only mode.
+- `RadioButtons` preserves supplied radio controls, separates groups, and exposes radio options through automation. Radio menu items use a radio bullet. `FlipView` exposes the visible page through the selection pattern and preserves focus during transitions.
+
+#### Collections, layout, and navigation
+
+- Virtualized `TreeView` synchronizes recycled containers with the data selection adapter while scrolling. `DataGrid` virtualizes grouped rows in a bounded layout and honors a group style added after load. Logical `ListBox` wheel scrolling uses the active scroll provider, and `SmoothScrollViewer` applies wheel input immediately when its duration is `Forever`.
+- `TabView` preserves selection and source order in custom-sorted views and revalidates both collections during cross-strip transfers. An interrupted transfer preserves unrelated tabs. Incremental loading resumes after the last published page, and switches preserve ownership of shared content.
+- `BreadcrumbBar` keeps the current crumb reachable, preserves visibility bindings, and restores shortened labels when they fit. `CommandBar` handles descriptors frozen after display. `NavigationView` updates hidden Top items after nested text or width changes and keeps icons visible while reopening the pane.
+- `SplitView` opens and closes in all four display modes, reveals CompactOverlay from the stationary strip, and keeps Tab focus inside an open overlay. A nested suggestion popup can handle Escape first. `SlideNavigationPresenter` crossfades between visual elements.
+- `StaggeredPanel` excludes collapsed children when sizing columns. `RelativePanel` measures opposing anchors and wrapped text on an unbounded axis. The Fluent grid splitter shows hover feedback and resolves its automatic resize direction.
+- `SettingsCard` routes commands through its visible header and keeps embedded controls independent. `SettingsExpander` highlights the full interactive header. Tall buttons preserve their Light elevation stroke and support stretched content with an icon on either side. The default `Card` honors `BorderBrush`.
+- List, tree, and tab items show distinct pressed states. Selected tabs meet the strip at their lower corners, the `SelectorBar` pill has an inset rounded plate, and pager arrows scale on press. Rating hover and selection update the full preview immediately. Acrylic respects Windows Energy Saver where available. Weak-event cleanup tolerates off-dispatcher purging during shutdown.
+
+#### Gallery
+
+- Resizing the Gallery keeps the search field clear of the window title and caption buttons, hides the title as a unit at compact widths, and restores it when the window expands.
+- Keyboard search now moves focus to the selected sample card after the destination page renders, including when returning to a previously visited page.
+- Back restores the position held before opening the first sample on a page. Selecting a sample closes **On this page**. The shell fits the startup monitor, chooses compact or expanded navigation automatically, and permits an override in Settings. Scrolling works from either page margin, and source panels move as a single surface.
+- Home artwork follows the rounded content corner and hover borders remain visible over featured tiles. The four Default and Base acrylic swatches render their own materials within the capture budget. Color tiles compare WCAG contrast ratios when choosing foregrounds.
+- The editable `DataGrid` example commits rating changes to its row and includes C# 12-compatible source. List rows keep their alignment during reparenting, the bound list suggests an editable name, and `ListBox` exposes its selection mode. The `FlipView` pager is centered and top-level menus open below their headers.
+- The examples now demonstrate independently replayable radar icons, a detailed crop image, real size-trigger reflow, and a moving shimmer over content. Settings reports its current value, swatches give stationary hover feedback, and Navigation keeps the Project pane switch accessible. The PowerShell tour includes a replayable animated icon.
+
+### Documentation
+
+- The control catalog links all 24 new controls and panels to guides with XAML examples and Light and Dark screenshots. The theming and WinUI parity guides describe the updated picker, rating, acrylic, and interaction behavior. The known-issue briefs distinguish supported setups from remaining platform limits.
+- The C# API reference generator shows generic type and member signatures and links to the corresponding pages. Gallery examples include matching XAML and C#, share spacing resources, and group helpers with the controls that use them. Layout samples include larger datasets for scrolling.
+- The PowerShell Controls Tour guide covers all 13 pages, including Workflows, Editing, and Panels, with screenshots in both themes. Screenshot capture uses the Gallery route for navigation and its slug for filenames. Contributor guidance now calls for independent review of new controls and Gallery samples, and the text-policy check can include untracked files.
+- Website feature GIFs now use 50 fps loops. The capture tooling supports timed, hashed state captures and composited transitions for future updates.
 
 ## [0.9.7] - 2026-11-21
 
@@ -847,7 +917,8 @@ This is the last preview before 1.0 and it carries the whole 1.0 readiness pass,
 
 - Initial release.
 
-[Unreleased]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.7...main
+[Unreleased]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.8...main
+[0.9.8]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.7...v0.9.8
 [0.9.7]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.5...v0.9.6
 [0.9.5]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.4...v0.9.5

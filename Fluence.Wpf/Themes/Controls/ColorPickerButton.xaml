@@ -1,0 +1,84 @@
+﻿<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Fluence.Wpf.Controls">
+
+    <controls:ColorPickerButtonBrushConverter x:Key="ColorPickerButtonBrushConverter" />
+
+    <Style TargetType="{x:Type controls:ColorPickerButton}">
+        <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ColorPickerButton}">
+                    <Border
+                        x:Name="Chrome"
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <StackPanel Orientation="Horizontal">
+                            <Border
+                                x:Name="SwatchOutline"
+                                MinWidth="24"
+                                MinHeight="16"
+                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="2">
+                                <Border.Background>
+                                    <DrawingBrush
+                                        TileMode="Tile"
+                                        Viewbox="0,0,8,8"
+                                        ViewboxUnits="Absolute"
+                                        Viewport="0,0,8,8"
+                                        ViewportUnits="Absolute">
+                                        <DrawingBrush.Drawing>
+                                            <DrawingGroup>
+                                                <GeometryDrawing Brush="{DynamicResource ControlSolidFillColorDefaultBrush}" Geometry="M0,0 H8 V8 H0 Z" />
+                                                <GeometryDrawing Brush="{DynamicResource ControlStrongFillColorDefaultBrush}" Geometry="M0,0 H4 V4 H0 Z M4,4 H8 V8 H4 Z" />
+                                            </DrawingGroup>
+                                        </DrawingBrush.Drawing>
+                                    </DrawingBrush>
+                                </Border.Background>
+                                <Border
+                                    x:Name="Swatch"
+                                    Background="{Binding Color, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ColorPickerButtonBrushConverter}}"
+                                    CornerRadius="1" />
+                            </Border>
+                            <ContentPresenter
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True" />
+                            <controls:FontIcon
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="10"
+                                Foreground="{TemplateBinding Foreground}"
+                                Glyph="&#xE70D;" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource ControlFillColorDisabledBrush}" />
+                            <Setter TargetName="Swatch" Property="Opacity" Value="0.4" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

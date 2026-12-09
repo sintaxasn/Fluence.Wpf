@@ -32,12 +32,18 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     Severity            = @('Error', 'Warning')
     IncludeDefaultRules = $true
     Rules               = @{
-        PSUseCompatibleSyntax  = @{
+        PSUseCompatibleSyntax   = @{
             Enable         = $true
             TargetVersions = @('5.1', '7.0')
         }
-        PSUseCompatibleCmdlets = @{
+        PSUseCompatibleCmdlets  = @{
             compatibility = @('desktop-5.1.14393.206-windows')
+        }
+        PSUseCompatibleCommands = @{
+            Enable         = $true
+            TargetProfiles = @('win-8_x64_10.0.14393.0_5.1.14393.2791_x64_4.0.30319.42000_framework')
+            # These commands come from the pinned Pester module in both editions.
+            IgnoreCommands = @('Describe', 'It', 'Should', 'Invoke-Pester')
         }
     }
 }

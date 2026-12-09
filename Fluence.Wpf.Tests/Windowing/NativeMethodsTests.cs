@@ -56,6 +56,9 @@ namespace Fluence.Wpf.Tests.Windowing
     {
         private const double Tolerance = 1e-9;
 
+        /// <summary>
+        /// Windows builds starting at 18985 use DWM attribute 20 for immersive dark mode.
+        /// </summary>
         [Fact]
         public void GetImmersiveDarkModeAttribute_Returns20_For18985AndLater()
         {
@@ -65,6 +68,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(DWMWINDOWATTRIBUTE.DWMWA_USE_IMMERSIVE_DARK_MODE, NativeMethods.GetImmersiveDarkModeAttribute(22631));
         }
 
+        /// <summary>
+        /// Windows builds before 18985 use DWM attribute 19 for immersive dark mode.
+        /// </summary>
         [Fact]
         public void GetImmersiveDarkModeAttribute_Returns19_ForPre18985Builds()
         {
@@ -77,6 +83,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(DWMWA_USE_IMMERSIVE_DARK_MODE_OLD, NativeMethods.GetImmersiveDarkModeAttribute(18984));
         }
 
+        /// <summary>
+        /// A left auto-hide taskbar moves the maximized origin two pixels right and reduces its width by two.
+        /// </summary>
         [Fact]
         public void ApplyAutoHideTaskbarShift_Left_MovesRightAndShrinksWidth()
         {
@@ -89,6 +98,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(600, mmi.ptMaxSize.Y);
         }
 
+        /// <summary>
+        /// A top auto-hide taskbar moves the maximized origin two pixels down and reduces its height by two.
+        /// </summary>
         [Fact]
         public void ApplyAutoHideTaskbarShift_Top_MovesDownAndShrinksHeight()
         {
@@ -101,6 +113,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(598, mmi.ptMaxSize.Y);
         }
 
+        /// <summary>
+        /// A right auto-hide taskbar reduces maximized width by two pixels without moving the window origin.
+        /// </summary>
         [Fact]
         public void ApplyAutoHideTaskbarShift_Right_ShrinksWidthOnly()
         {
@@ -113,6 +128,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(600, mmi.ptMaxSize.Y);
         }
 
+        /// <summary>
+        /// A bottom auto-hide taskbar reduces maximized height by two pixels and leaves the window origin unchanged.
+        /// </summary>
         [Fact]
         public void ApplyAutoHideTaskbarShift_Bottom_ShrinksHeightOnly()
         {
@@ -125,6 +143,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(598, mmi.ptMaxSize.Y);
         }
 
+        /// <summary>
+        /// An unrecognized taskbar edge leaves the maximized bounds unchanged.
+        /// </summary>
         [Fact]
         public void ApplyAutoHideTaskbarShift_UnrecognizedEdge_LeavesRectUnchanged()
         {
@@ -137,6 +158,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(600, mmi.ptMaxSize.Y);
         }
 
+        /// <summary>
+        /// At 100% display scaling, the maximized margin is the sum of the resize frame and padded border.
+        /// </summary>
         [Fact]
         public void ComputeMaximizedFrameMargin_At100Percent_SumsSizeFrameAndPaddedBorder()
         {
@@ -148,6 +172,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(8.0, margin.Bottom);
         }
 
+        /// <summary>
+        /// Horizontal maximized margins use the X frame metric, and vertical margins use the Y frame metric.
+        /// </summary>
         [Fact]
         public void ComputeMaximizedFrameMargin_TakesHorizontalFromXAndVerticalFromYMetrics()
         {
@@ -159,6 +186,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(11.0, margin.Bottom);
         }
 
+        /// <summary>
+        /// At 150% display scaling, each maximized frame margin is divided by the display scale.
+        /// </summary>
         [Fact]
         public void ComputeMaximizedFrameMargin_At150Percent_DividesByScale()
         {
@@ -171,6 +201,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(expected, margin.Bottom, Tolerance);
         }
 
+        /// <summary>
+        /// The maximized frame margin scales its horizontal and vertical dimensions independently.
+        /// </summary>
         [Fact]
         public void ComputeMaximizedFrameMargin_ScalesEachAxisIndependently()
         {
@@ -182,6 +215,11 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(8.0, margin.Bottom);
         }
 
+        /// <summary>
+        /// A zero or negative scale uses unscaled frame margins.
+        /// </summary>
+        /// <param name="dpiScaleX">The horizontal DPI scale.</param>
+        /// <param name="dpiScaleY">The vertical DPI scale.</param>
         [Theory]
         [InlineData(0.0, 0.0)]
         [InlineData(-1.5, -2.0)]
@@ -216,6 +254,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(8.0, at144.Left, Tolerance);
         }
 
+        /// <summary>
+        /// An invalid scaling factor affects only the corresponding axis of the maximized frame margin.
+        /// </summary>
         [Fact]
         public void ComputeMaximizedFrameMargin_GuardsOnlyTheFailingAxis()
         {
@@ -227,6 +268,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(8.0, margin.Bottom);
         }
 
+        /// <summary>
+        /// ABGR packs the alpha, blue, green and red channels in that order.
+        /// </summary>
         [Fact]
         public void ColorToAbgr_PacksAlphaBlueGreenRed()
         {
@@ -237,6 +281,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(0x80102040u, packed);
         }
 
+        /// <summary>
+        /// ABGR preserves tint opacity while the Win32 color reference omits the alpha channel.
+        /// </summary>
         [Fact]
         public void ColorToAbgr_PreservesAlpha_UnlikeColorToColorRef()
         {
@@ -248,18 +295,27 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(0x00F9F9F9u, NativeMethods.ColorToColorRef(tint));
         }
 
+        /// <summary>
+        /// Opaque white sets all four bytes in the packed ABGR color.
+        /// </summary>
         [Fact]
         public void ColorToAbgr_FullyOpaqueWhite_SetsEveryByte()
         {
             Assert.Equal(0xFFFFFFFFu, NativeMethods.ColorToAbgr(Colors.White));
         }
 
+        /// <summary>
+        /// Transparent black packs to a zero ABGR value.
+        /// </summary>
         [Fact]
         public void ColorToAbgr_TransparentBlack_IsZero()
         {
             Assert.Equal(0u, NativeMethods.ColorToAbgr(Color.FromArgb(0, 0, 0, 0)));
         }
 
+        /// <summary>
+        /// A zero window handle reports unknown display depth with Advanced Color disabled.
+        /// </summary>
         [Fact]
         public void GetDisplayColorDepth_ZeroHandle_ReturnsUnknown()
         {
@@ -269,6 +325,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.False(depth.AdvancedColorEnabled);
         }
 
+        /// <summary>
+        /// The display-depth query on a shown window reports either unknown depth or at least eight bits per channel.
+        /// </summary>
         [Fact]
         public Task GetDisplayColorDepth_RealShownWindow_ReturnsZeroOrAtLeastEightBitsAsync()
         {
@@ -320,6 +379,9 @@ namespace Fluence.Wpf.Tests.Windowing
 
         #region WM_GETMINMAXINFO
 
+        /// <summary>
+        /// The marshalled Win32 min/max structure occupies 40 bytes.
+        /// </summary>
         [Fact]
         public void MinMaxInfo_StructLayout_HasCorrectSize()
         {
@@ -328,6 +390,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(40, size);
         }
 
+        /// <summary>
+        /// The marshalled monitor information structure occupies 40 bytes.
+        /// </summary>
         [Fact]
         public void MonitorInfo_StructLayout_HasCorrectSize()
         {
@@ -337,6 +402,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(40, size);
         }
 
+        /// <summary>
+        /// Marshalling the Win32 min/max structure preserves its position and size values.
+        /// </summary>
         [Fact]
         public void MinMaxInfo_RoundTrip_PreservesValues()
         {

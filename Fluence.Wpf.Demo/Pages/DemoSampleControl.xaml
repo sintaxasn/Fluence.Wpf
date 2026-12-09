@@ -1,5 +1,6 @@
 ﻿<ContentControl
     x:Class="Fluence.Wpf.Demo.Pages.DemoSampleControl"
+    x:ClassModifier="internal"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:fluence="http://schemas.fluencewpf.com"
