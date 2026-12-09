@@ -54,7 +54,7 @@
     <Authors>Dan Cunningham</Authors>
     <Company>Dan Cunningham</Company>
     <AssemblyCompany>Dan Cunningham</AssemblyCompany>
-    <VersionPrefix>0.9.8.1</VersionPrefix>
+    <VersionPrefix>0.9.9</VersionPrefix>
     <VersionSuffix></VersionSuffix>
     <Copyright>Copyright © 2026 Dan Cunningham. All rights reserved.</Copyright>
   </PropertyGroup>
