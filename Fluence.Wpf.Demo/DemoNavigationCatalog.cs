@@ -48,35 +48,55 @@ namespace Fluence.Wpf.Demo
     /// <c language="xaml">NavigationView.FooterMenuItems</c> slot. Its entry is <see cref="SettingsItem"/>.
     /// </para>
     /// </remarks>
-    public static class DemoNavigationCatalog
+    internal static class DemoNavigationCatalog
     {
+        private static readonly (GalleryControlFamily Family, string Title, string Description)[] FamilyDescriptors =
+        [
+            (GalleryControlFamily.Design, "Design", "Color, icons, typography, materials, and accessibility"),
+            (GalleryControlFamily.InputAndEditing, "Input and editing", "Fields, choices, dates, and rich editing"),
+            (GalleryControlFamily.CommandsAndFeedback, "Commands and feedback", "Buttons, command bars, InfoBars, and progress indicators"),
+            (GalleryControlFamily.CollectionsAndData, "Collections and data", "ListView, DataGrid, and TreeView"),
+            (GalleryControlFamily.Navigation, "Navigation", "NavigationView, SplitView, and TabView"),
+            (GalleryControlFamily.LayoutAndSettings, "Layout and settings", "Layout panels, GridSplitter, and SettingsCard"),
+        ];
+
+        internal static IReadOnlyList<(GalleryControlFamily Family, string Title, string Description)> Families => FamilyDescriptors;
+
         private static readonly DemoNavigationItem[] CatalogItems =
         [
             DemoNavigationItem.Create("Home", "home", "overview welcome start", "\uE80F", isDefault: true, static _ => new GalleryHomePage()),
-            DemoNavigationItem.Create("Colors", "colors", "color brush swatch theme resource high contrast accent", "\uE790", isDefault: false, static _ => new GalleryColorsPage()),
-            DemoNavigationItem.Create("Icons", "icons", "fonticon icon segoe fluent symbols", "\uED58", isDefault: false, static _ => new GalleryIconsPage()),
-            DemoNavigationItem.Create("Typography", "typography", "text textblock font style type ramp", "\uE8D2", isDefault: false, static _ => new GalleryTypographyPage()),
-            DemoNavigationItem.Create("Buttons", "buttons", "button dropdownbutton splitbutton hyperlinkbutton repeatbutton togglebutton togglesplitbutton splittogglebutton accent icon", "\uE8E5", isDefault: false, static _ => new GalleryButtonsPage()),
-            DemoNavigationItem.Create("Selection", "selection", "checkbox radio radiobutton toggleswitch combobox rating slider", "\uE73E", isDefault: false, static _ => new GallerySelectionPage()),
-            DemoNavigationItem.Create("Inputs", "inputs", "textbox passwordbox numberbox slider text input validation", "\uE70F", isDefault: false, static _ => new GalleryInputsPage()),
-            DemoNavigationItem.Create("Forms", "forms", "signin checkout settings form text input", "\uE7C3", isDefault: false, static _ => new GalleryFormsPage()),
-            DemoNavigationItem.Create("Data", "data", "card listbox listview collection empty state", "\uE8FD", isDefault: false, static _ => new GalleryDataPage()),
-            DemoNavigationItem.Create("DataGrid", "data grid", "datagrid table tableview grid rows columns sort group filter edit validation", "\uE80A", isDefault: false, static _ => new GalleryDataGridPage()),
-            DemoNavigationItem.Create("Acrylic", "acrylic", "acrylic material blur backdrop visualbrush fallback", "\uE790", isDefault: false, static _ => new GalleryAcrylicPage()),
-            DemoNavigationItem.Create("Data binding", "data binding", "observablecollection binding selection datatemplate", "\uE8FD", isDefault: false, static _ => new GalleryDataBindingPage()),
-            DemoNavigationItem.Create("Trees", "trees", "treeview hierarchy expand collapse selection", "\uE8EB", isDefault: false, static _ => new GalleryTreesPage()),
-            DemoNavigationItem.Create("Menus", "menus", "menu menubar contextmenu tooltip dropdown split flyout command dialog message box contentdialog teachingtip commandbar", "\uE115", isDefault: false, static _ => new GalleryMenusPage()),
-            DemoNavigationItem.Create("Navigation", "navigation", "navigationview pane left top compact", "\uE700", isDefault: false, static _ => new GalleryNavigationPage()),
-            DemoNavigationItem.Create("Tabs", "tabs", "tabcontrol tabview tab tabs document close add", "\uF22C", isDefault: false, static _ => new GalleryTabsPage()),
-            DemoNavigationItem.Create("Layout", "layout", "border dockpanel stackpanel expander separator layout surface", "\uECA5", isDefault: false, static _ => new GalleryLayoutPage()),
-            DemoNavigationItem.Create("Status", "status", "infobar infobadge progressbar progressring personpicture progress ring busy", "\uE916", isDefault: false, static _ => new GalleryStatusPage()),
-            DemoNavigationItem.Create("Accessibility", "accessibility", "screen reader narrator automation keyboard focus contrast rtl", "\uE776", isDefault: false, static _ => new GalleryAccessibilityPage()),
+            DemoNavigationItem.Create("Colors", "colors", "color brush swatch theme resource high contrast accent", "\uE790", isDefault: false, static _ => new GalleryColorsPage(), GalleryControlFamily.Design, "Color tokens and theme brushes", "RadialGradientBrush.png"),
+            DemoNavigationItem.Create("Icons", "icons", "fonticon icon segoe fluent symbols", "\uED58", isDefault: false, static _ => new GalleryIconsPage(), GalleryControlFamily.Design, "Fluent glyphs and icon sources", "IconElement.png"),
+            DemoNavigationItem.Create("Typography", "typography", "text textblock font style type ramp", "\uE8D2", isDefault: false, static _ => new GalleryTypographyPage(), GalleryControlFamily.Design, "Type ramp and text styles", "TextBlock.png"),
+            DemoNavigationItem.Create("Acrylic", "acrylic", "acrylic material blur backdrop tint opacity luminosity fallback", "\uE790", isDefault: false, static _ => new GalleryAcrylicPage(), GalleryControlFamily.Design, "Acrylic material and backdrop", "Acrylic.png"),
+            DemoNavigationItem.Create("Accessibility", "accessibility", "screen reader narrator automation keyboard focus contrast rtl", "\uE776", isDefault: false, static _ => new GalleryAccessibilityPage(), GalleryControlFamily.Design, "Keyboard, contrast, and automation", "Accessibility.png"),
+            DemoNavigationItem.Create("Inputs", "inputs", "textbox passwordbox numberbox slider rangeselector range selector text input validation", "\uE70F", isDefault: false, static _ => new GalleryInputsPage(), GalleryControlFamily.InputAndEditing, "TextBox, NumberBox, Slider", "TextBox.png"),
+            DemoNavigationItem.Create("Selection", "selection", "checkbox radio radiobutton radiobuttons toggle switch toggleswitch combobox rating", "\uE73E", isDefault: false, static _ => new GallerySelectionPage(), GalleryControlFamily.InputAndEditing, "CheckBox, RadioButtons, ComboBox", "ComboBox.png"),
+            DemoNavigationItem.Create("Pickers", "forms", "forms datepicker calendar datepicker timepicker time picker colorpicker colorpickerbutton color picker swatch", "\uE7C3", isDefault: false, static _ => new GalleryFormsPage(), GalleryControlFamily.InputAndEditing, "DatePicker, TimePicker, ColorPicker", "DatePicker.png"),
+            DemoNavigationItem.Create("Editing", "toolkit-extensions", "imagecropper crop tokenizingtextbox token richtexteditor rich text", "\uE943", isDefault: false, static _ => new GalleryToolkitExtensionsPage(), GalleryControlFamily.InputAndEditing, "ImageCropper, RichTextEditor", "RichEditBox.png"),
+            DemoNavigationItem.Create("Buttons", "buttons", "button dropdownbutton splitbutton hyperlinkbutton repeatbutton togglebutton togglesplitbutton splittogglebutton accent icon iconsourceelement animatedicon icon sources animated icon", "\uE8E5", isDefault: false, static _ => new GalleryButtonsPage(), GalleryControlFamily.CommandsAndFeedback, "Buttons and command actions", "Button.png"),
+            DemoNavigationItem.Create("Menus", "menus", "menu menubar contextmenu tooltip dropdown split flyout command dialog message box contentdialog teachingtip commandbar appbartogglebutton app bar toggle radiomenuflyoutitem radio menu", "\uE115", isDefault: false, static _ => new GalleryMenusPage(), GalleryControlFamily.CommandsAndFeedback, "Menus and flyouts", "MenuFlyout.png"),
+            DemoNavigationItem.Create("Status", "status", "infobar info bar progressbar progressring progress ring busy shimmer skeleton loading", "\uE916", isDefault: false, static _ => new GalleryStatusPage(), GalleryControlFamily.CommandsAndFeedback, "InfoBar and progress", "InfoBar.png"),
+            DemoNavigationItem.Create("Data", "data", "collections card listbox listview collection empty state data binding observablecollection datatemplate selection items layout personpicture person picture flipview flip view itemcontainer item container metadatacontrol metadata image", "\uE8FD", isDefault: false, static _ => new GalleryDataPage(), GalleryControlFamily.CollectionsAndData, "Lists and collections", "ListView.png"),
+            DemoNavigationItem.Create("DataGrid", "data grid", "datagrid table tableview grid rows columns sort group filter edit validation", "\uE80A", isDefault: false, static _ => new GalleryDataGridPage(), GalleryControlFamily.CollectionsAndData, "Rows, columns, and sorting", "GridView.png"),
+            DemoNavigationItem.Create("Trees", "trees", "treeview hierarchy expand collapse selection", "\uE8EB", isDefault: false, static _ => new GalleryTreesPage(), GalleryControlFamily.CollectionsAndData, "Hierarchical data", "TreeView.png"),
+            DemoNavigationItem.Create("Navigation", "navigation", "navigationview pane left top compact splitview split view breadcrumbbar breadcrumb pipspager pager selectorbar slide navigation presenter slidenavigationpresenter crossfade infobadge info badge", "\uE700", isDefault: false, static _ => new GalleryNavigationPage(), GalleryControlFamily.Navigation, "NavigationView and wayfinding", "NavigationView.png"),
+            DemoNavigationItem.Create("Tabs", "tabs", "tabcontrol tabview tab tabs document close add", "\uF22C", isDefault: false, static _ => new GalleryTabsPage(), GalleryControlFamily.Navigation, "Tabbed workspaces", "TabView.png"),
+            DemoNavigationItem.Create("Layout", "layout", "border dockpanel stackpanel expander separator layout surface gridsplitter smoothscrollviewer virtualizinguniformgrid virtualizing grid staggeredpanel staggered spacedwrappanel wrap panel relativepanel relative panel propertysizer property sizer switchpresenter switch presenter", "\uECA5", isDefault: false, static _ => new GalleryLayoutPage(), GalleryControlFamily.LayoutAndSettings, "Panels and layout", "Grid.png"),
+            DemoNavigationItem.Create("Settings controls", "upstream", "settingscard settings card settingsexpander settings expander", "\uE8F1", isDefault: false, static _ => new GalleryUpstreamPage(), GalleryControlFamily.LayoutAndSettings, "SettingsCard and SettingsExpander", "Expander.png"),
         ];
 
         /// <summary>
         /// Gets the ordered sequence of navigation items that populate the gallery left pane.
         /// </summary>
         public static IEnumerable<DemoNavigationItem> Items => CatalogItems;
+
+        internal static string? GetSectionHeading(DemoNavigationItem? previous, DemoNavigationItem item)
+        {
+            return item.Family is GalleryControlFamily family && previous?.Family != family
+                ? FamilyDescriptors[(int)family].Title
+                : null;
+        }
 
         /// <summary>
         /// Gets the Settings entry. The shell shows it in the navigation footer, not in <see cref="Items"/>,

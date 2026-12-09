@@ -39,8 +39,10 @@ namespace Fluence.Wpf.Helpers
             double g = color.G / 255.0;
             double b = color.B / 255.0;
 
-            double max = Math.Max(r, Math.Max(g, b));
-            double min = Math.Min(r, Math.Min(g, b));
+            byte maximumChannel = Math.Max(color.R, Math.Max(color.G, color.B));
+            byte minimumChannel = Math.Min(color.R, Math.Min(color.G, color.B));
+            double max = maximumChannel / 255.0;
+            double min = minimumChannel / 255.0;
             double delta = max - min;
 
             double hue = 0;
@@ -48,7 +50,7 @@ namespace Fluence.Wpf.Helpers
             double value = max;
             if (delta > 0)
             {
-                hue = max == r ? 60 * ((g - b) / delta % 6) : max == g ? 60 * (((b - r) / delta) + 2) : 60 * (((r - g) / delta) + 4);
+                hue = maximumChannel == color.R ? 60 * ((g - b) / delta % 6) : maximumChannel == color.G ? 60 * (((b - r) / delta) + 2) : 60 * (((r - g) / delta) + 4);
                 if (hue < 0)
                 {
                     hue += 360;
@@ -106,21 +108,32 @@ namespace Fluence.Wpf.Helpers
             switch (level)
             {
                 case 1:
-                    saturationReduction = 0.12;
-                    valueIncrease = 0.10;
-                    break;
+                    {
+                        saturationReduction = 0.12;
+                        valueIncrease = 0.10;
+                        break;
+                    }
+
                 case 2:
-                    saturationReduction = 0.24;
-                    valueIncrease = 0.18;
-                    break;
+                    {
+                        saturationReduction = 0.24;
+                        valueIncrease = 0.18;
+                        break;
+                    }
+
                 case 3:
-                    saturationReduction = 0.36;
-                    valueIncrease = 0.26;
-                    break;
+                    {
+                        saturationReduction = 0.36;
+                        valueIncrease = 0.26;
+                        break;
+                    }
+
                 default:
-                    saturationReduction = 0;
-                    valueIncrease = 0;
-                    break;
+                    {
+                        saturationReduction = 0;
+                        valueIncrease = 0;
+                        break;
+                    }
             }
             double newSaturation = Math.Max(saturation - saturationReduction, 0);
             double newValue = Math.Min(value + valueIncrease, 1);
@@ -135,21 +148,32 @@ namespace Fluence.Wpf.Helpers
             switch (level)
             {
                 case 1:
-                    saturationIncrease = 0.08;
-                    valueDecrease = 0.12;
-                    break;
+                    {
+                        saturationIncrease = 0.08;
+                        valueDecrease = 0.12;
+                        break;
+                    }
+
                 case 2:
-                    saturationIncrease = 0.12;
-                    valueDecrease = 0.20;
-                    break;
+                    {
+                        saturationIncrease = 0.12;
+                        valueDecrease = 0.20;
+                        break;
+                    }
+
                 case 3:
-                    saturationIncrease = 0.16;
-                    valueDecrease = 0.28;
-                    break;
+                    {
+                        saturationIncrease = 0.16;
+                        valueDecrease = 0.28;
+                        break;
+                    }
+
                 default:
-                    saturationIncrease = 0;
-                    valueDecrease = 0;
-                    break;
+                    {
+                        saturationIncrease = 0;
+                        valueDecrease = 0;
+                        break;
+                    }
             }
             double newSaturation = Math.Min(saturation + saturationIncrease, 1);
             double newValue = Math.Max(value - valueDecrease, 0);
@@ -217,17 +241,19 @@ namespace Fluence.Wpf.Helpers
             double g = color.G / 255.0;
             double b = color.B / 255.0;
 
-            double max = Math.Max(r, Math.Max(g, b));
-            double min = Math.Min(r, Math.Min(g, b));
+            byte maximumChannel = Math.Max(color.R, Math.Max(color.G, color.B));
+            byte minimumChannel = Math.Min(color.R, Math.Min(color.G, color.B));
+            double max = maximumChannel / 255.0;
+            double min = minimumChannel / 255.0;
 
             double h = 0;
             double l = (max + min) / 2.0;
             double s = 0;
-            if (max != min)
+            if (maximumChannel != minimumChannel)
             {
                 double d = max - min;
                 s = l > 0.5 ? d / (2.0 - max - min) : d / (max + min);
-                h = max == r ? ((g - b) / d) + (g < b ? 6 : 0) : max == g ? ((b - r) / d) + 2 : ((r - g) / d) + 4;
+                h = maximumChannel == color.R ? ((g - b) / d) + (g < b ? 6 : 0) : maximumChannel == color.G ? ((b - r) / d) + 2 : ((r - g) / d) + 4;
                 h /= 6.0;
             }
             s = Math.Min(1.0, s * factor);
@@ -302,7 +328,7 @@ namespace Fluence.Wpf.Helpers
             return y > LabThreshold ? (116 * cubeRoot) - 16 : LabKappa * y;
         }
 
-        private static double LinearizeSrgb(byte channel)
+        internal static double LinearizeSrgb(double channel)
         {
             double value = channel / 255.0;
             return value <= 0.04045 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4);

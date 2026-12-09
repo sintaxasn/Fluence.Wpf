@@ -34,6 +34,7 @@ namespace Fluence.Wpf
     /// <summary>
     /// Provides data for the <see cref="AutoSuggestBox.TextChanged"/> event.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The published API permits consumers to derive from this type.")]
     public class AutoSuggestBoxTextChangedEventArgs : EventArgs
     {
         /// <summary>
@@ -47,23 +48,27 @@ namespace Fluence.Wpf
         /// stale asynchronous filtering results. Returns <see langword="true"/> for instances
         /// not raised by an <see cref="AutoSuggestBox"/>.
         /// </summary>
-        /// <returns><see langword="true"/> when the owning box text still matches the text
-        /// captured when the event was raised; otherwise <see langword="false"/>.</returns>
+        /// <returns>
+        /// <see langword="true"/> when no later text change has occurred and, for a lookup,
+        /// the owning box has not cancelled the request; otherwise <see langword="false"/>.
+        /// </returns>
         public bool CheckCurrent()
         {
-            return _owner is null || string.Equals(_owner.Text, _textSnapshot, StringComparison.Ordinal);
+            return _owner is null || (_textVersion == _owner.TextChangeVersion
+                && (_lookupVersion is null || _lookupVersion == _owner.LookupVersion));
         }
 
         /// <summary>
-        /// Captures the owning box and its text at raise time so <see cref="CheckCurrent"/>
+        /// Captures the owning box's versions at raise time so <see cref="CheckCurrent"/>
         /// can detect later changes.
         /// </summary>
         /// <param name="owner">The box raising the event.</param>
-        /// <param name="text">The text at raise time.</param>
-        internal void Capture(AutoSuggestBox owner, string text)
+        /// <param name="isLookup">Whether changes to the lookup lifecycle invalidate this request.</param>
+        internal void Capture(AutoSuggestBox owner, bool isLookup = false)
         {
             _owner = owner;
-            _textSnapshot = text;
+            _textVersion = owner.TextChangeVersion;
+            _lookupVersion = isLookup ? owner.LookupVersion : null;
         }
 
         /// <summary>
@@ -72,8 +77,9 @@ namespace Fluence.Wpf
         private AutoSuggestBox? _owner;
 
         /// <summary>
-        /// The text of the owning box at the moment the event was raised.
+        /// The text revision of the owning box at the moment the event was raised.
         /// </summary>
-        private string? _textSnapshot;
+        private long _textVersion;
+        private long? _lookupVersion;
     }
 }

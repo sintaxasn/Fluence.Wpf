@@ -185,158 +185,158 @@ $desktopShell = $null
 [System.IO.File]::WriteAllText($desktopStatePath, (($desktopState | ConvertTo-Json) + "`n"), [System.Text.UTF8Encoding]::new($false))
 try
 {
-if (-not $KeepDesktop)
-{
-    $desktopShell = New-Object -ComObject Shell.Application
-    $desktopState.minimizeAttempted = $true
-    $desktopShell.MinimizeAll()
-    $desktopState.minimized = $true
-}
-$null = Show-FluenceWindow -Xaml $xaml -Theme Light -Backdrop None -TitleBarIcon $iconPath -Data $captureData -Initialize {
-    param($Window, $Data)
+    if (-not $KeepDesktop)
+    {
+        $desktopShell = New-Object -ComObject Shell.Application
+        $desktopState.minimizeAttempted = $true
+        $desktopShell.MinimizeAll()
+        $desktopState.minimized = $true
+    }
+    $null = Show-FluenceWindow -Xaml $xaml -Theme Light -Backdrop None -TitleBarIcon $iconPath -Data $captureData -Initialize {
+        param($Window, $Data)
 
-    if ($null -eq $Data) { throw 'Capture state was not provided.' }
+        if ($null -eq $Data) { throw 'Capture state was not provided.' }
 
-    $periodMilliseconds = 50
-    $lastFrame = 618
-    $captureFrame = {
-        param([int]$index)
+        $periodMilliseconds = 50
+        $lastFrame = 618
+        $captureFrame = {
+            param([int]$index)
 
-        foreach ($step in $Data.Steps)
-        {
-            if ($step.Frame -ne $index) { continue }
-            if ($step.Theme -ne $Data.CurrentTheme)
+            foreach ($step in $Data.Steps)
             {
-                Set-FluenceTheme -Theme $step.Theme
-                $Data.CurrentTheme = $step.Theme
+                if ($step.Frame -ne $index) { continue }
+                if ($step.Theme -ne $Data.CurrentTheme)
+                {
+                    Set-FluenceTheme -Theme $step.Theme
+                    $Data.CurrentTheme = $step.Theme
+                }
+                if ($step.Accent -ne $Data.CurrentAccent)
+                {
+                    if ($step.Accent -eq 'System') { Set-FluenceAccent -System }
+                    else { Set-FluenceAccent -Color $step.Color }
+                    $Data.CurrentAccent = $step.Accent
+                }
+                break
             }
-            if ($step.Accent -ne $Data.CurrentAccent)
+            $Window.UpdateLayout()
+
+            if ($index -eq 0)
             {
-                if ($step.Accent -eq 'System') { Set-FluenceAccent -System }
-                else { Set-FluenceAccent -Color $step.Color }
-                $Data.CurrentAccent = $step.Accent
+                $progress = $Window.FindName('ProgressIndicator')
+                if ($progress -isnot [System.Windows.FrameworkElement]) { throw 'ProgressIndicator was not found.' }
+                $Data.ProgressTranslate = $progress.Template.FindName('PART_IndeterminateTranslate', $progress)
+                $Data.ProgressTranslate2 = $progress.Template.FindName('PART_IndeterminateTranslate2', $progress)
+                if ($Data.ProgressTranslate -isnot [System.Windows.Media.TranslateTransform] -or
+                    $Data.ProgressTranslate2 -isnot [System.Windows.Media.TranslateTransform])
+                {
+                    throw 'Indeterminate ProgressBar animation transforms were not found.'
+                }
+                $progressOrigin = $progress.TransformToAncestor($Window).Transform([System.Windows.Point]::new(0, 0))
+                $Data.ProgressBounds = [ordered]@{
+                    x = [Math]::Round($progressOrigin.X, 2)
+                    y = [Math]::Round($progressOrigin.Y, 2)
+                    width = [Math]::Round($progress.ActualWidth, 2)
+                    height = [Math]::Round($progress.ActualHeight, 2)
+                }
             }
-            break
-        }
-        $Window.UpdateLayout()
 
-        if ($index -eq 0)
-        {
-            $progress = $Window.FindName('ProgressIndicator')
-            if ($progress -isnot [System.Windows.FrameworkElement]) { throw 'ProgressIndicator was not found.' }
-            $Data.ProgressTranslate = $progress.Template.FindName('PART_IndeterminateTranslate', $progress)
-            $Data.ProgressTranslate2 = $progress.Template.FindName('PART_IndeterminateTranslate2', $progress)
-            if ($Data.ProgressTranslate -isnot [System.Windows.Media.TranslateTransform] -or
-                $Data.ProgressTranslate2 -isnot [System.Windows.Media.TranslateTransform])
+            $screenOrigin = $Window.PointToScreen([System.Windows.Point]::new(0, 0))
+            $screenEnd = $Window.PointToScreen([System.Windows.Point]::new($Window.ActualWidth, $Window.ActualHeight))
+            $width = [Math]::Max(1, [int][Math]::Round($screenEnd.X - $screenOrigin.X))
+            $height = [Math]::Max(1, [int][Math]::Round($screenEnd.Y - $screenOrigin.Y))
+            $background = $Window.TryFindResource('ApplicationBackgroundBrush')
+            $primaryAccent = $Window.TryFindResource('AccentFillColorDefaultBrush')
+            if ($background -isnot [System.Windows.Media.Brush])
             {
-                throw 'Indeterminate ProgressBar animation transforms were not found.'
+                throw 'ApplicationBackgroundBrush was not published.'
             }
-            $progressOrigin = $progress.TransformToAncestor($Window).Transform([System.Windows.Point]::new(0, 0))
-            $Data.ProgressBounds = [ordered]@{
-                x = [Math]::Round($progressOrigin.X, 2)
-                y = [Math]::Round($progressOrigin.Y, 2)
-                width = [Math]::Round($progress.ActualWidth, 2)
-                height = [Math]::Round($progress.ActualHeight, 2)
+            if ($primaryAccent -isnot [System.Windows.Media.SolidColorBrush])
+            {
+                throw 'AccentFillColorDefaultBrush was not published as a solid brush.'
             }
-        }
 
-        $screenOrigin = $Window.PointToScreen([System.Windows.Point]::new(0, 0))
-        $screenEnd = $Window.PointToScreen([System.Windows.Point]::new($Window.ActualWidth, $Window.ActualHeight))
-        $width = [Math]::Max(1, [int][Math]::Round($screenEnd.X - $screenOrigin.X))
-        $height = [Math]::Max(1, [int][Math]::Round($screenEnd.Y - $screenOrigin.Y))
-        $background = $Window.TryFindResource('ApplicationBackgroundBrush')
-        $primaryAccent = $Window.TryFindResource('AccentFillColorDefaultBrush')
-        if ($background -isnot [System.Windows.Media.Brush])
-        {
-            throw 'ApplicationBackgroundBrush was not published.'
-        }
-        if ($primaryAccent -isnot [System.Windows.Media.SolidColorBrush])
-        {
-            throw 'AccentFillColorDefaultBrush was not published as a solid brush.'
-        }
-
-        $name = 'frame-{0:D4}.png' -f $index
-        $framePath = Join-Path $Data.FramesDirectory $name
-        $bitmap = [System.Drawing.Bitmap]::new($width, $height)
-        try
-        {
-            $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+            $name = 'frame-{0:D4}.png' -f $index
+            $framePath = Join-Path $Data.FramesDirectory $name
+            $bitmap = [System.Drawing.Bitmap]::new($width, $height)
             try
             {
-                $graphics.CopyFromScreen([int][Math]::Round($screenOrigin.X),
-                    [int][Math]::Round($screenOrigin.Y), 0, 0,
-                    [System.Drawing.Size]::new($width, $height))
+                $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+                try
+                {
+                    $graphics.CopyFromScreen([int][Math]::Round($screenOrigin.X),
+                        [int][Math]::Round($screenOrigin.Y), 0, 0,
+                        [System.Drawing.Size]::new($width, $height))
+                }
+                finally { $graphics.Dispose() }
+                $bitmap.Save($framePath, [System.Drawing.Imaging.ImageFormat]::Png)
             }
-            finally { $graphics.Dispose() }
-            $bitmap.Save($framePath, [System.Drawing.Imaging.ImageFormat]::Png)
-        }
-        finally { $bitmap.Dispose() }
+            finally { $bitmap.Dispose() }
 
-        $Data.Frames.Add([ordered]@{
-            index = $index
-            file = "frames/$name"
-            nominalMilliseconds = $index * $periodMilliseconds
-            actualMilliseconds = [Math]::Round($Data.Clock.Elapsed.TotalMilliseconds, 2)
-            theme = $Data.CurrentTheme
-            accent = $Data.CurrentAccent
-            publishedPrimaryAccentColor = $primaryAccent.Color.ToString()
-            width = $width
-            height = $height
-            progressTranslateX = [Math]::Round($Data.ProgressTranslate.X, 2)
-            progressTranslate2X = [Math]::Round($Data.ProgressTranslate2.X, 2)
-        })
-    }.GetNewClosure()
+            $Data.Frames.Add([ordered]@{
+                    index = $index
+                    file = "frames/$name"
+                    nominalMilliseconds = $index * $periodMilliseconds
+                    actualMilliseconds = [Math]::Round($Data.Clock.Elapsed.TotalMilliseconds, 2)
+                    theme = $Data.CurrentTheme
+                    accent = $Data.CurrentAccent
+                    publishedPrimaryAccentColor = $primaryAccent.Color.ToString()
+                    width = $width
+                    height = $height
+                    progressTranslateX = [Math]::Round($Data.ProgressTranslate.X, 2)
+                    progressTranslate2X = [Math]::Round($Data.ProgressTranslate2.X, 2)
+                })
+        }.GetNewClosure()
 
-    $timer = [System.Windows.Threading.DispatcherTimer]::new()
-    $timer.Interval = [TimeSpan]::FromMilliseconds(10)
-    $timer.add_Tick({
-        try
-        {
-            if ($Data.NextFrame -le $lastFrame -and
-                $Data.Clock.Elapsed.TotalMilliseconds -ge ($Data.NextFrame * $periodMilliseconds))
-            {
-                & $captureFrame $Data.NextFrame
-                $Data.NextFrame++
-            }
-            if ($Data.NextFrame -gt $lastFrame)
-            {
-                $timer.Stop()
-                $Window.Close()
-            }
-        }
-        catch
-        {
-            $Data.Failure = $_.ToString()
-            $timer.Stop()
-            $Window.Close()
-        }
-    }.GetNewClosure())
+        $timer = [System.Windows.Threading.DispatcherTimer]::new()
+        $timer.Interval = [TimeSpan]::FromMilliseconds(10)
+        $timer.add_Tick({
+                try
+                {
+                    if ($Data.NextFrame -le $lastFrame -and
+                        $Data.Clock.Elapsed.TotalMilliseconds -ge ($Data.NextFrame * $periodMilliseconds))
+                    {
+                        & $captureFrame $Data.NextFrame
+                        $Data.NextFrame++
+                    }
+                    if ($Data.NextFrame -gt $lastFrame)
+                    {
+                        $timer.Stop()
+                        $Window.Close()
+                    }
+                }
+                catch
+                {
+                    $Data.Failure = $_.ToString()
+                    $timer.Stop()
+                    $Window.Close()
+                }
+            }.GetNewClosure())
 
-    $Window.add_Loaded({
-        $state = $Data
-        $renderFrame = $captureFrame
-        $samplingTimer = $timer
-        $hostWindow = $Window
-        $warmup = [System.Windows.Threading.DispatcherTimer]::new()
-        $warmup.Interval = [TimeSpan]::FromMilliseconds(250)
-        $warmup.add_Tick({
-            $warmup.Stop()
-            try
-            {
-                $state.Clock = [System.Diagnostics.Stopwatch]::StartNew()
-                & $renderFrame 0
-                $state.NextFrame = 1
-                $samplingTimer.Start()
-            }
-            catch
-            {
-                $state.Failure = $_.ToString()
-                $hostWindow.Close()
-            }
-        }.GetNewClosure())
-        $warmup.Start()
-    }.GetNewClosure())
-}
+        $Window.add_Loaded({
+                $state = $Data
+                $renderFrame = $captureFrame
+                $samplingTimer = $timer
+                $hostWindow = $Window
+                $warmup = [System.Windows.Threading.DispatcherTimer]::new()
+                $warmup.Interval = [TimeSpan]::FromMilliseconds(250)
+                $warmup.add_Tick({
+                        $warmup.Stop()
+                        try
+                        {
+                            $state.Clock = [System.Diagnostics.Stopwatch]::StartNew()
+                            & $renderFrame 0
+                            $state.NextFrame = 1
+                            $samplingTimer.Start()
+                        }
+                        catch
+                        {
+                            $state.Failure = $_.ToString()
+                            $hostWindow.Close()
+                        }
+                    }.GetNewClosure())
+                $warmup.Start()
+            }.GetNewClosure())
+    }
 }
 catch
 {
@@ -393,9 +393,10 @@ $timeline = [ordered]@{
     loopStartFrame = 0
     loopEndExclusiveFrame = 610
     transitions = @($steps | ForEach-Object {
-        [ordered]@{ second = $_.Frame / 20; frame = $_.Frame; theme = $_.Theme; accent = $_.Accent;
-            color = if ($null -eq $_.Color) { $null } else { $_.Color.ToString() } }
-    })
+            [ordered]@{ second = $_.Frame / 20; frame = $_.Frame; theme = $_.Theme; accent = $_.Accent;
+                color = if ($null -eq $_.Color) { $null } else { $_.Color.ToString() }
+            }
+        })
     firstAndReturnLightFramesByteIdentical = $frameZeroHash -eq $returnLightHash
     firstLightSha256 = $frameZeroHash
     returnLightSha256 = $returnLightHash

@@ -28,9 +28,52 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #>
 
 
-param([switch]$CheckAll)
+param([switch]$CheckAll, [switch]$IncludeUntracked)
 
 $ErrorActionPreference = "Stop"
+
+if ($IncludeUntracked -and -not $CheckAll) {
+    [Console]::Error.WriteLine("-IncludeUntracked requires -CheckAll.")
+    exit 2
+}
+
+function Get-GitFilePaths {
+    param([string]$ProjectRoot, [switch]$IncludeOthers)
+
+    # Git's NUL format preserves whitespace, newlines, and names that Git would quote.
+    $start = [System.Diagnostics.ProcessStartInfo]::new()
+    $start.FileName = "git"
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    # WorkingDirectory avoids native argument quoting and remains available in Windows PowerShell.
+    $start.WorkingDirectory = $ProjectRoot
+    $start.Arguments = "ls-files -z --cached"
+    if ($IncludeOthers) {
+        $start.Arguments += " --others --exclude-standard"
+    }
+
+    $process = [System.Diagnostics.Process]::Start($start)
+    try {
+        $output = [System.IO.MemoryStream]::new()
+        try {
+            $process.StandardOutput.BaseStream.CopyTo($output)
+            $errorText = $process.StandardError.ReadToEnd()
+            $process.WaitForExit()
+            if ($process.ExitCode -ne 0) {
+                throw "git ls-files failed with exit $($process.ExitCode): $errorText"
+            }
+            $result = [System.Text.Encoding]::UTF8.GetString($output.ToArray())
+            return @($result.Split([char]0) | Where-Object { $_.Length -gt 0 })
+        }
+        finally {
+            $output.Dispose()
+        }
+    }
+    finally {
+        $process.Dispose()
+    }
+}
 
 function Get-ProjectRoot {
     if (-not [string]::IsNullOrWhiteSpace($env:CLAUDE_PROJECT_DIR)) {
@@ -219,14 +262,12 @@ $projectRoot = Get-ProjectRoot
 
 # Extensions whose content this check inspects (line endings, banned APIs, dashes, hex).
 $extensions = New-Object "System.Collections.Generic.HashSet[string]" ([System.StringComparer]::OrdinalIgnoreCase)
-@(".cs", ".xaml", ".csproj", ".props", ".targets", ".sln", ".slnx", ".md", ".yml", ".yaml", ".json", ".ps1", ".psm1", ".psd1", ".ps1xml") | ForEach-Object { [void]$extensions.Add($_) }
+@(".cs", ".xaml", ".csproj", ".props", ".targets", ".sln", ".slnx", ".md", ".yml", ".yaml", ".json", ".bat", ".cmd", ".ps1", ".psm1", ".psd1", ".ps1xml") | ForEach-Object { [void]$extensions.Add($_) }
 
-# UTF-8 BOM is mandated for these source types except skill entrypoints, whose YAML
-# frontmatter must start at the first byte. Other tracked types
-# (.yml/.yaml/.json/.ps1/.psm1/.psd1/.sln/.slnx) are still checked for line endings and content,
-# but not for a BOM.
+# Windows PowerShell 5.1 needs the BOM to recognize UTF-8 source.
 $bomExtensions = New-Object "System.Collections.Generic.HashSet[string]" ([System.StringComparer]::OrdinalIgnoreCase)
-@(".cs", ".xaml", ".csproj", ".props", ".targets", ".md") | ForEach-Object { [void]$bomExtensions.Add($_) }
+@(".cs", ".xaml", ".csproj", ".props", ".targets", ".md", ".ps1", ".psm1", ".psd1", ".ps1xml") | ForEach-Object { [void]$bomExtensions.Add($_) }
+$strictUtf8 = [System.Text.UTF8Encoding]::new($false, $true)
 
 $fullPaths = New-Object "System.Collections.Generic.List[string]"
 $relativePaths = New-Object "System.Collections.Generic.List[string]"
@@ -235,9 +276,11 @@ if ($CheckAll) {
     # Repo-wide gate (CI). Sweep every tracked file of a checked type and apply the same
     # text-policy checks the edit hook applies per file. Generated XAML is emitted byte-for-byte
     # by DesignTimeResourceWriter and is not hand-authored, so it is excluded.
-    $tracked = & git -C $projectRoot ls-files
-    foreach ($rel in $tracked) {
+    $files = Get-GitFilePaths -ProjectRoot $projectRoot -IncludeOthers:$IncludeUntracked
+    $seenFiles = New-Object "System.Collections.Generic.HashSet[string]" ([System.StringComparer]::Ordinal)
+    foreach ($rel in $files) {
         if ([string]::IsNullOrWhiteSpace($rel)) { continue }
+        if (-not $seenFiles.Add($rel)) { continue }
 
         $extension = [System.IO.Path]::GetExtension($rel)
         if (-not $extensions.Contains($extension)) { continue }
@@ -324,11 +367,13 @@ for ($i = 0; $i -lt $fullPaths.Count; $i++) {
         $hasBom = $false
     }
 
-    $isSkillEntrypoint = $relativePath -cmatch '^skills/[^/]+/SKILL[.]md$'
-    if ($isSkillEntrypoint -and $hasBom) {
-        $violations.Add("$relativePath must be UTF-8 without BOM so YAML frontmatter starts at the first byte.")
+    $requiresBomFree = $extension -in '.json', '.yaml', '.yml', '.bat', '.cmd' -or
+        [System.IO.Path]::GetFileName($path) -ceq 'SKILL.md' -or
+        $relativePath -cmatch '^\.github/instructions/[^/]+[.]md$'
+    if ($requiresBomFree -and $hasBom) {
+        $violations.Add("$relativePath must be UTF-8 without BOM.")
     }
-    elseif (-not $isSkillEntrypoint -and -not $hasBom -and $bomExtensions.Contains($extension)) {
+    elseif (-not $requiresBomFree -and -not $hasBom -and $bomExtensions.Contains($extension)) {
         $violations.Add("$relativePath must be UTF-8 with BOM.")
     }
 
@@ -339,7 +384,13 @@ for ($i = 0; $i -lt $fullPaths.Count; $i++) {
         }
     }
 
-    $text = [System.Text.Encoding]::UTF8.GetString($bytes)
+    try {
+        $text = $strictUtf8.GetString($bytes)
+    }
+    catch [System.Text.DecoderFallbackException] {
+        $violations.Add("$relativePath contains invalid UTF-8 bytes.")
+        continue
+    }
     $isCSharp = [string]::Equals($extension, ".cs", [System.StringComparison]::OrdinalIgnoreCase)
     $isXaml = [string]::Equals($extension, ".xaml", [System.StringComparison]::OrdinalIgnoreCase)
     $isMarkdown = [string]::Equals($extension, ".md", [System.StringComparison]::OrdinalIgnoreCase)
@@ -432,5 +483,6 @@ if ($violations.Count -gt 0) {
 }
 
 if ($CheckAll) {
-    [Console]::Out.WriteLine("Text-policy check passed: $($fullPaths.Count) tracked file(s) checked.")
+    $scope = if ($IncludeUntracked) { "tracked and nonignored untracked" } else { "tracked" }
+    [Console]::Out.WriteLine("Text-policy check passed: $($fullPaths.Count) $scope file(s) checked.")
 }

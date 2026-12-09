@@ -35,6 +35,8 @@ namespace Fluence.Wpf.Controls
     /// top-level <see cref="MenuItem"/> entry receives the shared Fluent <c language="xaml">MenuItem</c>
     /// style and opens a flyout-styled popup for its sub-items.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class Menu : System.Windows.Controls.Menu
     {
         /// <summary>

@@ -27,6 +27,7 @@
  */
 
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
@@ -50,7 +51,7 @@ namespace Fluence.Wpf.Demo.Pages
     /// into this card by <c language="csharp">DemoSamplePageWiring.Apply</c>.
     /// </para>
     /// </remarks>
-    public partial class DemoSampleControl : ContentControl
+    internal sealed partial class DemoSampleControl : ContentControl
     {
         private const double SourceFontSize = 12;
         private const double SourceLineHeight = 18;
@@ -65,6 +66,12 @@ namespace Fluence.Wpf.Demo.Pages
                 typeof(string),
                 typeof(DemoSampleControl),
                 new FrameworkPropertyMetadata(string.Empty, OnSampleDescriptionChanged));
+
+        /// <summary>
+        /// Identifies the stable sample identifier used for direct gallery navigation.
+        /// </summary>
+        public static readonly DependencyProperty SampleIdProperty =
+            DependencyProperty.Register(nameof(SampleId), typeof(string), typeof(DemoSampleControl), new FrameworkPropertyMetadata(string.Empty));
 
         /// <summary>
         /// Identifies the <see cref="XamlSource"/> dependency property.
@@ -117,15 +124,46 @@ namespace Fluence.Wpf.Demo.Pages
                 new FrameworkPropertyMetadata(defaultValue: null, OnRightRailContentChanged));
 
         private bool _sourceLoaded;
+        private bool _rightRailBelow;
 
         public DemoSampleControl()
         {
             InitializeComponent();
+#if NET10_0_OR_GREATER
+            AutomationProperties.SetHeadingLevel(SampleDescriptionTextBlock, AutomationHeadingLevel.Level2);
+#endif
             UpdateSampleDescriptionVisibility();
             UpdateDemoContentVisibility();
             UpdateOutputVisibility();
             UpdateRightRailVisibility();
             UpdateSourceVisibility();
+        }
+
+        /// <summary>
+        /// Moves this sample's options below its demo area when the caller needs the full card width.
+        /// </summary>
+        /// <param name="below">True to place the options below the demo, or false to place them beside it.</param>
+        internal void SetRightRailBelow(bool below)
+        {
+            if (_rightRailBelow == below)
+            {
+                return;
+            }
+
+            _rightRailBelow = below;
+            if (SampleContentGrid.RowDefinitions.Count is 0)
+            {
+                SampleContentGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+                SampleContentGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
+
+            SampleContentGrid.ColumnDefinitions[1].Width = below ? new GridLength(0) : GridLength.Auto;
+            Grid.SetRow(RightRailBorder, below ? 1 : 0);
+            Grid.SetColumn(RightRailBorder, below ? 0 : 1);
+            Grid.SetColumnSpan(RightRailBorder, below ? 2 : 1);
+            RightRailBorder.BorderThickness = below ? new Thickness(0, 1, 0, 0) : new Thickness(1, 0, 0, 0);
+            RightRailBorder.CornerRadius = below ? new CornerRadius(0) : new CornerRadius(0, 8, 0, 0);
+            DemoRegionGrid.SetResourceReference(MarginProperty, below ? "DemoSampleInnerCardPadding" : "DemoSampleCardPadding");
         }
 
         /// <summary>
@@ -136,6 +174,15 @@ namespace Fluence.Wpf.Demo.Pages
         {
             get => (string)GetValue(SampleDescriptionProperty);
             set => SetValue(SampleDescriptionProperty, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the stable identifier for this sample within its gallery page.
+        /// </summary>
+        public string SampleId
+        {
+            get => (string)GetValue(SampleIdProperty);
+            set => SetValue(SampleIdProperty, value);
         }
 
         /// <summary>
@@ -302,7 +349,7 @@ namespace Fluence.Wpf.Demo.Pages
             SourceContentHost?.SetCurrentValue(ContentProperty, value: null);
 
             UpdateSourceVisibility();
-            if ((SourceExpander?.IsExpanded) is true)
+            if ((SourceExpander?.IsExpanded).GetValueOrDefault())
             {
                 LoadSourceTabs();
             }
@@ -356,7 +403,7 @@ namespace Fluence.Wpf.Demo.Pages
             SourceContentHost.SetCurrentValue(ContentProperty, pane);
         }
 
-        private static Grid CreateSourcePane(string source, DemoSourceLanguage language)
+        private Grid CreateSourcePane(string source, DemoSourceLanguage language)
         {
             Grid panel = new();
 
@@ -365,13 +412,13 @@ namespace Fluence.Wpf.Demo.Pages
             viewer.MinHeight = SourceViewerMinHeight;
             _ = panel.Children.Add(viewer);
 
-            Border copyButtonHost = CreateCopyButtonHost(CreateCopyButton(source));
+            Border copyButtonHost = CreateCopyButtonHost(CreateCopyButton(source, language));
             _ = panel.Children.Add(copyButtonHost);
 
             return panel;
         }
 
-        private static Border CreateCopyButtonHost(Controls.Button copyButton)
+        private Border CreateCopyButtonHost(Controls.Button copyButton)
         {
             Border border = new()
             {
@@ -388,8 +435,9 @@ namespace Fluence.Wpf.Demo.Pages
             return border;
         }
 
-        private static Controls.Button CreateCopyButton(string source)
+        private Controls.Button CreateCopyButton(string source, DemoSourceLanguage language)
         {
+            string label = language is DemoSourceLanguage.Xaml ? "Copy XAML source" : "Copy C# source";
             Controls.Button button = new()
             {
                 Name = "CopySourceButton",
@@ -399,7 +447,9 @@ namespace Fluence.Wpf.Demo.Pages
                 MinWidth = 0,
                 Padding = GetThicknessResource("DemoSourceCopyButtonPadding", new Thickness(8, 4, 8, 4)),
                 Tag = source,
+                ToolTip = label,
             };
+            AutomationProperties.SetName(button, label);
             button.Click += OnCopySourceButtonClick;
             return button;
         }
@@ -413,9 +463,9 @@ namespace Fluence.Wpf.Demo.Pages
             }
         }
 
-        private static Thickness GetThicknessResource(string key, Thickness fallback)
+        private Thickness GetThicknessResource(string key, Thickness fallback)
         {
-            return Application.Current?.TryFindResource(key) is Thickness value ? value : fallback;
+            return TryFindResource(key) is Thickness value ? value : fallback;
         }
     }
 }

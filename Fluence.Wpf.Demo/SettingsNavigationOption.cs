@@ -32,7 +32,7 @@ namespace Fluence.Wpf.Demo
     /// <summary>
     /// Navigation layout choices shown on the demo Settings page.
     /// </summary>
-    public enum SettingsNavigationOption
+    internal enum SettingsNavigationOption
     {
         /// <summary>
         /// Use a horizontal top navigation strip.
@@ -48,5 +48,10 @@ namespace Fluence.Wpf.Demo
         /// Use the compact left navigation pane.
         /// </summary>
         LeftCompact = 2,
+
+        /// <summary>
+        /// Use an expanded or compact left pane according to the window width.
+        /// </summary>
+        Automatic = 3,
     }
 }

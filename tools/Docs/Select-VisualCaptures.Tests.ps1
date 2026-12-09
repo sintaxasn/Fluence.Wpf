@@ -116,6 +116,10 @@ Describe 'Select-VisualCaptures' {
         $realMap.Captures.Count | Should -BeGreaterThan 0
         @($realMap.Captures | Where-Object { $_.Id -like 'controls/*' -and
             $_.Inputs -notcontains 'Fluence.Wpf.Tests/Tools/GalleryScreenshotHarness.cs' }).Count | Should -Be 0
+        @($realMap.Captures | Where-Object { $_.Inputs -contains 'Fluence.Wpf/Themes/Controls/Button.xaml' -and
+            $_.Inputs -notcontains 'Fluence.Wpf/Controls/ButtonBorderBrushConverter.cs' }).Count | Should -Be 0
+        @($realMap.Captures | Where-Object { $_.Family -eq 'gallery/toolkit-extensions' -and
+            $_.Inputs -notcontains 'Fluence.Wpf.Demo/Resources/SampleMedia/AlpineLake.jpg' }).Count | Should -Be 0
         foreach ($family in @('auto-suggest-box', 'combo-box', 'date-picker', 'drop-down-button', 'menu', 'split-button', 'time-picker', 'toggle-split-button')) {
             foreach ($theme in @('light', 'dark')) {
                 @($realMap.Captures.Id) | Should -Contain "controls/$family-$theme-open.png"
@@ -159,12 +163,12 @@ Describe 'Select-VisualCaptures' {
     It 'declares acrylic software fallback and native material scenes separately' {
         $map = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'VisualCaptureMap.psd1') -SkipLimitCheck
         foreach ($theme in @('light', 'dark')) {
-            foreach ($id in @("gallery/acrylic-$theme.png", "gallery/acrylic-sample-01-$theme.png", "gallery/acrylic-sample-02-$theme.png", "controls/acrylic-$theme-fallback.png")) {
+            foreach ($id in @("gallery-home-$theme.png", "gallery/home-$theme.png", "gallery/acrylic-$theme.png", "gallery/acrylic-sample-01-$theme.png", "gallery/acrylic-sample-02-$theme.png", "controls/acrylic-$theme-fallback.png")) {
                 $entry = @($map.Captures | Where-Object Id -CEQ $id)
                 $entry.Count | Should -Be 1
                 $entry[0].Mode | Should -Be 'WpfRenderFallback'
             }
-            foreach ($id in @("controls/acrylic-page-$theme-native.png", "controls/acrylic-direct-$theme-native.png", "controls/acrylic-host-$theme-native.png")) {
+            foreach ($id in @("controls/acrylic-page-$theme-native.png", "controls/acrylic-default-$theme-native.png", "controls/acrylic-host-$theme-native.png")) {
                 $entry = @($map.Captures | Where-Object Id -CEQ $id)
                 $entry.Count | Should -Be 1
                 $entry[0].Mode | Should -Be 'NativeScreen'
@@ -183,8 +187,8 @@ Describe 'Select-VisualCaptures' {
         [xml]$xaml = $xamlAssignment.Right.Expression.Value
         $categories = @($xaml.SelectNodes("//*[local-name()='ListBox' and @*[local-name()='Name']='CategoryList']/*[local-name()='ListBoxItem']") |
             ForEach-Object { [string]$_.Content })
-        $categories.Count | Should -Be 10
-        ($categories[-2..-1] -join ',') | Should -BeExactly 'Acrylic,Layout'
+        $categories.Count | Should -Be 13
+        ($categories -join ',') | Should -BeExactly 'Inputs,Color,Selection,Commands,Data,Navigation,Status,Surfaces,Acrylic,Layout,Workflows,Editing,Panels'
 
         $capturePath = Join-Path $repo 'Fluence.Wpf.PowerShell.Module/build/Capture-ControlsTour.ps1'
         $capture = [System.Management.Automation.Language.Parser]::ParseFile($capturePath, [ref]$null, [ref]$null)
@@ -226,7 +230,7 @@ Describe 'Select-VisualCaptures' {
     It 'tracks the material controller, source map, budget, policy, and recipe inputs in every Acrylic scene' {
         $map = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'VisualCaptureMap.psd1') -SkipLimitCheck
         $acrylic = @($map.Captures | Where-Object { $_.Id -like 'controls/acrylic-*' -or $_.Id -like 'gallery/acrylic-*' })
-        $acrylic.Count | Should -Be 14
+        $acrylic.Count | Should -Be 16
         $required = @(
             'Fluence.Wpf/AcrylicMaterialRecipe.cs',
             'Fluence.Wpf/Theming/AcrylicRecipeFactory.cs',
@@ -259,7 +263,10 @@ Describe 'Select-VisualCaptures' {
             'Fluence.Wpf/Theming/FluenceThemeEngine.cs',
             'Fluence.Wpf/Helpers/AcrylicFallbackReason.cs',
             'Fluence.Wpf/Helpers/IAcrylicPowerNative.cs',
-            'Fluence.Wpf/Native/NonOwningWindowHandle.cs'
+            'Fluence.Wpf/Native/NonOwningWindowHandle.cs',
+            'Fluence.Wpf/Themes/Controls/CheckBox.xaml',
+            'Fluence.Wpf/Themes/Controls/ComboBox.xaml',
+            'Fluence.Wpf/Themes/Controls/Slider.xaml'
         )
         foreach ($entry in $acrylic) {
             foreach ($input in $required) {
@@ -302,7 +309,7 @@ Describe 'Select-VisualCaptures' {
     It 'selects the real Acrylic map with its binary shader and noise inputs' {
         $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
         $map = Join-Path $PSScriptRoot 'VisualCaptureMap.psd1'
-        $result = & $selector -RepositoryRoot $repo -MapPath $map -CaptureId 'controls/acrylic-direct-light-native.png'
+        $result = & $selector -RepositoryRoot $repo -MapPath $map -CaptureId 'controls/acrylic-default-light-native.png'
         @($result.candidates).Count | Should -Be 8
         @($result.candidates | Where-Object { $_.family -cne 'controls/acrylic' }).Count | Should -Be 0
         @($result.candidates | Where-Object { $_.mode -cne 'NativeScreen' -and $_.mode -cne 'WpfRenderFallback' }).Count | Should -Be 0

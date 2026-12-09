@@ -28,10 +28,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #>
 
 
-# The Core library targets .NET 8, which first shipped with PowerShell 7.4.
-if ($PSEdition -eq 'Core' -and $PSVersionTable.PSVersion -lt [version]'7.4')
+# The Core library targets .NET 10, which first shipped with PowerShell 7.6.
+if ($PSEdition -eq 'Core' -and $PSVersionTable.PSVersion -lt [version]'7.6')
 {
-    throw 'Fluence.Wpf.PowerShell requires PowerShell 7.4 or later on Core, or Windows PowerShell 5.1.'
+    throw 'Fluence.Wpf.PowerShell requires PowerShell 7.6 or later on Core, or Windows PowerShell 5.1.'
 }
 
 $script:ModuleRoot = $PSScriptRoot
@@ -53,7 +53,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
 # Dot-source private then public functions.
 $private = @(Get-ChildItem -LiteralPath (Join-Path $script:ModuleRoot 'Private') -Filter '*.ps1' -File -ErrorAction Stop)
-$public  = @(Get-ChildItem -LiteralPath (Join-Path $script:ModuleRoot 'Public') -Filter '*.ps1' -File -ErrorAction Stop)
+$public = @(Get-ChildItem -LiteralPath (Join-Path $script:ModuleRoot 'Public') -Filter '*.ps1' -File -ErrorAction Stop)
 if ($private.Count -eq 0 -or $public.Count -eq 0)
 {
     throw 'Fluence.Wpf.PowerShell package is incomplete: Private and Public must each contain function scripts.'

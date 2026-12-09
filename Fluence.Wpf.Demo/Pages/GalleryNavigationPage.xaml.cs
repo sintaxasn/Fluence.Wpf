@@ -31,54 +31,100 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryNavigationPage : Page
+    internal sealed partial class GalleryNavigationPage : Page
     {
         private static readonly string LeftNavigationViewXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Navigation.LeftNavigationView",
-                                                            "    <Border\n" +
-                                                            "        Height=\"320\">\n" +
-                                                            "        <fluence:NavigationView\n" +
-                                                            "            PaneDisplayMode=\"Left\">\n" +
-                                                            "            <fluence:NavigationView.PaneHeader>\n" +
-                                                            "                <TextBlock\n" +
-                                                            "                    Margin=\"12,8\"\n" +
-                                                            "                    Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
-                                                            "                    Text=\"Navigation\" />\n" +
-                                                            "            </fluence:NavigationView.PaneHeader>\n" +
-                                                            "            <fluence:NavigationViewItem\n" +
-                                                            "                Content=\"Home\"\n" +
-                                                            "                IsSelected=\"True\">\n" +
-                                                            "                <fluence:NavigationViewItem.Icon>\n" +
-                                                            "                    <fluence:FontIcon Glyph=\"&#xE80F;\" IconFontSize=\"16\" />\n" +
-                                                            "                </fluence:NavigationViewItem.Icon>\n" +
-                                                            "            </fluence:NavigationViewItem>\n" +
-                                                            "            <fluence:NavigationViewItemHeader Content=\"Workspace\" />\n" +
-                                                            "            <fluence:NavigationViewItem Content=\"Files\">\n" +
-                                                            "                <fluence:NavigationViewItem.Icon>\n" +
-                                                            "                    <fluence:FontIcon Glyph=\"&#xE8B7;\" IconFontSize=\"16\" />\n" +
-                                                            "                </fluence:NavigationViewItem.Icon>\n" +
-                                                            "            </fluence:NavigationViewItem>\n" +
-                                                            "            <fluence:NavigationViewItemSeparator />\n" +
-                                                            "            <fluence:NavigationViewItem Content=\"Reports\">\n" +
-                                                            "                <fluence:NavigationViewItem.Icon>\n" +
-                                                            "                    <fluence:FontIcon Glyph=\"&#xE9D9;\" IconFontSize=\"16\" />\n" +
-                                                            "                </fluence:NavigationViewItem.Icon>\n" +
-                                                            "            </fluence:NavigationViewItem>\n" +
-                                                            "        </fluence:NavigationView>\n" +
-                                                            "    </Border>\n");
+            "    <Border Height=\"320\">\n" +
+            "        <fluence:NavigationView\n" +
+            "            x:Name=\"LeftNavigationDemo\"\n" +
+            "            IsPaneOpen=\"False\"\n" +
+            "            ItemInvoked=\"NavigationDemo_ItemInvoked\"\n" +
+            "            PaneDisplayMode=\"Left\">\n" +
+            "            <fluence:NavigationView.PaneHeader>\n" +
+            "                <TextBlock\n" +
+            "                    Margin=\"12,8\"\n" +
+            "                    Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
+            "                    Text=\"Navigation\" />\n" +
+            "            </fluence:NavigationView.PaneHeader>\n" +
+            "            <fluence:NavigationViewItem\n" +
+            "                x:Name=\"LeftNavigationHomeItem\"\n" +
+            "                Content=\"Home\"\n" +
+            "                IsSelected=\"True\">\n" +
+            "                <fluence:NavigationViewItem.Icon>\n" +
+            "                    <fluence:FontIcon Glyph=\"&#xE80F;\" IconFontSize=\"16\" />\n" +
+            "                </fluence:NavigationViewItem.Icon>\n" +
+            "            </fluence:NavigationViewItem>\n" +
+            "            <fluence:NavigationViewItemHeader Content=\"Workspace\" />\n" +
+            "            <fluence:NavigationViewItem Content=\"Files\">\n" +
+            "                <fluence:NavigationViewItem.Icon>\n" +
+            "                    <fluence:FontIcon Glyph=\"&#xE8B7;\" IconFontSize=\"16\" />\n" +
+            "                </fluence:NavigationViewItem.Icon>\n" +
+            "                <fluence:NavigationViewItem.InfoBadge>\n" +
+            "                    <fluence:InfoBadge Value=\"12\" />\n" +
+            "                </fluence:NavigationViewItem.InfoBadge>\n" +
+            "            </fluence:NavigationViewItem>\n" +
+            "            <fluence:NavigationViewItemSeparator />\n" +
+            "            <fluence:NavigationViewItem Content=\"Reports\">\n" +
+            "                <fluence:NavigationViewItem.Icon>\n" +
+            "                    <fluence:FontIcon Glyph=\"&#xE9D9;\" IconFontSize=\"16\" />\n" +
+            "                </fluence:NavigationViewItem.Icon>\n" +
+            "                <fluence:NavigationViewItem.InfoBadge>\n" +
+            "                    <fluence:InfoBadge BadgeStyle=\"{x:Static fluence:InfoBadgeStyle.Critical}\" Value=\"2\" />\n" +
+            "                </fluence:NavigationViewItem.InfoBadge>\n" +
+            "            </fluence:NavigationViewItem>\n" +
+            "        </fluence:NavigationView>\n" +
+            "    </Border>\n");
 
-        private const string LeftNavigationViewCSharpSource = "using System.Windows.Controls;\n" +
-                                                              "\n" +
-                                                              "namespace Fluence.Wpf.Demo.Pages.Navigation\n" +
-                                                              "{\n" +
-                                                              "    public partial class LeftNavigationView : UserControl\n" +
-                                                              "    {\n" +
-                                                              "        public LeftNavigationView()\n" +
-                                                              "        {\n" +
-                                                              "            InitializeComponent();\n" +
-                                                              "        }\n" +
-                                                              "    }\n" +
-                                                              "}\n";
+        private const string LeftNavigationViewCSharpSource =
+            "using System.Windows;\n" +
+            "using System.Windows.Controls;\n" +
+            "using Fluence.Wpf;\n" +
+            "\n" +
+            "namespace Fluence.Wpf.Demo.Pages.Navigation\n" +
+            "{\n" +
+            "    public partial class LeftNavigationView : UserControl\n" +
+            "    {\n" +
+            "        public LeftNavigationView()\n" +
+            "        {\n" +
+            "            InitializeComponent();\n" +
+            "            LeftNavigationDemo.SelectedItem = LeftNavigationHomeItem;\n" +
+            "            SetViewContent(\"Home\");\n" +
+            "        }\n" +
+            "\n" +
+            "        private void NavigationDemo_ItemInvoked(object sender, NavigationViewItemInvokedEventArgs e)\n" +
+            "        {\n" +
+            "            SetViewContent(e.InvokedItemContainer?.Content as string ?? string.Empty);\n" +
+            "        }\n" +
+            "\n" +
+            "        private void SetViewContent(string title)\n" +
+            "        {\n" +
+            "            TextBlock titleBlock = new() { Margin = new Thickness(20), Text = title };\n" +
+            "            titleBlock.SetResourceReference(TextBlock.ForegroundProperty, \"TextFillColorPrimaryBrush\");\n" +
+            "            if (title != \"Home\")\n" +
+            "            {\n" +
+            "                LeftNavigationDemo.Content = titleBlock;\n" +
+            "                return;\n" +
+            "            }\n" +
+            "\n" +
+            "            StackPanel panel = new() { Margin = new Thickness(20) };\n" +
+            "            titleBlock.Margin = new Thickness(0);\n" +
+            "            titleBlock.FontSize = 18;\n" +
+            "            titleBlock.FontWeight = FontWeights.SemiBold;\n" +
+            "            panel.Children.Add(titleBlock);\n" +
+            "            TextBlock description = new()\n" +
+            "            {\n" +
+            "                Margin = new Thickness(0, 6, 0, 0),\n" +
+            "                Text = \"A persistent left pane keeps destinations available while content changes.\",\n" +
+            "                TextWrapping = TextWrapping.Wrap,\n" +
+            "            };\n" +
+            "            description.SetResourceReference(TextBlock.ForegroundProperty, \"TextFillColorSecondaryBrush\");\n" +
+            "            panel.Children.Add(description);\n" +
+            "            LeftNavigationDemo.Content = panel;\n" +
+            "        }\n" +
+            "    }\n" +
+            "}\n";
+
         private static readonly string TopNavigationViewXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Navigation.TopNavigationView",
                                                            "    <Border\n" +
@@ -172,55 +218,6 @@ namespace Fluence.Wpf.Demo.Pages
                                                                  "        }\n" +
                                                                  "    }\n" +
                                                                  "}\n";
-        private static readonly string InfoBadgeNavigationXamlSource = DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Navigation.InfoBadgeNavigation",
-                                                             "    <Border Height=\"260\">\n" +
-                                                             "        <fluence:NavigationView\n" +
-                                                             "            Header=\"Inbox\"\n" +
-                                                             "            IsPaneOpen=\"True\"\n" +
-                                                             "            PaneDisplayMode=\"Left\">\n" +
-                                                             "            <fluence:NavigationViewItem\n" +
-                                                             "                Content=\"Inbox\"\n" +
-                                                             "                IsSelected=\"True\">\n" +
-                                                             "                <fluence:NavigationViewItem.Icon>\n" +
-                                                             "                    <fluence:FontIcon Glyph=\"&#xE715;\" IconFontSize=\"16\" />\n" +
-                                                             "                </fluence:NavigationViewItem.Icon>\n" +
-                                                             "                <fluence:NavigationViewItem.InfoBadge>\n" +
-                                                             "                    <fluence:InfoBadge Value=\"12\" />\n" +
-                                                             "                </fluence:NavigationViewItem.InfoBadge>\n" +
-                                                             "            </fluence:NavigationViewItem>\n" +
-                                                             "            <fluence:NavigationViewItem Content=\"Approvals\">\n" +
-                                                             "                <fluence:NavigationViewItem.Icon>\n" +
-                                                             "                    <fluence:FontIcon Glyph=\"&#xE73E;\" IconFontSize=\"16\" />\n" +
-                                                             "                </fluence:NavigationViewItem.Icon>\n" +
-                                                             "                <fluence:NavigationViewItem.InfoBadge>\n" +
-                                                             "                    <fluence:InfoBadge BadgeStyle=\"{x:Static fluence:InfoBadgeStyle.Caution}\" />\n" +
-                                                             "                </fluence:NavigationViewItem.InfoBadge>\n" +
-                                                             "            </fluence:NavigationViewItem>\n" +
-                                                             "            <fluence:NavigationViewItem Content=\"Alerts\">\n" +
-                                                             "                <fluence:NavigationViewItem.Icon>\n" +
-                                                             "                    <fluence:FontIcon Glyph=\"&#xE7BA;\" IconFontSize=\"16\" />\n" +
-                                                             "                </fluence:NavigationViewItem.Icon>\n" +
-                                                             "                <fluence:NavigationViewItem.InfoBadge>\n" +
-                                                             "                    <fluence:InfoBadge BadgeStyle=\"{x:Static fluence:InfoBadgeStyle.Critical}\" Value=\"2\" />\n" +
-                                                             "                </fluence:NavigationViewItem.InfoBadge>\n" +
-                                                             "            </fluence:NavigationViewItem>\n" +
-                                                             "        </fluence:NavigationView>\n" +
-                                                             "    </Border>\n");
-
-        private const string InfoBadgeNavigationCSharpSource = "using System.Windows.Controls;\n" +
-                                                               "\n" +
-                                                               "namespace Fluence.Wpf.Demo.Pages.Navigation\n" +
-                                                               "{\n" +
-                                                               "    public partial class InfoBadgeNavigation : UserControl\n" +
-                                                               "    {\n" +
-                                                               "        public InfoBadgeNavigation()\n" +
-                                                               "        {\n" +
-                                                               "            InitializeComponent();\n" +
-                                                               "        }\n" +
-                                                               "    }\n" +
-                                                               "}\n";
-
         private static readonly string BreadcrumbBarXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Navigation.BreadcrumbTrail",
                                                        "    <fluence:BreadcrumbBar x:Name=\"Trail\" ItemClicked=\"Trail_ItemClicked\" />\n");
@@ -271,124 +268,241 @@ namespace Fluence.Wpf.Demo.Pages
                 new DemoSampleSource(1, LeftNavigationViewXamlSource, LeftNavigationViewCSharpSource),
                 new DemoSampleSource(2, TopNavigationViewXamlSource, TopNavigationViewCSharpSource),
                 new DemoSampleSource(3, CompactNavigationViewXamlSource, CompactNavigationViewCSharpSource),
-                new DemoSampleSource(4, InfoBadgeNavigationXamlSource, InfoBadgeNavigationCSharpSource),
-                new DemoSampleSource(5, BreadcrumbBarXamlSource, BreadcrumbBarCSharpSource),
-                new DemoSampleSource(6, PipsPagerXamlSource, PipsPagerCSharpSource),
-                new DemoSampleSource(7, SelectorBarXamlSource, SelectorBarCSharpSource));
+                new DemoSampleSource(4, BreadcrumbBarXamlSource, BreadcrumbBarCSharpSource),
+                new DemoSampleSource(5, PipsPagerXamlSource, PipsPagerCSharpSource),
+                new DemoSampleSource(6, SelectorBarXamlSource, SelectorBarCSharpSource),
+                new DemoSampleSource(
+                    7,
+                    DemoSampleXaml.UserControl("Fluence.Wpf.Samples.SplitViewExample",
+                        "    <fluence:StackPanel MaxWidth=\"720\" Spacing=\"12\">\n" +
+                        "        <fluence:ToggleSwitch x:Name=\"PaneOpenToggle\" HorizontalAlignment=\"Left\" HeaderContent=\"Project pane\" OffContent=\"Closed\" OnContent=\"Open\" AutomationProperties.Name=\"Project pane\" />\n" +
+                        "        <fluence:SplitView x:Name=\"ProjectSplitView\" Height=\"250\" DisplayMode=\"Overlay\" OpenPaneLength=\"235\"\n" +
+                        "            IsPaneOpen=\"{Binding IsChecked, ElementName=PaneOpenToggle, Mode=TwoWay}\">\n" +
+                        "            <fluence:SplitView.Pane>\n" +
+                        "                <fluence:StackPanel Margin=\"18\" Spacing=\"10\">\n" +
+                        "                    <TextBlock FontWeight=\"SemiBold\" Text=\"Project navigation\" />\n" +
+                        "                    <TextBlock Text=\"Overview\" />\n" +
+                        "                    <TextBlock Text=\"Files\" />\n" +
+                        "                    <TextBlock Text=\"Activity\" />\n" +
+                        "                    <fluence:Button x:Name=\"CloseProjectPaneButton\" HorizontalAlignment=\"Left\" Content=\"Close pane\" Click=\"CloseProjectPane_Click\" />\n" +
+                        "                </fluence:StackPanel>\n" +
+                        "            </fluence:SplitView.Pane>\n" +
+                        "            <Border Padding=\"12\" Background=\"{DynamicResource CardBackgroundFillColorSecondaryBrush}\"\n" +
+                        "                BorderBrush=\"{DynamicResource CardStrokeColorDefaultBrush}\" BorderThickness=\"1\" CornerRadius=\"8\">\n" +
+                        "                <fluence:StackPanel Spacing=\"10\">\n" +
+                        "                    <TextBlock FontWeight=\"SemiBold\" Text=\"Quarterly review\" />\n" +
+                        "                    <TextBlock Text=\"A project workspace with a navigation pane, summary and actions.\" TextWrapping=\"Wrap\" />\n" +
+                        "                    <fluence:StackPanel Orientation=\"Horizontal\" Spacing=\"12\">\n" +
+                        "                        <fluence:Card Padding=\"12\">\n" +
+                        "                            <TextBlock Text=\"12 files\" />\n" +
+                        "                        </fluence:Card>\n" +
+                        "                        <fluence:Card Padding=\"12\">\n" +
+                        "                            <TextBlock Text=\"4 collaborators\" />\n" +
+                        "                        </fluence:Card>\n" +
+                        "                    </fluence:StackPanel>\n" +
+                        "                    <fluence:Expander x:Name=\"ProjectDetailsExpander\" Header=\"Project details\">\n" +
+                        "                        <TextBlock Text=\"Next review: Friday\" />\n" +
+                        "                    </fluence:Expander>\n" +
+                        "                </fluence:StackPanel>\n" +
+                        "            </Border>\n" +
+                        "        </fluence:SplitView>\n" +
+                        "    </fluence:StackPanel>" + "\n"),
+                    "using System.Windows;\nusing System.Windows.Controls;\n\nnamespace Fluence.Wpf.Samples\n{\n    public partial class SplitViewExample : UserControl\n    {\n        public SplitViewExample()\n        {\n            InitializeComponent();\n        }\n\n        private void CloseProjectPane_Click(object sender, RoutedEventArgs e)\n        {\n            ProjectSplitView.SetCurrentValue(Fluence.Wpf.Controls.SplitView.IsPaneOpenProperty, value: false);\n        }\n    }\n}\n"));
 
             DemoBreadcrumbBar.ItemsSource = _breadcrumbPath;
 
             Loaded += GalleryNavigationPage_Loaded;
         }
 
-        private static readonly string SelectorBarXamlSource = DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Navigation.SectionSwitcher",
-                                                     "    <fluence:StackPanel HorizontalAlignment=\"Left\" Spacing=\"4\">\n" +
-                                                     "        <fluence:SelectorBar\n" +
-                                                     "            x:Name=\"Sections\"\n" +
-                                                     "            SelectionChanged=\"Sections_SelectionChanged\">\n" +
-                                                     "            <fluence:SelectorBarItem Text=\"Recent\">\n" +
-                                                     "                <fluence:SelectorBarItem.Icon>\n" +
-                                                     "                    <fluence:FontIcon Glyph=\"&#xE823;\" IconFontSize=\"16\" />\n" +
-                                                     "                </fluence:SelectorBarItem.Icon>\n" +
-                                                     "            </fluence:SelectorBarItem>\n" +
-                                                     "            <fluence:SelectorBarItem Text=\"Shared\">\n" +
-                                                     "                <fluence:SelectorBarItem.Icon>\n" +
-                                                     "                    <fluence:FontIcon Glyph=\"&#xE72D;\" IconFontSize=\"16\" />\n" +
-                                                     "                </fluence:SelectorBarItem.Icon>\n" +
-                                                     "            </fluence:SelectorBarItem>\n" +
-                                                     "            <fluence:SelectorBarItem Text=\"Favorites\">\n" +
-                                                     "                <fluence:SelectorBarItem.Icon>\n" +
-                                                     "                    <fluence:FontIcon Glyph=\"&#xE734;\" IconFontSize=\"16\" />\n" +
-                                                     "                </fluence:SelectorBarItem.Icon>\n" +
-                                                     "            </fluence:SelectorBarItem>\n" +
-                                                     "        </fluence:SelectorBar>\n" +
-                                                     "        <fluence:SlideNavigationPresenter\n" +
-                                                     "            x:Name=\"SectionHost\"\n" +
-                                                     "            Width=\"360\"\n" +
-                                                     "            Height=\"160\" />\n" +
-                                                     "    </fluence:StackPanel>\n");
-
-        private const string SelectorBarCSharpSource = "using System.Windows;\n" +
-                                                       "using System.Windows.Controls;\n" +
-                                                       "using Fluence.Wpf;\n" +
-                                                       "\n" +
-                                                       "namespace Fluence.Wpf.Demo.Pages.Navigation\n" +
-                                                       "{\n" +
-                                                       "    public partial class SectionSwitcher : UserControl\n" +
-                                                       "    {\n" +
-                                                       "        private int _selectedIndex;\n" +
-                                                       "\n" +
-                                                       "        public SectionSwitcher()\n" +
-                                                       "        {\n" +
-                                                       "            InitializeComponent();\n" +
-                                                       "            Sections.SelectedIndex = 0;\n" +
-                                                       "        }\n" +
-                                                       "\n" +
-                                                       "        private void Sections_SelectionChanged(object sender, SelectionChangedEventArgs e)\n" +
-                                                       "        {\n" +
-                                                       "            int index = Sections.SelectedIndex;\n" +
-                                                       "\n" +
-                                                       "            // Later section slides in from the right, earlier from the left.\n" +
-                                                       "            SectionHost.TransitionEffect = index > _selectedIndex\n" +
-                                                       "                ? SlideNavigationTransitionEffect.FromRight\n" +
-                                                       "                : SlideNavigationTransitionEffect.FromLeft;\n" +
-                                                       "            SectionHost.Content = CreateSection(index);\n" +
-                                                       "            _selectedIndex = index;\n" +
-                                                       "        }\n" +
-                                                       "\n" +
-                                                       "        // Each peer view carries the section content, not just its name.\n" +
-                                                       "        private static UIElement CreateSection(int index)\n" +
-                                                       "        {\n" +
-                                                       "            string[] titles = index switch\n" +
-                                                       "            {\n" +
-                                                       "                0 => [\"Quarterly review.docx\", \"Launch metrics.xlsx\", \"Design notes.md\"],\n" +
-                                                       "                1 => [\"Roadmap 2027\", \"Release checklist\", \"Budget forecast\"],\n" +
-                                                       "                _ => [\"Team handbook\", \"Support playbook\", \"Brand assets\"],\n" +
-                                                       "            };\n" +
-                                                       "\n" +
-                                                       "            StackPanel panel = new();\n" +
-                                                       "            foreach (string title in titles)\n" +
-                                                       "            {\n" +
-                                                       "                panel.Children.Add(new TextBlock\n" +
-                                                       "                {\n" +
-                                                       "                    Margin = new Thickness(0, 0, 0, 10),\n" +
-                                                       "                    Text = title,\n" +
-                                                       "                });\n" +
-                                                       "            }\n" +
-                                                       "\n" +
-                                                       "            return panel;\n" +
-                                                       "        }\n" +
-                                                       "    }\n" +
-                                                       "}\n";
-
         private static readonly string PipsPagerXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Navigation.CarouselPager",
-                                                   "    <fluence:PipsPager\n" +
-                                                   "        x:Name=\"Pager\"\n" +
-                                                   "        NextButtonVisibility=\"Visible\"\n" +
-                                                   "        NumberOfPages=\"8\"\n" +
-                                                   "        PreviousButtonVisibility=\"Visible\"\n" +
-                                                   "        SelectedIndexChanged=\"Pager_SelectedIndexChanged\" />\n");
+            "    <fluence:StackPanel HorizontalAlignment=\"Left\" Spacing=\"8\">\n" +
+            "        <fluence:PipsPager\n" +
+            "            x:Name=\"DemoPipsPager\"\n" +
+            "            NextButtonVisibility=\"Visible\"\n" +
+            "            NumberOfPages=\"8\"\n" +
+            "            PreviousButtonVisibility=\"Visible\"\n" +
+            "            SelectedIndexChanged=\"DemoPipsPager_SelectedIndexChanged\" />\n" +
+            "        <TextBlock\n" +
+            "            x:Name=\"PipsPagerResultLabel\"\n" +
+            "            Foreground=\"{DynamicResource TextFillColorSecondaryBrush}\"\n" +
+            "            Style=\"{StaticResource CaptionTextBlockStyle}\"\n" +
+            "            Text=\"Page 1 of 8\" />\n" +
+            "    </fluence:StackPanel>\n");
 
-        private const string PipsPagerCSharpSource = "using System.Windows.Controls;\n" +
-                                                     "using Fluence.Wpf;\n" +
-                                                     "\n" +
-                                                     "namespace Fluence.Wpf.Demo.Pages.Navigation\n" +
-                                                     "{\n" +
-                                                     "    public partial class CarouselPager : UserControl\n" +
-                                                     "    {\n" +
-                                                     "        public CarouselPager()\n" +
-                                                     "        {\n" +
-                                                     "            InitializeComponent();\n" +
-                                                     "        }\n" +
-                                                     "\n" +
-                                                     "        private void Pager_SelectedIndexChanged(object sender, PipsPagerSelectedIndexChangedEventArgs e)\n" +
-                                                     "        {\n" +
-                                                     "            // e.NewIndex is the zero-based page to show.\n" +
-                                                     "        }\n" +
-                                                     "    }\n" +
-                                                     "}\n";
+        private const string PipsPagerCSharpSource =
+            "using System.Globalization;\n" +
+            "using System.Windows.Controls;\n" +
+            "using Fluence.Wpf;\n" +
+            "\n" +
+            "namespace Fluence.Wpf.Demo.Pages.Navigation\n" +
+            "{\n" +
+            "    public partial class CarouselPager : UserControl\n" +
+            "    {\n" +
+            "        public CarouselPager()\n" +
+            "        {\n" +
+            "            InitializeComponent();\n" +
+            "        }\n" +
+            "\n" +
+            "        private void DemoPipsPager_SelectedIndexChanged(object sender, PipsPagerSelectedIndexChangedEventArgs e)\n" +
+            "        {\n" +
+            "            PipsPagerResultLabel.Text = string.Format(CultureInfo.CurrentCulture,\n" +
+            "                \"Page {0} of {1}\", e.NewIndex + 1, DemoPipsPager.NumberOfPages);\n" +
+            "        }\n" +
+            "    }\n" +
+            "}\n";
+
+        private static readonly string SelectorBarXamlSource = DemoSampleXaml.UserControl(
+            "Fluence.Wpf.Demo.Pages.Navigation.SectionSwitcher",
+            "        <fluence:StackPanel MaxWidth=\"360\" Spacing=\"8\">\n" +
+            "            <fluence:SelectorBar x:Name=\"DemoSelectorBar\" SelectionChanged=\"DemoSelectorBar_SelectionChanged\">\n" +
+            "                <fluence:SelectorBarItem Text=\"Recent\">\n" +
+            "                    <fluence:SelectorBarItem.Icon>\n" +
+            "                        <fluence:FontIcon Glyph=\"&#xE823;\" IconFontSize=\"16\" />\n" +
+            "                    </fluence:SelectorBarItem.Icon>\n" +
+            "                </fluence:SelectorBarItem>\n" +
+            "                <fluence:SelectorBarItem Text=\"Shared\">\n" +
+            "                    <fluence:SelectorBarItem.Icon>\n" +
+            "                        <fluence:FontIcon Glyph=\"&#xE72D;\" IconFontSize=\"16\" />\n" +
+            "                    </fluence:SelectorBarItem.Icon>\n" +
+            "                </fluence:SelectorBarItem>\n" +
+            "                <fluence:SelectorBarItem Text=\"Favorites\">\n" +
+            "                    <fluence:SelectorBarItem.Icon>\n" +
+            "                        <fluence:FontIcon Glyph=\"&#xE734;\" IconFontSize=\"16\" />\n" +
+            "                    </fluence:SelectorBarItem.Icon>\n" +
+            "                </fluence:SelectorBarItem>\n" +
+            "            </fluence:SelectorBar>\n" +
+            "            <fluence:SlideNavigationPresenter\n" +
+            "                x:Name=\"DemoSelectorBarPresenter\"\n" +
+            "                Height=\"160\" />\n" +
+            "            <TextBlock Style=\"{StaticResource BodyStrongTextBlockStyle}\" Text=\"Transition\" />\n" +
+            "            <fluence:SelectorBar\n" +
+            "                x:Name=\"TransitionModeSelector\"\n" +
+            "                AutomationProperties.Name=\"Transition\"\n" +
+            "                SelectedIndex=\"0\">\n" +
+            "                <fluence:SelectorBarItem Text=\"Slide\" />\n" +
+            "                <fluence:SelectorBarItem Text=\"Crossfade\" />\n" +
+            "                <fluence:SelectorBarItem Text=\"Immediate\" />\n" +
+            "            </fluence:SelectorBar>\n" +
+            "        </fluence:StackPanel>\n");
+
+        private const string SelectorBarCSharpSource =
+            "using System.Windows;\n" +
+            "using System.Windows.Controls;\n" +
+            "using Fluence.Wpf;\n" +
+            "\n" +
+            "namespace Fluence.Wpf.Demo.Pages.Navigation\n" +
+            "{\n" +
+            "    public partial class SectionSwitcher : UserControl\n" +
+            "    {\n" +
+            "        private int _selectedSectionIndex;\n" +
+            "\n" +
+            "        public SectionSwitcher()\n" +
+            "        {\n" +
+            "            InitializeComponent();\n" +
+            "            DemoSelectorBar.SelectedIndex = 0;\n" +
+            "        }\n" +
+            "\n" +
+            "        private void DemoSelectorBar_SelectionChanged(object sender, SelectionChangedEventArgs e)\n" +
+            "        {\n" +
+            "            int index = DemoSelectorBar.SelectedIndex;\n" +
+            "            if (index < 0)\n" +
+            "            {\n" +
+            "                return;\n" +
+            "            }\n" +
+            "\n" +
+            "            DemoSelectorBarPresenter.TransitionEffect = TransitionModeSelector.SelectedIndex switch\n" +
+            "            {\n" +
+            "                1 => SlideNavigationTransitionEffect.Fade,\n" +
+            "                2 => SlideNavigationTransitionEffect.None,\n" +
+            "                _ => index > _selectedSectionIndex\n" +
+            "                    ? SlideNavigationTransitionEffect.FromRight\n" +
+            "                    : SlideNavigationTransitionEffect.FromLeft,\n" +
+            "            };\n" +
+            "\n" +
+            "            DemoSelectorBarPresenter.Content = CreateSelectorBarSection(index);\n" +
+            "            _selectedSectionIndex = index;\n" +
+            "        }\n" +
+            "\n" +
+            "        /// <summary>\n" +
+            "        /// Builds the peer view for one SelectorBar section, so the slide carries the kind of\n" +
+            "        /// content a real section holds instead of a single word.\n" +
+            "        /// </summary>\n" +
+            "        /// <param name=\"index\">The zero-based index of the selected section.</param>\n" +
+            "        private static FrameworkElement CreateSelectorBarSection(int index)\n" +
+            "        {\n" +
+            "            (string Glyph, string Title, string Detail)[] rows = index switch\n" +
+            "            {\n" +
+            "                0 =>\n" +
+            "                [\n" +
+            "                    (\"\\uE8A5\", \"Quarterly review.docx\", \"Edited 12 minutes ago\"),\n" +
+            "                    (\"\\uE8A5\", \"Launch metrics.xlsx\", \"Edited yesterday\"),\n" +
+            "                    (\"\\uE8A5\", \"Design notes.md\", \"Edited on Monday\"),\n" +
+            "                ],\n" +
+            "                1 =>\n" +
+            "                [\n" +
+            "                    (\"\\uE77B\", \"Roadmap 2027\", \"Shared with the design team\"),\n" +
+            "                    (\"\\uE77B\", \"Release checklist\", \"Shared with quality assurance\"),\n" +
+            "                    (\"\\uE77B\", \"Budget forecast\", \"Shared with finance\"),\n" +
+            "                ],\n" +
+            "                _ =>\n" +
+            "                [\n" +
+            "                    (\"\\uE735\", \"Team handbook\", \"Pinned by you\"),\n" +
+            "                    (\"\\uE735\", \"Support playbook\", \"Pinned by you\"),\n" +
+            "                    (\"\\uE735\", \"Brand assets\", \"Pinned by you\"),\n" +
+            "                ],\n" +
+            "            };\n" +
+            "\n" +
+            "            StackPanel panel = new() { Margin = new Thickness(0, 8, 0, 0) };\n" +
+            "            foreach ((string Glyph, string Title, string Detail) row in rows)\n" +
+            "            {\n" +
+            "                _ = panel.Children.Add(CreateSelectorBarRow(row.Glyph, row.Title, row.Detail));\n" +
+            "            }\n" +
+            "\n" +
+            "            return panel;\n" +
+            "        }\n" +
+            "\n" +
+            "        /// <summary>\n" +
+            "        /// Builds one row of a SelectorBar section: a leading glyph, the item title, and a\n" +
+            "        /// secondary detail line.\n" +
+            "        /// </summary>\n" +
+            "        /// <param name=\"glyph\">The Segoe Fluent Icons glyph for the row.</param>\n" +
+            "        /// <param name=\"title\">The primary text of the row.</param>\n" +
+            "        /// <param name=\"detail\">The secondary text of the row.</param>\n" +
+            "        private static FrameworkElement CreateSelectorBarRow(string glyph, string title, string detail)\n" +
+            "        {\n" +
+            "            Grid row = new() { Margin = new Thickness(0, 0, 0, 10) };\n" +
+            "            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });\n" +
+            "            row.ColumnDefinitions.Add(new ColumnDefinition());\n" +
+            "\n" +
+            "            Fluence.Wpf.Controls.FontIcon icon = new()\n" +
+            "            {\n" +
+            "                Glyph = glyph,\n" +
+            "                IconFontSize = 16,\n" +
+            "                Margin = new Thickness(0, 0, 12, 0),\n" +
+            "                VerticalAlignment = VerticalAlignment.Center,\n" +
+            "            };\n" +
+            "            icon.SetResourceReference(Control.ForegroundProperty, \"TextFillColorSecondaryBrush\");\n" +
+            "            _ = row.Children.Add(icon);\n" +
+            "\n" +
+            "            StackPanel text = new();\n" +
+            "            Grid.SetColumn(text, 1);\n" +
+            "\n" +
+            "            TextBlock titleBlock = new() { Text = title };\n" +
+            "            titleBlock.SetResourceReference(StyleProperty, \"BodyTextBlockStyle\");\n" +
+            "            titleBlock.SetResourceReference(TextBlock.ForegroundProperty, \"TextFillColorPrimaryBrush\");\n" +
+            "            _ = text.Children.Add(titleBlock);\n" +
+            "\n" +
+            "            TextBlock detailBlock = new() { Text = detail };\n" +
+            "            detailBlock.SetResourceReference(StyleProperty, \"CaptionTextBlockStyle\");\n" +
+            "            detailBlock.SetResourceReference(TextBlock.ForegroundProperty, \"TextFillColorSecondaryBrush\");\n" +
+            "            _ = text.Children.Add(detailBlock);\n" +
+            "\n" +
+            "            _ = row.Children.Add(text);\n" +
+            "            return row;\n" +
+            "        }\n" +
+            "    }\n" +
+            "}\n";
 
         private void DemoPipsPager_SelectedIndexChanged(object sender, PipsPagerSelectedIndexChangedEventArgs e)
         {
@@ -412,6 +526,11 @@ namespace Fluence.Wpf.Demo.Pages
                 e.Item);
         }
 
+        private void CloseProjectPane_Click(object sender, RoutedEventArgs e)
+        {
+            ProjectSplitView.SetCurrentValue(Controls.SplitView.IsPaneOpenProperty, value: false);
+        }
+
         private void DemoSelectorBar_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             int index = DemoSelectorBar.SelectedIndex;
@@ -420,11 +539,14 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            // The WinUI Gallery's own Color page picks the effect the same way: a later peer
-            // slides in from the right, an earlier one from the left.
-            DemoSelectorBarPresenter.TransitionEffect = index > _selectedSectionIndex
-                ? SlideNavigationTransitionEffect.FromRight
-                : SlideNavigationTransitionEffect.FromLeft;
+            DemoSelectorBarPresenter.TransitionEffect = TransitionModeSelector.SelectedIndex switch
+            {
+                1 => SlideNavigationTransitionEffect.Fade,
+                2 => SlideNavigationTransitionEffect.None,
+                _ => index > _selectedSectionIndex
+                    ? SlideNavigationTransitionEffect.FromRight
+                    : SlideNavigationTransitionEffect.FromLeft,
+            };
 
             DemoSelectorBarPresenter.Content = CreateSelectorBarSection(index);
             _selectedSectionIndex = index;

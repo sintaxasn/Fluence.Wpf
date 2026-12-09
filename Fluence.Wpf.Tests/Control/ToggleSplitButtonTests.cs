@@ -52,11 +52,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ToggleSplitButtonTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -109,6 +111,9 @@ namespace Fluence.Wpf.Tests.Control
             return Assert.IsType<ToggleButton>(button.Template?.FindName("PART_SecondaryButton", button), exactMatch: false);
         }
 
+        /// <summary>
+        /// A new toggle split button is unchecked, uses the standard appearance, and starts with an empty, closed flyout.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_Defaults_AreWinUiCanonAsync()
         {
@@ -130,6 +135,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The default toggle split button style exposes both button parts and the popup.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_DefaultStyle_ExposesTemplatePartsAsync()
         {
@@ -151,6 +159,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Clicking the primary half changes the checked state before raising Click.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_PrimaryClick_TogglesThenRaisesClickAsync()
         {
@@ -178,6 +189,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// A second click on the primary half clears the checked state.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_PrimaryClick_SecondClickTogglesOffAsync()
         {
@@ -201,6 +215,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Clicking the primary half of a toggle split button executes its command.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_PrimaryClick_StillExecutesCommandAsync()
         {
@@ -222,6 +239,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Changing IsChecked raises an event carrying the new value.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_IsCheckedChanged_RaisesWithNewValueAsync()
         {
@@ -254,6 +274,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The secondary half opens the flyout and preserves the checked state.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_SecondaryToggle_OpensFlyoutWithoutTogglingAsync()
         {
@@ -283,6 +306,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Closing an open flyout preserves the button's checked state.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_CloseFlyout_ClosesOpenPopupWithoutTogglingAsync()
         {
@@ -317,6 +343,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Checking the toggle split button applies the accent to both halves and their backdrops.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_Checked_AccentFillsBothHalvesAndBackdropsAsync()
         {
@@ -344,6 +373,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The divider of a checked toggle split button uses the checked divider brush.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_Checked_DividerUsesCheckedDividerBrushAsync()
         {
@@ -370,6 +402,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// An open flyout applies the pressed fill to both halves of a checked toggle split button.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_CheckedFlyoutOpen_TintsBothHalvesPressedFillAsync()
         {
@@ -400,6 +435,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// Disabling a checked toggle split button applies the disabled accent palette.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_CheckedDisabled_UsesAccentDisabledPaletteAsync()
         {
@@ -423,6 +461,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The toggle split button peer exposes both toggle and expand-collapse patterns.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_AutomationPeer_ExposesToggleAndExpandCollapseAsync()
         {
@@ -444,6 +485,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The toggle automation pattern changes the checked state and raises its change event.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_TogglePattern_TogglesStateAndRaisesEventAsync()
         {
@@ -473,6 +517,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The expand-collapse automation pattern opens and closes the flyout.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_ExpandCollapsePattern_OpensAndClosesFlyoutAsync()
         {
@@ -502,6 +549,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The toggle split button displays its focus visual for keyboard navigation.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_FocusVisuals_UseKeyboardOnlyFocusVisualStyleAsync()
         {
@@ -527,6 +577,9 @@ namespace Fluence.Wpf.Tests.Control
                 });
         }
 
+        /// <summary>
+        /// The checked split button brushes resolve again when the theme changes.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_ThemeCycle_CheckedBrushesReResolveAsync()
         {

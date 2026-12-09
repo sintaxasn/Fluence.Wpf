@@ -6,6 +6,7 @@
 
     <Style TargetType="{x:Type controls:Card}">
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
         <!--  The CornerRadius dependency property defaults to 8; routing it through the token here lets a consumer retheme it.  -->
         <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
         <Setter Property="Focusable" Value="False" />
@@ -29,7 +30,7 @@
                     <Border
                         x:Name="OuterBorder"
                         Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="1"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         UseLayoutRounding="True">
@@ -157,7 +158,6 @@
 
                         <Trigger Property="Variant" Value="{x:Static ui:CardVariant.Default}">
                             <Setter TargetName="OuterBorder" Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
-                            <Setter TargetName="OuterBorder" Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
                             <Setter TargetName="OuterBorder" Property="BorderThickness" Value="1" />
                         </Trigger>
                         <Trigger Property="Variant" Value="{x:Static ui:CardVariant.Outlined}">

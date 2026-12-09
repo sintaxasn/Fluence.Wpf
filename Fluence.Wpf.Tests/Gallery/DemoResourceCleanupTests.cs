@@ -36,8 +36,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery
 {
+    /// <summary>
+    /// Tests release of gallery resources as sample pages unload.
+    /// </summary>
     public sealed class DemoResourceCleanupTests
     {
+        /// <summary>
+        /// The design-time resource dictionaries load successfully.
+        /// </summary>
         [Fact]
         public Task DesignTimeResourceDictionaries_LoadAsync()
         {
@@ -61,6 +67,9 @@ namespace Fluence.Wpf.Tests.Gallery
             });
         }
 
+        /// <summary>
+        /// Gallery startup appends the demo styles after the three library theme dictionaries.
+        /// </summary>
         [Fact]
         public Task DemoThemeStartup_AppendsDemoStylesAfterFluenceDictionariesAsync()
         {

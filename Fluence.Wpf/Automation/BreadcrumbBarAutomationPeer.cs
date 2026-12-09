@@ -39,6 +39,7 @@ namespace Fluence.Wpf.Automation
     /// </summary>
     /// <remarks>Initializes a new instance.</remarks>
     /// <param name="owner">The <see cref="BreadcrumbBar"/> control represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class BreadcrumbBarAutomationPeer(BreadcrumbBar owner) : FrameworkElementAutomationPeer(owner)
     {
         /// <inheritdoc />

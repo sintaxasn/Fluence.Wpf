@@ -175,21 +175,33 @@
                         x:Name="ButtonPlate"
                         Background="{TemplateBinding Background}"
                         CornerRadius="{DynamicResource ControlCornerRadius}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <ContentPresenter
+                            x:Name="NavigationGlyphPresenter"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            RenderTransformOrigin="0.5,0.5" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <!--
                             ButtonPlate's Background stays at the base TemplateBinding (Transparent):
                             ControlFillColorTransparentBrush is #00FFFFFF, the same zero-alpha value, so
-                            a hover/pressed Background setter here would be a no-op. Only Foreground
-                            changes.
+                            a hover/pressed Background setter here would be a no-op.
                         -->
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
                         </Trigger>
-                        <Trigger Property="IsPressed" Value="True">
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="True" />
+                                <Condition Property="IsPressed" Value="True" />
+                            </MultiTrigger.Conditions>
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                        </Trigger>
+                            <Setter TargetName="NavigationGlyphPresenter" Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX="0.875" ScaleY="0.875" />
+                                </Setter.Value>
+                            </Setter>
+                        </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource ControlStrongFillColorDisabledBrush}" />
                         </Trigger>

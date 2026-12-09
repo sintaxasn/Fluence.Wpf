@@ -30,6 +30,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace Fluence.Wpf.Controls
 {
@@ -75,6 +76,7 @@ namespace Fluence.Wpf.Controls
         public LoopingSelectorList()
         {
             UpdateViewportHeight();
+            LayoutUpdated += OnLayoutUpdated;
 
             // The template viewer pans (PanningMode=VerticalOnly), and a pan can settle on a
             // fractional item-unit offset that leaves the column resting between two rows, off
@@ -177,6 +179,7 @@ namespace Fluence.Wpf.Controls
             _scrollViewer?.ScrollChanged += OnScrollViewerScrollChanged;
 
             ApplyScrollOffset();
+            UpdateAccentClips();
         }
 
         /// <summary>
@@ -188,6 +191,24 @@ namespace Fluence.Wpf.Controls
         protected override void PrepareContainerForItemOverride(DependencyObject element, object item)
         {
             base.PrepareContainerForItemOverride(element, item);
+
+            // Stock picker rows contain strings or numeric day and year values.
+            if (element is ListBoxItem row)
+            {
+                _ = row.ApplyTemplate();
+                if (row.Template?.FindName("AccentHost", row) is ContentPresenter accent)
+                {
+                    accent.Content = item is string or int
+                        && ItemTemplate is null
+                        && ItemTemplateSelector is null
+                        && ItemStringFormat is null
+                        && row.ContentTemplate is null
+                        && row.ContentTemplateSelector is null
+                        && row.ContentStringFormat is null
+                            ? item
+                            : null;
+                }
+            }
 
             if (element is FrameworkElement container && item is LoopingSelectorPlaceholder)
             {
@@ -205,6 +226,13 @@ namespace Fluence.Wpf.Controls
         /// <param name="item">The item the container held.</param>
         protected override void ClearContainerForItemOverride(DependencyObject element, object item)
         {
+            if (element is ListBoxItem row
+                && row.Template?.FindName("AccentHost", row) is ContentPresenter accent)
+            {
+                accent.Content = null;
+                accent.Clip = null;
+            }
+
             if (element is FrameworkElement container)
             {
                 container.ClearValue(IsEnabledProperty);
@@ -378,6 +406,7 @@ namespace Fluence.Wpf.Controls
         /// <param name="e">The event data.</param>
         private void OnScrollViewerScrollChanged(object sender, ScrollChangedEventArgs e)
         {
+            UpdateAccentClips();
             if (e.ExtentHeightChange is not 0 || e.ViewportHeightChange is not 0)
             {
                 ApplyScrollOffset();
@@ -405,6 +434,49 @@ namespace Fluence.Wpf.Controls
             finally
             {
                 _isSyncingFromScroll = false;
+            }
+        }
+
+        private void OnLayoutUpdated(object? sender, EventArgs e)
+        {
+            UpdateAccentClips();
+        }
+
+        private void UpdateAccentClips()
+        {
+            if (_scrollViewer is null || ActualHeight <= 0 || ItemHeight <= 0)
+            {
+                return;
+            }
+
+            // The band stays fixed in list coordinates. Translate its bounds into each
+            // realized accent presenter so fractional scrolling clips glyphs in flight.
+            double bandTop = (ActualHeight - ItemHeight) / 2;
+            UpdateAccentClips(_scrollViewer, bandTop);
+        }
+
+        private void UpdateAccentClips(DependencyObject parent, double bandTop)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+                if (child is ListBoxItem row)
+                {
+                    if (row.Template?.FindName("AccentHost", row) is ContentPresenter accent
+                        && accent.Content is not null && accent.ActualWidth > 0 && accent.ActualHeight > 0)
+                    {
+                        Point top = TranslatePoint(new Point(0, bandTop), accent);
+                        Rect bounds = new(0, top.Y, accent.ActualWidth, ItemHeight);
+                        if (accent.Clip is not RectangleGeometry clip || clip.Rect != bounds)
+                        {
+                            accent.Clip = new RectangleGeometry(bounds);
+                        }
+                    }
+                }
+                else
+                {
+                    UpdateAccentClips(child, bandTop);
+                }
             }
         }
 

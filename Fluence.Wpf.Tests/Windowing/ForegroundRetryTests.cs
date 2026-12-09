@@ -119,6 +119,9 @@ namespace Fluence.Wpf.Tests.Windowing
             }
         }
 
+        /// <summary>
+        /// A zero window handle returns failure before any native foreground calls.
+        /// </summary>
         [Fact]
         public void ZeroHandle_ReturnsFalseWithoutCalls()
         {
@@ -128,6 +131,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Empty(calls.Calls);
         }
 
+        /// <summary>
+        /// An already-foreground window reports success without attaching input threads.
+        /// </summary>
         [Fact]
         public void AlreadyForeground_ReturnsTrueWithoutAttaching()
         {
@@ -138,6 +144,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(expected, calls.Calls);
         }
 
+        /// <summary>
+        /// Taking foreground from another thread attaches input, activates the target and releases the attachment.
+        /// </summary>
         [Fact]
         public void AnotherThreadHoldsForeground_AttachesActivatesThenDetaches()
         {
@@ -148,6 +157,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal(expected, calls.Calls);
         }
 
+        /// <summary>
+        /// A refused foreground activation returns failure and still detaches the previously attached input thread.
+        /// </summary>
         [Fact]
         public void ActivationRefused_ReturnsFalseAndStillDetaches()
         {
@@ -158,6 +170,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Equal("Detach:5->7", calls.Calls[calls.Calls.Count - 1]);
         }
 
+        /// <summary>
+        /// A failed input attachment permits another activation attempt and requires no detach.
+        /// </summary>
         [Fact]
         public void AttachRefused_RetriesWithoutDetaching()
         {
@@ -169,6 +184,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.DoesNotContain("Detach:5->7", calls.Calls, StringComparer.Ordinal);
         }
 
+        /// <summary>
+        /// Foreground activation skips input attachment when the calling thread owns the foreground window.
+        /// </summary>
         [Fact]
         public void OwnThreadHoldsForeground_SkipsAttach()
         {
@@ -180,6 +198,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Contains("SetForegroundWindow", calls.Calls, StringComparer.Ordinal);
         }
 
+        /// <summary>
+        /// Foreground activation skips input attachment to an unresponsive foreground thread.
+        /// </summary>
         [Fact]
         public void HungForeground_SkipsAttach()
         {
@@ -190,6 +211,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.Contains("SetForegroundWindow", calls.Calls, StringComparer.Ordinal);
         }
 
+        /// <summary>
+        /// The foreground retry performs its activation work off the calling thread.
+        /// </summary>
         [Fact]
         public void Retry_RunsOffTheCallingThread()
         {
@@ -200,6 +224,9 @@ namespace Fluence.Wpf.Tests.Windowing
             Assert.NotEqual(Environment.CurrentManagedThreadId, calls.ActivatingManagedThreadId);
         }
 
+        /// <summary>
+        /// An unresponsive foreground window produces a bounded timeout for the caller.
+        /// </summary>
         [Fact]
         public void UnresponsiveForeground_GivesUpAtTheTimeoutWithoutBlockingTheCaller()
         {

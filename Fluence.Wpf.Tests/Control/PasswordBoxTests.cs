@@ -51,11 +51,18 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class PasswordBoxTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public PasswordBoxTests(LightThemeFixture fixture)
         {
             _ = fixture;
         }
 
+        /// <summary>
+        /// A native WPF password box picks up the implicit Fluent style.
+        /// </summary>
         [Fact]
         public Task PasswordBox_ImplicitFluentStyle_AppliesToNativeControlAsync()
         {
@@ -80,6 +87,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Password box automation identifies the field as a password edit.
+        /// </summary>
         [Fact]
         public Task PasswordBox_AutomationPeer_ReportsPasswordEditAsync()
         {
@@ -104,6 +114,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The password box itself exposes its accessible name.
+        /// </summary>
         [Fact]
         public Task PasswordBox_AccessibleName_IsCarriedByTheControlItselfAsync()
         {
@@ -130,6 +143,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Entering and clearing a password updates placeholder visibility.
+        /// </summary>
         [Fact]
         public Task PasswordBox_Placeholder_TracksHasPasswordAsync()
         {
@@ -164,6 +180,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An enabled password field renders the placeholder with the secondary text brush.
+        /// </summary>
         [Fact]
         public Task PasswordBox_PlaceholderTextBlock_UsesSecondaryBrushAsync()
         {
@@ -193,6 +212,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The disabled password field uses the disabled brush for its placeholder.
+        /// </summary>
         [Fact]
         public Task PasswordBox_PlaceholderTextBlock_Disabled_UsesDisabledBrushAsync()
         {
@@ -220,6 +242,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The attached password options retain the defaults of the former control.
+        /// </summary>
         [Fact]
         public Task PasswordBox_AttachedDefaults_MatchTheRetiredControlAsync()
         {
@@ -240,6 +265,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The reveal button has an accessible name and can be operated from the keyboard.
+        /// </summary>
         [Fact]
         public Task PasswordBox_RevealButton_IsKeyboardOperableAndNamedAsync()
         {
@@ -293,6 +321,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The mouse reveals the password only while the reveal button is held down.
+        /// </summary>
         [Fact]
         public Task PasswordBox_RevealButton_MousePressAndHold_IsTransientAsync()
         {
@@ -347,6 +378,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Hiding the peek overlay clears its text, and the overlay cannot receive input.
+        /// </summary>
         [Fact]
         public Task PasswordBox_PeekOverlay_IsInertAndClearedWhenHiddenAsync()
         {
@@ -440,6 +474,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Unloading the password box stops its Caps Lock polling timer.
+        /// </summary>
         [Fact]
         public Task PasswordBox_Unloaded_StopsCapsLockPollingTimerAsync()
         {
@@ -482,6 +519,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The optional strength meter displays the score for the supplied password.
+        /// </summary>
         [Fact]
         public Task PasswordBox_StrengthMeter_ScoresAndOptsInAsync()
         {
@@ -521,6 +561,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Masked password scoring preserves the length and character-class rules.
+        /// </summary>
         [Fact]
         public Task PasswordBox_MaskedStrength_PreservesCharacterAndLengthRulesAsync()
         {
@@ -588,6 +631,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The default password field chrome uses the WinUI reference dimensions.
+        /// </summary>
         [Fact]
         public Task PasswordBox_DefaultChrome_UsesWinUiReferenceValuesAsync()
         {
@@ -623,6 +669,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Focusing the password field rounds its border and preserves the secure editor's position.
+        /// </summary>
         [Fact]
         public Task PasswordBox_FocusState_UsesRoundedFocusedBorderWithoutMovingSecureEditorAsync()
         {
@@ -660,7 +709,7 @@ namespace Fluence.Wpf.Tests.Control
                         "Focus must land on the password box itself, not on an inner field.");
                     Assert.Equal(new CornerRadius(12), mainBorder.CornerRadius);
                     Assert.Equal(new Thickness(1, 1, 1, 2), mainBorder.BorderThickness);
-                    Assert.Same(Application.Current.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("TextControlElevationBorderFocusedBrush"), mainBorder.BorderBrush);
                     Assert.Null(box.Template.FindName("FocusAccentLine", box));
                     Assert.Equal(heightBefore, box.ActualHeight, 0.01);
                     Point editorAfter = contentHost.TransformToAncestor(window).Transform(new Point(0, 0));
@@ -676,6 +725,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The native secure password store remains the source of the password value.
+        /// </summary>
         [Fact]
         public Task PasswordBox_SecureStore_StaysAuthoritativeAsync()
         {
@@ -711,6 +763,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// SelectAll completes before a password box template is applied.
+        /// </summary>
         [Fact]
         public Task PasswordBox_SelectAll_DoesNotThrowWithoutTemplateAsync()
         {

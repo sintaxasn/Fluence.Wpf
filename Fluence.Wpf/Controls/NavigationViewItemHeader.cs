@@ -35,6 +35,7 @@ namespace Fluence.Wpf.Controls
     /// A section header element for use inside a <see cref="NavigationView"/> pane.
     /// Not selectable -- passes through the item container generator unmodified.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class NavigationViewItemHeader : ContentControl
     {
         /// <summary>

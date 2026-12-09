@@ -52,6 +52,9 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TreeViewTests : IAsyncLifetime
     {
+        /// <summary>
+        /// The tree view uses physical scrolling by default.
+        /// </summary>
         [Fact]
         public Task TreeView_DefaultScrollMode_RemainsPhysicalAsync()
         {
@@ -68,6 +71,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opting into virtualization bounds the number of realized root containers.
+        /// </summary>
+        /// <param name="mode">The control mode under test.</param>
         [Theory]
         [InlineData(TreeViewSelectionMode.Single)]
         [InlineData(TreeViewSelectionMode.None)]
@@ -82,6 +89,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Recycling containers in single-selection mode preserves bound selection and expansion.
+        /// </summary>
         [Fact]
         public Task TreeView_SingleRecycling_PreservesBoundSelectionAndExpansionAsync()
         {
@@ -107,6 +117,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Opting into multiple selection uses the physical scrolling fallback and preserves the selection.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleOptIn_UsesPhysicalFallbackAndPreservesSelectionAsync()
         {
@@ -136,6 +149,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Switching selection modes reconciles the fallback and preserves selection.
+        /// </summary>
         [Fact]
         public Task TreeView_ModeSwitch_ReconcilesFallbackWithoutSelectionLossAsync()
         {
@@ -176,6 +192,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Replacing the item template preserves bound check states.
+        /// </summary>
+        /// <param name="usePropertyChanged">Whether changes are reported through property-change notifications.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -291,6 +311,98 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Data-driven selection cascades to unrealized children while virtualization remains active.
+        /// </summary>
+        [Fact]
+        public Task TreeView_DataSelection_CascadesToUnrealizedChildrenAndVirtualizesAsync()
+        {
+            return RunLargeTreeAsync(TreeViewSelectionMode.Multiple, optIn: true, static (tree, viewer, items, _) =>
+            {
+                TreeState root = items[0];
+                root.Children[0].Children.Add(new TreeState());
+                foreach (TreeState checkedItem in items.Skip(100).Take(700))
+                {
+                    checkedItem.Checked = true;
+                }
+                root.Children.Add(items[500]);
+                TreeStateAdapter adapter = new();
+                tree.DataSelectionAdapter = adapter;
+                WpfTestSta.DrainDispatcher(tree.Dispatcher);
+
+                IList selected = tree.SelectedItems;
+                Assert.Equal(700, selected.Count);
+                Assert.Same(items[500], selected[0]);
+                Assert.Same(items[100], selected[1]);
+                Assert.Same(items[799], selected[699]);
+                Assert.True(tree.IsDataSelectionActive);
+                Assert.True(viewer.CanContentScroll);
+                Assert.True(CountRealizedRoots(tree) < tree.Items.Count);
+
+                adapter.ChildLookupCount = 0;
+                adapter.CheckedLookupCount = 0;
+                viewer.ScrollToVerticalOffset(50);
+                WpfTestSta.DrainDispatcher(tree.Dispatcher);
+                Assert.True(viewer.VerticalOffset > 0);
+                Assert.Equal(0, adapter.ChildLookupCount);
+                Assert.InRange(adapter.CheckedLookupCount, 1, 100);
+                Assert.Equal(700, selected.Count);
+                viewer.ScrollToVerticalOffset(0);
+                WpfTestSta.DrainDispatcher(tree.Dispatcher);
+
+                GetRoot(tree, 0).SetCurrentValue(Controls.TreeViewItem.IsSelectionCheckedProperty, value: true);
+                Assert.True(root.Children[0].Children[0].Checked);
+                Assert.Contains(root.Children[0].Children[0], selected.Cast<object>());
+                Assert.Same(selected, tree.SelectedItems);
+
+                root.Children[0].Children[0].Checked = false;
+                adapter.RaiseStateChanged();
+                Assert.Null(root.Checked);
+                Assert.False(root.Children[0].Checked);
+                Assert.DoesNotContain(root, selected.Cast<object>());
+
+                root.Children.RemoveAt(1);
+                adapter.RaiseStateChanged();
+                Assert.Same(selected, tree.SelectedItems);
+                Assert.DoesNotContain(root.Children[0].Children[0], selected.Cast<object>());
+
+                tree.DataSelectionAdapter = null;
+                Assert.False(tree.IsDataSelectionActive);
+                Assert.False(viewer.CanContentScroll);
+            });
+        }
+
+        private sealed class TreeStateAdapter : Controls.ITreeViewSelectionAdapter
+        {
+            public event EventHandler<EventArgs>? StateChanged;
+
+            public int ChildLookupCount { get; set; }
+
+            public int CheckedLookupCount { get; set; }
+
+            public IEnumerable GetChildren(object item)
+            {
+                ChildLookupCount++;
+                return ((TreeState)item).Children;
+            }
+
+            public bool? GetChecked(object item)
+            {
+                CheckedLookupCount++;
+                return ((TreeState)item).Checked;
+            }
+
+            public void SetChecked(object item, bool? value)
+            {
+                ((TreeState)item).Checked = value;
+            }
+
+            public void RaiseStateChanged()
+            {
+                StateChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
         private static ScrollViewer GetTreeViewer(Controls.TreeView tree)
         {
             return Assert.IsType<ScrollViewer>(tree.Template.FindName("PART_ScrollViewer", tree), exactMatch: false);
@@ -327,16 +439,21 @@ namespace Fluence.Wpf.Tests.Control
             public ObservableCollection<TreeState> Children { get; } = [];
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// The tree's selection indicator stays in one column at every nesting depth.
+        /// </summary>
         [Fact]
         public Task TreeView_SelectionIndicator_StaysInOneColumnAtEveryDepthAsync()
         {
@@ -373,6 +490,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Multiple-selection mode hides the single-selection indicator.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_HidesTheSelectionIndicatorAsync()
         {
@@ -412,6 +532,45 @@ namespace Fluence.Wpf.Tests.Control
                 FindVisualChildByName<Border>(item, "SelectionIndicator"), exactMatch: false);
         }
 
+        /// <summary>
+        /// The default tree row uses the WinUI minimum height for its plate.
+        /// </summary>
+        /// <param name="mode">The control mode under test.</param>
+        [Theory]
+        [InlineData(TreeViewSelectionMode.Single)]
+        [InlineData(TreeViewSelectionMode.Multiple)]
+        public Task TreeViewItem_DefaultRowPlateUsesWinUiMinimumAsync(TreeViewSelectionMode mode)
+        {
+            return WpfTestSta.RunOnStaAsync(() =>
+            {
+                Controls.TreeViewItem root = new() { Header = "Root", IsExpanded = true };
+                Controls.TreeViewItem child = new() { Header = "Child" };
+                _ = root.Items.Add(child);
+                Controls.TreeView tree = new() { SelectionMode = mode };
+                _ = tree.Items.Add(root);
+                Window window = new() { Content = tree, Width = 300, Height = 200 };
+                try
+                {
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    foreach (Controls.TreeViewItem item in new[] { root, child })
+                    {
+                        Border plate = Assert.IsType<Border>(FindVisualChildByName<Border>(item, "ItemBorder"), exactMatch: false);
+                        Assert.Equal(28, item.MinHeight);
+                        Assert.Equal(28, plate.MinHeight);
+                        Assert.True(plate.ActualHeight >= 28);
+                    }
+                }
+                finally
+                {
+                    CloseWindowAndDrain(window);
+                }
+            });
+        }
+
+        /// <summary>
+        /// The default tree view style resolves and applies.
+        /// </summary>
         [Fact]
         public Task TreeView_DefaultStyle_AppliesAsync()
         {
@@ -434,6 +593,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tree item template supplies its named visual parts.
+        /// </summary>
         [Fact]
         public Task TreeViewItem_TemplateParts_PresentAsync()
         {
@@ -455,6 +617,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A tree item with children displays its expander.
+        /// </summary>
         [Fact]
         public Task TreeViewItem_Expander_VisibleWhenHasChildrenAsync()
         {
@@ -476,6 +641,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A tree item without children collapses its expander.
+        /// </summary>
         [Fact]
         public Task TreeViewItem_Expander_CollapsedWhenNoChildrenAsync()
         {
@@ -495,6 +663,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Expanding a tree item makes its children visible.
+        /// </summary>
         [Fact]
         public Task TreeViewItem_IsExpanded_MakesChildrenVisibleAsync()
         {
@@ -522,6 +693,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selecting a tree item changes its background.
+        /// </summary>
         [Fact]
         public Task TreeViewItem_SelectedState_ChangesBackgroundAsync()
         {
@@ -553,6 +727,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tree item's hover triggers affect only the header border.
+        /// </summary>
         [Fact]
         public Task TreeViewItem_HoverTriggers_AreScopedToHeaderBorderAsync()
         {
@@ -609,6 +786,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tree view retains its style across theme changes.
+        /// </summary>
         [Fact]
         public Task TreeView_ThemeCycle_StyleRemainsAppliedAsync()
         {
@@ -630,6 +810,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The tree item expander displays a chevron glyph.
+        /// </summary>
         [Fact]
         public Task TreeViewItem_ChevronGlyph_PresentInExpanderAsync()
         {
@@ -651,6 +834,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A new tree uses single selection and exposes a live selected-items collection.
+        /// </summary>
         [Fact]
         public Task TreeView_DefaultSelectionModeIsSingleWithLiveSelectedItemsAsync()
         {
@@ -664,6 +850,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Multiple-selection mode displays checkboxes and synchronizes the selected-items collection.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelectionShowsCheckboxAndSyncsSelectedItemsAsync()
         {
@@ -718,6 +907,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pressing Space in multiple-selection mode toggles the focused item's check state.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelectionSpaceTogglesItemCheckStateAsync()
         {
@@ -773,6 +965,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Disabling selection hides the checkboxes and clears the tree selection.
+        /// </summary>
         [Fact]
         public Task TreeView_NoneSelectionHidesCheckboxAndClearsSelectionAsync()
         {
@@ -814,6 +1009,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The checkbox shown in multiple-selection mode retains its compact size.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelectionCheckbox_StaysCompactAsync()
         {
@@ -852,6 +1050,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Removing or resetting tree items drops detached items from the selection.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_RemovalAndResetDiscardDetachedItemsAsync()
         {
@@ -892,6 +1093,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Replacing the tree's items source discards the old selection.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_ItemsSourceReplacementDiscardsOldSelectionAsync()
         {
@@ -919,6 +1123,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Changes to collapsed bound children preserve the parent's check until the collection is empty.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_CollapsedBoundChildrenPreserveParentUntilEmptyAsync()
         {
@@ -970,6 +1177,11 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Expanding nested bound items applies the pending cascade from their collapsed ancestor.
+        /// </summary>
+        /// <param name="usePropertyChanged">Whether changes are reported through property-change notifications.</param>
+        /// <param name="isChecked">The checked state for the control.</param>
         [Theory]
         [InlineData(false, true)]
         [InlineData(true, true)]
@@ -1037,6 +1249,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// After a collapsed cascade, selection persists only for occurrences still in the collection.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_CollapsedCascadeKeepsOnlySurvivingOccurrencesAsync()
         {
@@ -1087,6 +1302,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Resetting a collapsed collection drops the old occurrences from its pending selection cascade.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_CollapsedCascadeResetDiscardsOldOccurrencesAsync()
         {
@@ -1111,6 +1329,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Expanding a branch without a pending cascade preserves the parent's existing check state.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_ExpandingWithoutCascadePreservesExistingParentCheckAsync()
         {
@@ -1149,6 +1370,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Replacing a sibling during a selection notification preserves the replacement's independent check state.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_ReentrantSiblingReplacementDoesNotInheritCascadeAsync()
         {
@@ -1233,6 +1457,10 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Adding an unchecked item preserves the existing selection collection without rebuilding it.
+        /// </summary>
+        /// <param name="addChild">Whether the case adds a child item.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -1268,6 +1496,9 @@ namespace Fluence.Wpf.Tests.Control
                 }
             });
         }
+        /// <summary>
+        /// Adding items with existing selection state reconciles them with the tree selection.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelection_AdditionsWithSelectionStateStillReconcileAsync()
         {
@@ -1303,6 +1534,9 @@ namespace Fluence.Wpf.Tests.Control
                 }
             });
         }
+        /// <summary>
+        /// Multiple selection cascades through the tree and updates the parent's check state.
+        /// </summary>
         [Fact]
         public Task TreeView_MultipleSelectionCascadesAndComputesParentStateAsync()
         {

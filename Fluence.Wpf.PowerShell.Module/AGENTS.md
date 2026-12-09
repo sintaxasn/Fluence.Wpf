@@ -13,7 +13,7 @@ Read this file when changing Fluence.Wpf.PowerShell.Module. It is a script modul
 
 Use the scripts under build/ to stage, test, and package the module:
 
-- Build-Module.ps1 stages Release net472 and net8.0-windows10.0.26100.0 library outputs into the gitignored module lib folder.
+- Build-Module.ps1 stages Release net472 and net10.0-windows10.0.26100.0 library outputs into the gitignored module lib folder.
 - Test-Module.ps1 runs PSScriptAnalyzer plus Pester.
 - Package-Module.ps1 creates the zip and nupkg under artifacts/.
 

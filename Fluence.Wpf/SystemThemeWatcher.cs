@@ -207,6 +207,8 @@ namespace Fluence.Wpf
             _ = pending?.Abort();
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD001", Justification = "The watcher retains the application dispatcher operation so pending refreshes can be cancelled.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030", Justification = "Windows theme broadcasts must refresh resources on the WPF application's dispatcher.")]
         internal static void RequestRefresh()
         {
             Dispatcher? dispatcher = Application.Current?.Dispatcher;

@@ -101,6 +101,9 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="HoverOverlay" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
                         </MultiTrigger>
+                        <DataTrigger Binding="{Binding Path=(controls:ItemPressState.IsPressed), RelativeSource={RelativeSource Self}}" Value="True">
+                            <Setter TargetName="HoverOverlay" Property="Background" Value="{DynamicResource ControlAltFillColorQuarternaryBrush}" />
+                        </DataTrigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Foreground" Value="{DynamicResource TextFillColorDisabledBrush}" />
                         </Trigger>

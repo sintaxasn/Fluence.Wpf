@@ -32,7 +32,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 .SYNOPSIS
     Normalizes a text file to UTF-8 with BOM and LF line endings, and fails on em/en dashes.
 .NOTES
-    Repo text policy. Does not require a host application.
+    Use for source files whose EditorConfig charset is utf-8-bom.
 #>
 [CmdletBinding()]
 param

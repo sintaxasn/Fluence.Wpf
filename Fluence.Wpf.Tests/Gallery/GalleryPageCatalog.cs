@@ -44,13 +44,14 @@ namespace Fluence.Wpf.Tests.Gallery
     {
         // Pages that render directly instead of through DemoSampleControl, because the WinUI
         // Gallery surface each one mirrors has no source expander: the Home landing page, the
-        // Iconography catalog, and the Color page. The demo-sample-page SPEC.md catalog surfaces
+        // Iconography catalog, the Color page, and the Accessibility reference. The demo-sample-page SPEC.md catalog surfaces
         // section documents the Icons and Colors exceptions.
         private static readonly Type[] DirectRenderPageTypes =
         [
             typeof(GalleryHomePage),
             typeof(GalleryIconsPage),
             typeof(GalleryColorsPage),
+            typeof(GalleryAccessibilityPage),
         ];
 
         /// <summary>

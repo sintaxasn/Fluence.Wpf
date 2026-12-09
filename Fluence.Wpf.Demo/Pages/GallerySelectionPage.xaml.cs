@@ -36,7 +36,7 @@ using System.Windows.Threading;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GallerySelectionPage : Page
+    internal sealed partial class GallerySelectionPage : Page
     {
         private bool _updatingSelectAll;
         private readonly ObservableCollection<string> _comboBoxOptions = ["Alpha", "Beta", "Gamma"];
@@ -137,58 +137,6 @@ namespace Fluence.Wpf.Demo.Pages
                                                           "        }\n" +
                                                           "    }\n" +
                                                           "}\n";
-        private static readonly string RadioButtonGroupsXamlSource = DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Selection.RadioButtonGroups",
-                                                           "    <StackPanel>\n" +
-                                                           "        <TextBlock\n" +
-                                                           "            Margin=\"0,0,0,8\"\n" +
-                                                           "            FontWeight=\"SemiBold\"\n" +
-                                                           "            Text=\"Basic group\" />\n" +
-                                                           "        <StackPanel Margin=\"0,0,0,16\" Orientation=\"Horizontal\">\n" +
-                                                           "            <fluence:RadioButton\n" +
-                                                           "                Margin=\"0,0,16,0\"\n" +
-                                                           "                Content=\"Option A\"\n" +
-                                                           "                GroupName=\"BasicGroup\"\n" +
-                                                           "                IsChecked=\"True\" />\n" +
-                                                           "            <fluence:RadioButton\n" +
-                                                           "                Margin=\"0,0,16,0\"\n" +
-                                                           "                Content=\"Option B\"\n" +
-                                                           "                GroupName=\"BasicGroup\" />\n" +
-                                                           "            <fluence:RadioButton Content=\"Option C\" GroupName=\"BasicGroup\" />\n" +
-                                                           "        </StackPanel>\n" +
-                                                           "        <TextBlock\n" +
-                                                           "            Margin=\"0,0,0,8\"\n" +
-                                                           "            FontWeight=\"SemiBold\"\n" +
-                                                           "            Text=\"With descriptions\" />\n" +
-                                                           "        <fluence:RadioButton\n" +
-                                                           "            Margin=\"0,0,0,8\"\n" +
-                                                           "            Content=\"Standard\"\n" +
-                                                           "            Description=\"Uses default application settings\"\n" +
-                                                           "            GroupName=\"DescGroup\"\n" +
-                                                           "            IsChecked=\"True\" />\n" +
-                                                           "        <fluence:RadioButton\n" +
-                                                           "            Margin=\"0,0,0,8\"\n" +
-                                                           "            Content=\"Custom\"\n" +
-                                                           "            Description=\"Allows manual configuration\"\n" +
-                                                           "            GroupName=\"DescGroup\" />\n" +
-                                                           "        <fluence:RadioButton\n" +
-                                                           "            Content=\"Advanced\"\n" +
-                                                           "            Description=\"Expert-level options\"\n" +
-                                                           "            GroupName=\"DescGroup\" />\n" +
-                                                           "    </StackPanel>\n");
-
-        private const string RadioButtonGroupsCSharpSource = "using System.Windows.Controls;\n" +
-                                                             "\n" +
-                                                             "namespace Fluence.Wpf.Demo.Pages.Selection\n" +
-                                                             "{\n" +
-                                                             "    public partial class RadioButtonGroups : UserControl\n" +
-                                                             "    {\n" +
-                                                             "        public RadioButtonGroups()\n" +
-                                                             "        {\n" +
-                                                             "            InitializeComponent();\n" +
-                                                             "        }\n" +
-                                                             "    }\n" +
-                                                             "}\n";
         private static readonly string ToggleSwitchStatesXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Selection.ToggleSwitchStates",
                                                             "    <fluence:StackPanel Spacing=\"8\">\n" +
@@ -352,13 +300,16 @@ namespace Fluence.Wpf.Demo.Pages
                                                          "    }\n" +
                                                          "\n" +
                                                          "    private void EditableDemoCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)\n" +
-                                                         "        => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(Commit));\n" +
+                                                         "        => new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(_ => Commit(), state: null);\n" +
                                                          "    private void EditableDemoCombo_DropDownClosed(object sender, EventArgs e)\n" +
-                                                         "        => Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(Commit));\n" +
+                                                         "        => new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(_ => Commit(), state: null);\n" +
                                                          "    private void EditableDemoCombo_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => Commit();\n" +
                                                          "    private void EditableDemoCombo_KeyDown(object sender, KeyEventArgs e)\n" +
                                                          "    {\n" +
-                                                         "        if (e.Key == Key.Return) Commit();\n" +
+                                                         "        if (e.Key == Key.Return)\n" +
+                                                         "        {\n" +
+                                                         "            Commit();\n" +
+                                                         "        }\n" +
                                                          "    }\n" +
                                                          "\n" +
                                                          "    private void Commit()\n" +
@@ -378,7 +329,12 @@ namespace Fluence.Wpf.Demo.Pages
             DemoSamplePageWiring.Apply(
                 (DependencyObject)Content,
                 new DemoSampleSource(1, CheckBoxStatesXamlSource, CheckBoxStatesCSharpSource),
-                new DemoSampleSource(2, RadioButtonGroupsXamlSource, RadioButtonGroupsCSharpSource),
+                DemoSampleXaml.DeclarativeSource(2, "Fluence.Wpf.Samples.RadioButtonGroups",
+                    "<fluence:RadioButtons Header=\"Configuration\" SelectedIndex=\"0\">\n" +
+                    "    <fluence:RadioButton Content=\"Standard\" Description=\"Use the default application settings.\" />\n" +
+                    "    <fluence:RadioButton Content=\"Custom\" Description=\"Configure individual settings.\" />\n" +
+                    "    <fluence:RadioButton Content=\"Advanced\" Description=\"Show expert settings.\" />\n" +
+                    "</fluence:RadioButtons>"),
                 new DemoSampleSource(3, ToggleSwitchStatesXamlSource, ToggleSwitchStatesCSharpSource),
                 new DemoSampleSource(4, RatingControlXamlSource, RatingControlCSharpSource),
                 new DemoSampleSource(5, ComboBoxSelectionXamlSource, ComboBoxSelectionCSharpSource),
@@ -392,7 +348,7 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            bool isChecked = SelectAllCheckBox.IsChecked is true;
+            bool isChecked = SelectAllCheckBox.IsChecked.GetValueOrDefault();
             _updatingSelectAll = true;
             OptionOneCheckBox.IsChecked = isChecked;
             OptionTwoCheckBox.IsChecked = isChecked;
@@ -408,9 +364,9 @@ namespace Fluence.Wpf.Demo.Pages
             }
 
             int selectedCount = 0;
-            selectedCount += OptionOneCheckBox.IsChecked is true ? 1 : 0;
-            selectedCount += OptionTwoCheckBox.IsChecked is true ? 1 : 0;
-            selectedCount += OptionThreeCheckBox.IsChecked is true ? 1 : 0;
+            selectedCount += OptionOneCheckBox.IsChecked.GetValueOrDefault() ? 1 : 0;
+            selectedCount += OptionTwoCheckBox.IsChecked.GetValueOrDefault() ? 1 : 0;
+            selectedCount += OptionThreeCheckBox.IsChecked.GetValueOrDefault() ? 1 : 0;
 
             _updatingSelectAll = true;
             SelectAllCheckBox.IsChecked = selectedCount switch
@@ -454,12 +410,12 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void EditableDemoCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(CommitEditableComboState));
+            new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(_ => CommitEditableComboState(), state: null);
         }
 
         private void EditableDemoCombo_DropDownClosed(object sender, EventArgs e)
         {
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(CommitEditableComboState));
+            new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Loaded).Post(_ => CommitEditableComboState(), state: null);
         }
 
         private void EditableDemoCombo_KeyDown(object sender, KeyEventArgs e)

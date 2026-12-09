@@ -40,6 +40,8 @@ namespace Fluence.Wpf.Automation
     /// </summary>
     /// <remarks>Initializes a new instance.</remarks>
     /// <param name="owner">The <see cref="DatePicker"/> control represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public automation peer follows the name of the Fluence control it represents.")]
     public class DatePickerAutomationPeer(DatePicker owner) : FrameworkElementAutomationPeer(owner)
     {
         /// <inheritdoc />

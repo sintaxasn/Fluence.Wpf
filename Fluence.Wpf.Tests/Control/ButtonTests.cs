@@ -33,6 +33,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
 using static Fluence.Wpf.Tests.Infrastructure.FluentButtonQueries;
@@ -40,6 +41,9 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests button styling, visual states, and template resources.
+    /// </summary>
     public sealed class ButtonTests : IAsyncLifetime
     {
         private sealed class PressableButtonProbe : Controls.Button
@@ -50,16 +54,21 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Propagates the button's font properties to its content text.
+        /// </summary>
         [Fact]
         public Task Button_FontProperties_ReachTheContentTextAsync()
         {
@@ -101,6 +110,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses visible dark-theme accent tokens on a disabled button.
+        /// </summary>
         [Fact]
         public Task Button_AccentDisabled_DarkTheme_UsesVisibleDisabledAccentTokensAsync()
         {
@@ -113,6 +125,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the disabled dark-theme accent visible without an explicit accent refresh.
+        /// </summary>
         [Fact]
         public Task Button_AccentDisabled_DarkThemeWithoutAccentRefresh_UsesVisibleDisabledAccentTokensAsync()
         {
@@ -125,6 +140,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps High Contrast state brushes resolved through theme transitions.
+        /// </summary>
         [Fact]
         public Task Button_HighContrast_ActualStateBrushesSurviveThemeTransitionsAsync()
         {
@@ -171,6 +189,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Insets the resting fill by the stroke width except on accent buttons.
+        /// </summary>
         [Fact]
         public Task Button_RestFill_InsetByStrokeExceptForAccentAsync()
         {
@@ -198,6 +219,8 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.Equal(new Thickness(1), standardFill.BorderThickness);
                     Assert.Null(standardFill.BorderBrush);
 
+                    AssertStretchContentFillsAvailableSpace(window, standard);
+
                     Border accentFill = Assert.IsType<Border>(accent.Template.FindName("RestFill", accent));
                     Assert.Equal(new Thickness(0), accentFill.BorderThickness);
                 }
@@ -208,6 +231,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves an explicitly supplied tooltip when truncated text supplies a fallback.
+        /// </summary>
         [Fact]
         public Task Button_ExplicitToolTip_IsNotClearedByTruncationFallbackAsync()
         {
@@ -238,6 +264,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Centers a standalone glyph and restores spacing when text is added.
+        /// </summary>
         [Fact]
         public Task Button_IconOnly_CentersGlyphAndRestoresGapWithContentAsync()
         {
@@ -278,6 +307,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the WinUI resting fill and border for each button appearance.
+        /// </summary>
         [Fact]
         public Task Button_Appearances_ApplyWinUiRestBrushesAndBordersAsync()
         {
@@ -285,13 +317,25 @@ namespace Fluence.Wpf.Tests.Control
             {
                 ApplicationAccentColorManager.ApplyCustomAccent(Color.FromRgb(0x00, 0x78, 0xD4));
 
-                Controls.Button standard = new() { Content = "Standard" };
-                Controls.Button accent = new() { Appearance = ControlAppearance.Accent, Content = "Accent" };
+                Controls.Button standard = new() { Content = "Standard", Height = 50 };
+                Controls.Button accent = new() { Appearance = ControlAppearance.Accent, Content = "Accent", Height = 50 };
                 Controls.Button subtle = new() { Appearance = ControlAppearance.Subtle, Content = "Subtle" };
+                LinearGradientBrush customResource = new()
+                {
+                    MappingMode = BrushMappingMode.Absolute,
+                    StartPoint = new Point(0, 0),
+                    EndPoint = new Point(0, 3),
+                    RelativeTransform = new ScaleTransform(1, -1, 0, 0.5),
+                };
+                customResource.GradientStops.Add(new GradientStop(Colors.Red, 0.33));
+                customResource.GradientStops.Add(new GradientStop(Colors.Blue, 1));
+                Controls.Button customResourceButton = new() { Content = "Override", Height = 50 };
+                customResourceButton.Resources["ControlElevationBorderBrush"] = customResource;
                 StackPanel panel = new();
                 _ = panel.Children.Add(standard);
                 _ = panel.Children.Add(accent);
                 _ = panel.Children.Add(subtle);
+                _ = panel.Children.Add(customResourceButton);
 
                 Window window = new()
                 {
@@ -319,6 +363,20 @@ namespace Fluence.Wpf.Tests.Control
                         "SubtleFillColorTransparentBrush",
                         "TextFillColorPrimaryBrush",
                         "SubtleFillColorTransparentBrush");
+
+                    AssertBottomAlignedElevation(standard, "ControlElevationBorderBrush");
+                    AssertBottomAlignedElevation(accent, "AccentControlElevationBorderBrush");
+                    AssertBottomStrokeStartsAtPhysicalEdge(standard);
+                    Assert.Same(customResource, Assert.IsType<Border>(customResourceButton.Template.FindName("OuterBorder", customResourceButton)).BorderBrush);
+
+                    standard.Height = 72;
+                    window.UpdateLayout();
+                    AssertBottomAlignedElevation(standard, "ControlElevationBorderBrush");
+
+                    SolidColorBrush customBorder = new(Colors.Crimson);
+                    standard.BorderBrush = customBorder;
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Same(customBorder, Assert.IsType<Border>(standard.Template.FindName("OuterBorder", standard)).BorderBrush);
                 }
                 finally
                 {
@@ -327,6 +385,52 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        private static void AssertBottomAlignedElevation(Controls.Button button, string resourceKey)
+        {
+            Border border = Assert.IsType<Border>(button.Template.FindName("OuterBorder", button));
+            Brush source = Assert.IsType<Brush>(button.TryFindResource(resourceKey), exactMatch: false);
+            LinearGradientBrush adjusted = Assert.IsType<LinearGradientBrush>(border.BorderBrush);
+            LinearGradientBrush original = Assert.IsType<LinearGradientBrush>(source);
+
+            Assert.NotSame(original, adjusted);
+            Assert.Equal(BrushMappingMode.Absolute, adjusted.MappingMode);
+            Assert.Equal(Transform.Identity.Value, adjusted.RelativeTransform.Value);
+            Assert.Equal(border.ActualHeight, adjusted.StartPoint.Y);
+            Assert.Equal(border.ActualHeight - 3, adjusted.EndPoint.Y);
+            Assert.Equal(original.GradientStops.Count, adjusted.GradientStops.Count);
+            for (int index = 0; index < original.GradientStops.Count; index++)
+            {
+                Assert.Equal(original.GradientStops[index].Color, adjusted.GradientStops[index].Color);
+                Assert.Equal(original.GradientStops[index].Offset, adjusted.GradientStops[index].Offset);
+            }
+        }
+
+        private static void AssertBottomStrokeStartsAtPhysicalEdge(Controls.Button button)
+        {
+            Border border = Assert.IsType<Border>(button.Template.FindName("OuterBorder", button));
+            const double dpi = 144;
+            int width = (int)Math.Ceiling(border.ActualWidth * dpi / 96);
+            int height = (int)Math.Ceiling(border.ActualHeight * dpi / 96);
+            RenderTargetBitmap image = new(width, height, dpi, dpi, PixelFormats.Pbgra32);
+            image.Render(border);
+
+            static byte AlphaAt(RenderTargetBitmap bitmap, int x, int y)
+            {
+                byte[] pixel = new byte[4];
+                bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
+                return pixel[3];
+            }
+
+            byte upperSide = AlphaAt(image, 0, 12);
+            byte lowerSide = AlphaAt(image, 0, height - 18);
+            byte bottom = AlphaAt(image, width / 2, height - 1);
+            Assert.InRange(Math.Abs(upperSide - lowerSide), 0, 3);
+            Assert.True(bottom > lowerSide + 10, "The stronger elevation stroke must start at the physical bottom edge.");
+        }
+
+        /// <summary>
+        /// Maps interaction states to their corresponding WinUI theme resources.
+        /// </summary>
         [Fact]
         public async Task Button_Template_UsesWinUiStateResourceMappingsAsync()
         {
@@ -365,6 +469,9 @@ namespace Fluence.Wpf.Tests.Control
                 "Button template should use theme resources rather than literal transparent brush values.");
         }
 
+        /// <summary>
+        /// Defaults a new button to the standard appearance.
+        /// </summary>
         [Fact]
         public Task Button_DefaultAppearance_IsStandardAsync()
         {
@@ -376,6 +483,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Accepts the accent appearance through the button's appearance property.
+        /// </summary>
         [Fact]
         public Task Button_AccentAppearance_CanBeSetAsync()
         {
@@ -390,6 +500,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the accent fill when the accent appearance is selected.
+        /// </summary>
         [Fact]
         public Task Button_AccentAppearance_UsesAccentBrushAsync()
         {
@@ -427,6 +540,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Centers the left glyph and content as a single group.
+        /// </summary>
         [Fact]
         public Task Button_LeftIconContentGroup_RemainsCenteredAsync()
         {
@@ -452,6 +568,7 @@ namespace Fluence.Wpf.Tests.Control
                     window.UpdateLayout();
 
                     AssertContentGroupIsCentered(window, button, "With Icon", "\uE710");
+                    AssertStretchContentFillsAvailableSpace(window, button);
                 }
                 finally
                 {
@@ -460,6 +577,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Centers the right glyph and content as a single group.
+        /// </summary>
         [Fact]
         public Task Button_RightIconContentGroup_RemainsCenteredAsync()
         {
@@ -486,6 +606,7 @@ namespace Fluence.Wpf.Tests.Control
                     window.UpdateLayout();
 
                     AssertContentGroupIsCentered(window, button, "Icon Right", "\uE72A");
+                    AssertStretchContentFillsAvailableSpace(window, button);
                 }
                 finally
                 {
@@ -494,6 +615,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Renders the requested glyph to the left of the content.
+        /// </summary>
         [Fact]
         public Task Button_LeftIcon_RendersGlyphAsync()
         {
@@ -529,6 +653,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses distinct WinUI brushes for each accent button interaction state.
+        /// </summary>
         [Fact]
         public Task Button_AccentAppearance_UsesDistinctWinUiStateBrushesAsync()
         {
@@ -629,6 +756,33 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        private static void AssertStretchContentFillsAvailableSpace(Window window, Controls.Button button)
+        {
+            Border content = new() { MinWidth = 24, MinHeight = 12 };
+            button.Content = content;
+            button.Height = 72;
+            button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            button.VerticalContentAlignment = VerticalAlignment.Stretch;
+            WpfTestSta.DrainDispatcher(window.Dispatcher);
+            window.UpdateLayout();
+
+            ContentPresenter main = Assert.IsType<ContentPresenter>(button.Template.FindName("MainContentPresenter", button));
+            ContentPresenter icon = Assert.IsType<ContentPresenter>(button.Template.FindName("IconPresenter", button));
+            Grid contentGrid = Assert.IsType<Grid>(VisualTreeHelper.GetParent(main));
+            double availableWidth = button.ActualWidth - button.Padding.Left - button.Padding.Right;
+            double availableHeight = button.ActualHeight - button.Padding.Top - button.Padding.Bottom;
+            double iconSpace = icon.Visibility is Visibility.Visible
+                ? icon.ActualWidth + icon.Margin.Left + icon.Margin.Right
+                : 0;
+
+            Assert.InRange(Math.Abs(contentGrid.ActualWidth - availableWidth), 0, 1);
+            Assert.InRange(Math.Abs(contentGrid.ActualHeight - availableHeight), 0, 1);
+            Assert.InRange(Math.Abs(main.ActualWidth - (availableWidth - iconSpace)), 0, 1);
+            Assert.InRange(Math.Abs(main.ActualHeight - availableHeight), 0, 1);
+            Assert.InRange(Math.Abs(content.ActualWidth - main.ActualWidth), 0, 1);
+            Assert.InRange(Math.Abs(content.ActualHeight - main.ActualHeight), 0, 1);
+        }
+
         private static void AssertButtonChromeMatchesResources(
             Controls.Button button,
             string backgroundKey,
@@ -646,7 +800,7 @@ namespace Fluence.Wpf.Tests.Control
 
         private static void AssertBrushMatchesResource(Brush actual, string resourceKey)
         {
-            Brush expected = Assert.IsType<Brush>(Application.Current.TryFindResource(resourceKey), exactMatch: false);
+            Brush expected = Assert.IsType<Brush>(WpfTestSta.CurrentApplication.TryFindResource(resourceKey), exactMatch: false);
 
             if (actual is SolidColorBrush actualSolid && expected is SolidColorBrush expectedSolid)
             {

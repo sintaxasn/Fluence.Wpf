@@ -32,8 +32,9 @@ namespace Fluence.Wpf.Helpers
 {
     internal interface IAcrylicPowerNative
     {
+        bool UsesEnergySaver { get; }
         bool TryGetPowerSaving(out bool enabled);
-        IDisposable? RegisterPowerSaving(IntPtr hwnd);
+        IDisposable? RegisterPowerSaving(IntPtr hwnd, Guid setting);
         void UnregisterPowerSaving(IDisposable registration);
     }
 }

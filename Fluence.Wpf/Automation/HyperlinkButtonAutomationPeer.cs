@@ -36,6 +36,7 @@ namespace Fluence.Wpf.Automation
     /// </summary>
     /// <remarks>Initializes a new instance.</remarks>
     /// <param name="owner">The <see cref="HyperlinkButton"/> control represented by this automation peer.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Derived controls can extend this automation peer.")]
     public class HyperlinkButtonAutomationPeer(HyperlinkButton owner) : ButtonAutomationPeer(owner)
     {
         /// <inheritdoc />

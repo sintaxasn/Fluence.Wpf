@@ -28,7 +28,6 @@
 
 using System;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
@@ -36,12 +35,14 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Fluence.Wpf.Controls;
 using Fluence.Wpf.Helpers;
 using Fluence.Wpf.Tests.Infrastructure;
 using Xunit;
 using static Fluence.Wpf.Tests.Infrastructure.BrushAssert;
 using static Fluence.Wpf.Tests.Infrastructure.DispatcherWaits;
+using static Fluence.Wpf.Tests.Infrastructure.InputSimulation;
 using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Control
@@ -52,11 +53,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class CheckBoxTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -83,6 +86,9 @@ namespace Fluence.Wpf.Tests.Control
         // CheckBox Description -> HelpText
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Uses the checkbox description as its automation help text.
+        /// </summary>
         [Fact]
         public Task CheckBox_Description_SetsAutomationHelpTextAsync()
         {
@@ -101,6 +107,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Updates the automation help text when the checkbox description changes.
+        /// </summary>
         [Fact]
         public Task CheckBox_DescriptionChanges_UpdatesAutomationHelpTextAsync()
         {
@@ -120,6 +129,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clears the automation help text when the description is removed.
+        /// </summary>
         [Fact]
         public Task CheckBox_NullDescription_ClearsAutomationHelpTextAsync()
         {
@@ -139,6 +151,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Returns the content assigned to the checkbox.
+        /// </summary>
         [Fact]
         public Task Stage3_CheckBox_Content_RoundtripsAsync()
         {
@@ -149,6 +164,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Checks the High Contrast fill and stroke pair for the indeterminate state.
+        /// </summary>
         [Fact]
         public Task CheckBox_HighContrast_IndeterminateStatePairsAsync()
         {
@@ -202,6 +220,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves native three-state selection and the automation toggle pattern.
+        /// </summary>
         [Fact]
         public Task CheckBox_NativeThreeStateAndAutomationPatternRemainIntactAsync()
         {
@@ -233,6 +254,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rebinds the indeterminate hover stroke between Light and High Contrast themes.
+        /// </summary>
         [Fact]
         public Task CheckBox_IndeterminateHoverStroke_RebindsAcrossLightAndHighContrastAsync()
         {
@@ -272,6 +296,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Settles in the checked state after a queued on-off-on sequence.
+        /// </summary>
         [Fact]
         public Task CheckBox_QueuedOnOffOn_PreservesFinalOnStateAsync()
         {
@@ -287,12 +314,13 @@ namespace Fluence.Wpf.Tests.Control
                     Path check = Assert.IsType<Path>(checkBox.Template.FindName("PART_CheckGlyph", checkBox));
 
                     checkBox.IsChecked = true;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
                     Assert.True(check.StrokeDashOffset > 0.1, "The first draw route must still be active.");
                     checkBox.IsChecked = false;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
+                    Assert.True(check.StrokeDashOffset > 0.1, "The Off marker must queue during the first draw.");
                     checkBox.IsChecked = true;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
 
                     await Task.Delay(800, TestContext.Current.CancellationToken).ConfigureAwait(true);
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
@@ -306,6 +334,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the newest checkbox state after the transition queue overflows with missing routes.
+        /// </summary>
         [Fact]
         public Task CheckBox_QueueOverflowWithMissingRoutes_DrainsNewestStateAsync()
         {
@@ -322,18 +353,19 @@ namespace Fluence.Wpf.Tests.Control
                     Path dash = Assert.IsType<Path>(checkBox.Template.FindName("PART_IndeterminateGlyph", checkBox));
 
                     checkBox.IsChecked = true;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
                     Assert.True(check.StrokeDashOffset > 0.1, "Overflow must occur while the first draw remains active.");
                     checkBox.IsChecked = null;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
                     checkBox.IsChecked = false;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
                     checkBox.IsChecked = null;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
                     checkBox.IsChecked = false;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
+                    Assert.True(check.StrokeDashOffset > 0.1, "The first draw must still be active when the queue reaches capacity.");
                     checkBox.IsChecked = null;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    CommitQueuedCheckBoxState(window);
 
                     Assert.Equal(0.0, check.Opacity);
                     Assert.Equal(1.0, dash.Opacity);
@@ -345,19 +377,11 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
-        private static void SetHoverStateForTest(UIElement element, bool value)
+        private static void CommitQueuedCheckBoxState(Window window)
         {
-            // WPF's getter uses a CoreFlags cache in addition to its read-only DP.
-            // This changes only the test element's programmatic state, not the OS pointer.
-            FieldInfo keyField = Assert.IsType<FieldInfo>(typeof(UIElement).GetField(
-                "IsMouseOverPropertyKey", BindingFlags.Static | BindingFlags.NonPublic), exactMatch: false);
-            DependencyPropertyKey key = Assert.IsType<DependencyPropertyKey>(keyField.GetValue(null));
-            Type flagsType = Assert.IsType<Type>(typeof(UIElement).Assembly.GetType("System.Windows.CoreFlags"), exactMatch: false);
-            MethodInfo writeFlag = Assert.IsType<MethodInfo>(typeof(UIElement).GetMethod(
-                "WriteFlag", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
-            _ = writeFlag.Invoke(element, [Enum.Parse(flagsType, "IsMouseOverCache"), value]);
-            element.SetValue(key, value);
-            Assert.Equal(value, element.IsMouseOver);
+            // CheckBox commits a state at Loaded priority. ApplicationIdle can wait
+            // past the 317 ms draw and invalidate the overlap these tests exercise.
+            WpfTestSta.DrainDispatcher(window.Dispatcher, DispatcherPriority.Loaded);
         }
 
         private static object ResourceKey(MultiTrigger trigger, string targetName, DependencyProperty property)

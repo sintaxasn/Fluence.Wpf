@@ -51,6 +51,10 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class AutomationPeerTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public AutomationPeerTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -88,6 +92,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             }
         }
 
+        /// <summary>
+        /// Setting the range value of a disabled number box raises ElementNotEnabledException.
+        /// </summary>
         [Fact]
         public Task NumberBox_Disabled_RangeValueProvider_SetValue_ThrowsElementNotEnabledExceptionAsync()
         {
@@ -122,6 +129,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Disabling a number box preserves the range provider's writable capability.
+        /// </summary>
         [Fact]
         public Task NumberBox_Disabled_RangeValueProvider_IsReadOnly_ReturnsFalseAsync()
         {
@@ -157,6 +167,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Writing through a disabled suggestion box's value provider raises ElementNotEnabledException.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_Disabled_ValueProvider_SetValue_ThrowsElementNotEnabledExceptionAsync()
         {
@@ -191,6 +204,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Disabling a suggestion box preserves the value provider's writable capability.
+        /// </summary>
         [Fact]
         public Task AutoSuggestBox_Disabled_ValueProvider_IsReadOnly_ReturnsFalseAsync()
         {
@@ -226,6 +242,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The drop-down button peer reports a button control type.
+        /// </summary>
         [Fact]
         public Task DropDownButton_AutomationPeer_ReportsButtonControlTypeAsync()
         {
@@ -253,6 +272,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Changing the number box value raises a value-change notification through its automation peer.
+        /// </summary>
         [Fact]
         public Task NumberBox_ValueChanged_RaisesAutomationPeerValueChangedAsync()
         {
@@ -394,6 +416,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
         // without the guard a host's IsEnabled gate on an action could be walked around from another
         // process, with no focus and no visual cue.
 
+        /// <summary>
+        /// Invoking, expanding, or collapsing a disabled split button raises ElementNotEnabledException.
+        /// </summary>
         [Fact]
         public Task SplitButton_Disabled_InvokeAndExpandCollapse_ThrowElementNotEnabledExceptionAsync()
         {
@@ -427,6 +452,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Toggling, expanding, or collapsing a disabled toggle split button raises ElementNotEnabledException.
+        /// </summary>
         [Fact]
         public Task ToggleSplitButton_Disabled_ToggleAndExpandCollapse_ThrowElementNotEnabledExceptionAsync()
         {
@@ -458,6 +486,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Toggling a disabled switch through automation raises ElementNotEnabledException.
+        /// </summary>
         [Fact]
         public Task ToggleSwitch_Disabled_Toggle_ThrowsElementNotEnabledExceptionAsync()
         {
@@ -484,6 +515,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Expanding or collapsing a disabled drop-down button raises ElementNotEnabledException.
+        /// </summary>
         [Fact]
         public Task DropDownButton_Disabled_ExpandCollapse_ThrowElementNotEnabledExceptionAsync()
         {
@@ -511,6 +545,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Invoking or selecting a disabled navigation item raises ElementNotEnabledException.
+        /// </summary>
         [Fact]
         public Task NavigationViewItem_Disabled_InvokeAndSelect_ThrowElementNotEnabledExceptionAsync()
         {

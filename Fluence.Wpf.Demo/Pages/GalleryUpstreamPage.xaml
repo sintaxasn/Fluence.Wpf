@@ -1,0 +1,49 @@
+﻿<Page x:Class="Fluence.Wpf.Demo.Pages.GalleryUpstreamPage" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:fluence="http://schemas.fluencewpf.com" xmlns:local="clr-namespace:Fluence.Wpf.Demo.Pages" xmlns:sys="clr-namespace:System;assembly=mscorlib" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Grid x:Name="PageRoot" Style="{StaticResource GalleryPageRootStyle}">
+        <Grid x:Name="PageContent" Style="{StaticResource GalleryPageContentGridStyle}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <local:GalleryPageHeader DocsAnchor="upstream-components" Title="Settings controls" />
+            <fluence:SmoothScrollViewer Grid.Row="1" Margin="{DynamicResource DemoPageScrollHostMargin}" Style="{StaticResource GalleryPageScrollViewerStyle}">
+                <StackPanel Margin="{DynamicResource DemoPageScrollContentMargin}">
+                    <TextBlock Style="{StaticResource SectionDescriptionStyle}" Text="Open the cards and change their settings to compare a single setting with an expandable group. Use the live examples to choose how much detail to show at once." />
+                    <ContentControl x:Name="DemoSampleSlot01DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel Spacing="8">
+                            <fluence:SettingsCard x:Name="UpdatesCard" Header="Background updates" Description="Select the heading to read the current setting"
+                                Command="{x:Static ApplicationCommands.Properties}">
+                                <fluence:SettingsCard.CommandBindings>
+                                    <CommandBinding Command="{x:Static ApplicationCommands.Properties}" Executed="ViewUpdateDetails_Executed" />
+                                </fluence:SettingsCard.CommandBindings>
+                                <fluence:ToggleSwitch x:Name="BackgroundUpdates" AutomationProperties.Name="Background updates" IsChecked="True"
+                                    Checked="BackgroundUpdates_Changed" Unchecked="BackgroundUpdates_Changed" />
+                            </fluence:SettingsCard>
+                            <TextBlock x:Name="UpdateDetails" Text="Background updates are on." />
+                        </fluence:StackPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="settings-card" SampleDescription="SettingsCard. Select the heading to read the current setting; the independent toggle updates the details immediately." />
+
+                    <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
+                        <fluence:SettingsExpander Header="Privacy" Description="Manage optional features">
+                            <fluence:SettingsExpander.ItemsSource>
+                                <x:Array Type="{x:Type sys:String}">
+                                    <sys:String>Activity history</sys:String>
+                                    <sys:String>Usage reports</sys:String>
+                                </x:Array>
+                            </fluence:SettingsExpander.ItemsSource>
+                            <fluence:SettingsExpander.ItemTemplate>
+                                <DataTemplate>
+                                    <fluence:SettingsCard Header="{Binding}">
+                                        <fluence:ToggleSwitch AutomationProperties.Name="{Binding}" />
+                                    </fluence:SettingsCard>
+                                </DataTemplate>
+                            </fluence:SettingsExpander.ItemTemplate>
+                        </fluence:SettingsExpander>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="settings-expander" SampleDescription="SettingsExpander. Expand a group of optional settings." />
+                </StackPanel>
+            </fluence:SmoothScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

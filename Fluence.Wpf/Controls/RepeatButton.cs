@@ -33,6 +33,8 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// A Fluent Design styled RepeatButton with Button-like visual template.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     public class RepeatButton : System.Windows.Controls.Primitives.RepeatButton
     {
         /// <summary>

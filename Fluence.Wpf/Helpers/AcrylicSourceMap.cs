@@ -293,6 +293,7 @@ namespace Fluence.Wpf.Helpers
             return true;
         }
 
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S1244", Justification = "Only a clip with exactly zero corner radii is rectangular and eligible for the axis-aligned capture path.")]
         private static bool IsPlainRectangle(Geometry? geometry)
         {
             return geometry is null || (geometry is RectangleGeometry rectangle

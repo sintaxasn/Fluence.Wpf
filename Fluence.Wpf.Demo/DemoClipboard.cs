@@ -130,7 +130,7 @@ namespace Fluence.Wpf.Demo
         /// <param name="onCompleted">Raised once the outcome is settled. See <see cref="SetText"/>.</param>
         private static void ScheduleRetry(string text, int attemptsRemaining, Action<bool>? onCompleted)
         {
-            Dispatcher? dispatcher = Application.Current?.Dispatcher;
+            Dispatcher? dispatcher = Dispatcher.FromThread(System.Threading.Thread.CurrentThread);
             if (dispatcher is null)
             {
                 // With no dispatcher there is nowhere to run the retry, so the copy is over.

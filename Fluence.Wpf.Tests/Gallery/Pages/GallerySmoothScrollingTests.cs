@@ -41,13 +41,18 @@ using static Fluence.Wpf.Tests.Infrastructure.VisualTree;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
+    /// <summary>
+    /// Tests smooth scrolling in gallery samples.
+    /// </summary>
     public sealed class GallerySmoothScrollingTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureDemoTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () =>
@@ -57,6 +62,10 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             }));
         }
 
+        /// <summary>
+        /// Rapid wheel input and external scroll requests both reach their requested offsets in the gallery viewer.
+        /// </summary>
+        /// <param name="colorsPage">True selects the Colors page, and false selects the Data page.</param>
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
@@ -72,10 +81,19 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Controls.SmoothScrollViewer viewer = Assert.IsType<Controls.SmoothScrollViewer>(FindVisualChild<Controls.SmoothScrollViewer>(page));
                     Assert.True(viewer.ScrollableHeight > 288);
                     viewer.ScrollDuration = new Duration(TimeSpan.FromMilliseconds(100));
+
+                    FrameworkElement content = Assert.IsType<FrameworkElement>(viewer.Content, exactMatch: false);
+                    Rect contentBounds = content.TransformToAncestor(page).TransformBounds(new Rect(content.RenderSize));
+                    Assert.True(contentBounds.Left > 0 && contentBounds.Right < page.ActualWidth, "The page should leave a gutter on each side of the scrolling content.");
+                    double gutterY = viewer.TranslatePoint(new Point(0, viewer.ActualHeight / 2), page).Y;
+                    Point leftGutter = page.TranslatePoint(new Point(contentBounds.Left / 2, gutterY), window);
+                    Point rightGutter = page.TranslatePoint(new Point((contentBounds.Right + page.ActualWidth) / 2, gutterY), window);
+
                     ModifierKeys modifiersAtWheel = Keyboard.Modifiers;
-                    for (int index = 0; index < 4; index++)
+                    for (int index = 0; index < 2; index++)
                     {
-                        viewer.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120) { RoutedEvent = Mouse.MouseWheelEvent });
+                        RaiseWheelAt(window, viewer, leftGutter, -120);
+                        RaiseWheelAt(window, viewer, rightGutter, -120);
                     }
 
                     bool reachedWheelTarget = await WaitUntilAsync(window.Dispatcher, 2000,
@@ -86,15 +104,31 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     viewer.ScrollToVerticalOffset(100);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.Equal(100, viewer.VerticalOffset);
-                    viewer.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120) { RoutedEvent = Mouse.MouseWheelEvent });
+                    RaiseWheelAt(window, viewer, leftGutter, -120);
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
                         () => Math.Abs(viewer.VerticalOffset - 172) < 0.01).ConfigureAwait(true));
+
+                    RaiseWheelAt(window, viewer, rightGutter, 120);
+                    RaiseWheelAt(window, viewer, leftGutter, 120);
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
+                        () => Math.Abs(viewer.VerticalOffset - 28) < 0.01).ConfigureAwait(true));
                 }
                 finally
                 {
                     DemoTestHost.CloseWindow(window);
                 }
             });
+        }
+
+        private static void RaiseWheelAt(Window window, Controls.SmoothScrollViewer viewer, Point point, int delta)
+        {
+            UIElement hit = Assert.IsType<UIElement>(window.InputHitTest(point), exactMatch: false);
+            Assert.True(ReferenceEquals(hit, viewer) || viewer.IsAncestorOf(hit), string.Format(CultureInfo.InvariantCulture,
+                "The page scroll viewer should receive wheel input at gutter point {0}. Hit {1}.", point, hit.GetType().Name));
+
+            MouseWheelEventArgs wheel = new(Mouse.PrimaryDevice, 0, delta) { RoutedEvent = Mouse.MouseWheelEvent };
+            hit.RaiseEvent(wheel);
+            Assert.True(wheel.Handled, "The page scroll viewer should handle the gutter wheel input.");
         }
     }
 }

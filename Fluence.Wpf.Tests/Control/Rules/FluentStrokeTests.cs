@@ -48,6 +48,10 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class FluentStrokeTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public FluentStrokeTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -78,6 +82,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             }
         }
 
+        /// <summary>
+        /// The radio button's outer ring uses the strong control stroke brush.
+        /// </summary>
         [Fact]
         public Task RadioButton_OuterRing_UsesControlStrongStrokeBrushAsync()
         {
@@ -118,6 +125,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Disabling a radio button switches its outer ring to the disabled stroke.
+        /// </summary>
         [Fact]
         public Task RadioButton_OuterRing_SwitchesToDisabledStrokeWhenDisabledAsync()
         {
@@ -159,6 +169,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The check mark and indeterminate dash use the same stroke weight.
+        /// </summary>
         [Fact]
         public Task CheckBox_CheckedGlyph_UsesIndeterminateDashStrokeWeightAsync()
         {
@@ -205,6 +218,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// Checking draws the check mark and unchecking erases it from the start of the path.
+        /// </summary>
         [Fact]
         public Task CheckBox_CheckIn_DrawsPathAndUncheckErasesFromStartAsync()
         {
@@ -234,32 +250,44 @@ namespace Fluence.Wpf.Tests.Control.Rules
                     _ = checkBox.ApplyTemplate();
                     Path checkGlyph = Assert.IsType<Path>(FindVisualChildByName<Path>(checkBox, "PART_CheckGlyph"), exactMatch: false);
                     Assert.Equal(0.0, checkGlyph.Opacity, 0.001);
-
-                    checkBox.IsChecked = true;
-                    WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 1000,
-                        () => checkGlyph.Opacity > 0 && checkGlyph.StrokeDashOffset > 0.1
-                            && checkGlyph.StrokeDashOffset < 10.7).ConfigureAwait(true),
-                        "Check-in must reveal a partial path by arc length rather than fading or scaling the whole tick.");
-                    Assert.Equal(1.0, checkGlyph.Opacity, 0.001);
-                    Assert.True(checkGlyph.RenderTransform?.Value.IsIdentity ?? true);
                     FieldInfo segmentActiveField = Assert.IsType<FieldInfo>(typeof(Controls.CheckBox).GetField(
                         "_segmentActive", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
-                        () => System.Math.Abs(checkGlyph.StrokeDashOffset) < 0.01
-                            && !Assert.IsType<bool>(segmentActiveField.GetValue(checkBox))).ConfigureAwait(true));
-
                     FieldInfo segmentKindField = Assert.IsType<FieldInfo>(typeof(Controls.CheckBox).GetField(
                         "_segmentKind", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
                     MethodInfo applyProgress = Assert.IsType<MethodInfo>(typeof(Controls.CheckBox).GetMethod(
                         "ApplySegmentProgress", BindingFlags.Instance | BindingFlags.NonPublic), exactMatch: false);
+                    FieldInfo segmentProgressField = Assert.IsType<FieldInfo>(typeof(Controls.CheckBox).GetField(
+                        "SegmentProgressProperty", BindingFlags.Static | BindingFlags.NonPublic), exactMatch: false);
+                    DependencyProperty segmentProgressProperty = Assert.IsType<DependencyProperty>(segmentProgressField.GetValue(null));
+                    PropertyChangedCallback progressChanged = Assert.IsType<PropertyChangedCallback>(
+                        segmentProgressProperty.GetMetadata(typeof(Controls.CheckBox)).PropertyChangedCallback);
+
+                    checkBox.IsChecked = true;
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, System.Windows.Threading.DispatcherPriority.Loaded).ConfigureAwait(true);
+                    Assert.True(Assert.IsType<bool>(segmentActiveField.GetValue(checkBox)),
+                        "Check-in must start an active segment.");
+                    Assert.Equal("Draw", Assert.IsType<System.Enum>(segmentKindField.GetValue(checkBox), exactMatch: false).ToString());
+                    Assert.True(DependencyPropertyHelper.GetValueSource(checkBox, segmentProgressProperty).IsAnimated,
+                        "Check-in must animate the registered progress property.");
+
+                    // A loaded dispatcher can still miss every frame of the short draw under
+                    // suite load. Drive the registered progress callback at a controlled midpoint
+                    // to check its glyph mapping, then let the actual animation clock complete.
+                    progressChanged(checkBox, new DependencyPropertyChangedEventArgs(segmentProgressProperty, 0.0, 0.5));
+                    Assert.True(checkGlyph.Opacity > 0 && checkGlyph.StrokeDashOffset > 0.1
+                        && checkGlyph.StrokeDashOffset < 10.7,
+                        "Check-in must reveal a partial path by arc length rather than fading or scaling the whole tick.");
+                    Assert.Equal(1.0, checkGlyph.Opacity, 0.001);
+                    Assert.True(checkGlyph.RenderTransform?.Value.IsIdentity ?? true);
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
+                        () => System.Math.Abs(checkGlyph.StrokeDashOffset) < 0.01
+                            && !Assert.IsType<bool>(segmentActiveField.GetValue(checkBox))).ConfigureAwait(true));
+
                     checkBox.IsChecked = false;
-                    await window.Dispatcher.InvokeAsync(static () => { },
-                        System.Windows.Threading.DispatcherPriority.Loaded,
-                        TestContext.Current.CancellationToken).Task.ConfigureAwait(true);
+                    await WpfTestSta.WaitForDispatcherPriorityAsync(window.Dispatcher, System.Windows.Threading.DispatcherPriority.Loaded).ConfigureAwait(true);
                     Assert.True(Assert.IsType<bool>(segmentActiveField.GetValue(checkBox)),
                         "Uncheck must start an active segment.");
-                    Assert.Equal("Erase", segmentKindField.GetValue(checkBox)?.ToString());
+                    Assert.Equal("Erase", Assert.IsType<System.Enum>(segmentKindField.GetValue(checkBox), exactMatch: false).ToString());
 
                     // The short erase may finish between software-rendered frames. Verify the
                     // visual mapping at a controlled midpoint, then let the real route finish.
@@ -282,6 +310,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The default check box uses WinUI's left alignment and minimum width.
+        /// </summary>
         [Fact]
         public Task CheckBox_DefaultStyle_UsesWinUiLeftAlignmentAndMinWidthAsync()
         {
@@ -348,6 +379,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A clickable card raises Click after a mouse press and release.
+        /// </summary>
         [Fact]
         public Task Card_Click_FiresOnMouseDownThenUp_WhenIsClickableAsync()
         {
@@ -394,6 +428,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// A card with clicking disabled ignores a mouse click.
+        /// </summary>
         [Fact]
         public Task Card_Click_DoesNotFire_WhenNotClickableAsync()
         {
@@ -438,6 +475,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The expanded left pane's content border uses the WinUI corner radius and stroke.
+        /// </summary>
         [Fact]
         public Task NavigationView_Left_ContentBorder_HasWinUiCornerRadiusAndStrokeAsync()
         {
@@ -490,6 +530,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The compact left pane's content border uses the WinUI corner radius and stroke.
+        /// </summary>
         [Fact]
         public Task NavigationView_LeftCompact_ContentBorder_HasWinUiCornerRadiusAndStrokeAsync()
         {
@@ -541,6 +584,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// NavigationView applies the left-pane template by default.
+        /// </summary>
         [Fact]
         public Task NavigationView_DefaultStyle_AppliesLeftTemplateAsync()
         {

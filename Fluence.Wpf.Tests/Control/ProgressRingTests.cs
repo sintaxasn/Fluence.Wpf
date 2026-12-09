@@ -52,11 +52,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class ProgressRingTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -66,6 +68,9 @@ namespace Fluence.Wpf.Tests.Control
         // Default values + template part
         // ----------------------------------------------------------------------
 
+        /// <summary>
+        /// A new ring is active and indeterminate, with a range of 0 to 100, a four-pixel stroke, and a normal progress state.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Defaults_AreCanonicalAsync()
         {
@@ -84,6 +89,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The progress ring template supplies a determinate arc part.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Template_ContainsDeterminateArcPartAsync()
         {
@@ -103,6 +111,9 @@ namespace Fluence.Wpf.Tests.Control
         // Indeterminate template - pulsing arc path + rotate transform
         // ----------------------------------------------------------------------
 
+        /// <summary>
+        /// The indeterminate template supplies the animated arc.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Indeterminate_TemplateContainsAnimatedArcAsync()
         {
@@ -136,6 +147,9 @@ namespace Fluence.Wpf.Tests.Control
         // anchor   = (width × 0.5) - diameter
         // ----------------------------------------------------------------------
 
+        /// <summary>
+        /// A 32-pixel ring computes its template settings using the WinUI size formula.
+        /// </summary>
         [Fact]
         public Task ProgressRing_TemplateSettings_AtWidth32_MatchWinUiFormulaAsync()
         {
@@ -154,6 +168,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// At a width of 64 pixels, the ring size formula omits its additive term.
+        /// </summary>
         [Fact]
         public Task ProgressRing_TemplateSettings_AtWidth64_DropAdditiveTermAsync()
         {
@@ -176,6 +193,9 @@ namespace Fluence.Wpf.Tests.Control
         // Determinate arc geometry
         // ----------------------------------------------------------------------
 
+        /// <summary>
+        /// A nonzero determinate value produces arc geometry.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Determinate_PathDataIsPopulatedForNonZeroValueAsync()
         {
@@ -201,6 +221,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A determinate ring at zero progress has no arc geometry.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Determinate_PathDataIsNullWhenValueIsZeroAsync()
         {
@@ -226,6 +249,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Switching to indeterminate mode clears the determinate arc.
+        /// </summary>
         [Fact]
         public Task ProgressRing_SwitchToIndeterminate_ClearsArcGeometryAsync()
         {
@@ -254,6 +280,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Switching to determinate mode clears the indeterminate arc.
+        /// </summary>
         [Fact]
         public Task ProgressRing_SwitchToDeterminate_ClearsIndeterminateArcGeometryAsync()
         {
@@ -283,6 +312,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Unloading a ring clears its indeterminate arc geometry.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Unloaded_ClearsIndeterminateArcGeometryAsync()
         {
@@ -314,6 +346,9 @@ namespace Fluence.Wpf.Tests.Control
         // Foreground brush honours theme tokens
         // ----------------------------------------------------------------------
 
+        /// <summary>
+        /// The ring's default foreground resolves to the accent fill brush.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Foreground_ResolvesToAccentFillColorDefaultBrushAsync()
         {
@@ -335,6 +370,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Paused mode applies the caution brush to both ring arcs.
+        /// </summary>
         [Fact]
         public Task ProgressRing_PausedState_UsesCautionBrushForBothArcsAsync()
         {
@@ -370,6 +408,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A paused ring follows changes to the theme's caution brush.
+        /// </summary>
         [Fact]
         public Task ProgressRing_PausedState_TracksCautionBrushAcrossThemeChangeAsync()
         {
@@ -408,6 +449,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The indeterminate animation combines a pulsing arc with rotation.
+        /// </summary>
         [Fact]
         public Task ProgressRing_IndeterminateAnimation_UsesArcPulseAndRotationModelAsync()
         {
@@ -443,6 +487,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Pausing an indeterminate ring displays a stationary arc.
+        /// </summary>
         [Fact]
         public Task ProgressRing_PausedState_RendersStaticIndeterminateArcAsync()
         {
@@ -483,6 +530,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The error ring keeps the critical brush through a theme change.
+        /// </summary>
         [Fact]
         public Task ProgressRing_ErrorState_UsesCriticalBrushThroughThemeCycleAsync()
         {
@@ -525,6 +575,9 @@ namespace Fluence.Wpf.Tests.Control
         // Orthogonal ShowError / ShowPaused flags + ProgressState alias
         // ----------------------------------------------------------------------
 
+        /// <summary>
+        /// ShowError applies the critical brush to both arcs.
+        /// </summary>
         [Fact]
         public Task ProgressRing_ShowError_ColorsArcsWithCriticalBrushAsync()
         {
@@ -566,6 +619,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// ShowPaused displays a stationary half-circle with the caution brush.
+        /// </summary>
         [Fact]
         public Task ProgressRing_ShowPaused_RendersStaticCautionHalfArcAsync()
         {
@@ -606,6 +662,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Collapsing the ring stops its animation and restoring visibility restarts it.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Indeterminate_StopsAnimationWhenCollapsedAndRestartsWhenVisibleAsync()
         {
@@ -647,6 +706,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The ProgressState alias updates the underlying state flags.
+        /// </summary>
         [Fact]
         public Task ProgressRing_ProgressStateAlias_MapsOntoStateFlagsAsync()
         {
@@ -691,6 +753,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Cycling themes preserves the applied progress ring template.
+        /// </summary>
         [Fact]
         public Task ProgressRing_ThemeCycle_TemplateRemainsAppliedAsync()
         {
@@ -714,6 +779,9 @@ namespace Fluence.Wpf.Tests.Control
         // Live region + RangeValue accessibility
         // ----------------------------------------------------------------------
 
+        /// <summary>
+        /// The progress ring declares a polite live region for automation updates.
+        /// </summary>
         [Fact]
         public Task ProgressRing_DeclaresPoliteLiveSettingAsync()
         {
@@ -730,6 +798,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The range provider reports a read-only range when automation attempts to set the value.
+        /// </summary>
         [Fact]
         public Task ProgressRing_RangeValueSetValue_ReportsThatItIsReadOnlyAsync()
         {
@@ -821,6 +892,9 @@ namespace Fluence.Wpf.Tests.Control
             }
         }
 
+        /// <summary>
+        /// Changing the determinate value updates the arc.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Determinate_UpdatesArcAsync()
         {
@@ -856,6 +930,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The indeterminate animation produces a visible moving arc.
+        /// </summary>
         [Fact]
         public Task ProgressRing_Indeterminate_CaterpillarArcBecomesVisibleAsync()
         {

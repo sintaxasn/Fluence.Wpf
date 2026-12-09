@@ -1,5 +1,6 @@
 ﻿<Page
     x:Class="Fluence.Wpf.Demo.Pages.GalleryNavigationPage"
+    x:ClassModifier="internal"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -18,7 +19,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <local:GalleryPageHeader Title="Navigation" DocsAnchor="navigation-and-tabs" />
+            <local:GalleryPageHeader Title="Navigation" DocsAnchor="navigation-and-tabs" RelatedSamples="data|flip-view;tabs|tab-view;navigation|split-view" />
             <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}" Text="NavigationView organizes top-level destinations and can place the pane on the left, across the top, or in compact left mode." />
 
             <fluence:SmoothScrollViewer
@@ -32,6 +33,7 @@
                         <Border Height="320">
                             <fluence:NavigationView
                                 x:Name="LeftNavigationDemo"
+                                IsPaneOpen="False"
                                 ItemInvoked="NavigationDemo_ItemInvoked"
                                 PaneDisplayMode="Left">
                                 <fluence:NavigationView.PaneHeader>
@@ -53,17 +55,23 @@
                                     <fluence:NavigationViewItem.Icon>
                                         <fluence:FontIcon Glyph="&#xE8B7;" IconFontSize="16" />
                                     </fluence:NavigationViewItem.Icon>
+                                    <fluence:NavigationViewItem.InfoBadge>
+                                        <fluence:InfoBadge Value="12" />
+                                    </fluence:NavigationViewItem.InfoBadge>
                                 </fluence:NavigationViewItem>
                                 <fluence:NavigationViewItemSeparator />
                                 <fluence:NavigationViewItem Content="Reports">
                                     <fluence:NavigationViewItem.Icon>
                                         <fluence:FontIcon Glyph="&#xE9D9;" IconFontSize="16" />
                                     </fluence:NavigationViewItem.Icon>
+                                    <fluence:NavigationViewItem.InfoBadge>
+                                        <fluence:InfoBadge BadgeStyle="{x:Static fluence:InfoBadgeStyle.Critical}" Value="2" />
+                                    </fluence:NavigationViewItem.InfoBadge>
                                 </fluence:NavigationViewItem>
                             </fluence:NavigationView>
                         </Border>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use a left pane for persistent destinations, with a header and separator to group the items." />
+                    <local:DemoSampleControl SampleId="navigation-view-left" SampleDescription="Use a left pane for persistent destinations. Headers and separators group the items, and badges highlight activity." />
 
 
                     <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
@@ -94,7 +102,7 @@
                             </fluence:NavigationView>
                         </Border>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use top navigation for a small set of peer destinations that should leave the full width for content." />
+                    <local:DemoSampleControl SampleId="navigation-view-top" SampleDescription="Use top navigation for a small set of peer destinations that should leave the full width for content." />
 
 
                     <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
@@ -141,46 +149,12 @@
                                 IsChecked="False" />
                         </StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use compact mode to preserve space, and enable the back button when the current view can navigate backward." />
+                    <local:DemoSampleControl SampleId="navigation-view-compact" SampleDescription="Use compact mode to preserve space, and enable the back button when the current view can navigate backward." />
+
+
 
 
                     <ContentControl x:Name="DemoSampleSlot04DemoContentHost" Visibility="Collapsed">
-                        <Border Height="260">
-                            <fluence:NavigationView
-                                Header="Inbox"
-                                IsPaneOpen="True"
-                                PaneDisplayMode="Left">
-                                <fluence:NavigationViewItem Content="Inbox" IsSelected="True">
-                                    <fluence:NavigationViewItem.Icon>
-                                        <fluence:FontIcon Glyph="&#xE715;" IconFontSize="16" />
-                                    </fluence:NavigationViewItem.Icon>
-                                    <fluence:NavigationViewItem.InfoBadge>
-                                        <fluence:InfoBadge Value="12" />
-                                    </fluence:NavigationViewItem.InfoBadge>
-                                </fluence:NavigationViewItem>
-                                <fluence:NavigationViewItem Content="Approvals">
-                                    <fluence:NavigationViewItem.Icon>
-                                        <fluence:FontIcon Glyph="&#xE73E;" IconFontSize="16" />
-                                    </fluence:NavigationViewItem.Icon>
-                                    <fluence:NavigationViewItem.InfoBadge>
-                                        <fluence:InfoBadge BadgeStyle="{x:Static fluence:InfoBadgeStyle.Caution}" />
-                                    </fluence:NavigationViewItem.InfoBadge>
-                                </fluence:NavigationViewItem>
-                                <fluence:NavigationViewItem Content="Alerts">
-                                    <fluence:NavigationViewItem.Icon>
-                                        <fluence:FontIcon Glyph="&#xE7BA;" IconFontSize="16" />
-                                    </fluence:NavigationViewItem.Icon>
-                                    <fluence:NavigationViewItem.InfoBadge>
-                                        <fluence:InfoBadge BadgeStyle="{x:Static fluence:InfoBadgeStyle.Critical}" Value="2" />
-                                    </fluence:NavigationViewItem.InfoBadge>
-                                </fluence:NavigationViewItem>
-                            </fluence:NavigationView>
-                        </Border>
-                    </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use InfoBadge in NavigationViewItem to call attention to item state without changing the item label." />
-
-
-                    <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
                         <fluence:StackPanel HorizontalAlignment="Left" Spacing="8">
                             <fluence:BreadcrumbBar x:Name="DemoBreadcrumbBar" ItemClicked="DemoBreadcrumbBar_ItemClicked" />
                             <TextBlock
@@ -190,10 +164,10 @@
                                 Text="Click a crumb to navigate up" />
                         </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use BreadcrumbBar to show the path to the current location and jump back to any ancestor." />
+                    <local:DemoSampleControl SampleId="breadcrumb-bar" SampleDescription="Use BreadcrumbBar to show the path to the current location and jump back to any ancestor." />
 
 
-                    <ContentControl x:Name="DemoSampleSlot06DemoContentHost" Visibility="Collapsed">
+                    <ContentControl x:Name="DemoSampleSlot05DemoContentHost" Visibility="Collapsed">
                         <fluence:StackPanel HorizontalAlignment="Left" Spacing="8">
                             <fluence:PipsPager
                                 x:Name="DemoPipsPager"
@@ -208,11 +182,11 @@
                                 Text="Page 1 of 8" />
                         </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use PipsPager for compact page indication and switching, as in carousels and onboarding flows." />
+                    <local:DemoSampleControl SampleId="pips-pager" SampleDescription="Use PipsPager for compact page indication and switching, as in carousels and onboarding flows." />
 
 
-                    <ContentControl x:Name="DemoSampleSlot07DemoContentHost" Visibility="Collapsed">
-                        <fluence:StackPanel HorizontalAlignment="Left" Spacing="4">
+                    <ContentControl x:Name="DemoSampleSlot06DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel MaxWidth="360" Spacing="8">
                             <fluence:SelectorBar x:Name="DemoSelectorBar" SelectionChanged="DemoSelectorBar_SelectionChanged">
                                 <fluence:SelectorBarItem Text="Recent">
                                     <fluence:SelectorBarItem.Icon>
@@ -232,11 +206,55 @@
                             </fluence:SelectorBar>
                             <fluence:SlideNavigationPresenter
                                 x:Name="DemoSelectorBarPresenter"
-                                Width="360"
                                 Height="160" />
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Transition" />
+                            <fluence:SelectorBar
+                                x:Name="TransitionModeSelector"
+                                AutomationProperties.Name="Transition"
+                                SelectedIndex="0">
+                                <fluence:SelectorBarItem Text="Slide" />
+                                <fluence:SelectorBarItem Text="Crossfade" />
+                                <fluence:SelectorBarItem Text="Immediate" />
+                            </fluence:SelectorBar>
                         </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleDescription="Use SelectorBar to switch between peer views of one page, and SlideNavigationPresenter to slide the view in from the side the selection moved." />
+                    <local:DemoSampleControl SampleId="slide-navigation-presenter" SampleDescription="Choose a transition, then switch between Recent, Shared, and Favorites to compare how SlideNavigationPresenter changes views." />
+                    <ContentControl x:Name="DemoSampleSlot07DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel MaxWidth="720" Spacing="12">
+                            <fluence:ToggleSwitch x:Name="PaneOpenToggle" HorizontalAlignment="Left" HeaderContent="Project pane" OffContent="Closed" OnContent="Open" AutomationProperties.Name="Project pane" />
+                            <fluence:SplitView x:Name="ProjectSplitView" Height="250" DisplayMode="Overlay" OpenPaneLength="235"
+                                IsPaneOpen="{Binding IsChecked, ElementName=PaneOpenToggle, Mode=TwoWay}">
+                                <fluence:SplitView.Pane>
+                                    <fluence:StackPanel Margin="{DynamicResource DemoFeaturePaneContentMargin}" Spacing="10">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Project navigation" />
+                                        <TextBlock Text="Overview" />
+                                        <TextBlock Text="Files" />
+                                        <TextBlock Text="Activity" />
+                                        <fluence:Button x:Name="CloseProjectPaneButton" HorizontalAlignment="Left" Content="Close pane" Click="CloseProjectPane_Click" />
+                                    </fluence:StackPanel>
+                                </fluence:SplitView.Pane>
+                                <Border Padding="{DynamicResource DemoFeatureProjectCardPadding}" Background="{DynamicResource CardBackgroundFillColorSecondaryBrush}"
+                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{DynamicResource DemoFeatureProjectCornerRadius}">
+                                    <fluence:StackPanel Spacing="10">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Quarterly review" />
+                                        <TextBlock Text="A project workspace with a navigation pane, summary and actions." TextWrapping="Wrap" />
+                                        <fluence:StackPanel Orientation="Horizontal" Spacing="12">
+                                            <fluence:Card Padding="{DynamicResource DemoFeatureProjectCardPadding}">
+                                                <TextBlock Text="12 files" />
+                                            </fluence:Card>
+                                            <fluence:Card Padding="{DynamicResource DemoFeatureProjectCardPadding}">
+                                                <TextBlock Text="4 collaborators" />
+                                            </fluence:Card>
+                                        </fluence:StackPanel>
+                                        <fluence:Expander x:Name="ProjectDetailsExpander" Header="Project details">
+                                            <TextBlock Text="Next review: Friday" />
+                                        </fluence:Expander>
+                                    </fluence:StackPanel>
+                                </Border>
+                            </fluence:SplitView>
+                        </fluence:StackPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="split-view" SampleDescription="SplitView. Use the Project pane switch to open or close the pane. Escape or a click outside the pane also closes it." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>

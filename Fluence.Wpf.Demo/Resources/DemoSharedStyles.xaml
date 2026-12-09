@@ -12,26 +12,44 @@
 
     <!--  **** Demo App Layout ****  -->
 
+    <!-- A row can have a presentation source before an ItemsControl owns it. The native
+         theme looks up an ancestor for these two defaults during that interval. -->
+    <Style TargetType="{x:Type ListViewItem}">
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
     <!--  WinUI 3 Gallery ControlPage content margin parity: left and top match the Gallery's ItemPage.xaml root margin; the right side is trimmed 1px narrower than the left to leave room for the page ScrollViewer's Auto vertical scrollbar gutter (GalleryPageScrollViewerStyle) without shifting the visible card's right edge. The bottom is 0: this margin sits on the content Grid whose last row is the scroll host, so a bottom inset here is dead space under the scroller rather than trailing room after the last card. Trailing room belongs on the scrolling content (DemoPageScrollContentMargin), where it scrolls with the samples.  -->
     <Thickness x:Key="DemoPageContentMargin">45,24,44,0</Thickness>
     <!--  The same page margin for a page whose root IS the scroll host (GalleryHomePage), so this margin lands on the scrolling content rather than on a Grid above it. The bottom inset is the Gallery's trailing room after the last card, and here it scrolls with the content, so it is carried rather than dropped.  -->
     <Thickness x:Key="DemoPageStackContentMargin">45,24,44,48</Thickness>
     <Thickness x:Key="DemoPageDescriptionMargin">0,0,0,24</Thickness>
     <!--
-        Scroll-host geometry, measured against the WinUI 3 Gallery at 150% DPI. The Gallery puts its
-        page ScrollViewer outside the ItemPage content margin entirely, so the rail rides the window
-        frame at the far right of the navigation view's content and the sample cards keep the page
-        margin. Here the scroll host lives inside the content Grid, so it gives the whole right page
-        margin back (DemoPageScrollHostMargin) to reach the frame, and the scrolling content pays the
-        same amount again (DemoPageScrollContentMargin) so the cards still end where the page title
-        does. The scrolling content also carries the Gallery's 48 dip bottom inset, so the trailing
-        room after the last card scrolls with the samples instead of standing as dead space under the
-        scroll host. The Colors page uses the same host margin for its per-section scroll hosts, with
-        DemoColorSectionContentMargin as its matching gutter, so every page's rail sits in the same
-        place.
+        WinUI 3 Gallery places its scroll host outside the ItemPage content margin. Extend the
+        scroll host to both page edges so the wheel works in either gutter. Restore the horizontal
+        insets inside the scroller to align the cards with the fixed header. The bottom inset
+        scrolls with the cards.
     -->
-    <Thickness x:Key="DemoPageScrollHostMargin">0,0,-44,0</Thickness>
-    <Thickness x:Key="DemoPageScrollContentMargin">0,0,44,48</Thickness>
+    <Thickness x:Key="DemoPageScrollHostMargin">-45,0,-44,0</Thickness>
+    <Thickness x:Key="DemoPageScrollContentMargin">45,0,44,48</Thickness>
+    <Thickness x:Key="DemoFeaturePaneActionMargin">20,16</Thickness>
+    <Thickness x:Key="DemoFeaturePaneToggleMargin">18,16</Thickness>
+    <Thickness x:Key="DemoFeaturePaneContentMargin">18</Thickness>
+    <Thickness x:Key="DemoFeatureProjectCardPadding">12</Thickness>
+    <Thickness x:Key="DemoFeatureLayoutPanePadding">16</Thickness>
+    <Thickness x:Key="DemoFeatureProfileCardPadding">18</Thickness>
+    <Thickness x:Key="DemoFeatureProfileAvatarGap">0,0,16,0</Thickness>
+    <Thickness x:Key="DemoFeatureProfileDetailGap">0,10,0,0</Thickness>
+    <CornerRadius x:Key="DemoFeatureProjectCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="DemoFeatureAvatarCornerRadius">32</CornerRadius>
+    <CornerRadius x:Key="DemoFeatureLineCornerRadius">6</CornerRadius>
+    <sys:Double x:Key="DemoFeatureAvatarIconSize">36</sys:Double>
+    <Thickness x:Key="DemoFeatureInlineGapMargin">0,0,8,0</Thickness>
+    <Thickness x:Key="DemoFeatureResultGapMargin">10,0,0,0</Thickness>
+    <Thickness x:Key="DemoFeatureRelativeGapMargin">8,0,0,0</Thickness>
+    <Thickness x:Key="DemoFeatureCompactPadding">4</Thickness>
+    <Thickness x:Key="DemoFeatureSizerPadding">10</Thickness>
+    <Thickness x:Key="DemoFeatureResponsivePadding">9</Thickness>
     <Thickness x:Key="DemoCompactStackSpacingMargin">0,0,0,8</Thickness>
     <Thickness x:Key="DemoTextTopGapMargin">0,6,0,0</Thickness>
     <!--  Vertical margin is split top/bottom (6+6) rather than bottom-only (0+12) so a control group centered in a demo sample card sits equidistant from the card's top and bottom. Total spacing is unchanged: 12px between wrapped rows, 12px between items horizontally, flush-left.  -->
@@ -68,7 +86,6 @@
     <Geometry x:Key="DemoGitHubIconGeometry">M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z</Geometry>
     <Thickness x:Key="DemoSingleBorderThickness">1</Thickness>
     <Thickness x:Key="DemoDataBindingSecondaryTextMargin">32,0,0,0</Thickness>
-    <sys:Double x:Key="DemoPlacementTabHeaderWidth">112</sys:Double>
 
     <!--  **** Demo Sample Control ***  -->
 
@@ -119,13 +136,13 @@
     <sys:Double x:Key="DemoColorTileContentMinHeight">30</sys:Double>
     <Thickness x:Key="DemoColorTileSeparatorThickness">0,0,1,0</Thickness>
     <!--  Tile end radii are OverlayCornerRadius (8) minus the 1px tile-grid stroke, so tiles sit flush inside the rounded grid surface without clipping.  -->
-    <CornerRadius x:Key="DemoColorTileOnlyCornerRadius">7</CornerRadius>
-    <CornerRadius x:Key="DemoColorTileFirstCornerRadius">7,0,0,7</CornerRadius>
-    <CornerRadius x:Key="DemoColorTileLastCornerRadius">0,7,7,0</CornerRadius>
-    <CornerRadius x:Key="DemoColorTileTopLeftCornerRadius">7,0,0,0</CornerRadius>
-    <CornerRadius x:Key="DemoColorTileTopRightCornerRadius">0,7,0,0</CornerRadius>
-    <CornerRadius x:Key="DemoColorTileBottomRightCornerRadius">0,0,7,0</CornerRadius>
-    <CornerRadius x:Key="DemoColorTileBottomLeftCornerRadius">0,0,0,7</CornerRadius>
+    <CornerRadius x:Key="DemoColorTileOnlyCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="DemoColorTileFirstCornerRadius">8,0,0,8</CornerRadius>
+    <CornerRadius x:Key="DemoColorTileLastCornerRadius">0,8,8,0</CornerRadius>
+    <CornerRadius x:Key="DemoColorTileTopLeftCornerRadius">8,0,0,0</CornerRadius>
+    <CornerRadius x:Key="DemoColorTileTopRightCornerRadius">0,8,0,0</CornerRadius>
+    <CornerRadius x:Key="DemoColorTileBottomRightCornerRadius">0,0,8,0</CornerRadius>
+    <CornerRadius x:Key="DemoColorTileBottomLeftCornerRadius">0,0,0,8</CornerRadius>
     <CornerRadius x:Key="DemoColorTileMiddleCornerRadius">0</CornerRadius>
     <sys:Double x:Key="DemoColorExampleSurfaceWidth">120</sys:Double>
     <sys:Double x:Key="DemoColorExampleSurfaceHeight">40</sys:Double>
@@ -173,18 +190,11 @@
         <Setter Property="MinHeight" Value="42" />
         <Setter Property="MinWidth" Value="42" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="RenderTransform">
-            <Setter.Value>
-                <ScaleTransform ScaleX="1" ScaleY="1" />
-            </Setter.Value>
-        </Setter>
-        <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
         <!--
             Custom template: paint Background directly without any VSM hover overrides.
             The default fluence:Button template re-colours the background on PointerOver via
             VisualStateManager, washing out the swatch colour to ControlFillColorSecondaryBrush
-            (grey). This template bypasses VSM entirely - hover feedback comes only from the
-            border-colour + scale triggers below.
+            (grey). The swatch's border provides hover feedback without changing its fill.
         -->
         <Setter Property="Template">
             <Setter.Value>
@@ -202,36 +212,6 @@
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
-                <!--  ControlPressAnimationDuration (100 ms) hover-feedback scale.  -->
-                <Trigger.EnterActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation
-                                Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)"
-                                To="1.05"
-                                Duration="0:0:0.1" />
-                            <DoubleAnimation
-                                Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)"
-                                To="1.05"
-                                Duration="0:0:0.1" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.EnterActions>
-                <Trigger.ExitActions>
-                    <BeginStoryboard>
-                        <Storyboard>
-                            <DoubleAnimation
-                                Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleX)"
-                                To="1"
-                                Duration="0:0:0.1" />
-                            <DoubleAnimation
-                                Storyboard.TargetProperty="RenderTransform.(ScaleTransform.ScaleY)"
-                                To="1"
-                                Duration="0:0:0.1" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </Trigger.ExitActions>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -356,21 +336,33 @@
 
     <!--  WinUI Gallery ColorPage.xaml: the SelectorBar carries Margin -12,0,0,0 so its first label aligns with the text above.  -->
     <Thickness x:Key="DemoColorSelectorBarMargin">-12,4,0,0</Thickness>
-    <!--
-        The section content pays back the whole right page margin its scroll host gave up
-        (DemoPageScrollHostMargin), so the rail rides the window frame as it does on every other
-        gallery page and the tiles still line up with the page title on the left. The 48 dip bottom is
-        the Gallery's trailing room after the last tile row, scrolling with the section.
-    -->
-    <Thickness x:Key="DemoColorSectionContentMargin">0,0,44,48</Thickness>
     <Thickness x:Key="DemoNoMargin">0</Thickness>
 
     <!--  Home hero and catalog alignment.  -->
-    <Thickness x:Key="HomeHeroContentMargin">0,36,0,28</Thickness>
-    <sys:Double x:Key="HomeHeroTextMaxWidth">660</sys:Double>
-    <Thickness x:Key="HomeSectionHeadingMargin">0,40,0,16</Thickness>
-    <Thickness x:Key="HomeFoundationHeadingMargin">0,12,0,16</Thickness>
+    <Thickness x:Key="HomeHeroContentMargin">0,12,0,8</Thickness>
+    <!--  Readable hero measure, a little wider than the horizontal lockup.  -->
+    <sys:Double x:Key="HomeHeroTextMaxWidth">640</sys:Double>
+    <!--  Wide lockup height. The wordmark artwork is 356/653 of this, about 48px.  -->
+    <sys:Double x:Key="HomeHeroBannerHeight">88</sys:Double>
+    <Thickness x:Key="HomeSectionHeadingMargin">0,40,0,0</Thickness>
     <Thickness x:Key="HomeCatalogGridMargin">-6,0,-6,0</Thickness>
+    <Thickness x:Key="HomeUtilityMargin">0,18,0,0</Thickness>
+    <Thickness x:Key="HomeOtherGroupsMargin">0,18,0,0</Thickness>
+
+    <Style x:Key="HomeFamilyGroupStyle" TargetType="{x:Type StackPanel}">
+        <Setter Property="Margin" Value="0,18,0,0" />
+    </Style>
+
+    <Style x:Key="HomeHeroBannerStyle" TargetType="{x:Type Image}">
+        <Setter Property="Height" Value="{StaticResource HomeHeroBannerHeight}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Columns, ElementName=FeaturedControlsGrid}" Value="1">
+                <Setter Property="Height" Value="56" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
 
     <Style x:Key="HomeHeroMarkStyle" TargetType="{x:Type Rectangle}">
         <Setter Property="Width" Value="116" />
@@ -398,16 +390,9 @@
     <Style
         x:Key="HomeHeroSubtitleStyle"
         BasedOn="{StaticResource BodyLargeTextBlockStyle}"
-        TargetType="{x:Type TextBlock}">
-        <Style.Triggers>
-            <DataTrigger Binding="{Binding Columns, ElementName=FeaturedControlsGrid}" Value="1">
-                <Setter Property="FontSize" Value="14" />
-                <Setter Property="LineHeight" Value="20" />
-            </DataTrigger>
-        </Style.Triggers>
-    </Style>
+        TargetType="{x:Type TextBlock}" />
 
-    <Style x:Key="HomeCatalogCardStyle" TargetType="{x:Type fluence:Card}">
+    <Style x:Key="HomeCardBaseStyle" TargetType="{x:Type fluence:Card}">
         <Setter Property="IsClickable" Value="True" />
         <Setter Property="Margin" Value="6,0,6,12" />
         <Setter Property="MinHeight" Value="104" />
@@ -415,23 +400,29 @@
         <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
 
-    <Style x:Key="HomeFeaturedCardStyle" BasedOn="{StaticResource HomeCatalogCardStyle}" TargetType="{x:Type fluence:Card}">
-        <Setter Property="MinHeight" Value="124" />
+    <Style x:Key="HomeFeaturedCardStyle" BasedOn="{StaticResource HomeCardBaseStyle}" TargetType="{x:Type fluence:Card}">
+        <Setter Property="MinHeight" Value="72" />
+        <Setter Property="Padding" Value="12" />
+        <Style.Triggers>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsEnabled" Value="True" />
+                    <Condition Property="IsClickable" Value="True" />
+                    <Condition Property="IsMouseOver" Value="True" />
+                    <Condition Property="IsPressed" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter Property="BorderBrush" Value="{DynamicResource HomeFeaturedHoverStrokeBrush}" />
+            </MultiTrigger>
+        </Style.Triggers>
     </Style>
 
-    <Style x:Key="HomeFoundationCardStyle" BasedOn="{StaticResource HomeCatalogCardStyle}" TargetType="{x:Type fluence:Card}">
-        <Setter Property="MinHeight" Value="88" />
+    <Style x:Key="HomeTileImageStyle" TargetType="{x:Type Image}">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
     </Style>
 
-    <Style x:Key="HomeCatalogImageStyle" TargetType="{x:Type Image}">
-        <Setter Property="Width" Value="48" />
-        <Setter Property="Height" Value="48" />
-        <Setter Property="Stretch" Value="Uniform" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <Style x:Key="HomeCardDescriptionStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="{x:Type TextBlock}">
-        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
+    <Style x:Key="HomeTaskGroupDescriptionStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="{x:Type TextBlock}">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="Margin" Value="0,4,0,12" />
     </Style>
 </ResourceDictionary>

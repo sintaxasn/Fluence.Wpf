@@ -34,5 +34,6 @@ namespace Fluence.Wpf
     /// <summary>
     /// Provides data for the <see cref="NavigationView.BackRequested"/> event.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The published API permits consumers to derive from this type.")]
     public class NavigationViewBackRequestedEventArgs : EventArgs;
 }

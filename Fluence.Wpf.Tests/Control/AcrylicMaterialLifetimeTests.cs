@@ -40,8 +40,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Control
 {
+    /// <summary>
+    /// Tests source, brush, and reservation lifetimes as acrylic targets change.
+    /// </summary>
     public sealed class AcrylicMaterialLifetimeTests
     {
+        /// <summary>
+        /// Releases the old visual when the source changes or the target unloads.
+        /// </summary>
         [Fact]
         public Task SourceRetargetAndUnloadReleaseTheOldVisualAsync()
         {
@@ -94,6 +100,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Disposes the reference watcher when the acrylic source freezes.
+        /// </summary>
         [Fact]
         public Task ReferenceWatcherDisposesAfterAcrylicSourceFreezesAsync()
         {
@@ -121,6 +130,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Disposes a replaced direct brush both before the element loads and after it unloads.
+        /// </summary>
         [Fact]
         public Task DirectBrushReplacementDisposesBeforeLoadAndAfterUnloadAsync()
         {
@@ -155,6 +167,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Preserves source-tree bindings and brush identity through target resize and reload.
+        /// </summary>
         [Fact]
         public Task TargetResizeAndReloadRetainSourceTreeBindingsAndBrushAsync()
         {
@@ -209,6 +224,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Allows the owner and controller to be collected after direct property replacement.
+        /// </summary>
         [Fact]
         public Task DirectPropertyReplacementAllowsOwnerAndControllerCollectionAsync()
         {
@@ -226,6 +244,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Allows the unloaded owner and controller to be collected while the source window stays open.
+        /// </summary>
         [Fact]
         public Task UnloadedOwnerAndControllerCollectWhileSourceWindowRemainsOpenAsync()
         {
@@ -250,6 +271,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Allows replaced sources and nested brushes to be collected while their window stays open.
+        /// </summary>
         [Fact]
         public Task ReplacedSourceAndNestedBrushCollectWhileWindowRemainsOpenAsync()
         {

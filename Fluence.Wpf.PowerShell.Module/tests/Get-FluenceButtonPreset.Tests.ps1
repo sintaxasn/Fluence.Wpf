@@ -40,8 +40,8 @@ InModuleScope 'Fluence.Wpf.PowerShell' {
         It 'maps OKCancel to two buttons with OK default and Cancel cancel' {
             $b = Get-FluenceButtonPreset -Preset OKCancel
             $b.Count | Should -Be 2
-            ($b | Where-Object Text -eq 'OK').IsDefault | Should -BeTrue
-            ($b | Where-Object Text -eq 'Cancel').IsCancel | Should -BeTrue
+            ($b | Where-Object Text -EQ 'OK').IsDefault | Should -BeTrue
+            ($b | Where-Object Text -EQ 'Cancel').IsCancel | Should -BeTrue
         }
         It 'maps YesNo to Yes/No' {
             (Get-FluenceButtonPreset -Preset YesNo | ForEach-Object Text) | Should -Be @('Yes', 'No')

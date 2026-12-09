@@ -165,11 +165,11 @@ function New-FluencePrompt
         {
             switch ($InputType)
             {
-                'Number'   { $DefaultValue = [double]$DefaultValue }
-                'Date'     { $DefaultValue = [datetime]$DefaultValue }
-                'Time'     { $DefaultValue = [timespan]$DefaultValue }
+                'Number' { $DefaultValue = [double]$DefaultValue }
+                'Date' { $DefaultValue = [datetime]$DefaultValue }
+                'Time' { $DefaultValue = [timespan]$DefaultValue }
                 'Checkbox' { $DefaultValue = [System.Convert]::ToBoolean($DefaultValue) }
-                'Toggle'   { $DefaultValue = [System.Convert]::ToBoolean($DefaultValue) }
+                'Toggle' { $DefaultValue = [System.Convert]::ToBoolean($DefaultValue) }
             }
         }
         catch

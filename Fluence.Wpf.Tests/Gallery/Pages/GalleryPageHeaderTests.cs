@@ -43,8 +43,112 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Gallery.Pages
 {
+    /// <summary>
+    /// Tests gallery page headings, links, and related navigation.
+    /// </summary>
     public sealed class GalleryPageHeaderTests
     {
+        /// <summary>
+        /// The On this page list presents the live sample cards in their visual order.
+        /// </summary>
+        [Fact]
+        public Task GalleryPageHeader_OnThisPageListsLiveCardsInVisualOrderAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static delegate
+            {
+                _ = DemoTestHost.EnsureDemoTheme();
+                GalleryButtonsPage page = new();
+                Window window = DemoTestHost.CreateHostWindow(page);
+                try
+                {
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    GalleryPageHeader header = Assert.IsType<GalleryPageHeader>(DemoTestHost.FindVisualChildren<GalleryPageHeader>(page).Single(), exactMatch: false);
+                    Controls.DropDownButton button = Assert.IsType<Controls.DropDownButton>(DemoTestHost.FindByName<Controls.DropDownButton>(header, "PageSamplesButton"), exactMatch: false);
+                    StackPanel panel = Assert.IsType<StackPanel>(header.FindName("PageSamplesPanel"), exactMatch: false);
+                    Assert.Equal(Visibility.Visible, button.Visibility);
+                    Assert.Equal(11, panel.Children.Count);
+                    Assert.Equal("Button Text", Assert.IsType<Controls.HyperlinkButton>(panel.Children[0]).Content as string, StringComparer.Ordinal);
+                    Assert.Equal("Animated Icon", Assert.IsType<Controls.HyperlinkButton>(panel.Children[10]).Content as string, StringComparer.Ordinal);
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(window);
+                }
+
+                MainWindow shell = DemoTestHost.CreateShownMainWindow();
+                try
+                {
+                    shell.NavigateTo("buttons");
+                    WpfTestSta.DrainDispatcher(shell.Dispatcher);
+                    GalleryPageHeader shellHeader = Assert.Single(DemoTestHost.FindVisualChildren<GalleryPageHeader>(shell));
+                    Controls.DropDownButton samplesButton = Assert.IsType<Controls.DropDownButton>(
+                        DemoTestHost.FindByName<Controls.DropDownButton>(shellHeader, "PageSamplesButton"), exactMatch: false);
+                    StackPanel samplesPanel = Assert.IsType<StackPanel>(shellHeader.FindName("PageSamplesPanel"), exactMatch: false);
+                    samplesButton.IsChecked = true;
+                    WpfTestSta.DrainDispatcher(shell.Dispatcher);
+                    Controls.HyperlinkButton sampleLink = Assert.IsType<Controls.HyperlinkButton>(samplesPanel.Children[0], exactMatch: false);
+                    sampleLink.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent, sampleLink));
+                    WpfTestSta.DrainDispatcher(shell.Dispatcher);
+                    Assert.False(samplesButton.IsChecked);
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(shell);
+                }
+
+                // Iconography intentionally differs from its catalog label (Icons) and renders
+                // a direct glyph catalog rather than DemoSampleControl cards.
+                GalleryIconsPage iconsPage = new();
+                Window iconsWindow = DemoTestHost.CreateHostWindow(iconsPage);
+                try
+                {
+                    WpfTestSta.DrainDispatcher(iconsWindow.Dispatcher);
+                    GalleryPageHeader iconsHeader = Assert.Single(DemoTestHost.FindVisualChildren<GalleryPageHeader>(iconsPage));
+                    Controls.DropDownButton iconsButton = Assert.IsType<Controls.DropDownButton>(DemoTestHost.FindByName<Controls.DropDownButton>(iconsHeader, "PageSamplesButton"), exactMatch: false);
+                    Assert.Equal("Iconography", iconsHeader.Title, StringComparer.Ordinal);
+                    Assert.Empty(DemoTestHost.FindVisualChildren<DemoSampleControl>(iconsPage));
+                    Assert.Equal(Visibility.Collapsed, iconsButton.Visibility);
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(iconsWindow);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Related sample entries offer links to their individual destinations.
+        /// </summary>
+        [Fact]
+        public Task GalleryPageHeader_RelatedSamplesShowDestinationLinksAsync()
+        {
+            return WpfTestSta.RunOnStaAsync(static delegate
+            {
+                _ = DemoTestHost.EnsureDemoTheme();
+                GalleryPageHeader header = new() { RelatedSamples = "inputs|slider;navigation|pips-pager" };
+                Window window = DemoTestHost.CreateHostWindow(header);
+                try
+                {
+                    WrapPanel panel = Assert.IsType<WrapPanel>(DemoTestHost.FindByName<WrapPanel>(header, "RelatedSamplesPanel"), exactMatch: false);
+                    Assert.Equal(Visibility.Visible, panel.Visibility);
+                    Assert.Equal(3, panel.Children.Count);
+                    Assert.Equal("Slider", Assert.IsType<Controls.HyperlinkButton>(panel.Children[1]).Content as string, StringComparer.Ordinal);
+                    Assert.Equal("Open Slider \u2014 Inputs", AutomationProperties.GetName(panel.Children[1]), StringComparer.Ordinal);
+
+                    header.RelatedSamples = string.Empty;
+                    Assert.Equal(Visibility.Collapsed, panel.Visibility);
+                    _ = Assert.Single(panel.Children);
+                }
+                finally
+                {
+                    DemoTestHost.CloseWindow(window);
+                }
+            });
+        }
+
+        /// <summary>
+        /// The Documentation button appears and resolves its link when the page supplies a documentation anchor.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_DocsDropDown_TracksDocsAnchorVisibilityAsync()
         {
@@ -62,14 +166,17 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     header.DocsAnchor = "actions-and-selection";
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     Assert.Equal(Visibility.Visible, docsButton.Visibility);
-                    Assert.Equal("https://github.com/sintaxasn/Fluence.Wpf/blob/main/docs/controls.md#actions-and-selection", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
+                    Assert.Equal("https://fluencewpf.com/docs/controls#actions-and-selection", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
 
                     header.DocsDocument = "theming.md";
                     header.DocsAnchor = "supported-key-families";
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Equal("https://github.com/sintaxasn/Fluence.Wpf/blob/main/docs/theming.md#supported-key-families", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
+                    Assert.Equal("https://fluencewpf.com/docs/theming#supported-key-families", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
+                    header.DocsDocument = "controls.md";
+                    header.DocsAnchor = "upstream-components";
+                    Assert.Equal("https://fluencewpf.com/docs/controls", header.DocumentationUri?.AbsoluteUri, StringComparer.Ordinal);
                     Controls.HyperlinkButton docsLink = Assert.IsType<Controls.HyperlinkButton>(header.FindName("DocsLink"), exactMatch: false);
-                    Assert.Equal("Theming guide", docsLink.Content as string, StringComparer.Ordinal);
+                    Assert.Equal("Control reference", docsLink.Content as string, StringComparer.Ordinal);
                     Assert.Equal(header.DocumentationUri, docsLink.NavigateUri);
 
                     header.DocsAnchor = string.Empty;
@@ -83,9 +190,12 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
-        // The Documentation link opens docs/<DocsDocument>#<DocsAnchor> on GitHub, which derives each
+        // The Documentation link opens the published docs/<DocsDocument>#<DocsAnchor> page, which derives each
         // heading's anchor from the heading text. Renaming a heading silently breaks every link to it,
         // so each gallery page's anchor must match a heading slug in the document it names.
+        /// <summary>
+        /// Every gallery documentation link resolves to a heading in its target guide.
+        /// </summary>
         [Fact]
         public async Task GalleryPageHeader_DocsAnchor_MatchesHeadingSlugOnEveryGalleryPageAsync()
         {
@@ -133,6 +243,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             Assert.True(broken.Count is 0, "These gallery Documentation links match no heading:" + Environment.NewLine + string.Join(Environment.NewLine, broken));
         }
 
+        /// <summary>
+        /// The header enables its theme toggle in Light and disables it in High Contrast.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_ThemeToggle_DisabledUnderHighContrastEnabledUnderLightAsync()
         {
@@ -161,6 +274,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Clicking the theme toggle changes the resolved theme from light to dark.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_ThemeToggle_ClickFromLightResolvesToDarkAsync()
         {
@@ -194,6 +310,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// Changing theme from a page header preserves the backdrop of its own host window.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_ThemeToggle_PreservesShellBackdropAsync()
         {
@@ -202,11 +321,8 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 Application application = DemoTestHost.EnsureDemoTheme();
                 Assert.Equal(ApplicationTheme.Light, ApplicationThemeManager.ResolvedTheme);
 
-                // ThemeToggleButton_Click resolves its owner through Application.Current.MainWindow
-                // (see GalleryPageHeader.xaml.cs), exactly as App.xaml.cs assigns it at startup
-                // (MainWindow = mainWindow;). The backdrop is preserved only when a real MainWindow
-                // occupies that property, so this test hosts the header inside one instead of the
-                // plain Window the other tests in this file use.
+                Window? previousMainWindow = application.MainWindow;
+                MainWindow otherShell = new() { SystemBackdropType = WindowBackdropType.None };
                 MainWindow window = new()
                 {
                     Left = -20000,
@@ -216,19 +332,21 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     WindowStartupLocation = WindowStartupLocation.Manual,
                     ShowInTaskbar = false,
                 };
-                application.MainWindow = window;
-                window.Show();
-                WpfTestSta.DrainDispatcher(window.Dispatcher);
-                window.UpdateLayout();
-                WpfTestSta.DrainDispatcher(window.Dispatcher);
-
                 try
                 {
+                    // The header belongs to the acrylic window while the application points at another shell.
+                    application.MainWindow = otherShell;
+                    window.Show();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
                     // Mirror GallerySettingsPage.BackdropComboBox_SelectionChanged: set the shell's
                     // backdrop DP and apply it through the theme manager together.
                     window.SystemBackdropType = WindowBackdropType.Acrylic;
                     ApplicationThemeManager.Apply(ApplicationThemeManager.CurrentTheme, WindowBackdropType.Acrylic);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Same(otherShell, application.MainWindow);
+                    Assert.Equal(WindowBackdropType.None, otherShell.SystemBackdropType);
 
                     window.NavigateTo("buttons");
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -248,7 +366,8 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 {
                     window.Close();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    application.MainWindow = null;
+                    application.MainWindow = previousMainWindow;
+                    otherShell.Close();
 
                     ApplicationThemeManager.ResetForTesting();
                     ApplicationAccentColorManager.ResetForTesting();
@@ -257,6 +376,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
             });
         }
 
+        /// <summary>
+        /// The favorite button switches between outlined and filled glyphs as it is checked and cleared.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_FavoriteToggle_FlipsGlyphWhenCheckedAsync()
         {
@@ -288,6 +410,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
         // WinUI Gallery PageHeader.xaml: the title sits alone on row 0 in TitleTextBlockStyle; row 1 holds the
         // Documentation and Source drop-downs on the left and theme, copy-link and favorite on the right.
+        /// <summary>
+        /// The page header arranges its title, actions and links in the WinUI Gallery row layout.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_Layout_MirrorsWinUiPageHeaderRowsAsync()
         {
@@ -340,6 +465,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
         }
 
         // The Source drop-down derives the page XAML and code-behind links from the hosting page type.
+        /// <summary>
+        /// The header resolves the XAML and C# source links from its hosting gallery page.
+        /// </summary>
         [Fact]
         public Task GalleryPageHeader_SourceLinks_ResolveFromHostingPageAsync()
         {

@@ -31,6 +31,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Fluence.Wpf.Controls;
@@ -46,11 +47,13 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class RatingControlTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
@@ -60,6 +63,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-6  RatingControl
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The default rating control style resolves and applies.
+        /// </summary>
         [Fact]
         public Task RatingControl_DefaultStyle_AppliesAsync()
         {
@@ -76,6 +82,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A rating control with its default maximum generates five stars.
+        /// </summary>
         [Fact]
         public Task RatingControl_DefaultMaxRating_GeneratesFiveStarsAsync()
         {
@@ -88,37 +97,45 @@ namespace Fluence.Wpf.Tests.Control
 
                 System.Windows.Controls.StackPanel panel = Assert.IsType<System.Windows.Controls.StackPanel>(FindVisualChildByName<System.Windows.Controls.StackPanel>(rc, "PART_StarsPanel"), exactMatch: false);
                 Assert.Equal(5, panel.Children.Count);
+                Assert.Equal(112, panel.ActualWidth);
+                Assert.Equal(32, panel.ActualHeight);
+                Grid star = Assert.IsType<Grid>(panel.Children[0]);
+                Assert.Equal(new Thickness(0, 0, 8, 0), star.Margin);
+                Assert.Equal(16, GetOutline(panel, 0).FontSize);
+                Assert.Equal(16, star.ActualWidth);
                 w.Close();
             });
         }
 
+        /// <summary>
+        /// Changing the rating updates the number of filled stars.
+        /// </summary>
         [Fact]
         public Task RatingControl_Value_UpdatesFilledStarsAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                RatingControl rc = new() { Value = 3 };
+                RatingControl rc = new() { Value = 2.5 };
                 Window w = new() { Content = rc, Width = 300, Height = 100 };
                 w.Show();
                 WpfTestSta.DrainDispatcher(w.Dispatcher);
 
                 System.Windows.Controls.StackPanel panel = Assert.IsType<System.Windows.Controls.StackPanel>(FindVisualChildByName<System.Windows.Controls.StackPanel>(rc, "PART_StarsPanel"), exactMatch: false);
 
-                // Stars 1-3 must be filled (U+E735), stars 4-5 must be empty (U+E734).
-                int filledCount = 0;
-                foreach (System.Windows.Controls.TextBlock star in panel.Children)
-                {
-                    if (string.Equals(star.Text, "\uE735", StringComparison.Ordinal))
-                    {
-                        filledCount++;
-                    }
-                }
-
-                Assert.Equal(3, filledCount);
+                Assert.Equal("\uE734", GetOutline(panel, 2).Text, StringComparer.Ordinal);
+                Assert.Equal("\uE735", GetFill(panel, 2).Text, StringComparer.Ordinal);
+                Assert.Equal(16, GetFillWidth(panel, 0));
+                Assert.Equal(16, GetFillWidth(panel, 1));
+                Assert.Equal(8, GetFillWidth(panel, 2));
+                Assert.Equal(0, GetFillWidth(panel, 3));
+                Assert.Equal(0, GetFillWidth(panel, 4));
                 w.Close();
             });
         }
 
+        /// <summary>
+        /// Filled rating stars use the accent brush.
+        /// </summary>
         [Fact]
         public Task RatingControl_FilledStars_UseAccentBrushAsync()
         {
@@ -136,13 +153,15 @@ namespace Fluence.Wpf.Tests.Control
                 SolidColorBrush accentBrush = Assert.IsType<SolidColorBrush>(app.TryFindResource("AccentFillColorDefaultBrush"));
 
                 // First two stars (filled) must use AccentFillColorDefaultBrush.
-                System.Windows.Controls.TextBlock? star1 = panel.Children[0] as System.Windows.Controls.TextBlock;
-                SolidColorBrush star1Fg = Assert.IsType<SolidColorBrush>(star1?.Foreground);
+                SolidColorBrush star1Fg = Assert.IsType<SolidColorBrush>(GetFill(panel, 0).Foreground);
                 Assert.Equal(accentBrush.Color, star1Fg.Color);
                 w.Close();
             });
         }
 
+        /// <summary>
+        /// Empty rating stars use the secondary text brush.
+        /// </summary>
         [Fact]
         public Task RatingControl_EmptyStars_UseSecondaryTextBrushAsync()
         {
@@ -159,13 +178,15 @@ namespace Fluence.Wpf.Tests.Control
 
                 SolidColorBrush secondaryBrush = Assert.IsType<SolidColorBrush>(app.TryFindResource("TextFillColorSecondaryBrush"));
 
-                System.Windows.Controls.TextBlock? star = panel.Children[0] as System.Windows.Controls.TextBlock;
-                SolidColorBrush starFg = Assert.IsType<SolidColorBrush>(star?.Foreground);
+                SolidColorBrush starFg = Assert.IsType<SolidColorBrush>(GetOutline(panel, 0).Foreground);
                 Assert.Equal(secondaryBrush.Color, starFg.Color);
                 w.Close();
             });
         }
 
+        /// <summary>
+        /// Assigning a rating caption makes it visible.
+        /// </summary>
         [Fact]
         public Task RatingControl_Caption_ShowsWhenSetAsync()
         {
@@ -183,6 +204,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// An empty rating caption takes no layout space.
+        /// </summary>
         [Fact]
         public Task RatingControl_Caption_CollapsedWhenEmptyAsync()
         {
@@ -199,6 +223,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Assigning a rating above the maximum clamps the value.
+        /// </summary>
         [Fact]
         public Task RatingControl_Value_CoercedToMaxRatingAsync()
         {
@@ -218,6 +245,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The rating style remains applied after a theme cycle.
+        /// </summary>
         [Fact]
         public Task RatingControl_ThemeCycle_StyleRemainsAppliedAsync()
         {
@@ -228,14 +258,37 @@ namespace Fluence.Wpf.Tests.Control
                 w.Show();
                 WpfTestSta.DrainDispatcher(w.Dispatcher);
 
-                ThemeTestHelpers.ApplyStandardThemeCycle();
-                WpfTestSta.DrainDispatcher(w.Dispatcher);
-
                 System.Windows.Controls.StackPanel panel = Assert.IsType<System.Windows.Controls.StackPanel>(FindVisualChildByName<System.Windows.Controls.StackPanel>(rc, "PART_StarsPanel"), exactMatch: false);
-                w.Close();
+                try
+                {
+                    ThemeTestHelpers.ApplyStandardThemeCycle(theme =>
+                    {
+                        WpfTestSta.DrainDispatcher(w.Dispatcher);
+                        Color expectedSelected = theme is ApplicationTheme.HighContrast
+                            ? SystemColors.HighlightColor : GetThemeColor(rc, "AccentFillColorDefaultBrush");
+                        Color expectedOutline = theme is ApplicationTheme.HighContrast
+                            ? SystemColors.ControlTextColor : GetThemeColor(rc, "TextFillColorSecondaryBrush");
+                        Assert.Equal(expectedSelected, Assert.IsType<SolidColorBrush>(GetFill(panel, 0).Foreground).Color);
+                        Assert.Equal(expectedOutline, Assert.IsType<SolidColorBrush>(GetOutline(panel, 0).Foreground).Color);
+                        rc.Value = 0;
+                        rc.UpdatePointerPreview(new Point(60, 16));
+                        Color expectedPreview = theme is ApplicationTheme.HighContrast
+                            ? SystemColors.ControlTextColor : GetThemeColor(rc, "ControlAltFillColorTertiaryBrush");
+                        Assert.Equal(expectedPreview, Assert.IsType<SolidColorBrush>(GetFill(panel, 0).Foreground).Color);
+                        rc.ResetPointerPreview();
+                        rc.Value = 3;
+                    });
+                }
+                finally
+                {
+                    CloseWindowAndDrain(w);
+                }
             });
         }
 
+        /// <summary>
+        /// The rating peer exposes a range value that can be changed from the keyboard.
+        /// </summary>
         [Fact]
         public Task RatingControl_AutomationPeer_ExposesRangeValueAndIsKeyboardSettableAsync()
         {
@@ -272,6 +325,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The rating provider respects the control's read-only and disabled states when setting a value.
+        /// </summary>
         [Fact]
         public Task RatingControl_Peer_SetValue_RespectsReadOnlyAndDisabledAsync()
         {
@@ -310,12 +366,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
-        // ---------------------------------------------------------------------------
-        // WinUI parity (RatingControl_themeresources.xaml:9-10): disabled dims only the
-        // set stars, and a hover preview above the current value uses the tertiary
-        // alt-fill tone while the already-set stars keep the accent brush.
-        // ---------------------------------------------------------------------------
-
+        /// <summary>
+        /// Disabling the rating control dims the filled stars only.
+        /// </summary>
         [Fact]
         public Task RatingControl_Disabled_OnlySetStarsDimAsync()
         {
@@ -334,43 +387,89 @@ namespace Fluence.Wpf.Tests.Control
                 SolidColorBrush secondaryBrush = Assert.IsType<SolidColorBrush>(app.TryFindResource("TextFillColorSecondaryBrush"));
 
                 // Stars 1-2 are set: dimmed. Stars 3-5 are unset: unchanged secondary text color.
-                System.Windows.Controls.TextBlock setStar = (System.Windows.Controls.TextBlock)panel.Children[0];
-                System.Windows.Controls.TextBlock unsetStar = (System.Windows.Controls.TextBlock)panel.Children[2];
+                System.Windows.Controls.TextBlock setStar = GetFill(panel, 0);
+                System.Windows.Controls.TextBlock unsetStar = GetOutline(panel, 2);
                 Assert.Equal(disabledBrush.Color, ((SolidColorBrush)setStar.Foreground).Color);
                 Assert.Equal(secondaryBrush.Color, ((SolidColorBrush)unsetStar.Foreground).Color);
                 w.Close();
             });
         }
 
+        /// <summary>
+        /// Hovering previews the rating with one fill color and leaving restores the committed value.
+        /// </summary>
         [Fact]
-        public Task RatingControl_HoverAboveCurrentValue_PreviewsWithTertiaryAltFillAsync()
+        public Task RatingControl_HoverUsesOneFillColor_AndRestoresCommittedValueAsync()
         {
             return WpfTestSta.RunOnStaAsync(static () =>
             {
-                Application app = WpfTestSta.EnsureApplication();
-
                 RatingControl rc = new() { Value = 1 };
                 Window w = new() { Content = rc, Width = 300, Height = 100 };
                 w.Show();
                 WpfTestSta.DrainDispatcher(w.Dispatcher);
 
                 System.Windows.Controls.StackPanel panel = Assert.IsType<System.Windows.Controls.StackPanel>(FindVisualChildByName<System.Windows.Controls.StackPanel>(rc, "PART_StarsPanel"), exactMatch: false);
-                System.Windows.Controls.TextBlock setStar = (System.Windows.Controls.TextBlock)panel.Children[0];
-                System.Windows.Controls.TextBlock previewStar = (System.Windows.Controls.TextBlock)panel.Children[2];
+                try
+                {
+                    // WinUI 3 updates all three fills immediately and keeps the selected value at one.
+                    rc.UpdatePointerPreview(new Point(56, 16));
+                    Color accent = GetThemeColor(rc, "AccentFillColorDefaultBrush");
+                    for (int index = 0; index < 3; index++)
+                    {
+                        Assert.Equal(accent, Assert.IsType<SolidColorBrush>(GetFill(panel, index).Foreground).Color);
+                        Assert.Equal(16, GetFillWidth(panel, index));
+                        Assert.True(Assert.IsType<Grid>(panel.Children[index]).RenderTransform.Value.IsIdentity);
+                    }
 
-                // Hover star index 3 (0-based index 2) to preview raising the rating from 1 to 3.
-                previewStar.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseEnterEvent });
-                WpfTestSta.DrainDispatcher(w.Dispatcher);
+                    Assert.Equal(1d, rc.Value);
+                    Assert.Equal(0, GetFillWidth(panel, 3));
+                    rc.UpdatePointerPreview(new Point(56, -1));
+                    Assert.Equal(16, GetFillWidth(panel, 0));
+                    Assert.Equal(0, GetFillWidth(panel, 2));
+                    rc.UpdatePointerPreview(new Point(56, panel.ActualHeight + 1));
+                    Assert.Equal(0, GetFillWidth(panel, 2));
 
-                SolidColorBrush accentBrush = Assert.IsType<SolidColorBrush>(app.TryFindResource("AccentFillColorDefaultBrush"));
-                SolidColorBrush previewBrush = Assert.IsType<SolidColorBrush>(app.TryFindResource("ControlAltFillColorTertiaryBrush"));
+                    rc.Value = 0;
+                    rc.UpdatePointerPreview(new Point(56, 16));
+                    Color preview = GetThemeColor(rc, "ControlAltFillColorTertiaryBrush");
+                    Assert.Equal(preview, Assert.IsType<SolidColorBrush>(GetFill(panel, 0).Foreground).Color);
+                    Assert.Equal(preview, Assert.IsType<SolidColorBrush>(GetFill(panel, 2).Foreground).Color);
+                    Assert.Equal(16, GetFillWidth(panel, 2));
 
-                // The already-set star (index 1, at/below the committed Value) keeps the accent
-                // brush; the hover-preview star beyond the committed value gets the tertiary tone.
-                Assert.Equal(accentBrush.Color, ((SolidColorBrush)setStar.Foreground).Color);
-                Assert.Equal(previewBrush.Color, ((SolidColorBrush)previewStar.Foreground).Color);
-                w.Close();
+                    rc.IsReadOnly = true;
+                    rc.UpdatePointerPreview(new Point(56, 16));
+                    Assert.Equal(0, GetFillWidth(panel, 2));
+                }
+                finally
+                {
+                    CloseWindowAndDrain(w);
+                }
             });
+        }
+
+        private static Color GetThemeColor(RatingControl rating, string key)
+        {
+            return Assert.IsType<SolidColorBrush>(rating.TryFindResource(key)).Color;
+        }
+
+        private static System.Windows.Controls.TextBlock GetOutline(System.Windows.Controls.StackPanel panel, int index)
+        {
+            return Assert.IsType<System.Windows.Controls.TextBlock>(Assert.IsType<Grid>(panel.Children[index]).Children[0]);
+        }
+
+        private static System.Windows.Controls.Border GetForegroundLayer(System.Windows.Controls.StackPanel panel, int index)
+        {
+            return Assert.IsType<System.Windows.Controls.Border>(Assert.IsType<Grid>(panel.Children[index]).Children[1]);
+        }
+
+        private static System.Windows.Controls.TextBlock GetFill(System.Windows.Controls.StackPanel panel, int index)
+        {
+            return Assert.IsType<System.Windows.Controls.TextBlock>(GetForegroundLayer(panel, index).Child);
+        }
+
+        private static double GetFillWidth(System.Windows.Controls.StackPanel panel, int index)
+        {
+            return Assert.IsType<RectangleGeometry>(GetForegroundLayer(panel, index).Clip).Rect.Width;
         }
     }
 }

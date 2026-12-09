@@ -40,6 +40,10 @@ namespace Fluence.Wpf.Tests.Control.Rules
     /// </summary>
     public sealed class PopupCornerRadiusTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public PopupCornerRadiusTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -49,6 +53,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
         // WI-3 A5  ComboBox popup CornerRadius
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The combo box dropdown takes its default corner radius from the overlay resource.
+        /// </summary>
         [Fact]
         public Task ComboBox_DropdownCornerRadius_DefaultEqualsOverlayCornerRadiusAsync()
         {
@@ -74,6 +81,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The combo box dropdown has an eight-pixel corner radius.
+        /// </summary>
         [Fact]
         public Task ComboBox_DropdownCornerRadius_ValueIs8Async()
         {
@@ -99,6 +109,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
         // WI-3 A6  DropDownButton popup CornerRadius
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The drop-down button takes its default popup radius from the overlay resource.
+        /// </summary>
         [Fact]
         public Task DropDownButton_DropdownCornerRadius_DefaultEqualsOverlayCornerRadiusAsync()
         {
@@ -124,6 +137,9 @@ namespace Fluence.Wpf.Tests.Control.Rules
             });
         }
 
+        /// <summary>
+        /// The drop-down button's popup has an eight-pixel corner radius.
+        /// </summary>
         [Fact]
         public Task DropDownButton_DropdownCornerRadius_ValueIs8Async()
         {

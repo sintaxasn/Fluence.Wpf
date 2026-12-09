@@ -4,13 +4,16 @@ This file sets repository-wide rules and routes work to the smallest relevant gu
 
 ## Repository contract
 
-- Fluence.Wpf is a WPF library that follows the Windows 11 Fluent and WinUI 3 visual language. The library targets .NET Framework 4.7.2, .NET 8 for Windows, and .NET 10 for Windows. Full tests target .NET Framework 4.7.2 and .NET 10; a separate smoke project covers .NET 8.
+- Fluence.Wpf is a WPF library that follows the Windows 11 Fluent and WinUI 3 visual language. The library and its full tests target .NET Framework 4.7.2 and .NET 10 for Windows.
 - Keep the library portable across downstream consumers. Consumer-specific paths and instructions belong in the consumer repository.
 - Keep Fluence.Wpf and generated consumer apps free of Windows App SDK components. Use WPF controls and ordinary image assets; do not add App SDK packages, bootstrap code, or runtime components.
 - Preserve existing user changes and keep edits within the requested scope. Add package dependencies only after the user approves them. Create commits only when the user has authorized a commit.
 - Use Directory.Build.props, Directory.Packages.props, .editorconfig, project files, and scripts as the source of truth for build settings, analyzers, package versions, and commands. Do not duplicate their full configuration in guidance.
+- PSAppDeployToolkit (PSADT) is the upstream authority for C# and PowerShell coding rules, formatting, and shared NuGet versions. Resolve discrepancies in Fluence.Wpf. For a rule change, package update, or Dependabot proposal, follow the [upstream alignment checks](CONTRIBUTING.md#upstream-alignment). Keep any owner-approved exception at its narrowest applicable scope.
 - New C# files need the existing BSD 3-Clause header. Public API changes need XML documentation. Follow the configured nullable and analyzer policies.
-- The root CONTRIBUTING.md is the canonical source for the build and validation command set. Run focused checks for the change; use the full affected build and test matrix for release preparation.
+- Before committing, run the applicable [pre-commit checks](CONTRIBUTING.md#pre-commit-checks). CONTRIBUTING.md owns the build and validation commands. Run focused checks for the change and the full affected build and test matrix for release preparation.
+- For every new control, follow [.claude/skills/new-control/SKILL.md](.claude/skills/new-control/SKILL.md). For every new or changed gallery sample page, follow [.claude/skills/demo-sample-page/SKILL.md](.claude/skills/demo-sample-page/SKILL.md), regardless of the agent host. Record evidence for each completion step or an explicit reason it was skipped. Keep authoring and independent review as separate passes.
+- Keep guidance changes narrowly scoped and explain them separately from implementation changes. Do not remove or weaken a requirement to make an implementation appear compliant.
 - For visual decisions, prefer in-tree precedent, then the domain authority named in Fluence.Wpf/AGENTS.md, then Microsoft guidance. Do not invent undocumented WinUI behavior.
 
 ## Task routing

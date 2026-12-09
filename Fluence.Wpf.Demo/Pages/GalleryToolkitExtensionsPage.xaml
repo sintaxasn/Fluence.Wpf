@@ -1,0 +1,65 @@
+﻿<Page
+    x:Class="Fluence.Wpf.Demo.Pages.GalleryToolkitExtensionsPage"
+    x:ClassModifier="internal"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:fluence="http://schemas.fluencewpf.com"
+    xmlns:local="clr-namespace:Fluence.Wpf.Demo.Pages"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Grid x:Name="PageRoot" Style="{StaticResource GalleryPageRootStyle}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="289*"/>
+            <ColumnDefinition Width="289*"/>
+            <ColumnDefinition Width="122*"/>
+            <ColumnDefinition Width="167*"/>
+        </Grid.ColumnDefinitions>
+        <Grid x:Name="PageContent" Style="{StaticResource GalleryPageContentGridStyle}" Grid.ColumnSpan="4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <local:GalleryPageHeader DocsAnchor="layout-and-editing-controls" Title="Editing" RelatedSamples="data|image;layout|property-sizer;inputs|auto-suggest-box" />
+            <fluence:SmoothScrollViewer
+                Grid.Row="1"
+                Margin="{DynamicResource DemoPageScrollHostMargin}"
+                Style="{StaticResource GalleryPageScrollViewerStyle}">
+                <StackPanel Margin="{DynamicResource DemoPageScrollContentMargin}">
+                    <TextBlock Style="{StaticResource SectionDescriptionStyle}" Text="Crop the picture, format text, and enter recipient tokens. Each sample shows a focused editing task you can adapt." />
+                    <ContentControl x:Name="DemoSampleSlot01DemoContentHost" Visibility="Collapsed">
+                        <fluence:StackPanel MaxWidth="420" Spacing="8">
+                            <fluence:ImageCropper x:Name="CropSample" Height="170" AspectRatio="1" AutomationProperties.Name="Crop the sample picture">
+                                <fluence:ImageCropper.Source>
+                                    <BitmapImage UriSource="/Fluence.Wpf.Demo;component/Resources/SampleMedia/AlpineLake.jpg" CacheOption="OnLoad" />
+                                </fluence:ImageCropper.Source>
+                            </fluence:ImageCropper>
+                            <StackPanel Orientation="Horizontal">
+                                <fluence:Button Content="Preview crop" Click="PreviewCrop_Click" />
+                                <Image x:Name="CropResult" Width="42" Height="42" Margin="{DynamicResource DemoFeatureResultGapMargin}" />
+                            </StackPanel>
+                        </fluence:StackPanel>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="image-cropper" SampleDescription="ImageCropper. Move or resize a crop, then preview the selected pixels." />
+
+                    <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
+                        <fluence:RichTextEditor Height="145" MaxWidth="430" AutomationProperties.Name="Sample notes">
+                            <fluence:RichTextEditor.Document>
+                                <FlowDocument>
+                                    <Paragraph>
+                                        <Run Text="Use the toolbar to format these notes." />
+                                    </Paragraph>
+                                </FlowDocument>
+                            </fluence:RichTextEditor.Document>
+                        </fluence:RichTextEditor>
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="rich-text-editor" SampleDescription="RichTextEditor. Select text and apply formatting with the toolbar or keyboard." />
+
+                    <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
+                        <fluence:TokenizingTextBox x:Name="RecipientSample" MaxWidth="350" PlaceholderText="Add a recipient" AutomationProperties.Name="Recipients" />
+                    </ContentControl>
+                    <local:DemoSampleControl SampleId="tokenizing-text-box" SampleDescription="TokenizingTextBox. Type a recipient, choose a suggestion, or press Enter to create a token." />
+                </StackPanel>
+            </fluence:SmoothScrollViewer>
+        </Grid>
+    </Grid>
+</Page>

@@ -48,6 +48,10 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class InfoBadgeTests : IClassFixture<LightThemeFixture>
     {
+        /// <summary>
+        /// Creates a test instance using the light-theme fixture shared by this class.
+        /// </summary>
+        /// <param name="fixture">The light-theme fixture shared by this test class.</param>
         public InfoBadgeTests(LightThemeFixture fixture)
         {
             _ = fixture;
@@ -57,6 +61,9 @@ namespace Fluence.Wpf.Tests.Control
         // WI-3 A10  InfoBadge DisplayKindStates VSM group
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// Exposes the display-kind visual state group in the badge template.
+        /// </summary>
         [Fact]
         public Task InfoBadge_DisplayKindStates_GroupExistsAsync()
         {
@@ -90,6 +97,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Displays a dot when no badge value or icon is specified.
+        /// </summary>
         [Fact]
         public Task InfoBadge_DefaultState_IsDotAsync()
         {
@@ -120,6 +130,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Shows the badge border when a numeric value is assigned.
+        /// </summary>
         [Fact]
         public Task InfoBadge_ValueSet_ShowsBadgeBorderAsync()
         {
@@ -144,6 +157,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Centers an 11-unit numeral inside the 16-unit rounded pill.
+        /// </summary>
         [Fact]
         public Task InfoBadge_ValueText_SitsCentredInsideThePillAsync()
         {
@@ -203,6 +219,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses a four-unit minimum width and 16-unit maximum height for the badge pill.
+        /// </summary>
         [Fact]
         public Task InfoBadge_ValueBadge_UsesStableScreenshotPillMetricsAsync()
         {
@@ -250,6 +269,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Provides dot, icon, font icon and numeric value states.
+        /// </summary>
         [Fact]
         public Task InfoBadge_DisplayKindStates_HasAllFourStatesAsync()
         {
@@ -284,6 +306,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Uses the primary text-on-accent brush as the badge foreground.
+        /// </summary>
         [Fact]
         public Task InfoBadge_Foreground_IsTextOnAccentFillColorPrimaryAsync()
         {
@@ -313,6 +338,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Retains the numeric value assigned to the badge.
+        /// </summary>
         [Fact]
         public Task InfoBadge_Value_RoundtripsAsync()
         {
@@ -323,6 +351,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Applies the default badge template.
+        /// </summary>
         [Fact]
         public Task InfoBadge_Template_AppliesAsync()
         {
@@ -345,6 +376,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Prefers the numeric value over the icon and falls back as each is removed.
+        /// </summary>
         [Fact]
         public Task InfoBadge_DisplayKind_PrefersValueOverIconAndFallsBackAsync()
         {
@@ -391,6 +425,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Keeps the numeric badge at least as wide as it is tall.
+        /// </summary>
         [Fact]
         public Task InfoBadge_ValueBadge_IsNeverNarrowerThanItIsTallAsync()
         {
@@ -430,6 +467,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Rejects a badge value below minus one.
+        /// </summary>
         [Fact]
         public Task InfoBadge_Value_RejectsAnythingBelowMinusOneAsync()
         {
@@ -450,6 +490,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Selects the WinUI glyph for each severity.
+        /// </summary>
         [Fact]
         public static void InfoBadge_GetStyleGlyph_ReturnsWinUiGlyphPerSeverity()
         {
@@ -465,6 +508,9 @@ namespace Fluence.Wpf.Tests.Control
             _ = Assert.Throws<ArgumentOutOfRangeException>(static () => InfoBadge.GetStyleGlyph((InfoBadgeStyle)99));
         }
 
+        /// <summary>
+        /// Displays the supplied numeric value in preference to the severity glyph.
+        /// </summary>
         [Fact]
         public Task InfoBadge_SeverityWithAValue_ShowsTheValueNotAGlyphAsync()
         {
@@ -493,6 +539,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Fits the value presenter inside the pill and centers it vertically without clipping.
+        /// </summary>
         [Fact]
         public Task InfoBadge_ValueText_FitsThePillAndIsCentredAsync()
         {

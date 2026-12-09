@@ -50,6 +50,7 @@ namespace Fluence.Wpf.Controls
     /// uses the inherited <see cref="ContentControl.Content"/> and
     /// <see cref="ContentControl.ContentTemplate"/>.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplatePart(Name = PART_ActionButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_CloseButton, Type = typeof(ButtonBase))]
     [TemplatePart(Name = PART_AlternateCloseButton, Type = typeof(ButtonBase))]
@@ -442,9 +443,8 @@ namespace Fluence.Wpf.Controls
         /// <param name="e">The event data.</param>
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            // A tip whose Loaded fires without an applied template (a collapsed declaration
-            // still sitting in a panel) has no reveal parts to animate.
-            if (GetTemplateChild(TipScalePart) is not ScaleTransform scale ||
+            // Loaded can arrive after dismissal has already started on the new popup.
+            if (!IsOpen || GetTemplateChild(TipScalePart) is not ScaleTransform scale ||
                 GetTemplateChild(TipRootPart) is not Grid tipRoot)
             {
                 return;
@@ -456,6 +456,7 @@ namespace Fluence.Wpf.Controls
             // no clocks.
             if (!MotionHelper.IsMotionEnabled)
             {
+                _activeScaleAnimation = null;
                 RestScale(scale);
                 return;
             }
@@ -471,11 +472,7 @@ namespace Fluence.Wpf.Controls
             scale.SetCurrentValue(ScaleTransform.ScaleXProperty, startX);
             scale.SetCurrentValue(ScaleTransform.ScaleYProperty, startY);
 
-            DoubleAnimation expandX = CreateScaleAnimation(1.0, ExpandMilliseconds, contracting: false);
-            DoubleAnimation expandY = CreateScaleAnimation(1.0, ExpandMilliseconds, contracting: false);
-            expandY.Completed += (_, _) => RestScale(scale);
-            scale.BeginAnimation(ScaleTransform.ScaleXProperty, expandX);
-            scale.BeginAnimation(ScaleTransform.ScaleYProperty, expandY);
+            AnimateScale(scale, 1.0, 1.0, contracting: false);
         }
 
         /// <summary>
@@ -500,16 +497,39 @@ namespace Fluence.Wpf.Controls
             }
 
             (double endX, double endY) = GetCollapsedScale(tipRoot);
+            AnimateScale(scale, endX, endY, contracting: true);
+        }
 
-            DoubleAnimation contractX = CreateScaleAnimation(endX, ContractMilliseconds, contracting: true);
-            DoubleAnimation contractY = CreateScaleAnimation(endY, ContractMilliseconds, contracting: true);
-            contractY.Completed += (_, _) =>
+        /// <summary>
+        /// Animates both axes and lets the current transition finish or close the popup.
+        /// </summary>
+        /// <param name="scale">The template transform applied to the tip's surface.</param>
+        /// <param name="endX">The final horizontal scale.</param>
+        /// <param name="endY">The final vertical scale.</param>
+        /// <param name="contracting">Whether reaching the target scale should dismiss the popup.</param>
+        private void AnimateScale(ScaleTransform scale, double endX, double endY, bool contracting)
+        {
+            double duration = contracting ? ContractMilliseconds : ExpandMilliseconds;
+            DoubleAnimation animationX = CreateScaleAnimation(endX, duration, contracting);
+            DoubleAnimation animationY = CreateScaleAnimation(endY, duration, contracting);
+            _activeScaleAnimation = animationY;
+            animationY.Completed += (_, _) =>
             {
+                // A replaced clock can still deliver Completed after the direction changes.
+                if (!ReferenceEquals(_activeScaleAnimation, animationY))
+                {
+                    return;
+                }
+
+                _activeScaleAnimation = null;
                 RestScale(scale);
-                ClosePopup();
+                if (contracting)
+                {
+                    ClosePopup();
+                }
             };
-            scale.BeginAnimation(ScaleTransform.ScaleXProperty, contractX);
-            scale.BeginAnimation(ScaleTransform.ScaleYProperty, contractY);
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, animationX);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, animationY);
         }
 
         /// <summary>
@@ -676,6 +696,7 @@ namespace Fluence.Wpf.Controls
         /// Resolves the placement target for an untargeted tip: the content of the active
         /// window first, then the active window itself, then the application main window.
         /// </summary>
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("ApiDesign", "RS0030", Justification = "A tip without a placement target anchors to the active or main window of the WPF application.")]
         private static UIElement? ResolveFallbackPlacementTarget()
         {
             Application application = Application.Current;
@@ -703,12 +724,29 @@ namespace Fluence.Wpf.Controls
         /// </summary>
         private void OpenPopup()
         {
+            // A completion from the previous template can still arrive after the tip reopens.
+            _activeScaleAnimation = null;
             Popup popup = EnsurePopup();
             ApplyPlacement(popup);
             popup.StaysOpen = !IsLightDismissEnabled;
             if (!popup.IsOpen)
             {
                 popup.IsOpen = true;
+                return;
+            }
+
+            // Reopening during the contract keeps the same popup, so Loaded will not replay the expand.
+            _pendingCloseReason = TeachingTipCloseReason.Programmatic;
+            if (GetTemplateChild(TipScalePart) is ScaleTransform scale)
+            {
+                if (MotionHelper.IsMotionEnabled)
+                {
+                    AnimateScale(scale, 1.0, 1.0, contracting: false);
+                }
+                else
+                {
+                    RestScale(scale);
+                }
             }
         }
 
@@ -882,6 +920,11 @@ namespace Fluence.Wpf.Controls
 
         private void OnPopupClosed(object? sender, EventArgs e)
         {
+            if (_activeScaleAnimation is not null && GetTemplateChild(TipScalePart) is ScaleTransform scale)
+            {
+                RestScale(scale);
+            }
+            _activeScaleAnimation = null;
             TeachingTipCloseReason reason = _pendingCloseReason;
             _pendingCloseReason = TeachingTipCloseReason.Programmatic;
 
@@ -924,6 +967,8 @@ namespace Fluence.Wpf.Controls
         /// closes while IsOpen is still true is a light dismiss.
         /// </summary>
         private TeachingTipCloseReason _pendingCloseReason = TeachingTipCloseReason.Programmatic;
+
+        private DoubleAnimation? _activeScaleAnimation;
 
         /// <summary>
         /// The action button wired from the template, when present.

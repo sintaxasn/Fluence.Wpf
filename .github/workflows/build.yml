@@ -1,4 +1,4 @@
-﻿name: Build & Test
+name: Build & Test
 
 permissions:
   contents: read
@@ -22,6 +22,8 @@ jobs:
   build:
     runs-on: windows-latest
     timeout-minutes: 35
+    outputs:
+      sdk: ${{ steps.sdk.outputs.version }}
 
     steps:
       - name: Checkout
@@ -34,9 +36,20 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
           cache: true
-          cache-dependency-path: '**/packages.lock.json'
+          cache-dependency-path: |
+            **/packages.lock.json
+            **/packages.psadt.lock.json
+
+      - name: Record the build SDK version
+        id: sdk
+        run: |
+          $version = (dotnet --version).Trim()
+          $expected = (Get-Content global.json -Raw | ConvertFrom-Json).sdk.version
+          if ($version -cne $expected) { throw "Expected SDK $expected, selected $version." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Building with .NET SDK $version."
 
       # Tag runs fail here, before the build and test gates, when the tag cannot be released.
       # The release job repeats both checks as its final gate before publication.
@@ -57,13 +70,55 @@ jobs:
           Write-Host "Tag $env:TAG matches the tree version and has a changelog section."
 
       - name: Check text policy (UTF-8 BOM, LF, banned APIs, hard-coded hex, em/en dashes)
-        run: pwsh .claude/hooks/post-tool-util.ps1 -CheckAll
+        run: |
+          pwsh -NoProfile -File .claude/hooks/tests/PostToolUtil.Tests.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -File .claude/hooks/tests/PostToolUtil.Tests.ps1 -PowerShellExecutable powershell.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh .claude/hooks/post-tool-util.ps1 -CheckAll
 
       - name: Restore
         run: dotnet restore Fluence.Wpf.sln
 
       - name: Build solution (Release)
-        run: dotnet build Fluence.Wpf.sln -c Release --no-restore -v minimal
+        run: dotnet build Fluence.Wpf.sln -c Release --no-restore -v minimal -warnaserror
+
+      - name: Read the reviewed PSADT revision
+        id: psadt
+        run: |
+          $revision = (Import-PowerShellDataFile tools/PSADTPackagePolicy.psd1).Revision
+          if ($revision -cnotmatch '^[0-9a-f]{40}$') { throw 'Expected a full PSADT commit SHA.' }
+          "revision=$revision" >> $env:GITHUB_OUTPUT
+
+      - name: Check out upstream policy files
+        uses: actions/checkout@v7
+        with:
+          repository: PSAppDeployToolkit/PSAppDeployToolkit
+          ref: ${{ steps.psadt.outputs.revision }}
+          path: artifacts/psadt-reference
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.editorconfig
+            /BannedSymbols.txt
+            /Directory.Packages.props
+            /vendor/Fluence.Wpf/Directory.Packages.props
+            /vendor/Fluence.Wpf/Fluence.Wpf/packages.lock.json
+
+      - name: Verify standalone tools and effective PSADT coding rules
+        env:
+          Configuration: Release
+        run: |
+          $projects = 'tools/BannerDrawingGenerator/BannerDrawingGenerator.csproj', 'tools/Fluence.WindowProbe/Fluence.WindowProbe.csproj'
+          foreach ($project in $projects) {
+            dotnet restore $project --locked-mode &&
+              dotnet build $project -c Release --no-restore -v minimal -warnaserror &&
+              dotnet format $project --verify-no-changes --severity info --no-restore
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $reference = 'artifacts/psadt-reference'
+          ./tools/Test-CodePolicy.ps1 -IncludeTools -RestorePSADTPackages -ReferencePSADTRoot $reference `
+            -ReferenceEditorConfig "$reference/.editorconfig" -ReferenceBannedSymbols "$reference/BannedSymbols.txt"
 
       - name: Generate API references in ignored staging
         run: pwsh -NoProfile -File tools/ApiDocs/Generate-ApiDocs.ps1 -Configuration Release -OutputRoot artifacts/docs/api -CoveragePath artifacts/docs/coverage.md
@@ -74,82 +129,27 @@ jobs:
       # dotnet format is the tidiness gate: whitespace, code style (IDE####), and any analyzer
       # diagnostic at info severity or above that ships a working Fix All provider.
       - name: Check formatting (dotnet format)
+        env:
+          Configuration: Release
         run: dotnet format Fluence.Wpf.sln --verify-no-changes --severity info --no-restore
 
-      # Screenshots-category tests are PNG regenerators (no pass/fail assertion beyond
-      # "rendered without throwing"); they are opt-in capture candidates and are
-      # skipped here. Published website images require a separate visual review.
-      #
-      # The suite runs on Microsoft Testing Platform, so these steps invoke the built test
-      # executable rather than dotnet test: the VSTest target the previous steps used is
-      # rejected outright by MTP on the .NET 10 SDK. Trait filtering is by the xunit trait
-      # name (Category), not TestCategory.
-      #
-      # Each TFM runs as two complementary lanes. A single-process whole-assembly run on
-      # net472 aborts with exit -1 at a non-deterministic point (see KNOWN_ISSUES.md). The
-      # lanes are exact complements of one explicit class list, so their union is provably
-      # the whole assembly and a newly added class lands in lane B automatically. The sum
-      # check below is what turns that into a guarantee.
+      # Use one class split for both runtimes and check the identities and outcomes from TRX.
       - name: Test (.NET Framework 4.7.2, lane A)
-        run: Fluence.Wpf.Tests\bin\Release\net472\Fluence.Wpf.Tests.exe --filter-class Fluence.Wpf.Tests.Gallery.DemoShellTests Fluence.Wpf.Tests.Gallery.DemoSampleContractTests Fluence.Wpf.Tests.Control.NavigationViewTests Fluence.Wpf.Tests.Control.ProgressBarTests Fluence.Wpf.Tests.Control.ContentDialogTests Fluence.Wpf.Tests.Control.ColorPickerTests Fluence.Wpf.Tests.Control.TimePickerTests --filter-not-trait "Category=Screenshots" --report-xunit-trx --report-xunit-trx-filename net472.laneA.trx --results-directory TestResults/net472 --no-ansi --progress off
-        shell: cmd
+        run: ./tools/Test-XunitLanes.ps1 -Framework net472 -Lane A -Executable Fluence.Wpf.Tests/bin/Release/net472/Fluence.Wpf.Tests.exe -ResultsDirectory TestResults/net472
 
       - name: Test (.NET Framework 4.7.2, lane B)
-        run: Fluence.Wpf.Tests\bin\Release\net472\Fluence.Wpf.Tests.exe --filter-not-class Fluence.Wpf.Tests.Gallery.DemoShellTests Fluence.Wpf.Tests.Gallery.DemoSampleContractTests Fluence.Wpf.Tests.Control.NavigationViewTests Fluence.Wpf.Tests.Control.ProgressBarTests Fluence.Wpf.Tests.Control.ContentDialogTests Fluence.Wpf.Tests.Control.ColorPickerTests Fluence.Wpf.Tests.Control.TimePickerTests --filter-not-trait "Category=Screenshots" --report-xunit-trx --report-xunit-trx-filename net472.laneB.trx --results-directory TestResults/net472 --no-ansi --progress off
-        shell: cmd
+        run: ./tools/Test-XunitLanes.ps1 -Framework net472 -Lane B -Executable Fluence.Wpf.Tests/bin/Release/net472/Fluence.Wpf.Tests.exe -ResultsDirectory TestResults/net472
 
       - name: Test (.NET 10, lane A)
-        run: Fluence.Wpf.Tests\bin\Release\net10.0-windows10.0.26100.0\Fluence.Wpf.Tests.exe --filter-class Fluence.Wpf.Tests.Gallery.DemoShellTests Fluence.Wpf.Tests.Gallery.DemoSampleContractTests Fluence.Wpf.Tests.Control.NavigationViewTests Fluence.Wpf.Tests.Control.ProgressBarTests Fluence.Wpf.Tests.Control.ContentDialogTests Fluence.Wpf.Tests.Control.ColorPickerTests Fluence.Wpf.Tests.Control.TimePickerTests --filter-not-trait "Category=Screenshots" --report-xunit-trx --report-xunit-trx-filename net10.laneA.trx --results-directory TestResults/net10 --no-ansi --progress off
-        shell: cmd
+        run: ./tools/Test-XunitLanes.ps1 -Framework net10 -Lane A -Executable Fluence.Wpf.Tests/bin/Release/net10.0-windows10.0.26100.0/Fluence.Wpf.Tests.exe -ResultsDirectory TestResults/net10
 
       - name: Test (.NET 10, lane B)
-        run: Fluence.Wpf.Tests\bin\Release\net10.0-windows10.0.26100.0\Fluence.Wpf.Tests.exe --filter-not-class Fluence.Wpf.Tests.Gallery.DemoShellTests Fluence.Wpf.Tests.Gallery.DemoSampleContractTests Fluence.Wpf.Tests.Control.NavigationViewTests Fluence.Wpf.Tests.Control.ProgressBarTests Fluence.Wpf.Tests.Control.ContentDialogTests Fluence.Wpf.Tests.Control.ColorPickerTests Fluence.Wpf.Tests.Control.TimePickerTests --filter-not-trait "Category=Screenshots" --report-xunit-trx --report-xunit-trx-filename net10.laneB.trx --results-directory TestResults/net10 --no-ansi --progress off
-        shell: cmd
+        run: ./tools/Test-XunitLanes.ps1 -Framework net10 -Lane B -Executable Fluence.Wpf.Tests/bin/Release/net10.0-windows10.0.26100.0/Fluence.Wpf.Tests.exe -ResultsDirectory TestResults/net10
 
-      # The library ships three target frameworks and the suite above covers two of them. This
-      # lane loads the third, which is the one AGENTS.md designates for PowerShell 7 in-process
-      # consumption and the only one carrying WinRT.Runtime.dll, so the shipped binary is
-      # exercised rather than only built and packed. It is a smoke lane by design: the behaviour
-      # coverage lives in the two full lanes, where the source is identical.
-      - name: Test (.NET 8, smoke lane)
-        run: Fluence.Wpf.Tests.Smoke\bin\Release\net8.0-windows10.0.26100.0\Fluence.Wpf.Tests.Smoke.exe --report-xunit-trx --report-xunit-trx-filename net8.smoke.trx --results-directory TestResults/net8 --no-ansi --progress off
-        shell: cmd
-
-      # The lanes are complements, so their case counts must sum to the whole assembly. This
-      # catches a typo that makes one filter diverge from the other, since the split then goes
-      # out of balance. It does not catch the same typo repeated identically in both filters:
-      # that would leave lane A empty and lane B carrying the whole assembly, and the sum is
-      # unchanged, though a single-process net472 run still aborts loudly (see KNOWN_ISSUES.md).
-      # The expected floors combine the integrated branches and subsequent reviewed ordinary case deltas
-      # after the Screenshots-category filter. TRX total includes skips; net472 discovery can
-      # collapse theory rows that expand at runtime. Recheck both target frameworks when test
-      # discovery changes, and update these floors alongside Fluence.Wpf.Tests/Baselines.
-      - name: Check lane case-count sums
-        shell: pwsh
+      - name: Verify test identities and outcomes across both lanes
         run: |
-          $floor = @{ 'net472' = 1874; 'net10' = 1880 }
-          foreach ($tfm in $floor.Keys) {
-            $total = 0
-            foreach ($lane in 'laneA', 'laneB') {
-              $path = "TestResults/$tfm/$tfm.$lane.trx"
-              if (-not (Test-Path $path)) { Write-Error "Missing $path"; continue }
-              [xml]$trx = Get-Content $path
-              $total += [int]$trx.TestRun.ResultSummary.Counters.total
-            }
-            if ($total -lt $floor[$tfm]) {
-              Write-Error "$tfm : lanes summed to $total, below the floor of $($floor[$tfm]). Either a lane filter dropped cases, or cases were removed on purpose: in that case lower the floor in .github/workflows/build.yml and update Fluence.Wpf.Tests/Baselines."
-            } else {
-              Write-Host "$tfm : $total cases across both lanes."
-            }
-          }
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: fluence-wpf-test-results
-          path: TestResults/
-          retention-days: 14
+          ./tools/Test-XunitLanes.ps1 -Framework net472 -ResultsDirectory TestResults/net472
+          ./tools/Test-XunitLanes.ps1 -Framework net10 -ResultsDirectory TestResults/net10
 
       - name: Upload library artifacts (.NET 10.x)
         uses: actions/upload-artifact@v7
@@ -163,18 +163,6 @@ jobs:
             Fluence.Wpf/bin/Release/net10.0-windows10.0.26100.0/WinRT.Runtime.dll
           retention-days: 30
 
-      - name: Upload library artifacts (.NET 8)
-        uses: actions/upload-artifact@v7
-        with:
-          name: fluence-wpf-release-dotnet8
-          path: |
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/Fluence.Wpf.dll
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/Fluence.Wpf.pdb
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/Fluence.Wpf.xml
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/Microsoft.Windows.SDK.NET.dll
-            Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0/WinRT.Runtime.dll
-          retention-days: 30
-
       - name: Upload library artifacts (.NET Framework 4.7.2)
         uses: actions/upload-artifact@v7
         with:
@@ -185,6 +173,13 @@ jobs:
             Fluence.Wpf/bin/Release/net472/Fluence.Wpf.xml
           retention-days: 30
 
+      - name: Smoke-test the Gallery executables
+        run: |
+          ./tools/Test-GalleryExecutable.ps1 -Executable @(
+            'Fluence.Wpf.Demo/bin/Release/net472/Fluence.Wpf.Demo.exe',
+            'Fluence.Wpf.Demo/bin/Release/net10.0-windows10.0.26100.0/Fluence.Wpf.Demo.exe'
+          )
+
       - name: Upload demo application
         uses: actions/upload-artifact@v7
         with:
@@ -194,6 +189,22 @@ jobs:
 
       - name: Pack NuGet
         run: dotnet pack Fluence.Wpf/Fluence.Wpf.csproj -c Release --no-build -o nupkg/
+
+      - name: Validate the packed library and copied Gallery samples in clean consumers
+        run: |
+          $package = @(Get-ChildItem -LiteralPath nupkg -File -Filter 'Fluence.Wpf.*.nupkg')
+          if ($package.Count -ne 1) { throw "Expected one packed Fluence.Wpf library, found $($package.Count)." }
+          ./tools/Check-ConsumerTemplates.ps1 -Template fluence-window,fluence-nav-mvvm -LibraryPackagePath $package[0].FullName `
+            -GalleryTestExecutable Fluence.Wpf.Tests/bin/Release/net10.0-windows10.0.26100.0/Fluence.Wpf.Tests.exe `
+            -ReportPath TestResults/package-consumer.json
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fluence-wpf-test-results
+          path: TestResults/
+          retention-days: 14
 
       - name: Upload NuGet package
         uses: actions/upload-artifact@v7
@@ -223,12 +234,6 @@ jobs:
         with:
           name: fluence-wpf-release-dotnet472
           path: Fluence.Wpf/bin/Release/net472
-
-      - name: Download library binaries (.NET 8)
-        uses: actions/download-artifact@v8
-        with:
-          name: fluence-wpf-release-dotnet8
-          path: Fluence.Wpf/bin/Release/net8.0-windows10.0.26100.0
 
       - name: Download library binaries (.NET 10)
         uses: actions/download-artifact@v8
@@ -315,6 +320,13 @@ jobs:
       - name: Check generated PowerShell references
         run: pwsh -NoProfile -File tools/Docs/Generate-PowerShellReference.ps1 -OutputRoot artifacts/docs/powershell/reference -Check
 
+      - name: Test release tooling (PowerShell 7)
+        shell: pwsh
+        run: |
+          Import-Module Pester -RequiredVersion 6.2.0 -ErrorAction Stop
+          $result = Invoke-Pester -Path tools/ReleasePackaging/ReleaseAssets.Tests.ps1 -PassThru
+          if ($result.Result -ne 'Passed') { throw "Release tooling tests ended with $($result.Result); $($result.FailedCount) assertion(s) failed." }
+
       - name: Test documentation tooling (PowerShell 7)
         shell: pwsh
         run: |
@@ -326,15 +338,30 @@ jobs:
             'tools/Docs/Sync-WebsiteDocs.Tests.ps1',
             'tools/Docs/Select-VisualCaptures.Tests.ps1',
             'tools/Docs/Review-VisualCaptures.Tests.ps1'
+            'tools/Test-XunitLanes.Tests.ps1'
           )
           $result = Invoke-Pester -Path $testPaths -PassThru
           if ($result.Result -ne 'Passed') { throw "Documentation tooling tests ended with $($result.Result); $($result.FailedCount) assertion(s) failed." }
 
-      - name: Test PowerShell module (PowerShell 7)
-        run: pwsh -NoProfile -File Fluence.Wpf.PowerShell.Module/build/Test-Module.ps1 -TestResultPath TestResults/psmodule/pwsh.xml
+      - name: Select the qualified PowerShell LTS host
+        id: qualified-pwsh
+        run: |
+          $executable = ./tools/Get-QualifiedPowerShell.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'fluence-pwsh')
+          "executable=$executable" >> $env:GITHUB_OUTPUT
 
-      - name: Test PowerShell module (PowerShell 7, MTA)
-        run: pwsh -NoProfile -MTA -File Fluence.Wpf.PowerShell.Module/build/Test-Module.ps1 -SkipAnalyzer -TestResultPath TestResults/psmodule/pwsh-mta.xml
+      - name: Test PowerShell module (PowerShell 7.6 LTS, STA)
+        env:
+          FLUENCE_TEST_PWSH: ${{ steps.qualified-pwsh.outputs.executable }}
+        run: |
+          & $env:FLUENCE_TEST_PWSH -NoProfile -STA -File Fluence.Wpf.PowerShell.Module/build/Test-Module.ps1 -TestResultPath TestResults/psmodule/pwsh.xml
+          exit $LASTEXITCODE
+
+      - name: Test PowerShell module (PowerShell 7.6 LTS, MTA)
+        env:
+          FLUENCE_TEST_PWSH: ${{ steps.qualified-pwsh.outputs.executable }}
+        run: |
+          & $env:FLUENCE_TEST_PWSH -NoProfile -MTA -File Fluence.Wpf.PowerShell.Module/build/Test-Module.ps1 -SkipAnalyzer -TestResultPath TestResults/psmodule/pwsh-mta.xml
+          exit $LASTEXITCODE
 
       - name: Test PowerShell module (Windows PowerShell 5.1)
         shell: cmd
@@ -375,25 +402,30 @@ jobs:
     # steps can sit behind a required reviewer. Configure the release environment
     # in repository settings so the publishing job cannot proceed without review.
     environment: release
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: write
+      actions: read
       id-token: write
     # Scripts read the tag from the environment rather than from an expression expanded into
     # their source, so a tag name cannot alter the script text.
     env:
       TAG: ${{ github.ref_name }}
+      BUILD_SDK: ${{ needs.build.outputs.sdk }}
 
     steps:
       - name: Checkout the tag
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
           persist-credentials: false
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
-          dotnet-version: '10.0.x'
+          global-json-file: global.json
 
       # Runs before anything is published. A v1.0.0 tag on a tree still at
       # 0.9.0-pre would otherwise publish a mislabeled package to nuget.org,
@@ -409,29 +441,41 @@ jobs:
           Write-Host "Tag $env:TAG matches the tree version $version."
 
       - name: Download build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: fluence-wpf-*
           path: artifacts
 
       - name: Download PowerShell module package
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: fluence-ps-module-package
           path: artifacts/fluence-ps-module-package
 
       - name: Stage release assets
         run: |
+          $sdk = (dotnet --version).Trim()
+          if ($sdk -cne $env:BUILD_SDK) { throw "Release SDK $sdk differs from build SDK $env:BUILD_SDK." }
           New-Item -ItemType Directory dist | Out-Null
           Compress-Archive -Path artifacts/fluence-wpf-release-dotnet472/* -DestinationPath "dist/Fluence.Wpf-${env:TAG}-net472.zip"
-          Compress-Archive -Path artifacts/fluence-wpf-release-dotnet8/* -DestinationPath "dist/Fluence.Wpf-${env:TAG}-net8.0-windows.zip"
           Compress-Archive -Path artifacts/fluence-wpf-release-dotnet10/* -DestinationPath "dist/Fluence.Wpf-${env:TAG}-net10.0-windows.zip"
           Compress-Archive -Path artifacts/fluence-wpf-demo/* -DestinationPath "dist/Fluence.Wpf.Demo-${env:TAG}-net472.zip"
           Copy-Item artifacts/fluence-wpf-nupkg/*.nupkg dist/
           Copy-Item artifacts/fluence-wpf-nupkg/*.snupkg dist/
           Copy-Item artifacts/fluence-ps-module-package/*.zip dist/
           Copy-Item artifacts/fluence-ps-module-package/*.nupkg dist/
-          Expand-Archive -Path (Get-ChildItem artifacts/fluence-ps-module-package/*.zip | Select-Object -First 1).FullName -DestinationPath module-release
+          Import-Module ./tools/ReleasePackaging/ReleaseAssets.psm1
+          New-FluenceReleaseManifest -Directory dist -Tag $env:TAG -Commit (git rev-parse HEAD) -Sdk $sdk
+
+      - name: Retain original release candidates
+        id: retained-release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fluence-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
 
       # The release notes are the CHANGELOG section for this version, not
       # commit-generated prose. A missing section fails the job: shipping a
@@ -485,78 +529,41 @@ jobs:
             throw 'NuGet login did not return a temporary API key.'
           }
 
-      # gh release create fails outright if a release for this tag already exists,
-      # which is exactly what a re-run after a failed NuGet push below hits: the
-      # release published fine the first time, only the push failed. Checking
-      # first lets a re-run reach the push instead of dying here every time.
-      # Refresh the assets from this run's verified artifacts when the release
-      # exists, so recovery does not leave packages from an earlier failed run.
-      # Keep the existing release notes and metadata.
-      - name: Create GitHub release
+      - name: Verify and publish the canonical GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          RETAINED_ARTIFACT_ID: ${{ steps.retained-release.outputs.artifact-id }}
         run: |
-          $releaseExists = $false
-          try {
-            gh release view $env:TAG --repo '${{ github.repository }}' *> $null
-            $releaseExists = ($LASTEXITCODE -eq 0)
-          } catch {
-            $releaseExists = $false
-          }
-          if ($releaseExists) {
-            $assets = @(Get-ChildItem -Path dist -File | ForEach-Object FullName)
-            if ($assets.Count -eq 0) {
-              throw 'No staged release assets were found in dist.'
-            }
-            Write-Host "Release $env:TAG already exists. Refreshing its assets from this run's verified artifacts."
-            gh release upload $env:TAG @assets --repo '${{ github.repository }}' --clobber
-            if ($LASTEXITCODE -ne 0) {
-              throw 'Refreshing the existing GitHub release assets failed.'
-            }
-          } else {
-            $ghArgs = @('release', 'create', $env:TAG, '--repo', '${{ github.repository }}')
-            $ghArgs += (Get-ChildItem dist/* | ForEach-Object FullName)
-            $ghArgs += @('--title', "Fluence.Wpf $env:TAG", '--notes-file', 'release-notes.md', '--verify-tag')
-            # Any SemVer prerelease identifier (-rc.1, -preview, -beta) marks a prerelease.
-            if ($env:TAG.Contains('-')) { $ghArgs += '--prerelease' }
-            gh @ghArgs
-          }
+          Import-Module ./tools/ReleasePackaging/ReleaseAssets.psm1
+          Sync-FluenceGitHubRelease -Repository $env:GITHUB_REPOSITORY -Tag $env:TAG -Commit (git rev-parse HEAD) `
+            -CandidateDirectory dist -CandidateArtifactId $env:RETAINED_ARTIFACT_ID -NotesFile release-notes.md -OutputDirectory verified-release
 
-      # After GitHub release creation, so a failure in that step does not leave a package on
-      # nuget.org that cannot be replaced. dotnet nuget push also pushes the
-      # sibling .snupkg. --skip-duplicate makes a retry safe after a successful
-      # push. The path is scoped to the library so the PowerShell Gallery package
-      # attached to the release is not sent to nuget.org.
       - name: Publish to NuGet
         env:
           NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
         run: |
-          # PowerShell does not expand wildcards for native commands, so resolve
-          # the package path before passing it to dotnet.
-          $packages = @(Get-ChildItem -Path 'artifacts/fluence-wpf-nupkg' -Filter '*.nupkg' -File)
-          if ($packages.Count -ne 1) {
-            throw "Expected one Fluence.Wpf NuGet package, found $($packages.Count)."
+          Import-Module ./tools/ReleasePackaging/ReleaseAssets.psm1
+          $version = $env:TAG.Substring(1)
+          $package = Join-Path $PWD "verified-release/Fluence.Wpf.$version.nupkg"
+          $symbols = Join-Path $PWD "verified-release/Fluence.Wpf.$version.snupkg"
+          $source = 'https://api.nuget.org/v3/index.json'
+          $feedVersion = $version.ToLowerInvariant()
+          $feedUri = "https://api.nuget.org/v3-flatcontainer/fluence.wpf/$feedVersion/fluence.wpf.$feedVersion.nupkg"
+          if (-not (Test-FluencePublishedPackage -CanonicalPackage $package -FeedUri $feedUri)) {
+            dotnet nuget push $package --api-key $env:NUGET_API_KEY --source $source --no-symbols
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          dotnet nuget push $packages[0].FullName --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+          # A duplicate main-package response does not push sibling symbols.
+          dotnet nuget push $symbols --api-key $env:NUGET_API_KEY --source $source --skip-duplicate
 
-      # The ZIP and Gallery-format NUPKG are attached to GitHub above. Publish
-      # the packaged module source to PSGallery only after the NuGet push
-      # succeeds. The release environment reviewer gates this public action too.
       - name: Publish PowerShell module to PowerShell Gallery
         env:
           PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
         run: |
-          $modulePath = Join-Path $PWD 'module-release/Fluence.Wpf.PowerShell'
-          $manifestPath = Join-Path $modulePath 'Fluence.Wpf.PowerShell.psd1'
-          $manifest = Import-PowerShellDataFile $manifestPath
-          $moduleName = Split-Path $modulePath -Leaf
-          $version = [string]$manifest.ModuleVersion
-          if (-not [string]::IsNullOrWhiteSpace($manifest.PrivateData.PSData.Prerelease)) {
-            $version = '{0}-{1}' -f $version, $manifest.PrivateData.PSData.Prerelease.TrimStart('-')
-          }
-          $published = Find-Module -Name $moduleName -RequiredVersion $version -AllowPrerelease -ErrorAction SilentlyContinue
-          if ($null -ne $published) {
-            Write-Host "PowerShell Gallery already contains $moduleName $version; skipping duplicate publication."
-          } else {
-            Publish-Module -Path $modulePath -Repository PSGallery -NuGetApiKey $env:PSGALLERY_API_KEY -Force
+          Import-Module ./tools/ReleasePackaging/ReleaseAssets.psm1
+          $version = $env:TAG.Substring(1)
+          $package = Join-Path $PWD "verified-release/Fluence.Wpf.PowerShell.$version.nupkg"
+          $feedUri = "https://www.powershellgallery.com/api/v2/package/Fluence.Wpf.PowerShell/$version"
+          if (-not (Test-FluencePublishedPackage -CanonicalPackage $package -FeedUri $feedUri)) {
+            Publish-PSResource -NupkgPath $package -Repository PSGallery -ApiKey $env:PSGALLERY_API_KEY -ErrorAction Stop
           }

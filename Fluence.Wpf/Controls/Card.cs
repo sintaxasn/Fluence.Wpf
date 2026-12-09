@@ -37,6 +37,7 @@ namespace Fluence.Wpf.Controls
     /// <summary>
     /// Fluent-styled card container with optional header, footer, and icon.
     /// </summary>
+    [SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class Card : ContentControl
     {
         /// <summary>
@@ -56,6 +57,8 @@ namespace Fluence.Wpf.Controls
             IsTabStopProperty.OverrideMetadata(typeof(Card), new FrameworkPropertyMetadata(defaultValue: false));
             FocusableProperty.OverrideMetadata(typeof(Card), new FrameworkPropertyMetadata(defaultValue: false));
         }
+
+        internal System.Windows.Controls.Border? SurfaceBorder => GetTemplateChild("OuterBorder") as System.Windows.Controls.Border;
 
         /// <summary>
         /// Identifies the <see cref="Variant"/> dependency property.

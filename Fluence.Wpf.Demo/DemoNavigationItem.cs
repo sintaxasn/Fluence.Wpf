@@ -35,11 +35,11 @@ namespace Fluence.Wpf.Demo
     /// Metadata for a single gallery page: its navigation pane entry and the factory that creates
     /// the page when the shell first shows it.
     /// </summary>
-    public sealed class DemoNavigationItem
+    internal sealed class DemoNavigationItem
     {
         private readonly Func<MainWindow?, Page> _createPage;
 
-        private DemoNavigationItem(string title, string route, string keywords, string glyph, bool isDefault, Type pageType, Func<MainWindow?, Page> createPage)
+        private DemoNavigationItem(string title, string route, string keywords, string glyph, bool isDefault, Type pageType, Func<MainWindow?, Page> createPage, GalleryControlFamily? family, string? examples = null, string? imageAsset = null)
         {
             Title = title;
             Route = route;
@@ -48,6 +48,9 @@ namespace Fluence.Wpf.Demo
             IsDefault = isDefault;
             PageType = pageType;
             _createPage = createPage;
+            Family = family;
+            Examples = examples;
+            ImageAsset = imageAsset;
         }
 
         /// <summary>
@@ -79,6 +82,15 @@ namespace Fluence.Wpf.Demo
         public bool IsDefault { get; }
 
         /// <summary>
+        /// Gets this browse page's shared gallery family.
+        /// </summary>
+        internal GalleryControlFamily? Family { get; }
+
+        internal string? Examples { get; }
+
+        internal string? ImageAsset { get; }
+
+        /// <summary>
         /// Gets the type of the page that <see cref="CreatePage"/> returns.
         /// </summary>
         public Type PageType { get; }
@@ -99,7 +111,14 @@ namespace Fluence.Wpf.Demo
             where TPage : Page
         {
             ArgumentNullException.ThrowIfNull(createPage);
-            return new DemoNavigationItem(title, route, keywords, glyph, isDefault, typeof(TPage), owner => createPage(owner));
+            return new DemoNavigationItem(title, route, keywords, glyph, isDefault, typeof(TPage), owner => createPage(owner), family: null);
+        }
+
+        internal static DemoNavigationItem Create<TPage>(string title, string route, string keywords, string glyph, bool isDefault, Func<MainWindow?, TPage> createPage, GalleryControlFamily family, string examples, string imageAsset)
+            where TPage : Page
+        {
+            ArgumentNullException.ThrowIfNull(createPage);
+            return new DemoNavigationItem(title, route, keywords, glyph, isDefault, typeof(TPage), owner => createPage(owner), family, examples, imageAsset);
         }
 
         /// <summary>

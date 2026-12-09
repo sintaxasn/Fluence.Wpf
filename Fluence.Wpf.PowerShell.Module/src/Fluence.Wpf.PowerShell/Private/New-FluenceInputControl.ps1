@@ -82,8 +82,8 @@ function New-FluenceInputControl
                 $ctl.Text = [string]$Prompt.DefaultValue
             }
             $ctl.add_TextChanged({
-                $State.Result[$name] = $ctl.Text
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.Text
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -107,19 +107,19 @@ function New-FluenceInputControl
                 $State.Result[$name] = $ctl.SecurePassword
             }
             $ctl.add_PasswordChanged({
-                if ($State.Result[$name] -is [System.Security.SecureString])
-                {
-                    $State.Result[$name].Dispose()
-                }
-                if ($asPlainText)
-                {
-                    $State.Result[$name] = $ctl.Password
-                }
-                else
-                {
-                    $State.Result[$name] = $ctl.SecurePassword
-                }
-            }.GetNewClosure())
+                    if ($State.Result[$name] -is [System.Security.SecureString])
+                    {
+                        $State.Result[$name].Dispose()
+                    }
+                    if ($asPlainText)
+                    {
+                        $State.Result[$name] = $ctl.Password
+                    }
+                    else
+                    {
+                        $State.Result[$name] = $ctl.SecurePassword
+                    }
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -135,8 +135,8 @@ function New-FluenceInputControl
             # initial render.
             $State.Result[$name] = $ctl.Value
             $ctl.add_ValueChanged({
-                $State.Result[$name] = $ctl.Value
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.Value
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -152,8 +152,8 @@ function New-FluenceInputControl
             # there is no default), not the raw/typeless pre-seed; Click only fires on interaction.
             $State.Result[$name] = $ctl.IsChecked
             $ctl.add_Click({
-                $State.Result[$name] = $ctl.IsChecked
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.IsChecked
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -170,8 +170,8 @@ function New-FluenceInputControl
             # there is no default), not the raw/typeless pre-seed; Click only fires on interaction.
             $State.Result[$name] = $ctl.IsChecked
             $ctl.add_Click({
-                $State.Result[$name] = $ctl.IsChecked
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.IsChecked
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -194,8 +194,8 @@ function New-FluenceInputControl
                         $State.Result[$name] = $option
                     }
                     $radio.add_Checked({
-                        $State.Result[$name] = $radio.Content
-                    }.GetNewClosure())
+                            $State.Result[$name] = $radio.Content
+                        }.GetNewClosure())
                     $null = $panel.Children.Add($radio)
                 }
                 return $panel
@@ -212,8 +212,8 @@ function New-FluenceInputControl
             }
             $State.Result[$name] = $ctl.SelectedItem
             $ctl.add_SelectionChanged({
-                $State.Result[$name] = $ctl.SelectedItem
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.SelectedItem
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -239,8 +239,8 @@ function New-FluenceInputControl
                 # Always an array, even for zero or one selected item, so callers can index and count.
                 $State.Result[$name] = [object[]]@($ctl.SelectedItems)
                 $ctl.add_SelectionChanged({
-                    $State.Result[$name] = [object[]]@($ctl.SelectedItems)
-                }.GetNewClosure())
+                        $State.Result[$name] = [object[]]@($ctl.SelectedItems)
+                    }.GetNewClosure())
                 return $ctl
             }
 
@@ -251,8 +251,8 @@ function New-FluenceInputControl
             }
             $State.Result[$name] = $ctl.SelectedItem
             $ctl.add_SelectionChanged({
-                $State.Result[$name] = $ctl.SelectedItem
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.SelectedItem
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -265,8 +265,8 @@ function New-FluenceInputControl
                 $State.Result[$name] = $ctl.SelectedDate
             }
             $ctl.add_SelectedDateChanged({
-                $State.Result[$name] = $ctl.SelectedDate
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.SelectedDate
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -279,8 +279,8 @@ function New-FluenceInputControl
                 $State.Result[$name] = $ctl.SelectedTime
             }
             $ctl.add_SelectedTimeChanged({
-                $State.Result[$name] = $ctl.SelectedTime
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.SelectedTime
+                }.GetNewClosure())
             return $ctl
         }
 
@@ -313,8 +313,8 @@ function New-FluenceInputControl
                 $textBox.Text = [string]$Prompt.DefaultValue
             }
             $textBox.add_TextChanged({
-                $State.Result[$name] = $textBox.Text
-            }.GetNewClosure())
+                    $State.Result[$name] = $textBox.Text
+                }.GetNewClosure())
 
             $browse = [Fluence.Wpf.Controls.Button]::new()
             $browse.Content = 'Browse...'
@@ -322,41 +322,41 @@ function New-FluenceInputControl
 
             $inputType = $Prompt.InputType
             $browse.add_Click({
-                if ($inputType -eq 'FolderOpen')
-                {
-                    # FolderBrowserDialog works on both PowerShell editions; the net8-only
-                    # Microsoft.Win32.OpenFolderDialog must not be used here.
-                    Add-Type -AssemblyName System.Windows.Forms
-                    $folderDialog = [System.Windows.Forms.FolderBrowserDialog]::new()
+                    if ($inputType -eq 'FolderOpen')
+                    {
+                        # FolderBrowserDialog works on both PowerShell editions; the Core-only
+                        # Microsoft.Win32.OpenFolderDialog must not be used here.
+                        Add-Type -AssemblyName System.Windows.Forms
+                        $folderDialog = [System.Windows.Forms.FolderBrowserDialog]::new()
+                        if (-not [string]::IsNullOrWhiteSpace($textBox.Text))
+                        {
+                            $folderDialog.SelectedPath = $textBox.Text
+                        }
+                        if ($folderDialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK)
+                        {
+                            $textBox.Text = $folderDialog.SelectedPath
+                        }
+                        $folderDialog.Dispose()
+                        return
+                    }
+
+                    if ($inputType -eq 'FileSave')
+                    {
+                        $fileDialog = [Microsoft.Win32.SaveFileDialog]::new()
+                    }
+                    else
+                    {
+                        $fileDialog = [Microsoft.Win32.OpenFileDialog]::new()
+                    }
                     if (-not [string]::IsNullOrWhiteSpace($textBox.Text))
                     {
-                        $folderDialog.SelectedPath = $textBox.Text
+                        $fileDialog.FileName = $textBox.Text
                     }
-                    if ($folderDialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK)
+                    if ($fileDialog.ShowDialog() -eq $true)
                     {
-                        $textBox.Text = $folderDialog.SelectedPath
+                        $textBox.Text = $fileDialog.FileName
                     }
-                    $folderDialog.Dispose()
-                    return
-                }
-
-                if ($inputType -eq 'FileSave')
-                {
-                    $fileDialog = [Microsoft.Win32.SaveFileDialog]::new()
-                }
-                else
-                {
-                    $fileDialog = [Microsoft.Win32.OpenFileDialog]::new()
-                }
-                if (-not [string]::IsNullOrWhiteSpace($textBox.Text))
-                {
-                    $fileDialog.FileName = $textBox.Text
-                }
-                if ($fileDialog.ShowDialog() -eq $true)
-                {
-                    $textBox.Text = $fileDialog.FileName
-                }
-            }.GetNewClosure())
+                }.GetNewClosure())
 
             $null = $panel.Children.Add($textBox)
             $null = $panel.Children.Add($browse)
@@ -371,8 +371,8 @@ function New-FluenceInputControl
                 $ctl.Text = [string]$Prompt.DefaultValue
             }
             $ctl.add_TextChanged({
-                $State.Result[$name] = $ctl.Text
-            }.GetNewClosure())
+                    $State.Result[$name] = $ctl.Text
+                }.GetNewClosure())
             return $ctl
         }
 

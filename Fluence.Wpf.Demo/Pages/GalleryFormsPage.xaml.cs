@@ -31,205 +31,19 @@ using System.Windows.Controls;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryFormsPage : Page
+    internal sealed partial class GalleryFormsPage : Page
     {
-        private static readonly string SignInFormXamlSource = DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Forms.SignInForm",
-                                                    "    <StackPanel MaxWidth=\"480\" HorizontalAlignment=\"Left\">\n" +
-                                                    "        <TextBlock Margin=\"0,0,0,4\" Text=\"Email\" />\n" +
-                                                    "        <fluence:TextBox\n" +
-                                                    "            x:Name=\"SignInEmailBox\"\n" +
-                                                    "            Margin=\"0,0,0,12\"\n" +
-                                                    "            PlaceholderText=\"name@example.com\"\n" +
-                                                    "            TextChanged=\"SignInField_Changed\" />\n" +
-                                                    "        <TextBlock Margin=\"0,0,0,4\" Text=\"Password\" />\n" +
-                                                    "        <PasswordBox\n" +
-                                                    "            x:Name=\"SignInPasswordBox\"\n" +
-                                                    "            Margin=\"0,0,0,12\"\n" +
-                                                    "            PasswordChanged=\"SignInField_Changed\"\n" +
-                                                    "            fluence:PasswordBoxExtensions.PlaceholderText=\"Password\"\n" +
-                                                    "            fluence:PasswordBoxExtensions.RevealButtonEnabled=\"True\"\n" +
-                                                    "            fluence:PasswordBoxExtensions.ShowCapsLockIndicator=\"True\"\n" +
-                                                    "            fluence:PasswordBoxExtensions.ShowPasswordStrength=\"True\" />\n" +
-                                                    "        <fluence:CheckBox\n" +
-                                                    "            x:Name=\"RememberMeCheckBox\"\n" +
-                                                    "            Margin=\"0,0,0,24\"\n" +
-                                                    "            Content=\"Remember me\" />\n" +
-                                                    "        <StackPanel Orientation=\"Horizontal\">\n" +
-                                                    "            <fluence:Button\n" +
-                                                    "                x:Name=\"SignInButton\"\n" +
-                                                    "                Margin=\"0,0,8,0\"\n" +
-                                                    "                Appearance=\"Accent\"\n" +
-                                                    "                Click=\"SignInButton_Click\"\n" +
-                                                    "                Content=\"Sign in\"\n" +
-                                                    "                IsEnabled=\"False\" />\n" +
-                                                    "            <fluence:Button Content=\"Create account\" />\n" +
-                                                    "        </StackPanel>\n" +
-                                                    "        <fluence:InfoBar\n" +
-                                                    "            x:Name=\"SignInStatusBar\"\n" +
-                                                    "            Title=\"Ready\"\n" +
-                                                    "            IsClosable=\"True\"\n" +
-                                                    "            IsOpen=\"False\"\n" +
-                                                    "            Message=\"Signed in for this demo session.\"\n" +
-                                                    "            Severity=\"{x:Static fluence:InfoBarSeverity.Success}\" />\n" +
-                                                    "    </StackPanel>\n");
-
-        private const string SignInFormCSharpSource = "using System.Windows;\n" +
-                                                      "using System.Windows.Controls;\n" +
-                                                      "\n" +
-                                                      "namespace Fluence.Wpf.Demo.Pages.Forms\n" +
-                                                      "{\n" +
-                                                      "    public partial class SignInForm : UserControl\n" +
-                                                      "    {\n" +
-                                                      "        public SignInForm()\n" +
-                                                      "        {\n" +
-                                                      "            InitializeComponent();\n" +
-                                                      "        }\n" +
-                                                      "\n" +
-                                                      "        private void SignInField_Changed(object sender, RoutedEventArgs e)\n" +
-                                                      "        {\n" +
-                                                      "            if (SignInButton is null || SignInEmailBox is null || SignInPasswordBox is null)\n" +
-                                                      "            {\n" +
-                                                      "                return;\n" +
-                                                      "            }\n" +
-                                                      "\n" +
-                                                      "            SignInButton.IsEnabled =\n" +
-                                                      "                !string.IsNullOrWhiteSpace(SignInEmailBox.Text) &&\n" +
-                                                      "                !string.IsNullOrWhiteSpace(SignInPasswordBox.Password);\n" +
-                                                      "        }\n" +
-                                                      "\n" +
-                                                      "        private void SignInButton_Click(object sender, RoutedEventArgs e)\n" +
-                                                      "        {\n" +
-                                                      "            SignInStatusBar.IsOpen = true;\n" +
-                                                      "        }\n" +
-                                                      "    }\n" +
-                                                      "}\n";
-        private static readonly string CheckoutFormXamlSource = DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Forms.CheckoutForm",
-                                                      "    <StackPanel MaxWidth=\"560\" HorizontalAlignment=\"Left\">\n" +
-                                                      "        <TextBlock Margin=\"0,0,0,4\" Text=\"Contact email\" />\n" +
-                                                      "        <fluence:TextBox\n" +
-                                                      "            Margin=\"0,0,0,12\"\n" +
-                                                      "            PlaceholderText=\"name@example.com\" />\n" +
-                                                      "        <TextBlock Margin=\"0,0,0,4\" Text=\"Shipping speed\" />\n" +
-                                                      "        <fluence:ComboBox\n" +
-                                                      "            Margin=\"0,0,0,12\"\n" +
-                                                      "            SelectedIndex=\"1\">\n" +
-                                                      "            <ComboBoxItem Content=\"Standard\" />\n" +
-                                                      "            <ComboBoxItem Content=\"Priority\" />\n" +
-                                                      "            <ComboBoxItem Content=\"Overnight\" />\n" +
-                                                      "        </fluence:ComboBox>\n" +
-                                                      "        <Grid x:Name=\"CheckoutFieldsGrid\" Margin=\"0,0,0,24\">\n" +
-                                                      "            <Grid.ColumnDefinitions>\n" +
-                                                      "                <ColumnDefinition Width=\"180\" />\n" +
-                                                      "                <ColumnDefinition Width=\"16\" />\n" +
-                                                      "                <ColumnDefinition Width=\"280\" />\n" +
-                                                      "            </Grid.ColumnDefinitions>\n" +
-                                                      "            <fluence:NumberBox\n" +
-                                                      "                x:Name=\"QuantityNumberBox\"\n" +
-                                                      "                Grid.Column=\"0\"\n" +
-                                                      "                Width=\"180\"\n" +
-                                                      "                Header=\"Quantity\"\n" +
-                                                      "                Maximum=\"10\"\n" +
-                                                      "                Minimum=\"1\"\n" +
-                                                      "                SpinButtonPlacementMode=\"Compact\"\n" +
-                                                      "                Value=\"2\" />\n" +
-                                                      "            <fluence:TextBox\n" +
-                                                      "                x:Name=\"OptionalTextBox\"\n" +
-                                                      "                Grid.Column=\"2\"\n" +
-                                                      "                Width=\"280\"\n" +
-                                                      "                VerticalAlignment=\"Bottom\"\n" +
-                                                      "                PlaceholderText=\"Optional\" />\n" +
-                                                      "        </Grid>\n" +
-                                                      "        <fluence:CheckBox\n" +
-                                                      "            x:Name=\"GiftCheckBox\"\n" +
-                                                      "            Margin=\"0,0,0,24\"\n" +
-                                                      "            Content=\"This is a gift\"\n" +
-                                                      "            Description=\"Hide prices on the packing slip.\" />\n" +
-                                                      "        <StackPanel x:Name=\"CheckoutButtonsPanel\" Orientation=\"Horizontal\">\n" +
-                                                      "            <fluence:Button\n" +
-                                                      "                Margin=\"0,0,8,0\"\n" +
-                                                      "                Appearance=\"Accent\"\n" +
-                                                      "                Content=\"Place order\" />\n" +
-                                                      "            <fluence:Button Content=\"Save for later\" />\n" +
-                                                      "        </StackPanel>\n" +
-                                                      "    </StackPanel>\n");
-
-        private const string CheckoutFormCSharpSource = "using System.Windows.Controls;\n" +
-                                                        "\n" +
-                                                        "namespace Fluence.Wpf.Demo.Pages.Forms\n" +
-                                                        "{\n" +
-                                                        "    public partial class CheckoutForm : UserControl\n" +
-                                                        "    {\n" +
-                                                        "        public CheckoutForm()\n" +
-                                                        "        {\n" +
-                                                        "            InitializeComponent();\n" +
-                                                        "        }\n" +
-                                                        "    }\n" +
-                                                        "}\n";
-        private static readonly string SettingsFormXamlSource = DemoSampleXaml.UserControl(
-            "Fluence.Wpf.Demo.Pages.Forms.SettingsForm",
-                                                      "    <StackPanel MaxWidth=\"560\" HorizontalAlignment=\"Left\">\n" +
-                                                      "        <TextBlock Margin=\"0,0,0,4\" Text=\"Display name\" />\n" +
-                                                      "        <fluence:TextBox\n" +
-                                                      "            Margin=\"0,0,0,12\"\n" +
-                                                      "            Text=\"Avery Stone\" />\n" +
-                                                      "        <TextBlock Margin=\"0,0,0,4\" Text=\"Theme\" />\n" +
-                                                      "        <fluence:ComboBox\n" +
-                                                      "            Margin=\"0,0,0,12\"\n" +
-                                                      "            SelectedIndex=\"0\">\n" +
-                                                      "            <ComboBoxItem Content=\"Use system setting\" />\n" +
-                                                      "            <ComboBoxItem Content=\"Light\" />\n" +
-                                                      "            <ComboBoxItem Content=\"Dark\" />\n" +
-                                                      "        </fluence:ComboBox>\n" +
-                                                      "        <fluence:ToggleSwitch\n" +
-                                                      "            x:Name=\"EmailUpdatesToggle\"\n" +
-                                                      "            Margin=\"0,0,0,24\"\n" +
-                                                      "            Content=\"Email updates\"\n" +
-                                                      "            IsChecked=\"True\"\n" +
-                                                      "            OffContent=\"Off\"\n" +
-                                                      "            OnContent=\"On\" />\n" +
-                                                      "        <fluence:Button\n" +
-                                                      "            x:Name=\"SaveSettingsButton\"\n" +
-                                                      "            HorizontalAlignment=\"Left\"\n" +
-                                                      "            Appearance=\"Accent\"\n" +
-                                                      "            Click=\"SaveSettingsButton_Click\"\n" +
-                                                      "            Content=\"Save settings\" />\n" +
-                                                      "        <fluence:InfoBar\n" +
-                                                      "            x:Name=\"SettingsSavedBar\"\n" +
-                                                      "            Title=\"Saved\"\n" +
-                                                      "            IsClosable=\"True\"\n" +
-                                                      "            IsOpen=\"False\"\n" +
-                                                      "            Message=\"Your preferences were saved.\"\n" +
-                                                      "            Severity=\"{x:Static fluence:InfoBarSeverity.Success}\" />\n" +
-                                                      "    </StackPanel>\n");
-
-        private const string SettingsFormCSharpSource = "using System.Windows;\n" +
-                                                        "using System.Windows.Controls;\n" +
-                                                        "\n" +
-                                                        "namespace Fluence.Wpf.Demo.Pages.Forms\n" +
-                                                        "{\n" +
-                                                        "    public partial class SettingsForm : UserControl\n" +
-                                                        "    {\n" +
-                                                        "        public SettingsForm()\n" +
-                                                        "        {\n" +
-                                                        "            InitializeComponent();\n" +
-                                                        "        }\n" +
-                                                        "\n" +
-                                                        "        private void SaveSettingsButton_Click(object sender, RoutedEventArgs e)\n" +
-                                                        "        {\n" +
-                                                        "            SettingsSavedBar.IsOpen = true;\n" +
-                                                        "        }\n" +
-                                                        "    }\n" +
-                                                        "}\n";
-
         private static readonly string DatePickerXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Forms.DueDateForm",
+                                                    "    <fluence:StackPanel Spacing=\"8\">\n" +
                                                     "    <fluence:DatePicker\n" +
                                                     "        x:Name=\"DueDatePicker\"\n" +
-                                                    "        Header=\"Due date\"\n" +
-                                                    "        PlaceholderText=\"Pick a date\"\n" +
-                                                    "        SelectedDateChanged=\"DueDatePicker_SelectedDateChanged\" />\n");
+                                                    "        AutomationProperties.Name=\"Due date\"\n" +
+                                                    "        Header=\"Pick a date\"\n" +
+                                                    "        Language=\"en-US\"\n" +
+                                                    "        SelectedDateChanged=\"DueDatePicker_SelectedDateChanged\" />\n" +
+                                                    "    <TextBlock x:Name=\"DatePickerResultLabel\" Text=\"No date selected\" />\n" +
+                                                    "    </fluence:StackPanel>\n");
 
         private const string DatePickerCSharpSource = "using System.Windows.Controls;\n" +
                                                       "using Fluence.Wpf;\n" +
@@ -245,7 +59,9 @@ namespace Fluence.Wpf.Demo.Pages
                                                       "\n" +
                                                       "        private void DueDatePicker_SelectedDateChanged(object sender, DatePickerSelectedValueChangedEventArgs e)\n" +
                                                       "        {\n" +
-                                                      "            // e.NewDate carries the committed date (null when cleared).\n" +
+                                                      "            DatePickerResultLabel.Text = e.NewDate is System.DateTime date\n" +
+                                                      "                ? string.Format(DueDatePicker.Language.GetSpecificCulture(), \"Selected: {0:d}\", date)\n" +
+                                                      "                : \"No date selected\";\n" +
                                                       "        }\n" +
                                                       "    }\n" +
                                                       "}\n";
@@ -258,20 +74,28 @@ namespace Fluence.Wpf.Demo.Pages
                 (DependencyObject)Content,
                 new DemoSampleSource(1, TimePickerXamlSource, TimePickerCSharpSource),
                 new DemoSampleSource(2, DatePickerXamlSource, DatePickerCSharpSource),
-                new DemoSampleSource(3, ColorPickerXamlSource, ColorPickerCSharpSource),
-                new DemoSampleSource(4, SignInFormXamlSource, SignInFormCSharpSource),
-                new DemoSampleSource(5, CheckoutFormXamlSource, CheckoutFormCSharpSource),
-                new DemoSampleSource(6, SettingsFormXamlSource, SettingsFormCSharpSource));
+                DemoSampleXaml.DeclarativeSource(3, "Fluence.Wpf.Samples.CalendarDatePickerExample",
+                    "<fluence:StackPanel MaxWidth=\"420\" HorizontalAlignment=\"Left\" Spacing=\"10\">\n" +
+                    "    <TextBlock FontWeight=\"SemiBold\" Text=\"Calendar date picker\" />\n" +
+                    "    <TextBlock Text=\"Choose a due date from the calendar or enter it in the field.\" TextWrapping=\"Wrap\" />\n" +
+                    "    <DatePicker x:Name=\"CalendarDateSample\" Width=\"240\" HorizontalAlignment=\"Left\" AutomationProperties.Name=\"Due date\"\n" +
+                    "        Style=\"{DynamicResource FluentCalendarDatePickerStyle}\" />\n" +
+                    "    <TextBlock Text=\"{Binding SelectedDate, ElementName=CalendarDateSample, StringFormat='Selected: {0:d}', TargetNullValue='Select a date above'}\" />\n" +
+                    "</fluence:StackPanel>"),
+                new DemoSampleSource(4, ColorPickerXamlSource, ColorPickerCSharpSource),
+                DemoSampleXaml.DeclarativeSource(5, "Fluence.Wpf.Samples.ColorPickerButtonExample",
+                    "<fluence:ColorPickerButton HorizontalAlignment=\"Left\" Color=\"SteelBlue\" AutomationProperties.Name=\"Sample color\" />"));
         }
 
         private static readonly string TimePickerXamlSource = DemoSampleXaml.UserControl(
             "Fluence.Wpf.Demo.Pages.Forms.ReminderTimeForm",
+                                                    "    <fluence:StackPanel Spacing=\"8\">\n" +
                                                     "    <fluence:TimePicker\n" +
                                                     "        x:Name=\"ReminderTimePicker\"\n" +
-                                                    "        Header=\"Reminder time\"\n" +
-                                                    "        MinuteIncrement=\"5\"\n" +
-                                                    "        PlaceholderText=\"Pick a time\"\n" +
-                                                    "        SelectedTimeChanged=\"ReminderTimePicker_SelectedTimeChanged\" />\n");
+                                                    "        AutomationProperties.Name=\"Reminder time\"\n" +
+                                                    "        SelectedTimeChanged=\"ReminderTimePicker_SelectedTimeChanged\" />\n" +
+                                                    "    <TextBlock x:Name=\"TimePickerResultLabel\" Text=\"No time selected\" />\n" +
+                                                    "    </fluence:StackPanel>\n");
 
         private const string TimePickerCSharpSource = "using System.Windows.Controls;\n" +
                                                       "using Fluence.Wpf;\n" +
@@ -287,7 +111,9 @@ namespace Fluence.Wpf.Demo.Pages
                                                       "\n" +
                                                       "        private void ReminderTimePicker_SelectedTimeChanged(object sender, TimePickerSelectedValueChangedEventArgs e)\n" +
                                                       "        {\n" +
-                                                      "            // e.NewTime carries the committed time (null when cleared).\n" +
+                                                      "            TimePickerResultLabel.Text = e.NewTime is System.TimeSpan time\n" +
+                                                      "                ? string.Format(System.Globalization.CultureInfo.CurrentCulture, \"Selected: {0:t}\", System.DateTime.Today.Add(time))\n" +
+                                                      "                : \"No time selected\";\n" +
                                                       "        }\n" +
                                                       "    }\n" +
                                                       "}\n";
@@ -339,30 +165,9 @@ namespace Fluence.Wpf.Demo.Pages
         private void DemoDatePicker_SelectedDateChanged(object sender, DatePickerSelectedValueChangedEventArgs e)
         {
             DatePickerResultLabel.Text = e.NewDate is System.DateTime newDate
-                ? string.Format(System.Globalization.CultureInfo.CurrentCulture, "Selected: {0:d}", newDate)
+                ? string.Format(DemoDatePicker.Language.GetSpecificCulture(), "Selected: {0:d}", newDate)
                 : "No date selected";
         }
 
-        private void SignInField_Changed(object? sender, RoutedEventArgs e)
-        {
-            if (SignInButton is null || SignInEmailBox is null || SignInPasswordBox is null)
-            {
-                return;
-            }
-
-            SignInButton.IsEnabled =
-                !string.IsNullOrWhiteSpace(SignInEmailBox.Text) &&
-                !string.IsNullOrWhiteSpace(SignInPasswordBox.Password);
-        }
-
-        private void SignInButton_Click(object sender, RoutedEventArgs e)
-        {
-            _ = SignInStatusBar?.IsOpen = true;
-        }
-
-        private void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
-        {
-            _ = SettingsSavedBar?.IsOpen = true;
-        }
     }
 }

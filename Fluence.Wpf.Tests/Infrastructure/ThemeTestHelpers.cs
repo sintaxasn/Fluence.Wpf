@@ -26,6 +26,7 @@
  * THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+using System;
 using System.Windows;
 using Xunit;
 
@@ -47,6 +48,28 @@ namespace Fluence.Wpf.Tests.Infrastructure
             ApplicationThemeManager.Apply(ApplicationTheme.Dark, backdrop);
             ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, backdrop);
             ApplicationThemeManager.Apply(ApplicationTheme.Light, backdrop);
+        }
+
+        /// <summary>
+        /// Applies each theme to a live visual and asserts its resolved state after every change.
+        /// </summary>
+        /// <param name="assertTheme">Checks the live visual after each theme is applied.</param>
+        /// <param name="backdrop">Backdrop to use for all themes.</param>
+        internal static void ApplyStandardThemeCycle(
+            Action<ApplicationTheme> assertTheme,
+            WindowBackdropType backdrop = WindowBackdropType.None)
+        {
+            foreach (ApplicationTheme theme in new[]
+            {
+                ApplicationTheme.Light,
+                ApplicationTheme.Dark,
+                ApplicationTheme.HighContrast,
+                ApplicationTheme.Light,
+            })
+            {
+                ApplicationThemeManager.Apply(theme, backdrop);
+                assertTheme(theme);
+            }
         }
 
         internal static void AssertKeyThemeBrushesResolve(Application application)

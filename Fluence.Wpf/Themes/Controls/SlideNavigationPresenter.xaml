@@ -30,7 +30,7 @@
                             x:Name="PART_CurrentPresenter"
                             HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                             VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                            Content="{TemplateBinding Content}"
+                            Content="{x:Null}"
                             ContentStringFormat="{TemplateBinding ContentStringFormat}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}">
@@ -48,6 +48,9 @@
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
                             IsHitTestVisible="False"
+                            KeyboardNavigation.ControlTabNavigation="None"
+                            KeyboardNavigation.DirectionalNavigation="None"
+                            KeyboardNavigation.TabNavigation="None"
                             Opacity="0">
                             <ContentPresenter.RenderTransform>
                                 <TranslateTransform x:Name="PART_PreviousTranslate" />

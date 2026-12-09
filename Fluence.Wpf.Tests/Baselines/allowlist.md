@@ -638,3 +638,27 @@ to MainWindow_TitleBarSearchBox_CentresInWindowAndFitsBarHeightAsync. The title
 bar now reserves caption space, so the gallery search is centered in the full window
 while its vertical fit remains checked against the bar. This is a one-for-one rename
 with no case-count change.
+
+## Known-issue remediation
+
+`NumberBox_CompactSpinPanel_UsesPopupWithoutReservingWidthAsync` replaces
+`NumberBox_CompactSpinPanel_ReservesLayoutWhenHiddenAsync` to verify the Compact
+popup and preserve the editor width. Release discovery adds 23 case rows on
+.NET 10 and 22 on .NET Framework 4.7.2. The additional .NET 10 case checks
+modern WPF's dialog automation marker.
+
+## .NET project review remediation
+
+Discovery includes 2,027 cases for .NET Framework 4.7.2 and 2,097 for .NET 10. The ordinary runtime inventories record 2,084 and 2,091 cases respectively. Runtime results expand some .NET Framework theory rows that discovery reports as a single method. The CI gate uses the exact case names in the TRX records and the explicit skip allowlist. The separate discovery snapshots still include opt-in screenshot cases.
+
+## RatingControl and AnimatedIcon follow-up
+
+The RatingControl hover regression was renamed to describe the single preview fill and restoration of the committed value. The Gallery radar replay regression adds one case on each target. Discovery now includes 2,028 cases for .NET Framework 4.7.2 and 2,098 for .NET 10. The ordinary runtime inventories contain 2,085 and 2,092 cases respectively.
+
+## Gallery interaction and catalog follow-up
+
+The menu popup placement and the Gallery SelectorBar transitions each add one case on both targets. Ten Gallery tests were renamed to describe their consolidated samples or reference content. Discovery includes 2,030 cases on .NET Framework 4.7.2 and 2,100 on .NET 10. The ordinary runtime inventories contain 2,087 and 2,094 cases respectively.
+
+The Compact NumberBox follow-up renamed `NumberBox_CompactSpinPanel_UsesPopupWithoutReservingWidthAsync` to `NumberBox_CompactMode_ShowsIdleIndicatorAndFocusPopupAsync`. It checks the resting chevrons as well as the focused popup. This rename keeps the case count unchanged on both targets.
+
+The Gallery interaction fixes add eleven runtime and discovery cases on each full target. They cover SplitView close and reversal, custom templates without a reveal clip, the persistent Gallery pane switch, and the crossfade between visual elements. One existing Gallery test was renamed for its initially closed NavigationView.

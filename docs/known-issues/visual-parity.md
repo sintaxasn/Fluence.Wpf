@@ -2,112 +2,120 @@
 
 Use the entry linked from [Known issues](../../KNOWN_ISSUES.md). Compare the named control state at the same width, DPI, theme, and input state. Prefer geometry and state assertions for layout and triggers, then check rendered frames for glyph colors, clipping, or layering.
 
-## Selected text can look different from WinUI
+<a id="selected-text-can-look-different-from-winui"></a>
 
-**Context and cause.** The Fluent styles assign `TextControlSelectionHighlightBrush` to `SelectionBrush`. WPF renders the selected run, so the fill and selected glyph foreground have different control paths. The legacy adorner draws over the text and defaults to 0.4 opacity. The non-adorner renderer draws behind the text and defaults to 1. Current selection behavior also depends on the application's WPF compatibility settings and any local brush or opacity overrides. See [TextBox](../../Fluence.Wpf/Themes/Controls/TextBox.xaml#L21), [PasswordBox](../../Fluence.Wpf/Themes/Controls/PasswordBox.xaml#L27), [NumberBox's inner editor](../../Fluence.Wpf/Themes/Controls/NumberBox.xaml#L125-L136), and [WPF selection properties](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/TextBoxBase.cs#L729-L766).
+## Selection foreground across WPF renderers
 
-**Previous work.** The audit traced the shared background token and corrected the claim that all hosts use translucent selection. The styles currently supply the background token and leave glyph rendering to WPF.
+**Current behavior.** Stock TextBox, PasswordBox, and NumberBox's inner editor assign `TextControlSelectionHighlightBrush` to `SelectionBrush`. On WPF versions with `SelectionTextBrush`, a shared style derives a contrasting glyph foreground from an opaque selection fill; an application can override the foreground locally. WPF's non-adorner renderer uses that foreground. Legacy adorner selection keeps its native rendering and opacity. [TextSelectionStyle](../../Fluence.Wpf/Controls/TextSelectionStyle.cs) · [WPF selection properties](https://github.com/dotnet/wpf/blob/main/src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Controls/Primitives/TextBoxBase.cs#L729-L766)
 
-**Investigate.** Select part of an editable field with keyboard and pointer input in TextBox, a masked PasswordBox using dummy text, and NumberBox. Capture Light, Dark, and High Contrast with the selection active and inactive. Inspect the effective brush and opacity on the editor itself. NumberBox hosts the editor in `PART_TextBox`. Check the availability of `SelectionTextBrush` at the compile target before attempting a template setter. The .NET Framework 4.7.2 reference assemblies predate the WPF API. An opaque adorner can cover the glyphs, so test both renderers in the hosts that support them. See [Microsoft's WPF accessibility changes](https://learn.microsoft.com/en-us/dotnet/framework/whats-new/whats-new-in-accessibility#whats-new-in-accessibility-in-net-framework-48).
+**Regression coverage.** Editor tests check foreground contrast for white and black fills and verify that a local foreground override wins. [TextBox tests](../../Fluence.Wpf.Tests/Control/TextBoxTests.cs)
 
-**Done when.** Selected glyphs and background meet the intended contrast in each supported host, with caret movement and selected ranges preserved. Shared templates still load on .NET Framework 4.7.2 and the modern targets.
+**Remaining check.** Compare active and inactive selected runs in Light, Dark, and High Contrast for both renderer paths on hosts that support them. .NET Framework 4.7.2 may lack the foreground property and retain native selection appearance. [Microsoft's WPF accessibility changes](https://learn.microsoft.com/en-us/dotnet/framework/whats-new/whats-new-in-accessibility#whats-new-in-accessibility-in-net-framework-48)
 
-## Picker text changes color as a whole row while scrolling
+<a id="picker-text-changes-color-as-a-whole-row-while-scrolling"></a>
 
-**Context and cause.** DatePicker and TimePicker put a centered accent band behind their selector columns. The shared `LoopingSelectorList` container sets `PickerSelectedForegroundBrush` for the full selected item's content presenter. As a row crosses the band boundary its glyphs retain one color across both regions. WinUI clips a second rendering of each selector's foreground to the band. See the [DatePicker band](../../Fluence.Wpf/Themes/Controls/DatePicker.xaml#L205-L234), [TimePicker band](../../Fluence.Wpf/Themes/Controls/TimePicker.xaml#L205-L234), [shared row template](../../Fluence.Wpf/Themes/Controls/LoopingSelectorList.xaml#L42-L66), and [WinUI's clipped overlay](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/DatePicker_themeresources.xaml#L289-L297).
+## Picker glyph color at the accent band
 
-**Previous work.** The existing band and selected-foreground state reproduce the resting row pattern. The visual audit confirmed the implementation difference from templates. Existing accept and cancel tests cover pending-value behavior and focus.
+**Current behavior.** DatePicker and TimePicker put a centered accent band behind their selector columns. The shared `LoopingSelectorList` row draws a second, noninteractive foreground copy clipped to the stationary band. As a row moves across its edge, only the glyph portion inside the band takes `PickerSelectedForegroundBrush`. [Shared row template](../../Fluence.Wpf/Themes/Controls/LoopingSelectorList.xaml) · [clip updates](../../Fluence.Wpf/Controls/LoopingSelectorList.cs) · [WinUI's clipped overlay](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/DatePicker_themeresources.xaml#L289-L297)
 
-**Investigate.** Open either flyout, move one column, and capture a frame with a glyph crossing the top or bottom edge of the highlight. Trace the visible row and scroll offset in [LoopingSelectorList](../../Fluence.Wpf/Controls/LoopingSelectorList.cs). Try clipping a synchronized, noninteractive rendering of the glyph foreground to the stationary band in shared picker infrastructure. Keep the two glyph origins aligned through scrolling and layout rounding. Preserve one hit target and automation peer per row.
+**Regression coverage.** A selector test moves a glyph across the band and checks the accent clip. Existing DatePicker and TimePicker tests cover pending-value behavior and focus. [LoopingSelector tests](../../Fluence.Wpf.Tests/Control/LoopingSelectorTests.cs) · [DatePicker tests](../../Fluence.Wpf.Tests/Control/DatePickerTests.cs) · [TimePicker tests](../../Fluence.Wpf.Tests/Control/TimePickerTests.cs)
 
-**Done when.** Glyphs render with the appropriate foreground on each side of the band during motion in both controls. Verify direction and theme changes, then run [DatePicker tests](../../Fluence.Wpf.Tests/Control/DatePickerTests.cs) and [TimePicker tests](../../Fluence.Wpf.Tests/Control/TimePickerTests.cs) for focus, accept, and cancel.
+**Remaining check.** Inspect a moving glyph at both band edges in Light, Dark, and High Contrast with different flow directions and DPI settings. The duplicated foreground must remain aligned without creating a second hit target or automation peer.
 
-## ColorPicker has one spectrum shape and layout
+<a id="colorpicker-has-one-spectrum-shape-and-layout"></a>
 
-**Context and cause.** `UpdateSpectrumBitmap` builds a square saturation/value map for the current hue and caches it by hue. Point-to-color conversion and thumb placement each embed that same axis mapping. The template provides a separate hue slider as the third channel. A shape, axis, or limits change must update rendering and both directions of the point-to-color mapping. See [spectrum bitmap](../../Fluence.Wpf/Controls/ColorPicker.cs#L701-L739), [thumb placement](../../Fluence.Wpf/Controls/ColorPicker.cs#L803-L832), [pointer mapping](../../Fluence.Wpf/Controls/ColorPicker.cs#L900-L927), and [template](../../Fluence.Wpf/Themes/Controls/ColorPicker.xaml).
+## ColorPicker spectrum shapes and layouts
 
-**Previous work.** The current tests cover the 256 by 256 bitmap, saturation/value edits with hue preserved, and keyboard movement. The audit identified the fixed map as the remaining limitation. WinUI uses the chosen spectrum components to control which channel the separate slider edits. See [ColorPicker tests](../../Fluence.Wpf.Tests/Control/ColorPickerTests.cs#L112) and [WinUI's third-channel logic](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/ColorPicker/ColorPicker.cpp#L947-L1003).
+**Current behavior.** `SpectrumShape` selects a box or ring. `SpectrumAxes` chooses the horizontal and vertical HSV channels, and the remaining channel uses the slider. Minimum and maximum hue, saturation, and value properties limit spectrum interaction. Bitmap generation, pointer and keyboard mapping, and thumb placement use one spectrum mapping; changing the options invalidates the bitmap. The default remains a saturation-by-value box with a hue slider. [ColorPicker source](../../Fluence.Wpf/Controls/ColorPicker.cs) · [template](../../Fluence.Wpf/Themes/Controls/ColorPicker.xaml)
 
-**Investigate.** Drag across the spectrum and check that only saturation and value change. If adding an alternate layout, extract a single mapping used by bitmap generation, pointer and keyboard input, and thumb placement. Include shape, components, and active limits in bitmap invalidation. Test seams, bounds, resize, and retemplating. Treat range clamping as a color-value decision shared with sliders and editors.
+**Regression coverage.** Focused tests cover alternate axes and bounds, ring pixels and pointer mapping, the third-channel slider, and the default keyboard and alpha behavior. [ColorPicker tests](../../Fluence.Wpf.Tests/Control/ColorPickerTests.cs)
 
-**Done when.** Each supported mode keeps displayed pixels, thumb position, pointer input, keyboard input, and editable channels consistent. The default map, alpha handling, and focus behavior retain their tested behavior.
+**Remaining check.** Compare rendered seams, thumb alignment, and range endpoints in Light, Dark, and High Contrast at 100% and 150% DPI. A local test of mapping does not establish pixel-perfect WinUI parity on every display.
 
-## ColorPicker hex edits apply when committed
+<a id="colorpicker-hex-edits-apply-when-committed"></a>
 
-**Context and cause.** The hex editor calls `CommitHexText` on Enter and lost keyboard focus. It publishes valid RGB or ARGB directly through the `Color` dependency property, normalizes the text, and restores the current value for invalid input. RGB and HSV channel editors use a separate live update path. The Hue editor accepts 360 because the model and slider use an inclusive upper bound. See [hex event handlers](../../Fluence.Wpf/Controls/ColorPicker.cs#L1049-L1086) and [HSV input](../../Fluence.Wpf/Controls/ColorPicker.cs#L1153-L1177).
+## ColorPicker hex input timing
 
-**Previous work.** The hex-entry regression pins exact color on Enter and recovery from invalid text. The focused-editor and counter regressions cover external color updates, live theme and accent changes, and the present input length. See [commit test](../../Fluence.Wpf.Tests/Control/ColorPickerTests.cs#L185), [focused editor test](../../Fluence.Wpf.Tests/Control/ColorPickerTests.cs#L529), and [hex counter test](../../Fluence.Wpf.Tests/Control/ColorPickerTests.cs#L968).
+**Current behavior.** Hex input still commits on Enter or focus loss by default. Set `IsLiveHexInputEnabled=True` to publish each complete valid RGB or ARGB value while typing; incomplete text stays in the editor without changing `Color`, and the active editor keeps its caret. The hue editor accepts 360 as equivalent to zero. [ColorPicker source](../../Fluence.Wpf/Controls/ColorPicker.cs)
 
-**Investigate.** Enter a complete value without moving focus, then compare the swatch and `ColorChanged` before and after Enter or Tab. Repeat with incomplete text, invalid paste, and alpha enabled and disabled. If introducing live updates, separate valid value publication from final normalization so partially typed input and caret position survive. Reuse the existing feedback guards for control-originated text. Verify the reference's event timing before changing any default.
+**Regression coverage.** Tests cover commit and invalid recovery, focused-editor updates, hex length and counter behavior, and live publication of complete values without replacing the typed text. [ColorPicker tests](../../Fluence.Wpf.Tests/Control/ColorPickerTests.cs)
 
-**Done when.** The specified edit timing is covered, including paste, focus loss, invalid input, and external color changes. The exact typed RGB survives, alpha rules hold, and one effective value change produces one event.
+**Remaining check.** Exercise paste, focus loss, and external `Color` changes in the consuming application's binding path. The opt-in live mode does not change the default commit timing.
 
-## ContentDialog always dims surrounding content and uses bounded sizing
+<a id="contentdialog-always-dims-surrounding-content-and-uses-bounded-sizing"></a>
 
-**Context and cause.** `ShowAsync` mounts a dialog in the owner's overlay host or an adorner. `BuildOverlayRoot` creates a sibling smoke border before attaching the dialog and resolves its fill from `SmokeFillColorDefaultBrush`. The dialog style supplies centered alignment and default maximum dimensions of 548 by 756 DIPs. Investigate smoke in the overlay host and dimensions in the dialog style. See [host selection](../../Fluence.Wpf/Controls/ContentDialog.cs#L446-L492), [overlay construction](../../Fluence.Wpf/Controls/ContentDialog.cs#L1093-L1113), and [style sizing](../../Fluence.Wpf/Themes/Controls/ContentDialog.xaml#L33-L46).
+## ContentDialog smoke and sizing customization
 
-**Previous work.** The max-height limit was added to bound long content. Tests cover overlay creation, smoke resource changes, owner isolation, modal input, and open and close behavior. A transparent smoke brush changes visual dimming while the modal overlay continues to block underlying input. See [ContentDialog tests](../../Fluence.Wpf.Tests/Control/ContentDialogTests.cs#L506) and [smoke and pointer tests](../../Fluence.Wpf.Tests/Control/ContentDialogTests.cs#L740).
+**Current customization.** Set a transparent or custom `SmokeFillColorDefaultBrush` in the owner window's resources to change dimming. Set the dialog's local width, maximum size, and alignment for a larger presentation. The modal overlay still blocks input behind the dialog. [ContentDialog source](../../Fluence.Wpf/Controls/ContentDialog.cs) · [style](../../Fluence.Wpf/Themes/Controls/ContentDialog.xaml)
 
-**Investigate.** Open a large dialog over contrasting content in both FluenceWindow and a plain WPF Window. Use the visual tree to inspect the smoke sibling, host bounds, and effective sizes. If adding a mode, agree which combinations affect dimming, available layout size, and modal input. Apply it at the shared host/style boundary and compare [WinUI's dialog visual states](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/CommonStyles/ContentDialog_themeresources.xaml).
+**Regression coverage.** The transparent-smoke and stretch test checks owner layout while the existing modal-input, owner-isolation, and close-path tests retain the interaction contract. [ContentDialog tests](../../Fluence.Wpf.Tests/Control/ContentDialogTests.cs)
 
-**Done when.** Tests distinguish the selected size and dimming modes and keep focus trapping, input blocking, one active dialog per owner, and cleanup on failed show and close.
+<a id="breadcrumbbar-overflow-keeps-the-original-trail-scrollable"></a>
 
-## BreadcrumbBar overflow keeps the original trail scrollable
+## BreadcrumbBar overflow menu
 
-**Context and cause.** The template puts the trail in a horizontal viewport with a separate overflow button. The scroll handler compares extent to available width and brings the focused or current crumb into view when the extent or viewport changes. Opening the overflow menu rebuilds its trail from the source items. See [template layout](../../Fluence.Wpf/Themes/Controls/BreadcrumbBar.xaml#L211-L230) and [overflow logic](../../Fluence.Wpf/Controls/BreadcrumbBar.cs#L191-L283).
+**Current behavior.** The bar measures the trail, hides leading crumbs that do not fit, and places those hidden locations in the ellipsis menu. The current location remains in the visible trail. A hidden label change schedules another measurement, and a menu entry keeps its originating item and index without reparenting a live `UIElement`. [template](../../Fluence.Wpf/Themes/Controls/BreadcrumbBar.xaml) · [overflow logic](../../Fluence.Wpf/Controls/BreadcrumbBar.cs)
 
-**Previous work.** The narrow-width fix kept the current location reachable, exposed the full trail in the menu, and preserved the originating item and index on invocation. Tests cover left-to-right and right-to-left resize, readable menu names, custom content, and detaching the previous menu on template replacement. See [BreadcrumbBar tests](../../Fluence.Wpf.Tests/Control/BreadcrumbBarTests.cs#L362).
+**Regression coverage.** Tests cover narrow and expanded widths, collection changes, readable menu names, custom visual content, item identity, and menu teardown on template replacement. [BreadcrumbBar tests](../../Fluence.Wpf.Tests/Control/BreadcrumbBarTests.cs)
 
-**Investigate.** Load enough long crumbs to overflow, narrow and expand the owner, focus a crumb, and choose a menu item. If adopting the WinUI presentation, track which leading crumbs are omitted at the available width, keep original indices, and make the ellipsis reachable in keyboard order. Check that a UIElement used as a crumb is not reparented to build its menu representation. Use [WinUI BreadcrumbBar overflow](https://learn.microsoft.com/en-us/windows/apps/develop/ui/controls/breadcrumbbar#breadcrumb-bar-ui) as the interaction reference.
+**Remaining check.** Inspect elision and focus in both flow directions at several widths and DPI settings; layout tests do not establish every rendered seam.
 
-**Done when.** Width changes elide and restore the intended leading segment, the current crumb and menu stay reachable in both directions, and item identity, labels, focus, and index reporting survive.
+<a id="pipspager-arrows-do-not-shrink-when-pressed"></a>
 
-## PipsPager arrows do not shrink when pressed
+## PipsPager arrow press scale
 
-**Context and cause.** `PipsPagerNavigationButtonStyle` handles `IsPressed` with a foreground change. The previous and next button templates use that style and have a centered glyph presenter. WinUI applies a scale of 0.875 to the glyph while pressed. See [WPF button style](../../Fluence.Wpf/Themes/Controls/PipsPager.xaml#L166-L198) and [WinUI pressed state](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/PipsPager/PipsPager_themeresources.xaml#L144-L162).
+**Current behavior.** The enabled navigation arrow's glyph scales to 0.875 while pressed and returns to full size on release. The transform does not change the button's measured size or hit target. [PipsPager template](../../Fluence.Wpf/Themes/Controls/PipsPager.xaml)
 
-**Previous work.** The audit narrowed this to arrow press scale. The existing pip size morph and scroll behavior are separate features with their own regression cases. Navigation tests cover clicking and respecting first and last page bounds. See [navigation tests](../../Fluence.Wpf.Tests/Control/PipsPagerTests.cs#L193) and [pip morph test](../../Fluence.Wpf.Tests/Control/PipsPagerTests.cs#L796).
+**Regression coverage.** Navigation tests cover arrow press state, clicking, first and last page bounds, pip morphing, and scroll behavior. [PipsPager tests](../../Fluence.Wpf.Tests/Control/PipsPagerTests.cs)
 
-**Investigate.** Select a middle page and hold an enabled arrow, then release or drag outside. Inspect the navigation glyph's transform and layout slot. Apply a centered render transform to the content presenter for press feedback and keep the button's measured size and hit target intact. Check both directions, vertical orientation, keyboard press, disabled bounds, and reduced motion.
+**Remaining check.** Compare the rendered glyph in both orientations and flow directions at different DPI settings.
 
-**Done when.** The glyph scales on press and returns to rest on release or cancellation. Layout dimensions, pip selection, and navigation remain stable.
+<a id="stock-list-tree-and-tab-item-backgrounds-lack-distinct-press-feedback"></a>
 
-## Stock list, tree, and tab item backgrounds lack distinct press feedback
+## Stock list, tree, and tab item press feedback
 
-**Context and cause.** The item templates combine hover, selection, and disabled visual states. The container base types do not supply the `ButtonBase.IsPressed` state available to actual buttons. Tab close, add, and scroll buttons already implement their own pressed states. See [ListBox](../../Fluence.Wpf/Themes/Controls/ListBox.xaml#L59), [ListView](../../Fluence.Wpf/Themes/Controls/ListView.xaml#L91), [TreeView](../../Fluence.Wpf/Themes/Controls/TreeView.xaml#L179), and [TabView](../../Fluence.Wpf/Themes/Controls/TabView.xaml#L152-L182).
+**Current behavior.** Stock ListBox, ListView, TreeView, and TabView item templates use the shared item press state for distinct pressed backgrounds. Press state clears on release, pointer leave, disable, unload, and container reuse. Nested buttons retain their own input paths. [Item press state](../../Fluence.Wpf/Controls/ItemPressState.cs) · [ListBox template](../../Fluence.Wpf/Themes/Controls/ListBox.xaml) · [TabView template](../../Fluence.Wpf/Themes/Controls/TabView.xaml)
 
-**Previous work.** The template audit narrowed the gap to item background feedback. Existing tree and tab tests already cover selection, keyboard input, and container reuse or retemplating. The [BreadcrumbBar press tests](../../Fluence.Wpf.Tests/Control/BreadcrumbBarTests.cs#L250) show a local pattern for testing an explicit container press state.
+**Regression coverage.** Item press tests cover state transitions and exit paths; existing tree and tab tests cover selection, keyboard input, and container reuse. [ListBox tests](../../Fluence.Wpf.Tests/Control/ListBoxTests.cs) · [TreeView tests](../../Fluence.Wpf.Tests/Control/TreeViewTests.cs)
 
-**Investigate.** Hold a pointer on a selected and an unselected item, then release inside or outside. Compare the state transitions to the intended WinUI item presenter. Evaluate scoped item-level press tracking that clears on release, lost capture, unload, disable, and recycling. Decide event handling so normal selection, drag initiation, and nested buttons continue to receive the inputs they need.
+**Remaining check.** Inspect selected and unselected item surfaces in Light, Dark, and High Contrast with a real pointer.
 
-**Done when.** Press feedback is visible for the intended states and clears along all exit paths. Selection, keyboard navigation, container reuse, and nested button clicks remain covered.
+<a id="numberbox-compact-shows-spin-buttons-inline"></a>
 
-## NumberBox Compact shows spin buttons inline
+## NumberBox Compact spin button popup
 
-**Context and cause.** The template has a single in-row spin panel shared by placement modes. Compact mode leaves the panel in layout, sets opacity to zero and disables hit testing at rest, and reveals it through hover or focus triggers. The WinUI Compact template uses a separate popup presentation. See [WPF placement triggers](../../Fluence.Wpf/Themes/Controls/NumberBox.xaml#L227-L248) and [WinUI NumberBox template](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/NumberBox/NumberBox.xaml#L115-L166).
+**Current behavior.** Compact spin buttons appear in `PART_CompactPopup`, anchored to the editor, so the collapsed controls do not reserve field width. The popup follows hover and focus and closes on pointer departure, lost focus, disable, and unload. Inline and Hidden remain separate placement modes. [NumberBox template](../../Fluence.Wpf/Themes/Controls/NumberBox.xaml)
 
-**Previous work.** The current regression verifies that the compact panel reserves width and that invisible controls do not take hits, then exercises keyboard focus. Earlier focus-border work kept parsing and stepping on the inner editor. See [compact behavior test](../../Fluence.Wpf.Tests/Control/NumberBoxTests.cs#L270).
+**Regression coverage.** NumberBox tests cover Compact width, popup focus and pointer transitions, stepping, clipping, custom anchor target, and unload, alongside Inline and Hidden behavior. [NumberBox tests](../../Fluence.Wpf.Tests/Control/NumberBoxTests.cs)
 
-**Investigate.** Compare unfocused, hovered, and keyboard-focused states at a fixed field width. If adding a popup, explicitly decide the focus and capture path, close behavior, anchor placement, and whether the editor can reclaim reserved width without shifting on open. Validate both placement modes and check the [acrylic source requirements](../../KNOWN_ISSUES.md#acrylic-uses-a-solid-fill-with-an-unsupported-source) before designing popup appearance.
+**Remaining check.** Compare popup placement and clipping under a scrollable host at 100% and 150% DPI.
 
-**Done when.** The intended Compact presentation works with mouse, keyboard, and focus transitions. Inline and Hidden modes, stepping, numeric edits, and disabled state pass their existing tests.
+<a id="treeview-rows-can-be-taller-than-winui-rows"></a>
 
-## TreeView rows can be taller than WinUI rows
+## TreeView row minimum height
 
-**Context and cause.** The item style uses a 32 DIP minimum and template-binds it into the row border. The template comment attributes it to adaptation of WinUI's 28 DIP minimum for WPF padding. The upstream style has separate presenter margin and padding, so compare measured row pitch and content bounds as well as the nominal minimum. See [WPF row style](../../Fluence.Wpf/Themes/Controls/TreeView.xaml#L12-L38) and [WinUI row resources](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/TreeView/TreeView_themeresources.xaml#L36-L42).
+**Current behavior.** Stock TreeViewItem styles use a 28 DIP minimum row height, matching the referenced WinUI minimum. Content can still increase actual height. The selection indicator and indentation remain part of the item template. [TreeView template](../../Fluence.Wpf/Themes/Controls/TreeView.xaml)
 
-**Previous work.** The WPF template already has the audited selection indicator geometry and the tests cover indicator alignment across depth and its removal in Multiple mode. Baseline snapshots should retain those working states. See [indicator template](../../Fluence.Wpf/Themes/Controls/TreeView.xaml#L132-L159) and [indicator tests](../../Fluence.Wpf.Tests/Control/TreeViewTests.cs#L254).
+**Regression coverage.** TreeView tests cover row metrics, indicator alignment across depth, its removal in Multiple mode, and selection and virtualization behavior. [TreeView tests](../../Fluence.Wpf.Tests/Control/TreeViewTests.cs)
 
-**Investigate.** Measure identical single-line roots and children in Single and Multiple modes. Compare the row plate, text, expansion glyph, and checkbox bounds, including layout rounding at 100% and 150% scaling. Larger content can raise the actual height. Decide which minimum and inset belong at the style level before updating baseline measurements.
+**Remaining check.** Compare row pitch, text, expansion glyph, and checkbox bounds at 100% and 150% DPI with single-line and wrapped content.
 
-**Done when.** The chosen row metrics match the documented reference states without clipping content or shifting indicator alignment across indentation levels. Confirm keyboard, selection, and opt-in virtualization regressions.
+<a id="selected-tabview-tabs-have-square-lower-corners"></a>
 
-## Selected TabView tabs have square lower corners
+## Selected TabView lower joins
 
-**Context and cause.** The selected plate is a border with rounded top corners, a negative bottom margin, and a missing bottom stroke so it joins the content region. Its bottom corners are square. The WinUI tab uses a calculated path geometry for the lower join. See [selected WPF plate](../../Fluence.Wpf/Themes/Controls/TabView.xaml#L55-L68) and [WinUI tab geometry](https://github.com/microsoft/microsoft-ui-xaml/blob/main/controls/dev/TabView/TabViewItem.cpp#L75-L110).
+**Current behavior.** Selected tabs draw left and right lower join paths between the rounded header plate and content surface. These geometry elements follow the selected header width without changing the tab's hit target. [TabView template](../../Fluence.Wpf/Themes/Controls/TabView.xaml)
 
-**Previous work.** Header metrics and inter-tab separators are already covered. The separator is centered in the WPF gap and hidden next to the selected tab. Other regressions protect selected-header reveal, overflow scrolling, and right-to-left layout. See [header metrics](../../Fluence.Wpf.Tests/Control/TabViewTests.cs#L638), [separator tests](../../Fluence.Wpf.Tests/Control/TabViewTests.cs#L701), and [overflow tests](../../Fluence.Wpf.Tests/Control/TabViewTests.cs#L59).
+**Regression coverage.** TabView tests cover header metrics, separator rules, selected-header reveal, overflow, and right-to-left layout. [TabView tests](../../Fluence.Wpf.Tests/Control/TabViewTests.cs)
 
-**Investigate.** Select first, middle, and last tabs under light and dark themes. Inspect the selected plate, content border, and header viewport clip at constrained widths and in both flow directions. Prototype a width-aware join in the selected visual. Check overlap and z-order at the lower corners, including the seams beside neighboring tabs. Keep pointer and automation targets on their original containers.
+**Remaining check.** Inspect both seams for first, middle, and last tabs under Light and Dark at constrained widths and multiple DPI settings.
 
-**Done when.** Both lower joins render continuously with the content surface across widths and DPI. Separator rules, stroke thickness, hit testing, focus, and selected-header reveal stay intact.
+<a id="settingsexpander-highlights-only-the-chevron-on-hover"></a>
+
+## SettingsExpander header feedback
+
+**Current behavior.** SettingsExpander applies header hover and press brushes to the whole settings surface through its header state seam. The base Expander keeps its own chevron states, including when nested inside settings rows. [SettingsExpander template](../../Fluence.Wpf/Themes/Controls/SettingsExpander.xaml) · [header state](../../Fluence.Wpf/Controls/SettingsExpanderHeaderState.cs)
+
+**Regression coverage.** Tests cover header text and chevron press, whole-surface styling, nested Expander independence, and expansion behavior. [SettingsExpander tests](../../Fluence.Wpf.Tests/Control/SettingsExpanderTests.cs)
+
+**Remaining check.** Inspect Light, Dark, and High Contrast surfaces with both expansion directions and keyboard focus.

@@ -42,6 +42,7 @@ namespace Fluence.Wpf
     /// <param name="source">The element raising the event.</param>
     /// <param name="tab">The <see cref="TabViewItem"/> the user has asked to close.</param>
     /// <param name="item">The bound data item, or the <see cref="TabViewItem"/> itself if no data was bound.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "The published API permits consumers to derive from this type.")]
     public class TabViewTabCloseRequestedEventArgs(RoutedEvent routedEvent, object source, TabViewItem tab, object item) : RoutedEventArgs(routedEvent, source)
     {
         /// <summary>

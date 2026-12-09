@@ -178,7 +178,7 @@ namespace Fluence.Wpf.Controls
 
             _pending = false;
             int generation = _generation;
-            _ = _root.Dispatcher.BeginInvoke(new Action(() =>
+            DispatcherCallbacks.Post(_root.Dispatcher, () =>
             {
                 if (generation != _generation || _snapshot is null)
                 {
@@ -198,7 +198,7 @@ namespace Fluence.Wpf.Controls
                     }
                 };
                 snapshot.BeginAnimation(UIElement.OpacityProperty, fade);
-            }), DispatcherPriority.Render);
+            }, DispatcherPriority.Render);
         }
 
         /// <summary>

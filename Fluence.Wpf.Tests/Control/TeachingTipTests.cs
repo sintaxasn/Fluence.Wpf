@@ -50,16 +50,21 @@ namespace Fluence.Wpf.Tests.Control
     /// </summary>
     public sealed class TeachingTipTests : IAsyncLifetime
     {
+        /// <inheritdoc/>
         public ValueTask InitializeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <inheritdoc/>
         public ValueTask DisposeAsync()
         {
             return new ValueTask(WpfTestSta.RunOnStaAsync(static () => _ = TestApp.EnsureLibraryTheme()));
         }
 
+        /// <summary>
+        /// Applying the default teaching tip style creates its named template parts.
+        /// </summary>
         [Fact]
         public Task TeachingTip_DefaultStyle_AppliesAndTemplatePartsFoundAsync()
         {
@@ -127,6 +132,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A closed teaching tip in a panel renders no content before its first opening.
+        /// </summary>
         [Fact]
         public Task TeachingTip_ClosedInPanel_RendersNothingBeforeFirstOpenAsync()
         {
@@ -170,6 +178,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A teaching tip opens when declared as a border's child.
+        /// </summary>
         [Fact]
         public Task TeachingTip_DeclaredAsBorderChild_OpensWithoutThrowingAsync()
         {
@@ -205,6 +216,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Setting IsOpen opens the popup and displays the tip content.
+        /// </summary>
         [Fact]
         public Task TeachingTip_IsOpenTrue_OpensPopupAndRendersContentAsync()
         {
@@ -275,6 +289,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clearing IsOpen closes the popup and raises Closed.
+        /// </summary>
         [Fact]
         public Task TeachingTip_IsOpenFalse_ClosesPopupAndRaisesClosedAsync()
         {
@@ -319,6 +336,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The teaching tip's light-dismiss setting controls whether its popup stays open.
+        /// </summary>
         [Fact]
         public Task TeachingTip_IsLightDismissEnabled_MapsToPopupStaysOpenAsync()
         {
@@ -360,6 +380,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the close button raises CloseButtonClick and closes the teaching tip.
+        /// </summary>
         [Fact]
         public Task TeachingTip_CloseButton_RaisesCloseButtonClickAndClosesAsync()
         {
@@ -408,6 +431,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// Clicking the teaching tip action button raises its event and executes its command.
+        /// </summary>
         [Fact]
         public Task TeachingTip_ActionButton_RaisesActionButtonClickAndInvokesCommandAsync()
         {
@@ -457,6 +483,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A tip without a target docks to the bottom right and hides its tail.
+        /// </summary>
         [Fact]
         public Task TeachingTip_NoTarget_DocksBottomRightAndHidesBeakAsync()
         {
@@ -510,6 +539,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The preferred tip placement selects the corresponding popup placement.
+        /// </summary>
         [Fact]
         public Task TeachingTip_PreferredPlacement_MapsToPopupPlacementAsync()
         {
@@ -583,6 +615,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The teaching tip chooses its close affordance from its button content and light-dismiss setting.
+        /// </summary>
         [Fact]
         public Task TeachingTip_CloseAffordance_FollowsCloseButtonContentAndLightDismissAsync()
         {
@@ -643,6 +678,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The alternate close button follows the same close sequence as the primary button.
+        /// </summary>
         [Fact]
         public Task TeachingTip_AlternateCloseButton_RunsCloseButtonPipelineAsync()
         {
@@ -656,8 +694,10 @@ namespace Fluence.Wpf.Tests.Control
                     Target = target,
                 };
 
+                bool? previousMotion = Helpers.MotionHelper.OverrideIsMotionEnabled;
                 try
                 {
+                    Helpers.MotionHelper.OverrideIsMotionEnabled = true;
                     window.Content = target;
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -667,11 +707,13 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000,
                             () => tip.HostPopup is { IsOpen: true } && tip.Template?.FindName("PART_AlternateCloseButton", tip) is ButtonBase).ConfigureAwait(true),
                         "The tip must open and apply its template before the alternate close button is clicked.");
+                    System.Windows.Media.ScaleTransform scale =
+                        Assert.IsType<System.Windows.Media.ScaleTransform>(tip.Template.FindName("TipScale", tip));
 
                     bool closeClickRaised = false;
-                    bool closedRaised = false;
+                    List<TeachingTipCloseReason> closedReasons = [];
                     tip.CloseButtonClick += (_, _) => closeClickRaised = true;
-                    tip.Closed += (_, _) => closedRaised = true;
+                    tip.Closed += (_, args) => closedReasons.Add(args.Reason);
 
                     ButtonBase alternateClose = Assert.IsType<ButtonBase>(tip.Template.FindName("PART_AlternateCloseButton", tip), exactMatch: false);
                     Assert.Equal(Visibility.Visible, alternateClose.Visibility);
@@ -679,21 +721,32 @@ namespace Fluence.Wpf.Tests.Control
 
                     Assert.True(closeClickRaised, "Clicking the alternate X must raise CloseButtonClick.");
                     Assert.False(tip.IsOpen, "Clicking the alternate X must set IsOpen=false.");
+                    Assert.True(tip.HostPopup is { IsOpen: true }, "The popup must stay open during the close animation.");
+                    // WPF can deliver Loaded after dismissal was requested on the new popup.
+                    bool scaleChanged = false;
+                    scale.Changed += (_, _) => scaleChanged = true;
+                    tip.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+                    Assert.False(scaleChanged, "A late Loaded event must leave the closing animation in place.");
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => tip.HostPopup is { IsOpen: false }).ConfigureAwait(true),
                         "Clicking the alternate X must close the host popup.");
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => closedRaised).ConfigureAwait(true),
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => closedReasons.Count > 0).ConfigureAwait(true),
                         "Clicking the alternate X must raise Closed once the popup has closed.");
+                    Assert.Equal(TeachingTipCloseReason.CloseButton, Assert.Single(closedReasons));
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => tip.HostPopup?.PlacementTarget is null).ConfigureAwait(true),
                         "Closing must release the popup's placement target so the tip does not pin the anchor.");
                 }
                 finally
                 {
+                    Helpers.MotionHelper.OverrideIsMotionEnabled = previousMotion;
                     tip.IsOpen = false;
                     window.Close();
                 }
             });
         }
 
+        /// <summary>
+        /// Escape closes the teaching tip.
+        /// </summary>
         [Fact]
         public Task TeachingTip_Escape_ClosesTipAsync()
         {
@@ -744,6 +797,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The opening animation settles at its resting position for every placement.
+        /// </summary>
         [Fact]
         public Task TeachingTip_OpenReveal_SettlesAtRestForEachPlacementAsync()
         {
@@ -806,6 +862,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// A centered teaching tip fades into place without sliding.
+        /// </summary>
         [Fact]
         public Task TeachingTip_OpenReveal_CenterTipFadesWithoutSlideAsync()
         {
@@ -854,6 +913,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The teaching tip scales from the tail edge during expansion and contraction.
+        /// </summary>
         [Fact]
         public Task TeachingTip_ExpandAndContract_ScaleFromTheTailEdgeAsync()
         {
@@ -911,6 +973,9 @@ namespace Fluence.Wpf.Tests.Control
             });
         }
 
+        /// <summary>
+        /// The teaching tip surface brushes resolve after a theme cycle.
+        /// </summary>
         [Fact]
         public Task TeachingTip_ThemeCycle_SurfaceBrushesResolveAsync()
         {
@@ -941,6 +1006,9 @@ namespace Fluence.Wpf.Tests.Control
         // Task 9 -- a11y: TeachingTip live-region metadata
         // ---------------------------------------------------------------------------
 
+        /// <summary>
+        /// The teaching tip declares a polite live region for automation.
+        /// </summary>
         [Fact]
         public Task TeachingTip_HasPolite_LiveSettingAsync()
         {
@@ -1005,7 +1073,7 @@ namespace Fluence.Wpf.Tests.Control
         }
 
         /// <summary>
-        /// Setting IsOpen to false in code reports Programmatic.
+        /// A programmatic close reports Programmatic after a previous button dismissal was interrupted.
         /// </summary>
         [Fact]
         public Task Closed_IsOpenSetFalse_ReportsProgrammaticReasonAsync()
@@ -1020,8 +1088,10 @@ namespace Fluence.Wpf.Tests.Control
                     Target = target,
                 };
 
+                bool? previousMotion = Helpers.MotionHelper.OverrideIsMotionEnabled;
                 try
                 {
+                    Helpers.MotionHelper.OverrideIsMotionEnabled = true;
                     window.Content = target;
                     window.Show();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
@@ -1031,16 +1101,31 @@ namespace Fluence.Wpf.Tests.Control
                     Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => tip.HostPopup is { IsOpen: true }).ConfigureAwait(true),
                         "IsOpen=true must open the host popup before the close scenario.");
 
-                    TeachingTipClosedEventArgs? received = null;
-                    tip.Closed += (_, e) => received = e;
+                    List<TeachingTipCloseReason> closedReasons = [];
+                    tip.Closed += (_, e) => closedReasons.Add(e.Reason);
+
+                    ButtonBase closeButton = Assert.IsType<ButtonBase>(tip.Template.FindName("PART_AlternateCloseButton", tip), exactMatch: false);
+                    System.Windows.Media.ScaleTransform scale =
+                        Assert.IsType<System.Windows.Media.ScaleTransform>(tip.Template.FindName("TipScale", tip));
+                    closeButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    Assert.False(tip.IsOpen);
+                    Assert.True(tip.HostPopup is { IsOpen: true });
+                    tip.IsOpen = true;
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => !scale.HasAnimatedProperties).ConfigureAwait(true),
+                        "Reopening must settle the tip at its open scale.");
+                    Assert.True(tip.HostPopup is { IsOpen: true }, "The cancelled dismissal must leave the popup open.");
+                    Assert.True(tip.IsOpen);
+                    Assert.Equal(1.0, scale.ScaleY, 0.001);
+                    Assert.Empty(closedReasons);
 
                     tip.IsOpen = false;
-                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => received is not null).ConfigureAwait(true),
+                    Assert.True(await WaitUntilAsync(window.Dispatcher, 2000, () => closedReasons.Count > 0).ConfigureAwait(true),
                         "Closing the tip must raise Closed after the popup closes.");
-                    Assert.Equal(TeachingTipCloseReason.Programmatic, received!.Reason);
+                    Assert.Equal(TeachingTipCloseReason.Programmatic, Assert.Single(closedReasons));
                 }
                 finally
                 {
+                    Helpers.MotionHelper.OverrideIsMotionEnabled = previousMotion;
                     tip.IsOpen = false;
                     window.Close();
                 }

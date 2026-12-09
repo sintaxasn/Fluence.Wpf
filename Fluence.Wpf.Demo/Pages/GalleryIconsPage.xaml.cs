@@ -44,7 +44,7 @@ using System.Windows.Resources;
 
 namespace Fluence.Wpf.Demo.Pages
 {
-    public partial class GalleryIconsPage : Page
+    internal sealed partial class GalleryIconsPage : Page
     {
         // Tile metrics mirroring the WinUI 3 Gallery Iconography grid: near-square
         // 93x92 dip cards on a 103 dip pitch (10 dip horizontal gutter), matching the
@@ -80,10 +80,13 @@ namespace Fluence.Wpf.Demo.Pages
             CopyCSharpButton.Click += CopyIconValueButton_Click;
         }
 
-        private void GalleryIconsPage_Loaded(object sender, RoutedEventArgs e)
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "RCS1046:Add Async suffix", Justification = "The routed event handler returns void to WPF. The awaitable operation has the Async suffix.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0155:Do not use async void methods", Justification = "WPF requires a void event handler. Await the task here so exceptions reach the owning dispatcher.")]
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "This is the WPF routed event boundary for the awaited operation.")]
+        private async void GalleryIconsPage_Loaded(object sender, RoutedEventArgs e)
         {
             Loaded -= GalleryIconsPage_Loaded;
-            _ = InitializeIconCatalogAsync();
+            await InitializeIconCatalogAsync();
         }
 
         private async Task InitializeIconCatalogAsync()
@@ -491,12 +494,12 @@ namespace Fluence.Wpf.Demo.Pages
             return names;
         }
 
-        public sealed class IconCatalogRow(IList<IconCatalogItem> items)
+        internal sealed class IconCatalogRow(IList<IconCatalogItem> items)
         {
             public IList<IconCatalogItem> Items { get; } = items;
         }
 
-        public sealed class IconCatalogItem(string name, string code, string glyph, IReadOnlyList<string> tags) : INotifyPropertyChanged
+        internal sealed class IconCatalogItem(string name, string code, string glyph, IReadOnlyList<string> tags) : INotifyPropertyChanged
         {
             public event PropertyChangedEventHandler? PropertyChanged;
 

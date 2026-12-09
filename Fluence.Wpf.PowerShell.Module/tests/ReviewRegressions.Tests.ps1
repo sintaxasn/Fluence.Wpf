@@ -170,12 +170,12 @@ Describe 'Invocation boundaries' {
     ) {
         $facts = [hashtable]::Synchronized(@{})
         $callback = {
-                param($window, $data)
-                $data.Minimize = $window.IsMinimizeButtonVisible.ToString()
-                $data.Maximize = $window.IsMaximizeButtonVisible.ToString()
-                $data.Close = $window.IsCloseButtonVisible.ToString()
-                $data.RegisteredWindows = [System.Windows.Application]::Current.Windows.Count
-                throw 'Construction probe completed before ShowDialog'
+            param($window, $data)
+            $data.Minimize = $window.IsMinimizeButtonVisible.ToString()
+            $data.Maximize = $window.IsMaximizeButtonVisible.ToString()
+            $data.Close = $window.IsCloseButtonVisible.ToString()
+            $data.RegisteredWindows = [System.Windows.Application]::Current.Windows.Count
+            throw 'Construction probe completed before ShowDialog'
         }
         $arguments = @{ NoMinimizeButton = $false; NoMaximizeButton = $false; NoCloseButton = $false; Data = $facts }
         if ($Mode -eq 'Content')

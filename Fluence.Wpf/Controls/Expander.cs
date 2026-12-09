@@ -40,16 +40,16 @@ namespace Fluence.Wpf.Controls
     /// A Fluent Design styled Expander with animated expand/collapse.
     /// </summary>
     /// <remarks>
-    /// The content reveal mirrors the WinUI 3 Expander: the content presenter slides behind
-    /// the already-clipped content border by the border's measured height, sliding in over
-    /// 333 ms on expand and out over 167 ms on collapse. The discrete row swap remains the
-    /// layout mechanism: the content row takes its space at expand start and releases it at
-    /// collapse completion, so the slide itself is cosmetic-only inside the clip.
+    /// The content border and its contents slide together behind a stationary clip, as in WinUI 3.
+    /// The content row takes its space at expand start and releases it after the border has slid out.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0104", Justification = "The public XAML and CLR name identifies the Fluence counterpart of the WPF control.")]
     [TemplatePart(Name = PART_ContentBorder, Type = typeof(System.Windows.Controls.Border))]
+    [TemplatePart(Name = PART_ContentClip, Type = typeof(FrameworkElement))]
     public class Expander : System.Windows.Controls.Expander
     {
         private const string PART_ContentBorder = "PART_ContentBorder";
+        private const string PART_ContentClip = "PART_ContentClip";
         private const string ExpandSiteName = "ExpandSite";
         private const string Row0DefName = "Row0Def";
         private const string Row1DefName = "Row1Def";
@@ -67,6 +67,7 @@ namespace Fluence.Wpf.Controls
         // Fully qualified: Fluence.Wpf.Controls declares its own Border type, and the template
         // part is the plain WPF Border, so the unqualified name would never match the cast.
         private System.Windows.Controls.Border? _contentBorder;
+        private FrameworkElement? _contentClip;
         private TranslateTransform? _contentTranslate;
         private RowDefinition? _row0Def;
         private RowDefinition? _row1Def;
@@ -193,6 +194,7 @@ namespace Fluence.Wpf.Controls
             _expandAnimationGeneration++;
             LayoutUpdated -= OnExpandSlideLayoutReady;
             _contentBorder = GetTemplateChild(PART_ContentBorder) as System.Windows.Controls.Border;
+            _contentClip = GetTemplateChild(PART_ContentClip) as FrameworkElement;
             _row0Def = Template?.FindName(Row0DefName, this) as RowDefinition;
             _row1Def = Template?.FindName(Row1DefName, this) as RowDefinition;
             _contentTranslate = null;
@@ -202,17 +204,21 @@ namespace Fluence.Wpf.Controls
                 // Re-templated without the canonical parts (for example a consumer template
                 // that owns its own motion): leave the replacement template alone.
                 _contentBorder = null;
+                _contentClip = null;
                 _row0Def = null;
                 _row1Def = null;
                 return;
             }
 
-            if (Template?.FindName(ExpandSiteName, this) is ContentPresenter expandSite)
+            // Older custom templates can continue to slide only their content presenter.
+            FrameworkElement? slideTarget = _contentClip is not null
+                ? _contentBorder : GetTemplateChild(ExpandSiteName) as ContentPresenter;
+            if (slideTarget is not null)
             {
                 // Inline mutable transform (never a frozen resource) so the code-driven slide
                 // can retarget it mid-flight.
                 _contentTranslate = new TranslateTransform();
-                expandSite.RenderTransform = _contentTranslate;
+                slideTarget.RenderTransform = _contentTranslate;
             }
 
             ApplySteadyState();
@@ -254,14 +260,16 @@ namespace Fluence.Wpf.Controls
             }
 
             _expandAnimationGeneration++;
+            LayoutUpdated -= OnExpandSlideLayoutReady;
+            _contentClip?.SetCurrentValue(VisibilityProperty, IsExpanded ? Visibility.Visible : Visibility.Collapsed);
+            headerRow.Height = GridLength.Auto;
+            contentRow.Height = IsExpanded ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
             if (_contentTranslate is not null)
             {
                 _contentTranslate.BeginAnimation(TranslateTransform.YProperty, animation: null);
                 _contentTranslate.Y = 0;
             }
 
-            headerRow.Height = GridLength.Auto;
-            contentRow.Height = IsExpanded ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         }
 
         /// <summary>
@@ -297,6 +305,7 @@ namespace Fluence.Wpf.Controls
 
             // The discrete row swap stays the layout mechanism: the content takes its space
             // up front and the slide is cosmetic-only inside the clipped content border.
+            _contentClip?.SetCurrentValue(VisibilityProperty, Visibility.Visible);
             headerRow.Height = GridLength.Auto;
             contentRow.Height = new GridLength(1, GridUnitType.Star);
 
@@ -406,6 +415,7 @@ namespace Fluence.Wpf.Controls
             }
 
             _expandAnimationGeneration++;
+            LayoutUpdated -= OnExpandSlideLayoutReady;
             int generation = _expandAnimationGeneration;
             TranslateTransform translate = _contentTranslate;
 
@@ -414,8 +424,7 @@ namespace Fluence.Wpf.Controls
             double capturedY = translate.Y;
             translate.BeginAnimation(TranslateTransform.YProperty, animation: null);
 
-            // Base value equals the post-collapse rest value; the running clock masks it.
-            translate.Y = 0;
+            translate.Y = capturedY;
 
             double hiddenY = SlideSign * contentHeight;
 
@@ -425,7 +434,8 @@ namespace Fluence.Wpf.Controls
             // space only when the slide completes so the retreat stays visible.
             DoubleAnimationUsingKeyFrames slide = new()
             {
-                FillBehavior = FillBehavior.Stop,
+                // Hold the offscreen endpoint until the clip is hidden and the row is closed.
+                FillBehavior = FillBehavior.HoldEnd,
                 KeyFrames =
                 {
                     new DiscreteDoubleKeyFrame(capturedY, KeyTime.FromTimeSpan(TimeSpan.Zero)),
@@ -442,9 +452,7 @@ namespace Fluence.Wpf.Controls
                     return;
                 }
 
-                translate.BeginAnimation(TranslateTransform.YProperty, animation: null);
-                translate.Y = 0;
-                contentRow.Height = new GridLength(0);
+                ApplySteadyState();
             };
             translate.BeginAnimation(TranslateTransform.YProperty, slide, HandoffBehavior.SnapshotAndReplace);
         }

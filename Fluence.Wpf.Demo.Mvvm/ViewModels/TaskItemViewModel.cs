@@ -38,7 +38,7 @@ namespace Fluence.Wpf.Demo.Mvvm.ViewModels
     /// Initializes a new task with the given title.
     /// </remarks>
     /// <param name="title">The title of the task.</param>
-    public partial class TaskItemViewModel(string title) : ObservableObject
+    internal sealed partial class TaskItemViewModel(string title) : ObservableObject
     {
         /// <summary>
         /// The task description text.

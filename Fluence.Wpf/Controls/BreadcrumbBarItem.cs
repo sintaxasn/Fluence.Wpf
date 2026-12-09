@@ -35,6 +35,7 @@ using System.Windows.Automation.Provider;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Fluence.Wpf.Helpers;
 
 namespace Fluence.Wpf.Controls
 {
@@ -44,6 +45,7 @@ namespace Fluence.Wpf.Controls
     /// hides on the last (current) crumb. Crumbs are keyboard focusable and activate through
     /// a mouse left-button release, Enter, or Space, raising <see cref="Click"/>.
     /// </summary>
+    [SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     public class BreadcrumbBarItem : System.Windows.Controls.ContentControl
     {
         private sealed class BreadcrumbBarItemAutomationPeer(BreadcrumbBarItem owner) : FrameworkElementAutomationPeer(owner), IInvokeProvider
@@ -77,13 +79,13 @@ namespace Fluence.Wpf.Controls
 
                 // Match WPF ButtonAutomationPeer: a navigation handler may open a dialog,
                 // so UIA Invoke must return before the click is dispatched.
-                _ = owner.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() =>
+                DispatcherCallbacks.Post(owner.Dispatcher, () =>
                 {
                     if (owner.IsEnabled)
                     {
                         owner.RaiseEvent(new RoutedEventArgs(ClickEvent, owner));
                     }
-                }));
+                }, DispatcherPriority.Input);
             }
         }
 
@@ -96,6 +98,41 @@ namespace Fluence.Wpf.Controls
             DefaultStyleKeyProperty.OverrideMetadata(
                 typeof(BreadcrumbBarItem),
                 new FrameworkPropertyMetadata(typeof(BreadcrumbBarItem)));
+            VisibilityProperty.OverrideMetadata(typeof(BreadcrumbBarItem),
+                new FrameworkPropertyMetadata(Visibility.Visible,
+                    FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsParentMeasure,
+                    propertyChangedCallback: null, CoerceOverflowVisibility));
+        }
+
+        private static readonly DependencyProperty IsOverflowHiddenProperty = DependencyProperty.Register(
+            nameof(IsOverflowHidden), typeof(bool), typeof(BreadcrumbBarItem),
+            new PropertyMetadata(defaultValue: false, propertyChangedCallback: OnOverflowHiddenChanged));
+
+        internal bool IsOverflowHidden
+        {
+            get => (bool)GetValue(IsOverflowHiddenProperty);
+            set => SetValue(IsOverflowHiddenProperty, value);
+        }
+
+        internal Visibility ConsumerVisibility { get; private set; } = Visibility.Visible;
+
+        internal event EventHandler? ConsumerVisibilityChanged;
+
+        private static object CoerceOverflowVisibility(DependencyObject element, object value)
+        {
+            BreadcrumbBarItem crumb = (BreadcrumbBarItem)element;
+            Visibility requested = (Visibility)value;
+            if (crumb.ConsumerVisibility != requested)
+            {
+                crumb.ConsumerVisibility = requested;
+                crumb.ConsumerVisibilityChanged?.Invoke(crumb, EventArgs.Empty);
+            }
+            return crumb.IsOverflowHidden ? Visibility.Collapsed : requested;
+        }
+
+        private static void OnOverflowHiddenChanged(DependencyObject element, DependencyPropertyChangedEventArgs args)
+        {
+            element.CoerceValue(VisibilityProperty);
         }
 
         private static readonly DependencyPropertyKey IsLastItemPropertyKey =
@@ -198,7 +235,7 @@ namespace Fluence.Wpf.Controls
             string renderedText = FindRenderedText(this);
             return !string.IsNullOrWhiteSpace(renderedText)
                 ? renderedText
-                : Content?.ToString() ?? string.Empty;
+                : ContentText.GetDisplayString(Content) ?? string.Empty;
         }
 
         private static string? GetPeerName(AutomationPeer? peer)

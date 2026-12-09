@@ -31,8 +31,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.0.0' }
 
 # Import-FluenceLibrary reuses the Fluence.Wpf assembly a host has already loaded. The test process
-# has loaded the module's own staged build, so the "already loaded" branch is the one that runs
-# here; the version comparison is exercised by pointing -ModuleRoot at a lib folder holding a stub
+# has loaded a Fluence.Wpf build, so the "already loaded" branch is the one that runs here.
+# PSScriptAnalyzer can auto-load an installed module build before Pester starts; the version
+# comparison is exercised by pointing -ModuleRoot at a lib folder holding a stub
 # Fluence.Wpf.dll compiled with a deliberately higher assembly version.
 
 BeforeAll {
@@ -43,7 +44,7 @@ BeforeAll {
         & (Get-Module Fluence.Wpf.PowerShell) { param($r) Import-FluenceLibrary -ModuleRoot $r -WarningVariable w 3>$null; $w } $root
     }
 
-    if ($PSEdition -eq 'Core') { $script:Tfm = 'net8.0-windows10.0.26100.0' } else { $script:Tfm = 'net472' }
+    if ($PSEdition -eq 'Core') { $script:Tfm = 'net10.0-windows10.0.26100.0' } else { $script:Tfm = 'net472' }
 
     # A stub assembly named Fluence.Wpf with version 99.0.0.0, used only for GetAssemblyName.
     $script:NewerRoot = Join-Path $TestDrive 'newer'
@@ -52,12 +53,16 @@ BeforeAll {
     $stubSource = '[assembly: System.Reflection.AssemblyVersion("99.0.0.0")] public static class FluenceStub { }'
     Add-Type -TypeDefinition $stubSource -OutputAssembly (Join-Path $newerLib 'Fluence.Wpf.dll') -OutputType Library
 
-    # A lib folder holding a copy of the staged build: same version as the loaded assembly.
+    # A lib folder holding a copy of the loaded build, which may differ from the staged build
+    # when a separate installed module was imported during static analysis.
     $script:SameRoot = Join-Path $TestDrive 'same'
     $sameLib = Join-Path $script:SameRoot "lib/$script:Tfm"
     $null = New-Item -ItemType Directory -Path $sameLib -Force
-    $staged = Join-Path $PSScriptRoot "../src/Fluence.Wpf.PowerShell/lib/$script:Tfm/Fluence.Wpf.dll"
-    Copy-Item -LiteralPath $staged -Destination $sameLib
+    $loaded = [System.AppDomain]::CurrentDomain.GetAssemblies() |
+        Where-Object { $_.GetName().Name -eq 'Fluence.Wpf' } |
+        Select-Object -First 1
+    if ($null -eq $loaded) { throw 'The module import did not load Fluence.Wpf.' }
+    Copy-Item -LiteralPath $loaded.Location -Destination $sameLib
 
     # No lib folder at all: the hosted-without-lib shape.
     $script:EmptyRoot = Join-Path $TestDrive 'empty'

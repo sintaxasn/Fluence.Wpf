@@ -39,14 +39,8 @@ namespace Fluence.Wpf.Demo.Pages
     /// <summary>
     /// Settings page for the demo shell.
     /// </summary>
-    public partial class GallerySettingsPage : Page
+    internal sealed partial class GallerySettingsPage : Page
     {
-        // The page-level horizontal inset (DemoPageContentMargin) now lives on the outer
-        // PageContentGrid via GalleryPageContentGridStyle, so SettingsScrollViewer.ActualWidth
-        // is already net of that margin, and the host borrows the scrollbar rail back out of it
-        // (DemoPageScrollHostMargin). This constant only needs the scrolling StackPanel's own
-        // right-hand gutter (DemoPageScrollContentMargin = 0,0,44,48); only its horizontal part matters here.
-        private const double PageHorizontalMargin = 44.0;
         private const double PageMaxWidth = 1064.0;
         private const double CompactSettingsWidth = 640.0;
         private const double RegularPickerWidth = 240.0;
@@ -54,14 +48,15 @@ namespace Fluence.Wpf.Demo.Pages
         private const double RegularCaptionPickerWidth = 160.0;
         private const double CompactCaptionPickerWidth = 140.0;
         private static readonly Uri RepositoryUri = new UriBuilder("https", "github.com", -1, "sintaxasn/fluence.wpf").Uri;
-        private readonly MainWindow? _owner;
+        private readonly MainWindow? _navigationOwner;
+        private MainWindow? _owner;
         private bool _syncing;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GallerySettingsPage"/> class.
         /// </summary>
         public GallerySettingsPage()
-            : this(Application.Current?.MainWindow as MainWindow)
+            : this(owner: null)
         {
         }
 
@@ -71,6 +66,7 @@ namespace Fluence.Wpf.Demo.Pages
         /// <param name="owner">The shell window that owns navigation and backdrop settings.</param>
         public GallerySettingsPage(MainWindow? owner)
         {
+            _navigationOwner = owner;
             _owner = owner;
             InitializeComponent();
 
@@ -82,6 +78,7 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void GallerySettingsPage_Loaded(object sender, RoutedEventArgs e)
         {
+            _owner = _navigationOwner ?? Window.GetWindow(this) as MainWindow;
             if (_owner is MainWindow owner)
             {
                 owner.DemoNavigationPaneStateChanged -= Owner_DemoNavigationPaneStateChanged;
@@ -145,7 +142,8 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            double availableWidth = Math.Max(0.0, viewportWidth - PageHorizontalMargin);
+            Thickness margin = PageContent.Margin;
+            double availableWidth = Math.Max(0.0, viewportWidth - margin.Left - margin.Right);
             double contentWidth = Math.Min(PageMaxWidth, availableWidth);
             if (contentWidth > 0.0)
             {
@@ -211,6 +209,11 @@ namespace Fluence.Wpf.Demo.Pages
 
         private SettingsNavigationOption GetCurrentNavigationOption()
         {
+            if (_owner?.IsDemoNavigationAutomatic is true)
+            {
+                return SettingsNavigationOption.Automatic;
+            }
+
             NavigationViewPaneDisplayMode? mode = _owner?.GetDemoNavigationPaneDisplayMode();
             bool isPaneOpen = (_owner?.IsDemoNavigationPaneOpen()) is true;
 
@@ -264,7 +267,14 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            _owner.SetDemoNavigationPaneDisplayMode(MapNavigation(option));
+            if (MapNavigation(option) is NavigationViewPaneDisplayMode mode)
+            {
+                _owner.SetDemoNavigationPaneDisplayMode(mode);
+            }
+            else
+            {
+                _owner.UseAutomaticDemoNavigation();
+            }
         }
 
         private void BackdropComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -299,7 +309,7 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            if (ThemeWatcherToggle.IsChecked is true)
+            if (ThemeWatcherToggle.IsChecked.GetValueOrDefault())
             {
                 SystemThemeWatcher.Watch(host);
                 SystemThemeLabel.Text = "Watching: Yes";
@@ -313,7 +323,7 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void AccentSwatch_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not FrameworkElement swatch || !TryGetAccentSwatchColor(swatch.Tag?.ToString(), out Color accentColor))
+            if (sender is not FrameworkElement swatch || !TryGetAccentSwatchColor(swatch.Tag as string, out Color accentColor))
             {
                 return;
             }
@@ -345,11 +355,11 @@ namespace Fluence.Wpf.Demo.Pages
                 return;
             }
 
-            bool showTitle = ShowWindowTitleToggle.IsChecked is true;
+            bool showTitle = ShowWindowTitleToggle.IsChecked.GetValueOrDefault();
             string title = showTitle ? MainWindow.GalleryWindowTitle : string.Empty;
             _owner.SetUserShowTitle(showTitle, title);
 
-            bool showIcon = ShowWindowIconToggle.IsChecked is true;
+            bool showIcon = ShowWindowIconToggle.IsChecked.GetValueOrDefault();
             // Use FluenceWindow's rasterized brand icon (the same BitmapSource it applies by default),
             // not the raw vector DrawingImage resource: Window.Icon drives the Win32 HICON, which does
             // not reliably render a DrawingImage, so a re-toggle would otherwise blank the taskbar icon.
@@ -388,14 +398,15 @@ namespace Fluence.Wpf.Demo.Pages
             };
         }
 
-        private static NavigationViewPaneDisplayMode MapNavigation(SettingsNavigationOption option)
+        private static NavigationViewPaneDisplayMode? MapNavigation(SettingsNavigationOption option)
         {
             return option switch
             {
                 SettingsNavigationOption.Top => NavigationViewPaneDisplayMode.Top,
                 SettingsNavigationOption.Left => NavigationViewPaneDisplayMode.Left,
                 SettingsNavigationOption.LeftCompact => NavigationViewPaneDisplayMode.LeftCompact,
-                _ => NavigationViewPaneDisplayMode.Left,
+                SettingsNavigationOption.Automatic => null,
+                _ => null,
             };
         }
 

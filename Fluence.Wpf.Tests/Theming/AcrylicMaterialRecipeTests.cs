@@ -35,8 +35,14 @@ using Xunit;
 
 namespace Fluence.Wpf.Tests.Theming
 {
+    /// <summary>
+    /// Tests material recipe inputs, coercion, and publication.
+    /// </summary>
     public sealed class AcrylicMaterialRecipeTests
     {
+        /// <summary>
+        /// The default acrylic recipe defines its tint, opacity, luminosity and fallback values.
+        /// </summary>
         [Fact]
         public void DefaultsMatchContract()
         {
@@ -48,6 +54,11 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.False(recipe.AlwaysUseFallback);
         }
 
+        /// <summary>
+        /// Finite tint opacity values are clamped to the unit interval.
+        /// </summary>
+        /// <param name="input">The requested tint opacity.</param>
+        /// <param name="expected">The tint opacity after clamping to the unit interval.</param>
         [Theory]
         [InlineData(-1d, 0d)]
         [InlineData(0d, 0d)]
@@ -60,6 +71,10 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected, recipe.TintOpacity);
         }
 
+        /// <summary>
+        /// Tint and luminosity opacity reject infinity and NaN.
+        /// </summary>
+        /// <param name="input">The nonfinite value assigned to each opacity property.</param>
         [Theory]
         [InlineData(double.NaN)]
         [InlineData(double.PositiveInfinity)]
@@ -71,6 +86,11 @@ namespace Fluence.Wpf.Tests.Theming
             _ = Assert.Throws<ArgumentException>(() => recipe.TintLuminosityOpacity = input);
         }
 
+        /// <summary>
+        /// Finite luminosity opacity values are clamped to the unit interval.
+        /// </summary>
+        /// <param name="input">The requested luminosity opacity.</param>
+        /// <param name="expected">The luminosity opacity after clamping to the unit interval.</param>
         [Theory]
         [InlineData(-0.25d, 0d)]
         [InlineData(1.25d, 1d)]
@@ -80,6 +100,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(expected, recipe.TintLuminosityOpacity);
         }
 
+        /// <summary>
+        /// An acrylic recipe can be cloned and frozen without sharing mutable state.
+        /// </summary>
         [Fact]
         public void CloneAndFreezeContainOnlyValues()
         {
@@ -104,6 +127,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(Color.FromArgb(37, 90, 80, 70), recipe.FallbackColor);
         }
 
+        /// <summary>
+        /// Assigning the acrylic fallback color preserves all four supplied color channels.
+        /// </summary>
         [Fact]
         public void FallbackInputColorIsPreserved()
         {
@@ -111,6 +137,9 @@ namespace Fluence.Wpf.Tests.Theming
             Assert.Equal(Color.FromArgb(63, 11, 22, 33), recipe.FallbackColor);
         }
 
+        /// <summary>
+        /// Compiled XAML preserves both an unset luminosity opacity and an explicitly supplied value.
+        /// </summary>
         [Fact]
         public Task CompiledBamlPreservesNullableLuminosityValuesAsync()
         {

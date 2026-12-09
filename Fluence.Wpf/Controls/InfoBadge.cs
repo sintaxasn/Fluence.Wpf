@@ -49,6 +49,7 @@ namespace Fluence.Wpf.Controls
     /// a value assigned to it directly is overwritten the next time either property changes. Set
     /// <see cref="Value"/> or <see cref="IconSource"/> instead.
     /// </remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0053", Justification = "Consumers can derive custom WPF controls from this control.")]
     [TemplateVisualState(GroupName = "DisplayKindStates", Name = "Dot")]
     [TemplateVisualState(GroupName = "DisplayKindStates", Name = "Icon")]
     [TemplateVisualState(GroupName = "DisplayKindStates", Name = "FontIcon")]
