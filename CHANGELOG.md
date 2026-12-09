@@ -8,7 +8,13 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 
 ## [Unreleased]
 
-## [0.9.8] - Unreleased
+## [0.9.8.1] - 2026-12-09
+
+### Fixed
+
+- Republished the PowerShell module. The PowerShell Gallery package for 0.9.8 did not contain the commits in the tagged release, and a Gallery version cannot be replaced. 0.9.8.1 is that release.
+
+## [0.9.8] - 2026-12-09
 
 ### Added
 
@@ -917,7 +923,8 @@ This is the last preview before 1.0 and it carries the whole 1.0 readiness pass,
 
 - Initial release.
 
-[Unreleased]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.8...main
+[Unreleased]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.8.1...main
+[0.9.8.1]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.8...v0.9.8.1
 [0.9.8]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.7...v0.9.8
 [0.9.7]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.6...v0.9.7
 [0.9.6]: https://github.com/sintaxasn/Fluence.Wpf/compare/v0.9.5...v0.9.6
