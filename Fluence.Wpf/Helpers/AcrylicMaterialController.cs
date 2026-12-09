@@ -158,9 +158,10 @@ namespace Fluence.Wpf.Helpers
             _owner.Dispatcher.VerifyAccess();
             _ = sender;
             _ = e;
-            // Scrolling arranges this element on every frame. The sample only changes when the
-            // owner, source, or the transform between them changes, so an unchanged frame can
-            // keep the brush it already built.
+            // Scrolling arranges this element on every frame. A rendered material sample only
+            // changes when the owner, source, or the transform between them changes. A fallback
+            // still refreshes: a budget rejection leaves the waiter list, so the next layout
+            // pass is what retries the reservation.
             if (IsCurrentMapStillValid())
             {
                 return;
@@ -171,7 +172,9 @@ namespace Fluence.Wpf.Helpers
 
         private bool IsCurrentMapStillValid()
         {
-            if (!_hasRendered || _lastMap is not { Reason: AcrylicFallbackReason.None } map
+            if (!_hasRendered || _renderer.IsUsingFallback
+                || _lastPolicy is not { Reason: AcrylicFallbackReason.None }
+                || _lastMap is not { Reason: AcrylicFallbackReason.None } map
                 || CurrentSource is not FrameworkElement source || !source.IsLoaded
                 || double.IsNaN(_lastSourceWidth))
             {
