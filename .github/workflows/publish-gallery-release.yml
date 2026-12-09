@@ -1,0 +1,59 @@
+name: Publish an existing PowerShell Gallery package
+
+# The tag release checks out the tagged workflow. A Gallery publication failure on
+# that tag cannot be patched in place after NuGet has accepted the version, so
+# this job publishes the module package already attached to that GitHub release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag whose module package should be published
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: startsWith(github.event.inputs.tag, 'v')
+    runs-on: windows-latest
+    timeout-minutes: 15
+    environment: release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Publish the recorded module package
+        env:
+          PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PSGALLERY_API_KEY)) {
+            throw 'PSGALLERY_API_KEY is not configured for the release environment.'
+          }
+          $version = $env:TAG.Substring(1)
+          $package = Join-Path $PWD "Fluence.Wpf.PowerShell.$version.nupkg"
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG/Fluence.Wpf.PowerShell.$version.nupkg"
+          Invoke-WebRequest -Uri $url -OutFile $package
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($package)
+          try {
+            $entry = $zip.Entries | Where-Object { $_.FullName -eq 'Fluence.Wpf.PowerShell.nuspec' } | Select-Object -First 1
+            if ($null -eq $entry) { throw "Release asset has no module manifest." }
+            $reader = [System.IO.StreamReader]::new($entry.Open())
+            try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+          }
+          finally { $zip.Dispose() }
+          $id = [string]$nuspec.SelectSingleNode('/*[local-name()="package"]/*[local-name()="metadata"]/*[local-name()="id"]').InnerText
+          $packageVersion = [string]$nuspec.SelectSingleNode('/*[local-name()="package"]/*[local-name()="metadata"]/*[local-name()="version"]').InnerText
+          if ($id -ne 'Fluence.Wpf.PowerShell' -or $packageVersion -ne $version) {
+            throw "Release asset is not Fluence.Wpf.PowerShell $version."
+          }
+          Import-Module ./tools/ReleasePackaging/ReleaseAssets.psm1
+          $feedUri = "https://www.powershellgallery.com/api/v2/package/Fluence.Wpf.PowerShell/$version"
+          if (-not (Test-FluencePublishedPackage -CanonicalPackage $package -FeedUri $feedUri)) {
+            Publish-PSResource -NupkgPath $package -Repository PSGallery -ApiKey $env:PSGALLERY_API_KEY -ErrorAction Stop
+          }

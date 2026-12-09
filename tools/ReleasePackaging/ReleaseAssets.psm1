@@ -327,6 +327,43 @@ function Sync-FluenceGitHubRelease
     }
 }
 
+function Get-PackageIdentity
+{
+    param([string]$Path)
+
+    $package = [System.IO.Compression.ZipFile]::OpenRead($Path)
+    try
+    {
+        $entry = $package.Entries | Where-Object { $_.FullName -like '*.nuspec' -and $_.FullName -notmatch '[\\/]' } | Select-Object -First 1
+        if ($null -eq $entry) { return $null }
+        $reader = [System.IO.StreamReader]::new($entry.Open())
+        try
+        {
+            [xml]$nuspec = $reader.ReadToEnd()
+        }
+        catch
+        {
+            return $null
+        }
+        finally
+        {
+            $reader.Dispose()
+        }
+
+        $idNode = $nuspec.SelectSingleNode('/*[local-name()="package"]/*[local-name()="metadata"]/*[local-name()="id"]')
+        $versionNode = $nuspec.SelectSingleNode('/*[local-name()="package"]/*[local-name()="metadata"]/*[local-name()="version"]')
+        if ($null -eq $idNode -or $null -eq $versionNode) { return $null }
+        $id = [string]$idNode.InnerText
+        $version = [string]$versionNode.InnerText
+        if ([string]::IsNullOrWhiteSpace($id) -or [string]::IsNullOrWhiteSpace($version)) { return $null }
+        return [pscustomobject]@{ Id = $id; Version = $version }
+    }
+    finally
+    {
+        $package.Dispose()
+    }
+}
+
 function Get-PackageEntryHash
 {
     param([string]$Path)
@@ -362,6 +399,7 @@ function Get-PackageEntryHash
     Checks whether a public feed already contains the verified release payload.
 .DESCRIPTION
     Returns false for a missing package and throws for conflicting content or a feed error.
+    A feed that answers with a different package version is missing the requested version.
     Archive bytes may differ when a feed appends its repository signature.
 #>
 function Test-FluencePublishedPackage
@@ -379,6 +417,15 @@ function Test-FluencePublishedPackage
         $response = Invoke-WebRequest -Uri $FeedUri -OutFile $temporary -PassThru -SkipHttpErrorCheck -ErrorAction Stop
         if ($response.StatusCode -eq 404) { return $false }
         if ($response.StatusCode -ne 200) { throw "Package lookup returned HTTP $($response.StatusCode) for $FeedUri." }
+
+        $expectedIdentity = Get-PackageIdentity -Path $CanonicalPackage
+        $publishedIdentity = Get-PackageIdentity -Path $temporary
+        if ($null -ne $expectedIdentity -and $null -ne $publishedIdentity -and
+            (-not [string]::Equals($expectedIdentity.Id, $publishedIdentity.Id, [System.StringComparison]::Ordinal) -or
+             -not [string]::Equals($expectedIdentity.Version, $publishedIdentity.Version, [System.StringComparison]::Ordinal)))
+        {
+            return $false
+        }
 
         $expected = @(Get-PackageEntryHash -Path $CanonicalPackage)
         $published = @(Get-PackageEntryHash -Path $temporary)

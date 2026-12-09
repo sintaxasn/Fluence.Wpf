@@ -8,6 +8,10 @@ Version headings are the SemVer version. The git tag for a version is `v` plus t
 
 ## [Unreleased]
 
+### Fixed
+
+- PowerShell Gallery publication no longer treats the latest listed module as the requested version. The Gallery download route returns that package when the requested version is missing.
+
 ## [0.9.9] - 2026-12-09
 
 ### Fixed

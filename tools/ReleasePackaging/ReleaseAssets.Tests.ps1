@@ -284,6 +284,17 @@ Describe 'Published package integrity' {
             Should -Throw '*differs from the recorded release*'
     }
 
+    It 'treats a feed response for a different package version as unpublished' {
+        $script:feedStatus = 200
+        Remove-Item -LiteralPath $script:package, $script:feedPackage -Force -ErrorAction SilentlyContinue
+        $canonicalNuspec = "<?xml version=`"1.0`" encoding=`"utf-8`"?><package><metadata><id>Fluence.Wpf.PowerShell</id><version>0.9.9</version></metadata></package>"
+        $feedNuspec = "<?xml version=`"1.0`" encoding=`"utf-8`"?><package><metadata><id>Fluence.Wpf.PowerShell</id><version>0.9.7</version></metadata></package>"
+        New-PackageFixture $script:package @{ 'Fluence.Wpf.PowerShell.nuspec' = $canonicalNuspec; 'library.dll' = 'payload' }
+        New-PackageFixture $script:feedPackage @{ 'Fluence.Wpf.PowerShell.nuspec' = $feedNuspec; 'library.dll' = 'payload' }
+
+        Test-FluencePublishedPackage -CanonicalPackage $script:package -FeedUri $script:feedUri | Should -BeFalse
+    }
+
     It 'distinguishes a missing package from an unavailable feed' {
         $script:feedStatus = 404
         Test-FluencePublishedPackage -CanonicalPackage $script:package -FeedUri $script:feedUri | Should -BeFalse
