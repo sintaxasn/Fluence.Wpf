@@ -224,10 +224,47 @@ try
                         $capture.Window.FindName('CategoryList').SelectedIndex = $selectedIndex
                         if ($categoryName -eq 'Acrylic')
                         {
+                            # Exercise the real tour callbacks before taking the fallback image.
+                            $custom = $capture.Window.FindName('TourAcrylicHostCustom').Recipe
+                            $luminosity = $capture.Window.FindName('TourAcrylicHostLuminosity').Recipe
+                            $tintSlider = $capture.Window.FindName('TourTintOpacity')
+                            $luminosityTint = $capture.Window.FindName('TourLuminosityTint')
+                            $luminositySlider = $capture.Window.FindName('TourLuminosityOpacity')
+                            $tintColor = $capture.Window.FindName('TourTintColor')
+                            $fallbackColor = $capture.Window.FindName('TourFallbackColor')
+                            foreach ($slider in @($tintSlider, $luminosityTint, $luminositySlider))
+                            {
+                                if (-not $slider.IsSnapToTickEnabled -or $slider.TickFrequency -ne 0.001 -or $slider.SmallChange -ne 0.001)
+                                {
+                                    throw 'The Acrylic sliders do not use the expected 0.001 increments.'
+                                }
+                            }
+                            $tintSlider.Value = 0.321
+                            $luminosityTint.Value = 0.444
+                            $luminositySlider.Value = 0.678
+                            $tintColor.SelectedIndex = 2
+                            $fallbackColor.SelectedIndex = 1
+                            if ([Math]::Abs($custom.TintOpacity - 0.321) -gt 0.00001 -or
+                                [Math]::Abs($luminosity.TintOpacity - 0.444) -gt 0.00001 -or
+                                [Math]::Abs($luminosity.TintLuminosityOpacity - 0.678) -gt 0.00001 -or
+                                $custom.TintColor -ne [System.Windows.Media.Colors]::Blue -or
+                                $custom.FallbackColor -ne [System.Windows.Media.Colors]::Yellow)
+                            {
+                                throw 'The Acrylic controls did not update their recipes.'
+                            }
+                            $tintSlider.Value = 0.8
+                            $luminosityTint.Value = 0.8
+                            $luminositySlider.Value = 0.8
+                            $tintColor.SelectedIndex = 0
+                            $fallbackColor.SelectedIndex = 0
                             # RenderTargetBitmap renders in software, which cannot run the Acrylic PS 3.0 shader.
                             $fallbackToggle = $capture.Window.FindName('ForceAcrylicFallback')
                             if ($null -eq $fallbackToggle) { throw 'The Acrylic fallback switch is missing.' }
                             $fallbackToggle.IsChecked = $true
+                            if (-not $custom.AlwaysUseFallback -or -not $luminosity.AlwaysUseFallback)
+                            {
+                                throw 'The custom Acrylic recipes did not switch to fallback.'
+                            }
                         }
                         $capture.Pending = $true
                         $capture.WaitTicks = 0
@@ -254,6 +291,10 @@ try
                         {
                             if ($capture.WaitTicks -le 12) { return }
                             throw 'The Tour acrylic host did not settle in its forced solid fallback.'
+                        }
+                        if ($capture.Window.FindName('AcrylicModeText').Text -ne 'Default surface: opaque solid fallback.')
+                        {
+                            throw 'The Acrylic mode text does not describe the default surface fallback.'
                         }
                         $mode = 'WpfRenderFallback'
                     }

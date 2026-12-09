@@ -676,45 +676,70 @@ $xaml = @'
             <Grid.Resources>
                 <fluence:AcrylicMaterialRecipe x:Key="TourFallbackRecipe" TintColor="#CCFFFFFF" TintOpacity="1" FallbackColor="{DynamicResource AcrylicBackgroundFillColorDefault}" AlwaysUseFallback="True" />
             </Grid.Resources>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                <fluence:Card Padding="16" Margin="0,0,0,16">
-                    <fluence:StackPanel Spacing="8">
+                <fluence:Card Padding="12" Margin="0,0,0,8">
+                    <fluence:StackPanel Spacing="6">
                         <TextBlock Text="In-app acrylic" fluence:TextBlockExtensions.Typography="Subtitle" />
-                        <TextBlock Text="The colored field and acrylic host are separate siblings in this window. Move the field to see the live source." TextWrapping="Wrap" />
+                        <TextBlock Text="Three surfaces sample colored shapes in this window. Acrylic can use a solid fallback." TextWrapping="Wrap" />
                         <fluence:Button x:Name="MoveAcrylicSource" Content="Move source colors" AutomationProperties.Name="Move acrylic source colors" />
                         <fluence:CheckBox x:Name="ForceAcrylicFallback" Content="Use solid fallback" AutomationProperties.Name="Use acrylic solid fallback" />
                         <TextBlock x:Name="AcrylicModeText" Text="Checking material mode..." TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                     </fluence:StackPanel>
                 </fluence:Card>
-                <fluence:Card Padding="16">
-                    <TextBlock Text="The host follows the published Default recipe in Light and Dark. High Contrast, disabled transparency, software rendering, and an unavailable source use an opaque fallback." TextWrapping="Wrap" />
+                <fluence:Card Padding="12" Margin="0,0,0,8">
+                    <fluence:StackPanel Spacing="4">
+                        <TextBlock Text="Custom tint" fluence:TextBlockExtensions.Typography="BodyStrong" />
+                        <TextBlock Text="Tint opacity" /><fluence:Slider x:Name="TourTintOpacity" Width="200" HorizontalAlignment="Left" Minimum="0" Maximum="1" SmallChange="0.001" TickFrequency="0.001" IsSnapToTickEnabled="True" Value="0.8" AutomationProperties.Name="Tint opacity" />
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Margin="0,0,12,0"><TextBlock Text="Tint color" /><fluence:ComboBox x:Name="TourTintColor" Width="125" SelectedIndex="0" AutomationProperties.Name="Tint color">
+                                <ComboBoxItem Tag="Black"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="20" Fill="Black" /><TextBlock Text="Black" Margin="4,0,0,0" /></StackPanel></ComboBoxItem>
+                                <ComboBoxItem Tag="Red"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="20" Fill="Red" /><TextBlock Text="Red" Margin="4,0,0,0" /></StackPanel></ComboBoxItem>
+                                <ComboBoxItem Tag="Blue"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="20" Fill="Blue" /><TextBlock Text="Blue" Margin="4,0,0,0" /></StackPanel></ComboBoxItem>
+                            </fluence:ComboBox></StackPanel>
+                            <StackPanel><TextBlock Text="Fallback color" /><fluence:ComboBox x:Name="TourFallbackColor" Width="125" SelectedIndex="0" AutomationProperties.Name="Fallback color">
+                                <ComboBoxItem Tag="Green"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="20" Fill="Green" /><TextBlock Text="Green" Margin="4,0,0,0" /></StackPanel></ComboBoxItem>
+                                <ComboBoxItem Tag="Yellow"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="20" Fill="Yellow" /><TextBlock Text="Yellow" Margin="4,0,0,0" /></StackPanel></ComboBoxItem>
+                            </fluence:ComboBox></StackPanel>
+                        </StackPanel>
+                    </fluence:StackPanel>
+                </fluence:Card>
+                <fluence:Card Padding="12">
+                    <fluence:StackPanel Spacing="4">
+                        <TextBlock Text="Luminosity" fluence:TextBlockExtensions.Typography="BodyStrong" />
+                        <TextBlock Text="Tint opacity" /><fluence:Slider x:Name="TourLuminosityTint" Width="200" HorizontalAlignment="Left" Minimum="0" Maximum="1" SmallChange="0.001" TickFrequency="0.001" IsSnapToTickEnabled="True" Value="0.8" AutomationProperties.Name="Luminosity tint opacity" />
+                        <TextBlock Text="Tint luminosity opacity" /><fluence:Slider x:Name="TourLuminosityOpacity" Width="200" HorizontalAlignment="Left" Minimum="0" Maximum="1" SmallChange="0.001" TickFrequency="0.001" IsSnapToTickEnabled="True" Value="0.8" AutomationProperties.Name="Tint luminosity opacity" />
+                    </fluence:StackPanel>
                 </fluence:Card>
             </StackPanel>
             <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                <fluence:Card Padding="16">
-                    <fluence:StackPanel Spacing="8">
-                        <TextBlock Text="Same-window source and output" fluence:TextBlockExtensions.Typography="Subtitle" TextWrapping="Wrap" />
-                        <Grid Height="250" ClipToBounds="True">
-                            <Grid x:Name="AcrylicBackdropSource" Background="#FF243E76">
-                                <Rectangle Width="170" Height="250" HorizontalAlignment="Left" Fill="#FFDF534A">
-                                    <Rectangle.RenderTransform>
-                                        <TranslateTransform x:Name="AcrylicMovingBand" X="0" />
-                                    </Rectangle.RenderTransform>
-                                </Rectangle>
-                                <Rectangle Width="120" Height="250" HorizontalAlignment="Right" Fill="#FF3BB7A1" />
-                                <Ellipse Width="100" Height="100" HorizontalAlignment="Center" VerticalAlignment="Bottom" Fill="#FFFFC957" />
-                            </Grid>
-                            <fluence:AcrylicElement x:Name="TourAcrylicHost" Width="250" Height="150" HorizontalAlignment="Center" VerticalAlignment="Center" Recipe="{DynamicResource AcrylicInAppDefaultRecipe}" AutomationProperties.Name="Live acrylic material">
-                                <TextBlock Text="Sharp content over acrylic" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" FontWeight="SemiBold" />
-                            </fluence:AcrylicElement>
-                        </Grid>
-                        <TextBlock Text="The colored field is the explicit backdrop source. The host is not inside that source." TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    </fluence:StackPanel>
-                </fluence:Card>
+                <TextBlock Text="Default" fluence:TextBlockExtensions.Typography="BodyStrong" Margin="0,0,0,4" />
+                <Grid Height="200" ClipToBounds="True" Margin="0,0,0,8">
+                    <Grid x:Name="AcrylicBackdropSource">
+                        <Rectangle Width="100" Height="200" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="Aqua"><Rectangle.RenderTransform><TranslateTransform x:Name="AcrylicMovingBand" X="0" /></Rectangle.RenderTransform></Rectangle>
+                        <Ellipse Width="152" Height="152" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Magenta" />
+                        <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Yellow" />
+                    </Grid>
+                    <fluence:AcrylicElement x:Name="TourAcrylicHost" Margin="12" Recipe="{DynamicResource AcrylicInAppDefaultRecipe}" AutomationProperties.Name="Default acrylic material" />
+                </Grid>
+                <TextBlock Text="Custom tint" fluence:TextBlockExtensions.Typography="BodyStrong" Margin="0,0,0,4" />
+                <Grid Height="200" ClipToBounds="True" Margin="0,0,0,8">
+                    <Grid x:Name="AcrylicBackdropSourceCustom">
+                        <Rectangle Width="100" Height="200" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="Aqua"></Rectangle>
+                        <Ellipse Width="152" Height="152" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Magenta" />
+                        <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Yellow" />
+                    </Grid>
+                    <fluence:AcrylicElement x:Name="TourAcrylicHostCustom" Margin="12" AutomationProperties.Name="Custom tint acrylic material" />
+                </Grid>
+                <TextBlock Text="Luminosity" fluence:TextBlockExtensions.Typography="BodyStrong" Margin="0,0,0,4" />
+                <Grid Height="200" ClipToBounds="True" Margin="0,0,0,8">
+                    <Grid x:Name="AcrylicBackdropSourceLuminosity">
+                        <Rectangle Width="100" Height="200" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="Aqua"></Rectangle>
+                        <Ellipse Width="152" Height="152" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Magenta" />
+                        <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Yellow" />
+                    </Grid>
+                    <fluence:AcrylicElement x:Name="TourAcrylicHostLuminosity" Margin="12" AutomationProperties.Name="Luminosity acrylic material" />
+                </Grid>
             </StackPanel>
         </Grid>
         <Grid x:Name="PageLayout" Grid.Row="1" Grid.Column="2" Visibility="Collapsed">
@@ -1376,47 +1401,57 @@ Show-FluenceWindow -Xaml $xaml -WatchSystemTheme -Initialize {
     $Window.FindName('ClickableCard').add_Click({ $bar.Message = 'Default Card selected.' }.GetNewClosure())
     $acrylicHost = $Window.FindName('TourAcrylicHost')
     $acrylicHost.BackdropSource = $Window.FindName('AcrylicBackdropSource')
+    $customAcrylicHost = $Window.FindName('TourAcrylicHostCustom')
+    $customAcrylicHost.BackdropSource = $Window.FindName('AcrylicBackdropSourceCustom')
+    $luminosityAcrylicHost = $Window.FindName('TourAcrylicHostLuminosity')
+    $luminosityAcrylicHost.BackdropSource = $Window.FindName('AcrylicBackdropSourceLuminosity')
+    $customRecipe = [Fluence.Wpf.AcrylicMaterialRecipe]::new()
+    $customRecipe.TintColor = [System.Windows.Media.Colors]::Black
+    $customRecipe.TintOpacity = 0.8
+    $customRecipe.FallbackColor = [System.Windows.Media.Colors]::Green
+    $customAcrylicHost.Recipe = $customRecipe
+    $luminosityRecipe = [Fluence.Wpf.AcrylicMaterialRecipe]::new()
+    $luminosityRecipe.TintColor = [System.Windows.Media.Colors]::SkyBlue
+    $luminosityRecipe.TintOpacity = 0.8
+    $luminosityRecipe.TintLuminosityOpacity = 0.8
+    $luminosityRecipe.FallbackColor = [System.Windows.Media.Colors]::SkyBlue
+    $luminosityAcrylicHost.Recipe = $luminosityRecipe
     $acrylicModeText = $Window.FindName('AcrylicModeText')
     $updateAcrylicMode = {
-        $acrylicModeText.Text = if ($acrylicHost.IsUsingFallback)
-        {
-            'Mode: opaque solid fallback.'
-        }
-        else
-        {
-            'Mode: live in-app acrylic material.'
-        }
+        $acrylicModeText.Text = if ($acrylicHost.IsUsingFallback) { 'Default surface: opaque solid fallback.' } else { 'Default surface: live in-app acrylic material.' }
     }.GetNewClosure()
     $acrylicStateProperty = [System.ComponentModel.DependencyPropertyDescriptor]::FromProperty([Fluence.Wpf.Controls.AcrylicElement]::IsUsingFallbackProperty, [Fluence.Wpf.Controls.AcrylicElement])
     $acrylicStateHandler = [System.EventHandler]$updateAcrylicMode
     $acrylicStateProperty.AddValueChanged($acrylicHost, $acrylicStateHandler)
-    $Window.add_Closed({
-            $acrylicStateProperty.RemoveValueChanged($acrylicHost, $acrylicStateHandler)
-        }.GetNewClosure())
+    $Window.add_Closed({ $acrylicStateProperty.RemoveValueChanged($acrylicHost, $acrylicStateHandler) }.GetNewClosure())
     & $updateAcrylicMode
-    $sourceOffset = 0
     $movingBand = $Window.FindName('AcrylicMovingBand')
     $Window.FindName('MoveAcrylicSource').add_Click({
-            $sourceOffset = if ($movingBand.X -eq 0)
-            {
-                95
-            }
-            else
-            {
-                0
-            }
-            $movingBand.X = $sourceOffset
+            $movingBand.X = if ($movingBand.X -eq 0) { 95 } else { 0 }
             $bar.Message = 'The explicit source colors moved behind the acrylic host.'
+        }.GetNewClosure())
+    $Window.FindName('TourTintOpacity').add_ValueChanged({ $customRecipe.TintOpacity = $this.Value }.GetNewClosure())
+    $Window.FindName('TourLuminosityTint').add_ValueChanged({ $luminosityRecipe.TintOpacity = $this.Value }.GetNewClosure())
+    $Window.FindName('TourLuminosityOpacity').add_ValueChanged({ $luminosityRecipe.TintLuminosityOpacity = $this.Value }.GetNewClosure())
+    $Window.FindName('TourTintColor').add_SelectionChanged({
+            if ($null -ne $this.SelectedItem) { $customRecipe.TintColor = [System.Windows.Media.ColorConverter]::ConvertFromString([string]$this.SelectedItem.Tag) }
+        }.GetNewClosure())
+    $Window.FindName('TourFallbackColor').add_SelectionChanged({
+            if ($null -ne $this.SelectedItem) { $customRecipe.FallbackColor = [System.Windows.Media.ColorConverter]::ConvertFromString([string]$this.SelectedItem.Tag) }
         }.GetNewClosure())
     $fallbackToggle = $Window.FindName('ForceAcrylicFallback')
     $fallbackToggle.add_Checked({
             $acrylicHost.SetResourceReference([Fluence.Wpf.Controls.AcrylicElement]::RecipeProperty, 'TourFallbackRecipe')
+            $customRecipe.AlwaysUseFallback = $true
+            $luminosityRecipe.AlwaysUseFallback = $true
             $bar.Message = 'Acrylic uses its opaque solid fallback.'
             & $updateAcrylicMode
         }.GetNewClosure())
     $fallbackToggle.add_Unchecked({
             $acrylicHost.SetResourceReference([Fluence.Wpf.Controls.AcrylicElement]::RecipeProperty, 'AcrylicInAppDefaultRecipe')
-            $bar.Message = 'Acrylic follows the live Default recipe again.'
+            $customRecipe.AlwaysUseFallback = $false
+            $luminosityRecipe.AlwaysUseFallback = $false
+            $bar.Message = 'Acrylic follows the live recipes again.'
             & $updateAcrylicMode
         }.GetNewClosure())
     $Window.FindName('NewDropDown').Flyout.add_Click({ $bar.Message = 'New document selected.' }.GetNewClosure())

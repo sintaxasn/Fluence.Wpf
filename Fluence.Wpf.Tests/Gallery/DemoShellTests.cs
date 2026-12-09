@@ -1585,7 +1585,7 @@ namespace Fluence.Wpf.Tests.Gallery
                 "The library should no longer embed assets\\Fluence.ico now that the brand icon is a XAML vector.");
             Assert.Contains("<PackageIcon>Fluence_Icon_128.png</PackageIcon>", libraryProject, StringComparison.Ordinal);
 
-            // The three brand DrawingImages live in a dedicated icon dictionary that is merged into
+            // Brand DrawingImages live in a dedicated icon dictionary that is merged into
             // Generic.xaml so the keys resolve from application resources.
             Assert.True(File.Exists(DemoTestHost.GetRepositoryFilePath("Fluence.Wpf", "Themes", "Icons", "FluenceIcons.xaml")),
                 "The brand icon dictionary should exist at Fluence.Wpf\\Themes\\Icons\\FluenceIcons.xaml.");
@@ -1593,6 +1593,26 @@ namespace Fluence.Wpf.Tests.Gallery
             Assert.Contains("FluenceIconBrandDrawingImage", iconDictionary, StringComparison.Ordinal);
             Assert.Contains("FluenceIconLightDrawingImage", iconDictionary, StringComparison.Ordinal);
             Assert.Contains("FluenceIconDarkDrawingImage", iconDictionary, StringComparison.Ordinal);
+            Assert.Contains("FluenceLockupHorizontalLightDrawingImage", iconDictionary, StringComparison.Ordinal);
+            Assert.Contains("FluenceLockupHorizontalDarkDrawingImage", iconDictionary, StringComparison.Ordinal);
+            Assert.Contains("Converted from assets/Fluence_Lockup_Horizontal_Light.svg", iconDictionary, StringComparison.Ordinal);
+            Assert.Contains("Converted from assets/Fluence_Lockup_Horizontal_Dark.svg", iconDictionary, StringComparison.Ordinal);
+            foreach (string lockupPart in new[]
+            {
+                "Fluence_Lockup_Horizontal_Mark.png",
+                "Fluence_Lockup_Horizontal_Wordmark_Light.png",
+                "Fluence_Lockup_Horizontal_Wordmark_Dark.png",
+            })
+            {
+                Assert.True(File.Exists(DemoTestHost.GetRepositoryFilePath("Fluence.Wpf", "Themes", "Icons", lockupPart)),
+                    $"The gallery lockup image {lockupPart} extracted from the horizontal lockup SVGs should ship beside the icon dictionary.");
+                Assert.Contains(lockupPart, libraryProject, StringComparison.Ordinal);
+            }
+
+            Assert.True(File.Exists(DemoTestHost.GetRepositoryFilePath("assets", "Fluence_Lockup_Horizontal_Light.svg")),
+                "assets\\Fluence_Lockup_Horizontal_Light.svg is the editable source for the light gallery lockup.");
+            Assert.True(File.Exists(DemoTestHost.GetRepositoryFilePath("assets", "Fluence_Lockup_Horizontal_Dark.svg")),
+                "assets\\Fluence_Lockup_Horizontal_Dark.svg is the editable source for the dark gallery lockup.");
             Assert.Contains("Themes/Icons/FluenceIcons.xaml", await DemoTestHost.ReadRepositoryFileAsync("Fluence.Wpf", "Themes", "Generic.xaml").ConfigureAwait(true), StringComparison.Ordinal);
 
             // Both demo executables set their ApplicationIcon to the Fluence brand .ico so the .exe
@@ -2025,8 +2045,8 @@ namespace Fluence.Wpf.Tests.Gallery
 
                     Controls.TitleBar shellTitleBar = Assert.IsType<Controls.TitleBar>(DemoTestHost.FindByName<Controls.TitleBar>(window, "ShellTitleBar"), exactMatch: false);
                     Controls.AutoSuggestBox search = Assert.IsType<Controls.AutoSuggestBox>(DemoTestHost.FindByName<Controls.AutoSuggestBox>(window, "NavSearchBox"), exactMatch: false);
-                    Assert.Equal(580.0, search.MaxWidth, 0.01);
-                    Assert.Equal(580.0, search.ActualWidth, 0.5);
+                    Assert.Equal(480.0, search.MaxWidth, 0.01);
+                    Assert.Equal(480.0, search.ActualWidth, 0.5);
                     Assert.Equal(window.ActualWidth / 2.0, GetVisualCenterX(search, window), 1.0);
                     Assert.Equal(GetVisualCenterY(shellTitleBar, window) + 0.5, GetVisualCenterY(search, window), 1.0);
 
@@ -2038,7 +2058,7 @@ namespace Fluence.Wpf.Tests.Gallery
                     window.UpdateLayout();
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
 
-                    Assert.Equal(580.0, search.ActualWidth, 0.5);
+                    Assert.Equal(480.0, search.ActualWidth, 0.5);
                     Assert.Equal(window.ActualWidth / 2.0, GetVisualCenterX(search, window), 1.0);
 
                     window.Width = 900;

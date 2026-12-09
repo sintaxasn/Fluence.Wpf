@@ -570,10 +570,15 @@ namespace Fluence.Wpf.Tests.Control.Rules
             if (attributeName.Equals("Fill", StringComparison.Ordinal) &&
                 path.Equals(acrylicSamplePath, StringComparison.OrdinalIgnoreCase))
             {
-                // These are animated source swatches kept literal so the acrylic sample visibly moves.
-                return value.Equals("Gold", StringComparison.Ordinal) ||
-                    value.Equals("Aquamarine", StringComparison.Ordinal) ||
-                    value.Equals("LightYellow", StringComparison.Ordinal);
+                // These fixed colors are the acrylic source shapes and selectable color swatches,
+                // not surfaces that should follow theme resources.
+                return value.Equals("Aqua", StringComparison.Ordinal) ||
+                    value.Equals("Magenta", StringComparison.Ordinal) ||
+                    value.Equals("Yellow", StringComparison.Ordinal) ||
+                    value.Equals("Black", StringComparison.Ordinal) ||
+                    value.Equals("Red", StringComparison.Ordinal) ||
+                    value.Equals("Blue", StringComparison.Ordinal) ||
+                    value.Equals("Green", StringComparison.Ordinal);
             }
 
             string fileName = Path.GetFileName(path);

@@ -168,7 +168,7 @@ Describe 'Select-VisualCaptures' {
                 $entry.Count | Should -Be 1
                 $entry[0].Mode | Should -Be 'WpfRenderFallback'
             }
-            foreach ($id in @("controls/acrylic-page-$theme-native.png", "controls/acrylic-direct-$theme-native.png", "controls/acrylic-host-$theme-native.png")) {
+            foreach ($id in @("controls/acrylic-page-$theme-native.png", "controls/acrylic-default-$theme-native.png", "controls/acrylic-host-$theme-native.png")) {
                 $entry = @($map.Captures | Where-Object Id -CEQ $id)
                 $entry.Count | Should -Be 1
                 $entry[0].Mode | Should -Be 'NativeScreen'
@@ -309,7 +309,7 @@ Describe 'Select-VisualCaptures' {
     It 'selects the real Acrylic map with its binary shader and noise inputs' {
         $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
         $map = Join-Path $PSScriptRoot 'VisualCaptureMap.psd1'
-        $result = & $selector -RepositoryRoot $repo -MapPath $map -CaptureId 'controls/acrylic-direct-light-native.png'
+        $result = & $selector -RepositoryRoot $repo -MapPath $map -CaptureId 'controls/acrylic-default-light-native.png'
         @($result.candidates).Count | Should -Be 8
         @($result.candidates | Where-Object { $_.family -cne 'controls/acrylic' }).Count | Should -Be 0
         @($result.candidates | Where-Object { $_.mode -cne 'NativeScreen' -and $_.mode -cne 'WpfRenderFallback' }).Count | Should -Be 0

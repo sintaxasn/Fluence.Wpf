@@ -51,6 +51,7 @@ namespace Fluence.Wpf.Demo.Pages
             InitializeComponent();
             PopulateTaskDirectory();
 #if NET10_0_OR_GREATER
+            AutomationProperties.SetHeadingLevel(HeroBanner, AutomationHeadingLevel.Level1);
             AutomationProperties.SetHeadingLevel(HeroTitle, AutomationHeadingLevel.Level1);
             AutomationProperties.SetHeadingLevel(ControlsCatalogHeading, AutomationHeadingLevel.Level2);
             AutomationProperties.SetHeadingLevel(GalleryPreferencesHeading, AutomationHeadingLevel.Level2);
@@ -62,7 +63,7 @@ namespace Fluence.Wpf.Demo.Pages
         private void GalleryHomePage_Loaded(object sender, RoutedEventArgs e)
         {
             ApplicationThemeManager.Changed += ApplicationThemeManager_Changed;
-            UpdateArtworkVisibility();
+            UpdateBrandVisibility();
         }
 
         private void GalleryHomePage_Unloaded(object sender, RoutedEventArgs e)
@@ -72,14 +73,19 @@ namespace Fluence.Wpf.Demo.Pages
 
         private void ApplicationThemeManager_Changed(object? sender, ThemeChangedEventArgs e)
         {
-            UpdateArtworkVisibility();
+            UpdateBrandVisibility();
         }
 
-        private void UpdateArtworkVisibility()
+        private void UpdateBrandVisibility()
         {
-            HeroArtwork.Visibility = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.HighContrast
-                ? Visibility.Collapsed
-                : Visibility.Visible;
+            bool highContrast = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.HighContrast;
+            bool dark = ApplicationThemeManager.ResolvedTheme is ApplicationTheme.Dark;
+            HeroArtwork.Visibility = highContrast ? Visibility.Collapsed : Visibility.Visible;
+            HeroBanner.Visibility = highContrast ? Visibility.Collapsed : Visibility.Visible;
+            HeroTextLockup.Visibility = highContrast ? Visibility.Visible : Visibility.Collapsed;
+            HeroBanner.Source = (ImageSource)FindResource(dark
+                ? "FluenceLockupHorizontalDarkDrawingImage"
+                : "FluenceLockupHorizontalLightDrawingImage");
         }
 
         private void PageContent_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -115,7 +121,9 @@ namespace Fluence.Wpf.Demo.Pages
                         Source = new BitmapImage(new Uri($"pack://application:,,,/Fluence.Wpf.Demo;component/Resources/ControlImages/{item.ImageAsset}", UriKind.Absolute)),
                         Stretch = Stretch.Uniform,
                         Style = (Style)FindResource("HomeTileImageStyle"),
+                        CacheMode = new BitmapCache { EnableClearType = false },
                     };
+                    RenderOptions.SetBitmapScalingMode(artwork, BitmapScalingMode.HighQuality);
                     Card card = new()
                     {
                         Header = new System.Windows.Controls.TextBlock { Text = item.Title, Style = (Style)FindResource("BodyStrongTextBlockStyle") },

@@ -60,6 +60,8 @@ namespace Fluence.Wpf.Helpers
         private bool _queued;
         private bool _refreshing;
         private bool _hasRendered;
+        private double _lastSourceWidth = double.NaN;
+        private double _lastSourceHeight = double.NaN;
         private AcrylicSourceMapResult? _lastMap;
         private AcrylicRecipeSnapshot _lastRecipe;
         private AcrylicPolicyResult? _lastPolicy;
@@ -156,7 +158,55 @@ namespace Fluence.Wpf.Helpers
             _owner.Dispatcher.VerifyAccess();
             _ = sender;
             _ = e;
+            // Scrolling arranges this element on every frame. The sample only changes when the
+            // owner, source, or the transform between them changes, so an unchanged frame can
+            // keep the brush it already built.
+            if (IsCurrentMapStillValid())
+            {
+                return;
+            }
+
             QueueRefresh();
+        }
+
+        private bool IsCurrentMapStillValid()
+        {
+            if (!_hasRendered || _lastMap is not { Reason: AcrylicFallbackReason.None } map
+                || CurrentSource is not FrameworkElement source || !source.IsLoaded
+                || double.IsNaN(_lastSourceWidth))
+            {
+                return false;
+            }
+
+            if (Math.Abs(source.ActualWidth - _lastSourceWidth) > 0.5
+                || Math.Abs(source.ActualHeight - _lastSourceHeight) > 0.5
+                || Math.Abs(_owner.ActualWidth - map.TargetRect.Width) > 0.5
+                || Math.Abs(_owner.ActualHeight - map.TargetRect.Height) > 0.5)
+            {
+                return false;
+            }
+
+            try
+            {
+                GeneralTransform transform = _owner.TransformToVisual(source);
+                return AcrylicSourceMap.TryGetAffineAxisAlignedMatrix(transform, _owner.ActualWidth, _owner.ActualHeight, out Matrix matrix)
+                    && MatrixMatches(matrix, map.OwnerToSource);
+            }
+            catch (InvalidOperationException)
+            {
+                return false;
+            }
+        }
+
+        private static bool MatrixMatches(Matrix left, Matrix right)
+        {
+            const double tolerance = 0.01;
+            return Math.Abs(left.M11 - right.M11) <= tolerance
+                && Math.Abs(left.M12 - right.M12) <= tolerance
+                && Math.Abs(left.M21 - right.M21) <= tolerance
+                && Math.Abs(left.M22 - right.M22) <= tolerance
+                && Math.Abs(left.OffsetX - right.OffsetX) <= tolerance
+                && Math.Abs(left.OffsetY - right.OffsetY) <= tolerance;
         }
 
         private void OnSourceUnloaded(object sender, RoutedEventArgs e)
@@ -343,6 +393,8 @@ namespace Fluence.Wpf.Helpers
                 AcrylicMaterialBudget.Release(this);
             }
             _lastMap = map;
+            _lastSourceWidth = candidate?.ActualWidth ?? double.NaN;
+            _lastSourceHeight = candidate?.ActualHeight ?? double.NaN;
             _lastCandidate = candidate;
             _lastRecipe = values;
             _lastPolicy = map.Reason is AcrylicFallbackReason.None

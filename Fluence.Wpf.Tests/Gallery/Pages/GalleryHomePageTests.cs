@@ -31,9 +31,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
-#if NET10_0_OR_GREATER
 using System.Windows.Automation;
-#endif
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
@@ -81,9 +79,15 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 try
                 {
                     Image mark = Find<Image>(page, "BrandHeroImage");
+                    Image banner = Find<Image>(page, "HeroBanner");
+                    FrameworkElement textLockup = Find<FrameworkElement>(page, "HeroTextLockup");
                     Rectangle lockupMark = Find<Rectangle>(page, "HeroLockupMark");
-                    DrawingImage drawing = Assert.IsType<DrawingImage>(
+                    DrawingImage iconDrawing = Assert.IsType<DrawingImage>(
                         WpfTestSta.CurrentApplication.TryFindResource("FluenceIconBrandDrawingImage"));
+                    DrawingImage lightLockup = Assert.IsType<DrawingImage>(
+                        WpfTestSta.CurrentApplication.TryFindResource("FluenceLockupHorizontalLightDrawingImage"));
+                    DrawingImage darkLockup = Assert.IsType<DrawingImage>(
+                        WpfTestSta.CurrentApplication.TryFindResource("FluenceLockupHorizontalDarkDrawingImage"));
                     FrameworkElement source = Find<FrameworkElement>(page, "HeroBackdropSource");
                     FrameworkElement artwork = Find<FrameworkElement>(page, "HeroArtwork");
                     UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");
@@ -97,21 +101,37 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                         ApplicationThemeManager.Apply(theme, WindowBackdropType.None);
                         Settle(window);
 
-                        Assert.Same(drawing, mark.Source);
-                        if (theme is ApplicationTheme.Light)
+                        Assert.Same(iconDrawing, mark.Source);
+                        DrawingImage expectedLockup = theme is ApplicationTheme.Dark ? darkLockup : lightLockup;
+                        Assert.Same(expectedLockup, banner.Source);
+                        Rect lockupBounds = expectedLockup.Drawing.Bounds;
+                        Assert.Equal(0, lockupBounds.X);
+                        Assert.Equal(0, lockupBounds.Y);
+                        Assert.Equal(653, lockupBounds.Height);
+                        Assert.InRange(lockupBounds.Width, theme is ApplicationTheme.Dark ? 3544.90 : 3544.901, 3544.903);
+                        Assert.Equal(2, Assert.IsType<DrawingGroup>(expectedLockup.Drawing).Children.OfType<ImageDrawing>().Count());
+                        bool highContrast = theme is ApplicationTheme.HighContrast;
+                        Assert.Equal(!highContrast, banner.IsVisible);
+                        Assert.Equal(highContrast, textLockup.IsVisible);
+                        Assert.Equal(!highContrast, artwork.IsVisible);
+                        if (highContrast)
                         {
                             ImageBrush lockup = Assert.IsType<ImageBrush>(lockupMark.Fill);
-                            Assert.Same(drawing, lockup.ImageSource);
+                            Assert.Same(iconDrawing, lockup.ImageSource);
                             Assert.True(lockup.Viewbox.Height < 1);
                             Assert.True(lockupMark.IsVisible);
                             Assert.False(lockupMark.IsHitTestVisible);
+                            Assert.True(title.IsVisible);
                         }
                         Color expected = Assert.IsType<SolidColorBrush>(
                             page.TryFindResource("TextFillColorPrimaryBrush"), exactMatch: false).Color;
-                        Assert.Equal(theme is not ApplicationTheme.HighContrast, artwork.IsVisible);
-                        foreach (TextBlock text in new[] { title, description, compatibility })
+                        foreach (TextBlock text in new[] { description, compatibility })
                         {
                             Assert.Equal(expected, Assert.IsType<SolidColorBrush>(text.Foreground, exactMatch: false).Color);
+                        }
+                        if (highContrast)
+                        {
+                            Assert.Equal(expected, Assert.IsType<SolidColorBrush>(title.Foreground, exactMatch: false).Color);
                         }
 
                         AssertHomeCardHoverStroke(page, Assert.IsType<Controls.Card>(featured.Children[0]),
@@ -175,6 +195,19 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 try
                 {
                     GalleryHomePage page = Assert.IsType<GalleryHomePage>(window.PageFrame.Content);
+                    Image banner = Find<Image>(page, "HeroBanner");
+                    DrawingImage bannerDrawing = Assert.IsType<DrawingImage>(banner.Source);
+                    Assert.Same(WpfTestSta.CurrentApplication.TryFindResource("FluenceLockupHorizontalLightDrawingImage"), bannerDrawing);
+                    Assert.Equal(new Rect(0, 0, 3544.902, 653), bannerDrawing.Drawing.Bounds);
+                    Assert.Equal(2, Assert.IsType<DrawingGroup>(bannerDrawing.Drawing).Children.OfType<ImageDrawing>().Count());
+                    Assert.Equal(Stretch.Uniform, banner.Stretch);
+                    Assert.True(banner.IsVisible);
+                    Assert.False(banner.IsHitTestVisible);
+                    Assert.Equal("Fluence.WPF", AutomationProperties.GetName(banner), StringComparer.Ordinal);
+#if NET10_0_OR_GREATER
+                    Assert.Equal(AutomationHeadingLevel.Level1, AutomationProperties.GetHeadingLevel(banner));
+#endif
+
                     Image brand = Find<Image>(page, "BrandHeroImage");
                     DrawingImage drawing = Assert.IsType<DrawingImage>(brand.Source);
                     Assert.InRange(drawing.Drawing.Bounds.Width, 1024, 1025);
@@ -201,22 +234,16 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Assert.Contains(fade.GradientStops, static stop => stop.Offset is > 0.66 and < 0.68 && stop.Color.A is 255);
                     Assert.Contains(fade.GradientStops, static stop => stop.Offset > 0.999 && stop.Color.A is 0);
 
+                    FrameworkElement textLockup = Find<FrameworkElement>(page, "HeroTextLockup");
                     TextBlock title = Find<TextBlock>(page, "HeroTitle");
                     TextBlock description = Find<TextBlock>(page, "HeroDescription");
                     TextBlock compatibility = Find<TextBlock>(page, "HeroCompatibility");
-                    Assert.True(title.IsVisible);
+                    Assert.False(textLockup.IsVisible);
+                    Assert.Equal("Fluence.WPF", title.Text, StringComparer.Ordinal);
                     Assert.True(description.IsVisible);
                     Assert.True(compatibility.IsVisible);
-                    Assert.Equal("Fluence.WPF", title.Text, StringComparer.Ordinal);
-                    Assert.Equal(title.Text, UIElementAutomationPeer.CreatePeerForElement(title).GetName(), StringComparer.Ordinal);
-#if NET10_0_OR_GREATER
-                    Assert.Equal(AutomationHeadingLevel.Level1, AutomationProperties.GetHeadingLevel(title));
-#endif
-                    Assert.Contains("WPF and PowerShell", description.Text, StringComparison.Ordinal);
-                    Assert.Contains(".NET Framework 4.7.2", compatibility.Text, StringComparison.Ordinal);
-                    Assert.Contains(".NET 10", compatibility.Text, StringComparison.Ordinal);
-                    Assert.Contains("PowerShell 5.1", compatibility.Text, StringComparison.Ordinal);
-                    Assert.Contains("PowerShell 7.6", compatibility.Text, StringComparison.Ordinal);
+                    Assert.Equal("Fluent design controls and theming for WPF and PowerShell.", description.Text);
+                    Assert.Equal("Built for and supported on .NET Framework 4.7.2 / .NET 10+ and PowerShell 5.1 / 7.6+", compatibility.Text);
                     UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");
                     Assert.True(featured.TranslatePoint(default, page).Y >= compatibility.TranslatePoint(default, page).Y + compatibility.ActualHeight);
 
@@ -292,11 +319,9 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                 {
                     FrameworkElement source = Find<FrameworkElement>(page, "HeroBackdropSource");
                     FrameworkElement artwork = Find<FrameworkElement>(page, "HeroArtwork");
-                    TextBlock title = Find<TextBlock>(page, "HeroTitle");
+                    Image banner = Find<Image>(page, "HeroBanner");
                     TextBlock description = Find<TextBlock>(page, "HeroDescription");
                     TextBlock compatibility = Find<TextBlock>(page, "HeroCompatibility");
-                    Rectangle lockupMark = Find<Rectangle>(page, "HeroLockupMark");
-                    StackPanel heading = Find<StackPanel>(page, "HeroHeadingText");
                     UniformGrid featured = Find<UniformGrid>(page, "FeaturedControlsGrid");
                     StackPanel catalog = Find<StackPanel>(page, "ControlsCatalogGrid");
                     TextBlock catalogHeading = Find<TextBlock>(page, "ControlsCatalogHeading");
@@ -341,27 +366,27 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                         Assert.Equal(TextWrapping.Wrap, description.TextWrapping);
                         Assert.Equal(TextWrapping.Wrap, compatibility.TextWrapping);
                         double cardLeft = firstCard.TranslatePoint(default, source).X;
-                        Point markOrigin = lockupMark.TranslatePoint(default, source);
-                        Point headingOrigin = heading.TranslatePoint(default, source);
-                        Point titleOrigin = title.TranslatePoint(default, source);
+                        Point bannerOrigin = banner.TranslatePoint(default, source);
                         Point subtitleOrigin = description.TranslatePoint(default, source);
                         Point runtimeOrigin = compatibility.TranslatePoint(default, source);
 
-                        Assert.True(lockupMark.ActualWidth > 0);
-                        Assert.InRange(markOrigin.X - cardLeft, -1, 1);
-                        Assert.InRange(markOrigin.Y - headingOrigin.Y, -1, 1);
-                        Assert.InRange(lockupMark.ActualHeight - heading.ActualHeight, -1, 1);
-                        Assert.InRange(heading.ActualHeight - title.ActualHeight - description.ActualHeight, -1, 1);
-                        Assert.True(titleOrigin.X >= markOrigin.X + lockupMark.ActualWidth - 1);
-                        Assert.InRange(subtitleOrigin.X - titleOrigin.X, -1, 1);
-                        Assert.InRange(runtimeOrigin.X - markOrigin.X, -1, 1);
-                        Assert.True(runtimeOrigin.Y >= markOrigin.Y + lockupMark.ActualHeight - 1);
+                        Assert.True(banner.IsVisible);
+                        Assert.True(banner.ActualWidth > 0);
+                        double expectedBannerHeight = columns is 1 ? 56 : 88;
+                        Assert.InRange(banner.ActualHeight, expectedBannerHeight - 0.5, expectedBannerHeight + 0.5);
+                        Assert.Equal(18, description.FontSize);
+                        Assert.Equal(14, compatibility.FontSize);
+                        Assert.InRange(bannerOrigin.X - cardLeft, -1, 1);
+                        Assert.InRange(subtitleOrigin.X - bannerOrigin.X, -1, 1);
+                        Assert.InRange(runtimeOrigin.X - bannerOrigin.X, -1, 1);
+                        Assert.True(subtitleOrigin.Y >= bannerOrigin.Y + banner.ActualHeight - 1);
+                        Assert.True(runtimeOrigin.Y >= subtitleOrigin.Y + description.ActualHeight - 1);
 
-                        foreach (TextBlock text in new[] { title, description, compatibility })
+                        foreach (FrameworkElement element in new FrameworkElement[] { banner, description, compatibility })
                         {
-                            Point origin = text.TranslatePoint(default, source);
+                            Point origin = element.TranslatePoint(default, source);
                             Assert.InRange(origin.X, 0, source.ActualWidth);
-                            Assert.True(origin.X + text.ActualWidth <= source.ActualWidth + 1);
+                            Assert.True(origin.X + element.ActualWidth <= source.ActualWidth + 1);
                         }
 
                         if (columns is 1)

@@ -200,6 +200,10 @@ function Get-DocsRetiredCapturePaths {
             "docs/screenshots/gallery/$family-$theme.png"
         }
     }
+    # The former direct-brush closeups no longer represent the theme-aware default
+    # host. Preserve their verified published bytes under website ownership.
+    'docs/screenshots/controls/acrylic-direct-dark-native.png'
+    'docs/screenshots/controls/acrylic-direct-light-native.png'
 }
 
 function Assert-SourceDocsManifest {

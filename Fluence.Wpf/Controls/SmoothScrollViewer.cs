@@ -256,18 +256,37 @@ namespace Fluence.Wpf.Controls
             // scroll request before layout publishes it. Let layout drain that queue first.
             // Loaded follows Render/layout but precedes Input, so wheel input cannot starve
             // animated offsets. An external offset change cancels the pending send.
+            // One pending send per axis is enough: later samples replace the offset it applies.
             if (property == CurrentVerticalOffsetProperty)
             {
-                _ = _pendingVerticalScroll?.Abort();
-                _pendingVerticalScroll = Dispatcher.BeginInvoke(DispatcherPriority.Loaded,
-                    new Action(() => ApplyOffset(property, offset)));
+                _queuedVerticalOffset = offset;
+                if (_pendingVerticalScroll is { Status: DispatcherOperationStatus.Pending })
+                {
+                    return;
+                }
+
+                _pendingVerticalScroll = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(ApplyQueuedVerticalOffset));
             }
             else
             {
-                _ = _pendingHorizontalScroll?.Abort();
-                _pendingHorizontalScroll = Dispatcher.BeginInvoke(DispatcherPriority.Loaded,
-                    new Action(() => ApplyOffset(property, offset)));
+                _queuedHorizontalOffset = offset;
+                if (_pendingHorizontalScroll is { Status: DispatcherOperationStatus.Pending })
+                {
+                    return;
+                }
+
+                _pendingHorizontalScroll = Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(ApplyQueuedHorizontalOffset));
             }
+        }
+
+        private void ApplyQueuedVerticalOffset()
+        {
+            ApplyOffset(CurrentVerticalOffsetProperty, _queuedVerticalOffset);
+        }
+
+        private void ApplyQueuedHorizontalOffset()
+        {
+            ApplyOffset(CurrentHorizontalOffsetProperty, _queuedHorizontalOffset);
         }
 
         private void ApplyOffset(DependencyProperty property, double offset)
@@ -326,6 +345,8 @@ namespace Fluence.Wpf.Controls
 
         private double _requestedVerticalOffset;
         private double _requestedHorizontalOffset;
+        private double _queuedVerticalOffset;
+        private double _queuedHorizontalOffset;
         private DispatcherOperation? _pendingVerticalScroll;
         private DispatcherOperation? _pendingHorizontalScroll;
 

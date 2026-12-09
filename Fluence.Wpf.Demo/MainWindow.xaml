@@ -13,7 +13,6 @@
     Background="{DynamicResource ApplicationBackgroundBrush}"
     CornerStyle="Round"
     ExtendsContentIntoTitleBar="True"
-    RenderOptions.BitmapScalingMode="HighQuality"
     SystemBackdropType="Mica"
     UseLayoutRounding="True"
     WindowStartupLocation="CenterScreen">
@@ -36,7 +35,7 @@
             SizeChanged="TitleBarLayout_SizeChanged">
             <fluence:AutoSuggestBox
                 x:Name="NavSearchBox"
-                    MaxWidth="580"
+                MaxWidth="480"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 PlaceholderText="Search controls and samples..."

@@ -73,12 +73,14 @@ Describe 'Website documentation sync' {
                     provenance='reviewed'; theme=$theme; state='default'; mode='WpfRender';
                     inputs=@('page.xaml'); checkedVisualInputSha256=$sha; pngSha256=$sha;
                     decision='material-change' }
-                $entry = [pscustomobject]@{route='retired'; kind='card'; theme=$theme;
-                    state='default'; file=$name; title=$name}
-                if ($name -cne 'accessibility-sample-01-dark.png') {
-                    $entry | Add-Member NoteProperty outputSha256 $sha
+                if ($path.StartsWith('docs/screenshots/gallery/', [StringComparison]::Ordinal)) {
+                    $entry = [pscustomobject]@{route='retired'; kind='card'; theme=$theme;
+                        state='default'; file=$name; title=$name}
+                    if ($name -cne 'accessibility-sample-01-dark.png') {
+                        $entry | Add-Member NoteProperty outputSha256 $sha
+                    }
+                    $gallery.entries += $entry
                 }
-                $gallery.entries += $entry
             }
             [IO.File]::WriteAllText($galleryPath,($gallery | ConvertTo-Json -Depth 12))
             @($state.files | Where-Object kind -eq 'gallery-manifest')[0].sha256 =
@@ -213,7 +215,7 @@ Describe 'Website documentation sync' {
         $json = Get-Content -Raw (Join-Path (Split-Path -Parent $siteDocs) 'source-docs-manifest.json') | ConvertFrom-Json
         @($json.files).Count | Should -Be 10
     }
-    It 'releases only the 24 retired linked captures while preserving their bytes and a second sync' {
+    It 'releases retired Gallery and direct-brush captures while preserving their bytes and a second sync' {
         $fixture = Initialize-RetiredCaptureFixture $repo $siteDocs
         $imageHashes = @{}
         foreach ($path in $fixture.retiredPaths) {
@@ -228,6 +230,28 @@ Describe 'Website documentation sync' {
         $first = Get-TreeState $fixture.siteRoot
         & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs | Out-Null
         (Get-TreeState $fixture.siteRoot) | Should -BeExactly $first
+    }
+    It 'blocks retirement when an old direct-brush image has drifted' {
+        $fixture = Initialize-RetiredCaptureFixture $repo $siteDocs
+        $path = 'docs/screenshots/controls/acrylic-direct-dark-native.png'
+        Write-Fixture (Join-Path $fixture.siteRoot $path) 'changed published image'
+        $before = Get-TreeState $fixture.siteRoot
+        { & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs } | Should -Throw '*Retired owned capture changed*'
+        (Get-TreeState $fixture.siteRoot) | Should -BeExactly $before
+    }
+    It 'requires Gallery links even when a retired manifest path uses different casing' {
+        $fixture = Initialize-RetiredCaptureFixture $repo $siteDocs
+        $path = $fixture.retiredPaths[0]
+        $state = Get-Content -LiteralPath $fixture.manifestPath -Raw | ConvertFrom-Json
+        @($state.files | Where-Object path -eq $path)[0].path = $path.ToUpperInvariant()
+        [IO.File]::WriteAllBytes($fixture.manifestPath,
+            (ConvertTo-SourceDocsManifestByteArray $state @('docs/screenshots/gallery/button.png') @(Get-DocsRetiredCapturePaths)))
+        $gallery = Get-Content -LiteralPath $fixture.galleryPath -Raw | ConvertFrom-Json
+        $gallery.entries = @($gallery.entries | Where-Object file -CNE ([IO.Path]::GetFileName($path)))
+        [IO.File]::WriteAllText($fixture.galleryPath,($gallery | ConvertTo-Json -Depth 12))
+        $before = Get-TreeState $fixture.siteRoot
+        { & $sync -RepositoryRoot $repo -WebsiteDocsPath $siteDocs } | Should -Throw '*lacks a matching Gallery link*'
+        (Get-TreeState $fixture.siteRoot) | Should -BeExactly $before
     }
     It 'blocks retirement when a published image or its Gallery link has drifted' {
         $fixture = Initialize-RetiredCaptureFixture $repo $siteDocs

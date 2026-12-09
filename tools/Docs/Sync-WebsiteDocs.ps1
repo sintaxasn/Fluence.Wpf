@@ -267,13 +267,14 @@ if (Test-Path -LiteralPath $statePath -PathType Leaf) {
         }
         $retiredOwned.Add($record)
     }
-    if ($retiredOwned.Count -gt 0) {
+    $retiredGalleryOwned = @($retiredOwned | Where-Object { ([string]$_.path).StartsWith('docs/screenshots/gallery/', [StringComparison]::OrdinalIgnoreCase) })
+    if ($retiredGalleryOwned.Count -gt 0) {
         $galleryTarget = Get-DocsContainedPath $siteRoot 'docs/screenshots/gallery/manifest.json'
         if (-not (Test-Path -LiteralPath $galleryTarget -PathType Leaf)) {
             throw 'Gallery manifest is missing for retired captures.'
         }
         $gallery = Read-DocsJson $galleryTarget
-        foreach ($record in $retiredOwned) {
+        foreach ($record in $retiredGalleryOwned) {
             $path = [string]$record.path
             $name = [IO.Path]::GetFileName($path)
             $links = @($gallery.entries | Where-Object { $_.file -ceq $name })
@@ -588,7 +589,7 @@ if ($ApprovedCaptureManifest) {
         }
         if ($seen.Count -ne $patches.Count) { throw 'Gallery patch contains unknown identity.' }
         $gallery.entries = @($merged)
-        foreach ($record in $retiredOwned) {
+        foreach ($record in @($retiredOwned | Where-Object { ([string]$_.path).StartsWith('docs/screenshots/gallery/', [StringComparison]::OrdinalIgnoreCase) })) {
             $name = [IO.Path]::GetFileName([string]$record.path)
             if (@($gallery.entries | Where-Object { $_.file -ceq $name }).Count -ne 1) {
                 throw "Gallery patch removes a retired capture link: $($record.path)"

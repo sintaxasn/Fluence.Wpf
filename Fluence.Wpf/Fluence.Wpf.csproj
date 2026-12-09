@@ -57,6 +57,9 @@
     <Resource Include="Themes\Icons\Fluence_Icon_NoBackground_256.png" />
     <Resource Include="Themes\Icons\Fluence_Lockup_Horizontal_Light.png" />
     <Resource Include="Themes\Icons\Fluence_Lockup_Horizontal_Dark.png" />
+    <Resource Include="Themes\Icons\Fluence_Lockup_Horizontal_Mark.png" />
+    <Resource Include="Themes\Icons\Fluence_Lockup_Horizontal_Wordmark_Light.png" />
+    <Resource Include="Themes\Icons\Fluence_Lockup_Horizontal_Wordmark_Dark.png" />
   </ItemGroup>
 
   <ItemGroup Label="Acrylic shader">

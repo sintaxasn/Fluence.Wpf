@@ -27,11 +27,11 @@
  */
 
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Xml.Linq;
 using Fluence.Wpf.Demo;
 using Fluence.Wpf.Demo.Pages;
@@ -92,17 +92,28 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                         Assert.False(string.IsNullOrWhiteSpace(sample.XamlSource));
                         Assert.False(string.IsNullOrWhiteSpace(sample.CSharpSource));
                     });
-                    Assert.Contains("AcrylicBrush", samples[0].XamlSource, System.StringComparison.Ordinal);
+                    Assert.Contains("AcrylicInAppDefaultRecipe", samples[0].XamlSource, System.StringComparison.Ordinal);
 
                     Grid source = Assert.IsType<Grid>(page.FindName("BackdropSource"));
-                    Border direct = Assert.IsType<Border>(page.FindName("DirectAcrylicBorder"));
-                    Assert.Same(source.Parent, direct.Parent);
-                    FieldInfo controllerField = Assert.IsType<FieldInfo>(typeof(Helpers.AcrylicMaterialController)
-                        .GetField("DirectControllerProperty", BindingFlags.Static | BindingFlags.NonPublic), exactMatch: false);
-                    DependencyProperty attached = Assert.IsType<DependencyProperty>(controllerField.GetValue(obj: null));
-                    Helpers.AcrylicMaterialController directController =
-                        Assert.IsType<Helpers.AcrylicMaterialController>(direct.GetValue(attached));
-                    Assert.Same(source, directController.CurrentSource);
+                    Rectangle sourceRectangle = Assert.IsType<Rectangle>(source.Children[0]);
+                    Ellipse sourceEllipse = Assert.IsType<Ellipse>(source.Children[1]);
+                    Rectangle sourceLastRectangle = Assert.IsType<Rectangle>(source.Children[2]);
+                    Assert.Equal(Colors.Aqua, Assert.IsType<SolidColorBrush>(sourceRectangle.Fill).Color);
+                    Assert.Equal(Colors.Magenta, Assert.IsType<SolidColorBrush>(sourceEllipse.Fill).Color);
+                    Assert.Equal(152.0, sourceEllipse.Width);
+                    Assert.Equal(Colors.Yellow, Assert.IsType<SolidColorBrush>(sourceLastRectangle.Fill).Color);
+                    Border defaultBorder = Assert.IsType<Border>(page.FindName("DefaultAcrylicBorder"));
+                    Assert.Same(source.Parent, defaultBorder.Parent);
+                    Controls.AcrylicElement defaultHost = Assert.IsType<Controls.AcrylicElement>(page.FindName("DefaultAcrylicHost"));
+                    Assert.Same(defaultHost, defaultBorder.Child);
+                    Assert.Same(source, defaultHost.BackdropSource);
+                    ApplicationThemeManager.Apply(ApplicationTheme.Light);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    AcrylicMaterialRecipe lightRecipe = Assert.IsType<AcrylicMaterialRecipe>(defaultHost.Recipe);
+                    ApplicationThemeManager.Apply(ApplicationTheme.Dark);
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    AcrylicMaterialRecipe darkRecipe = Assert.IsType<AcrylicMaterialRecipe>(defaultHost.Recipe);
+                    Assert.NotEqual(lightRecipe.TintColor, darkRecipe.TintColor);
 
                     Controls.AcrylicElement tint = Assert.IsType<Controls.AcrylicElement>(page.FindName("DynamicAcrylicHost"));
                     Controls.AcrylicElement luminosity = Assert.IsType<Controls.AcrylicElement>(page.FindName("LuminosityAcrylicHost"));
@@ -113,7 +124,7 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
 
                     ApplicationThemeManager.Apply(ApplicationTheme.HighContrast);
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
-                    Assert.Equal(Helpers.AcrylicFallbackReason.HighContrast, directController.Reason);
+                    Assert.Equal(Helpers.AcrylicFallbackReason.HighContrast, defaultHost.FallbackReason);
                 }
                 finally
                 {
@@ -141,6 +152,16 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     Controls.ComboBox tintChoice = Assert.IsType<Controls.ComboBox>(page.FindName("TintChoice"));
                     Controls.ComboBox fallbackChoice = Assert.IsType<Controls.ComboBox>(page.FindName("FallbackChoice"));
                     Controls.CheckBox forceFallback = Assert.IsType<Controls.CheckBox>(page.FindName("FallbackCheckBox"));
+                    Assert.Equal(200.0, tintOpacity.Width);
+                    Assert.Equal(0.001, tintOpacity.SmallChange);
+                    Assert.Equal(0.001, tintOpacity.TickFrequency);
+                    Assert.True(tintOpacity.IsSnapToTickEnabled);
+                    ComboBoxItem red = Assert.IsType<ComboBoxItem>(tintChoice.Items[1]);
+                    Controls.StackPanel redContent = Assert.IsType<Controls.StackPanel>(red.Content);
+                    Rectangle redSwatch = Assert.IsType<Rectangle>(redContent.Children[0]);
+                    Assert.Equal(20.0, redSwatch.Width);
+                    Assert.Equal(20.0, redSwatch.Height);
+                    Assert.Equal(Colors.Red, Assert.IsType<SolidColorBrush>(redSwatch.Fill).Color);
 
                     tintOpacity.Value = 0.4;
                     tintChoice.SelectedIndex = 1;
@@ -148,10 +169,33 @@ namespace Fluence.Wpf.Tests.Gallery.Pages
                     forceFallback.IsChecked = true;
                     WpfTestSta.DrainDispatcher(window.Dispatcher);
                     AcrylicMaterialRecipe recipe = Assert.IsType<AcrylicMaterialRecipe>(tint.Recipe);
-                    Assert.Equal(Colors.IndianRed, recipe.TintColor);
-                    Assert.Equal(Colors.Gold, recipe.FallbackColor);
+                    Assert.Equal(Colors.Red, recipe.TintColor);
+                    Assert.Equal(Colors.Yellow, recipe.FallbackColor);
                     Assert.Equal(0.4, recipe.TintOpacity);
                     Assert.Equal(Helpers.AcrylicFallbackReason.Always, tint.FallbackReason);
+                    Assert.Same(red, tintChoice.SelectedItem);
+                    Assert.Equal("Red", Assert.IsType<TextBlock>(redContent.Children[1]).Text);
+
+                    DemoSampleControl sample = Assert.IsType<DemoSampleControl>(page.FindName("CustomSample"));
+                    Border rail = Assert.IsType<Border>(sample.FindName("RightRailBorder"));
+                    Grid preview = Assert.IsType<Grid>(sample.DemoContent);
+                    window.Width = 650;
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(1, Grid.GetRow(rail));
+                    Point previewTop = preview.TranslatePoint(new Point(0, 0), sample);
+                    Point railTop = rail.TranslatePoint(new Point(0, 0), sample);
+                    Assert.True(preview.ActualWidth > 200.0);
+                    Assert.True(railTop.Y >= previewTop.Y + preview.ActualHeight - 0.5);
+
+                    window.Width = 750;
+                    window.UpdateLayout();
+                    WpfTestSta.DrainDispatcher(window.Dispatcher);
+                    Assert.Equal(0, Grid.GetRow(rail));
+                    previewTop = preview.TranslatePoint(new Point(0, 0), sample);
+                    railTop = rail.TranslatePoint(new Point(0, 0), sample);
+                    Assert.True(preview.ActualWidth > 200.0);
+                    Assert.True(railTop.X >= previewTop.X + preview.ActualWidth - 0.5);
 
                     Controls.AcrylicElement luminosity = Assert.IsType<Controls.AcrylicElement>(page.FindName("LuminosityAcrylicHost"));
                     Assert.IsType<Controls.Slider>(page.FindName("LuminosityTintOpacity")).Value = 0.6;

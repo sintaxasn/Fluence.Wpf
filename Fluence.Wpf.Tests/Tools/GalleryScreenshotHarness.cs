@@ -31,7 +31,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -2397,11 +2396,11 @@ namespace Fluence.Wpf.Tests.Tools
                 _ = await WaitForGalleryRouteAsync(window, "acrylic").ConfigureAwait(true);
                 await SettleGalleryAsync(window).ConfigureAwait(true);
                 if (window.PageFrame.Content is not Demo.Pages.GalleryAcrylicPage page ||
-                    page.FindName("DirectAcrylicBorder") is not Border direct ||
+                    page.FindName("DefaultAcrylicBorder") is not Border defaultBorder ||
                     page.FindName("DynamicAcrylicHost") is not Controls.AcrylicElement host ||
                     page.FindName("FallbackCheckBox") is not CheckBox fallbackCheckBox)
                 {
-                    throw new InvalidOperationException("Native acrylic capture lacks the page, direct brush, or host.");
+                    throw new InvalidOperationException("Native acrylic capture lacks the page, default sample, or host.");
                 }
 
                 fallbackCheckBox.IsChecked = false;
@@ -2410,7 +2409,7 @@ namespace Fluence.Wpf.Tests.Tools
                 (FrameworkElement element, string slug)[] scenes =
                 [
                     (page, "acrylic-page"),
-                    (direct, "acrylic-direct"),
+                    (defaultBorder, "acrylic-default"),
                     (host, "acrylic-host"),
                 ];
                 foreach ((FrameworkElement element, string slug) in scenes)
@@ -2419,9 +2418,9 @@ namespace Fluence.Wpf.Tests.Tools
                     if (!ShouldCapture("controls/" + file)) { continue; }
                     element.BringIntoView();
                     await SettleGalleryAsync(window).ConfigureAwait(true);
-                    RequireNativeAcrylicMaterial(page, direct, host);
+                    RequireNativeAcrylicMaterial(page, defaultBorder, host);
                     await WaitForNativeForegroundAsync(window).ConfigureAwait(true);
-                    RequireNativeAcrylicMaterial(page, direct, host);
+                    RequireNativeAcrylicMaterial(page, defaultBorder, host);
                     await CaptureNativeElementPngAsync(window, element, Path.Join(directory, file)).ConfigureAwait(true);
                     entries.Add(new CaptureEntry("acrylic", "acrylic", slug, themeSlug, "material", file,
                         mode: "NativeScreen"));
@@ -2435,18 +2434,16 @@ namespace Fluence.Wpf.Tests.Tools
         }
 
         private static void RequireNativeAcrylicMaterial(Demo.Pages.GalleryAcrylicPage page,
-            Border direct, Controls.AcrylicElement host)
+            Border defaultBorder, Controls.AcrylicElement host)
         {
             if (page.FindName("BackdropSource") is not Grid source ||
-                typeof(Helpers.AcrylicMaterialController).GetField(
-                    "DirectControllerProperty", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null)
-                    is not DependencyProperty controllerProperty ||
-                direct.GetValue(controllerProperty) is not Helpers.AcrylicMaterialController directController)
+                defaultBorder.Child is not Controls.AcrylicElement defaultHost ||
+                defaultHost.Template.FindName("PART_Backdrop", defaultHost) is not Border backdrop)
             {
-                throw new InvalidOperationException("Native acrylic scene lacks the direct material controller or source.");
+                throw new InvalidOperationException("Native acrylic scene lacks the default material host or source.");
             }
 
-            bool retainedMaterialGraph = direct.Background is VisualBrush { Visual: Canvas directVisual }
+            bool retainedMaterialGraph = backdrop.Background is VisualBrush { Visual: Canvas directVisual }
                 && directVisual.Children.Count is 2
                 && directVisual.Children[0] is System.Windows.Shapes.Rectangle { Fill: VisualBrush { Visual: System.Windows.Shapes.Rectangle colorPass } }
                 && colorPass.Effect is Helpers.AcrylicBlendEffect
@@ -2455,13 +2452,13 @@ namespace Fluence.Wpf.Tests.Tools
                 && luminosityPass.Fill is VisualBrush blurBrush
                 && HasGaussianAcrylicBlur(blurBrush.Visual);
             if (host.IsUsingFallback || host.FallbackReason is not Helpers.AcrylicFallbackReason.None ||
-                directController.IsUsingFallback || directController.Reason is not Helpers.AcrylicFallbackReason.None ||
-                !ReferenceEquals(directController.CurrentSource, source) || !retainedMaterialGraph)
+                defaultHost.IsUsingFallback || defaultHost.FallbackReason is not Helpers.AcrylicFallbackReason.None ||
+                !ReferenceEquals(defaultHost.BackdropSource, source) || !retainedMaterialGraph)
             {
                 throw new InvalidOperationException(Invariant(
-                    "Acrylic material scene is unavailable: host fallback={0}, host reason={1}, direct fallback={2}, direct reason={3}, direct source matches={4}, direct graph={5}.",
-                    host.IsUsingFallback, host.FallbackReason, directController.IsUsingFallback, directController.Reason,
-                    ReferenceEquals(directController.CurrentSource, source), retainedMaterialGraph));
+                    "Acrylic material scene is unavailable: host fallback={0}, host reason={1}, default fallback={2}, default reason={3}, default source matches={4}, default graph={5}.",
+                    host.IsUsingFallback, host.FallbackReason, defaultHost.IsUsingFallback, defaultHost.FallbackReason,
+                    ReferenceEquals(defaultHost.BackdropSource, source), retainedMaterialGraph));
             }
         }
 
@@ -2565,7 +2562,14 @@ namespace Fluence.Wpf.Tests.Tools
                 throw NativeCaptureFailure(path, Invariant("Cannot resolve the monitor work area for Gallery HWND 0x{0:X}.", hwnd.ToInt64()));
             }
 
-            Rect requested = GetNativeScreenBounds(element, new Rect(element.RenderSize));
+            Rect elementBounds = new(element.RenderSize);
+            if (!ReferenceEquals(element, window.PageFrame.Content))
+            {
+                // WPF can paint an edge pixel outside the material at fractional DPI. Inset
+                // closeups by one DIP so the saved image contains the material alone.
+                elementBounds.Inflate(-1.0, -1.0);
+            }
+            Rect requested = GetNativeScreenBounds(element, elementBounds);
             Rect frame = GetNativeScreenBounds(window.PageFrame, new Rect(window.PageFrame.RenderSize));
             Rect client = new(clientOrigin.X, clientOrigin.Y, clientRect.Right, clientRect.Bottom);
             NativeRect workArea = monitorInfo.WorkArea;
@@ -2591,7 +2595,7 @@ namespace Fluence.Wpf.Tests.Tools
             }
             if (!ReferenceEquals(element, window.PageFrame.Content) && pixels != GetInwardCapturePixels(requested))
             {
-                throw NativeCaptureFailure(path, "The direct brush or host is partially outside the visible viewport. " + geometry);
+                throw NativeCaptureFailure(path, "The material sample is partially outside the visible viewport. " + geometry);
             }
 
             RequireNativePixelOwnership(path, hwnd, pixels, geometry);
@@ -3021,7 +3025,7 @@ namespace Fluence.Wpf.Tests.Tools
                 foreach ((ApplicationTheme theme, string themeSlug) in DocumentationThemes)
                 {
                     if (ShouldCapture("controls/acrylic-page-" + themeSlug + "-native.png") ||
-                        ShouldCapture("controls/acrylic-direct-" + themeSlug + "-native.png") ||
+                        ShouldCapture("controls/acrylic-default-" + themeSlug + "-native.png") ||
                         ShouldCapture("controls/acrylic-host-" + themeSlug + "-native.png"))
                     {
                         await CaptureAcrylicScenesAtAsync(theme, themeSlug, directory, entries).ConfigureAwait(true);

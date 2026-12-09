@@ -56,6 +56,9 @@
                             </LinearGradientBrush>
                         </Grid.OpacityMask>
                         <Canvas Opacity="0.28">
+                            <Canvas.CacheMode>
+                                <BitmapCache EnableClearType="False" RenderAtScale="0.5" />
+                            </Canvas.CacheMode>
                             <Image
                                 x:Name="BrandHeroImage"
                                 RenderTransformOrigin="0.5,0.5"
@@ -79,7 +82,19 @@
                     MaxWidth="{StaticResource HomeHeroTextMaxWidth}"
                     Margin="{StaticResource HomeHeroContentMargin}"
                     HorizontalAlignment="Left">
-                    <Grid>
+                    <!--  The horizontal lockup follows the theme. High Contrast uses the text mark fallback.  -->
+                    <Image
+                        x:Name="HeroBanner"
+                        AutomationProperties.Name="Fluence.WPF"
+                        IsHitTestVisible="False"
+                        RenderOptions.BitmapScalingMode="HighQuality"
+                        Source="{DynamicResource FluenceLockupHorizontalLightDrawingImage}"
+                        Style="{StaticResource HomeHeroBannerStyle}">
+                        <Image.CacheMode>
+                            <BitmapCache EnableClearType="False" />
+                        </Image.CacheMode>
+                    </Image>
+                    <Grid x:Name="HeroTextLockup" Visibility="Collapsed">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -107,21 +122,22 @@
                                 Style="{StaticResource HomeHeroTitleStyle}"
                                 Text="Fluence.WPF"
                                 TextWrapping="Wrap" />
-                            <TextBlock
-                                x:Name="HeroDescription"
-                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                                Style="{StaticResource HomeHeroSubtitleStyle}"
-                                Text="Explore Fluent controls and design resources for WPF and PowerShell. Open a sample to try it and copy its source."
-                                TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
                     <TextBlock
-                        x:Name="HeroCompatibility"
+                        x:Name="HeroDescription"
                         Margin="{StaticResource DemoMediumTopGapMargin}"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                        Style="{StaticResource HomeHeroSubtitleStyle}"
+                        Text="Fluent design controls and theming for WPF and PowerShell."
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        x:Name="HeroCompatibility"
+                        Margin="{StaticResource DemoOutputTopGapMargin}"
                         Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                         Style="{StaticResource BodyTextBlockStyle}"
                         TextWrapping="Wrap"
-                        Text=".NET Framework 4.7.2 and .NET 10 or later &#xB7; Windows PowerShell 5.1 and PowerShell 7.6 or later" />
+                        Text="Built for and supported on .NET Framework 4.7.2 / .NET 10+ and PowerShell 5.1 / 7.6+" />
                 </StackPanel>
 
                 <TextBlock

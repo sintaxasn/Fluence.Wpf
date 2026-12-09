@@ -12,37 +12,42 @@
     Foreground="{DynamicResource TextFillColorPrimaryBrush}"
     mc:Ignorable="d">
     <Grid x:Name="PageRoot" Style="{StaticResource GalleryPageRootStyle}">
-        <Grid x:Name="PageContent" Style="{StaticResource GalleryPageContentGridStyle}">
+        <Grid x:Name="PageContent" SizeChanged="PageContent_SizeChanged" Style="{StaticResource GalleryPageContentGridStyle}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <local:GalleryPageHeader DocsAnchor="acrylic-materials" Title="Acrylic" />
-            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}"
-                       Text="In-app acrylic blurs content from this window. Windows may use a solid fallback when transparency is unavailable." />
+            <TextBlock Grid.Row="1" Style="{StaticResource SectionDescriptionStyle}">
+                In-app acrylic blurs content from this window. Windows may use a solid fallback when transparency is unavailable. See the
+                <Hyperlink NavigateUri="https://learn.microsoft.com/windows/apps/design/style/acrylic#usability-and-adaptability" RequestNavigate="DocumentationLink_RequestNavigate">acrylic adaptability documentation</Hyperlink> and
+                <Hyperlink NavigateUri="https://learn.microsoft.com/windows/apps/develop/ui/system-backdrops" RequestNavigate="DocumentationLink_RequestNavigate">system backdrops</Hyperlink>.
+            </TextBlock>
             <fluence:SmoothScrollViewer Grid.Row="2"
                                         Margin="{DynamicResource DemoPageScrollHostMargin}"
                                         Style="{StaticResource GalleryPageScrollViewerStyle}">
                 <StackPanel Margin="{DynamicResource DemoPageScrollContentMargin}">
                     <ContentControl x:Name="DemoSampleSlot01DemoContentHost" Visibility="Collapsed">
-                        <Grid MinHeight="200">
+                        <Grid MaxWidth="400" Height="252">
                             <Grid x:Name="BackdropSource" ClipToBounds="True" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
-                                <Rectangle Width="100" Height="200" HorizontalAlignment="Left" Fill="Aquamarine" />
-                                <Ellipse Width="148" Height="148" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="LightYellow" />
-                                <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Gold" />
+                                <Rectangle Width="100" Height="200" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="Aqua" />
+                                <Ellipse Width="152" Height="152" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Magenta" />
+                                <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Yellow" />
                             </Grid>
-                            <Border x:Name="DirectAcrylicBorder" Margin="{DynamicResource DemoSampleInnerCardPadding}" Background="{fluence:AcrylicBrush BackdropSourceName=BackdropSource}" />
+                            <Border x:Name="DefaultAcrylicBorder" Margin="{DynamicResource DemoSampleInnerCardPadding}">
+                                <fluence:AcrylicElement x:Name="DefaultAcrylicHost" BackdropSource="{Binding ElementName=BackdropSource}" Recipe="{DynamicResource AcrylicInAppDefaultRecipe}" />
+                            </Border>
                         </Grid>
                     </ContentControl>
                     <local:DemoSampleControl SampleId="acrylic-default" SampleDescription="Default in-app acrylic softens the shapes behind a panel. The material follows the current theme." />
 
                     <ContentControl x:Name="DemoSampleSlot02DemoContentHost" Visibility="Collapsed">
-                        <Grid MinHeight="200">
+                        <Grid MaxWidth="400" Height="252">
                             <Grid x:Name="TintBackdropSource" ClipToBounds="True" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
-                                <Rectangle Width="100" Height="200" HorizontalAlignment="Left" Fill="Aquamarine" />
-                                <Ellipse Width="148" Height="148" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="LightYellow" />
-                                <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Gold" />
+                                <Rectangle Width="100" Height="200" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="Aqua" />
+                                <Ellipse Width="152" Height="152" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Magenta" />
+                                <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Yellow" />
                             </Grid>
                             <fluence:AcrylicElement x:Name="DynamicAcrylicHost" Margin="{DynamicResource DemoSampleInnerCardPadding}" BackdropSource="{Binding ElementName=TintBackdropSource}" />
                         </Grid>
@@ -50,30 +55,55 @@
                     <ContentControl x:Name="DemoSampleSlot02RightRailContentHost" Visibility="Collapsed">
                         <fluence:StackPanel MaxWidth="252" Spacing="8">
                             <TextBlock Text="Tint opacity" />
-                            <fluence:Slider x:Name="CustomTintOpacity" Minimum="0" Maximum="1" Value="0.8"
-                                    SmallChange="0.01" ValueChanged="CustomRecipeChanged" AutomationProperties.Name="Tint opacity" />
+                            <fluence:Slider x:Name="CustomTintOpacity" Width="200" HorizontalAlignment="Left" Minimum="0" Maximum="1" Value="0.8"
+                                    SmallChange="0.001" TickFrequency="0.001" IsSnapToTickEnabled="True" ValueChanged="CustomRecipeChanged" AutomationProperties.Name="Tint opacity" />
                             <TextBlock Text="Tint color" />
                             <fluence:ComboBox x:Name="TintChoice" SelectedIndex="0" SelectionChanged="CustomRecipeChanged" AutomationProperties.Name="Tint color">
-                                <ComboBoxItem Content="Black" Tag="{x:Static Colors.Black}" />
-                                <ComboBoxItem Content="Red" Tag="{x:Static Colors.IndianRed}" />
-                                <ComboBoxItem Content="Blue" Tag="{x:Static Colors.RoyalBlue}" />
+                                <ComboBoxItem Tag="{x:Static Colors.Black}" AutomationProperties.Name="Black">
+                                    <fluence:StackPanel Orientation="Horizontal" Spacing="{DynamicResource DemoPageHeaderActionSpacing}">
+                                        <Rectangle Width="20" Height="20" Fill="Black" />
+                                        <TextBlock Text="Black" VerticalAlignment="Center" />
+                                    </fluence:StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="{x:Static Colors.Red}" AutomationProperties.Name="Red">
+                                    <fluence:StackPanel Orientation="Horizontal" Spacing="{DynamicResource DemoPageHeaderActionSpacing}">
+                                        <Rectangle Width="20" Height="20" Fill="Red" />
+                                        <TextBlock Text="Red" VerticalAlignment="Center" />
+                                    </fluence:StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="{x:Static Colors.Blue}" AutomationProperties.Name="Blue">
+                                    <fluence:StackPanel Orientation="Horizontal" Spacing="{DynamicResource DemoPageHeaderActionSpacing}">
+                                        <Rectangle Width="20" Height="20" Fill="Blue" />
+                                        <TextBlock Text="Blue" VerticalAlignment="Center" />
+                                    </fluence:StackPanel>
+                                </ComboBoxItem>
                             </fluence:ComboBox>
                             <TextBlock Text="Fallback color" />
                             <fluence:ComboBox x:Name="FallbackChoice" SelectedIndex="0" SelectionChanged="CustomRecipeChanged" AutomationProperties.Name="Fallback color">
-                                <ComboBoxItem Content="Green" Tag="{x:Static Colors.SeaGreen}" />
-                                <ComboBoxItem Content="Gold" Tag="{x:Static Colors.Gold}" />
+                                <ComboBoxItem Tag="{x:Static Colors.Green}" AutomationProperties.Name="Green">
+                                    <fluence:StackPanel Orientation="Horizontal" Spacing="{DynamicResource DemoPageHeaderActionSpacing}">
+                                        <Rectangle Width="20" Height="20" Fill="Green" />
+                                        <TextBlock Text="Green" VerticalAlignment="Center" />
+                                    </fluence:StackPanel>
+                                </ComboBoxItem>
+                                <ComboBoxItem Tag="{x:Static Colors.Yellow}" AutomationProperties.Name="Yellow">
+                                    <fluence:StackPanel Orientation="Horizontal" Spacing="{DynamicResource DemoPageHeaderActionSpacing}">
+                                        <Rectangle Width="20" Height="20" Fill="Yellow" />
+                                        <TextBlock Text="Yellow" VerticalAlignment="Center" />
+                                    </fluence:StackPanel>
+                                </ComboBoxItem>
                             </fluence:ComboBox>
                             <fluence:CheckBox x:Name="FallbackCheckBox" Content="Preview solid fallback" Checked="CustomRecipeChanged" Unchecked="CustomRecipeChanged" />
                         </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleId="acrylic-custom-tint" SampleDescription="Adjust the tint color, tint opacity, and solid fallback color on a custom acrylic brush." />
+                    <local:DemoSampleControl x:Name="CustomSample" SampleId="acrylic-custom-tint" SampleDescription="Adjust the tint color, tint opacity, and solid fallback color on a custom acrylic brush." />
 
                     <ContentControl x:Name="DemoSampleSlot03DemoContentHost" Visibility="Collapsed">
-                        <Grid MinHeight="200">
+                        <Grid MaxWidth="400" Height="252">
                             <Grid x:Name="LuminosityBackdropSource" ClipToBounds="True" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
-                                <Rectangle Width="100" Height="200" HorizontalAlignment="Left" Fill="Aquamarine" />
-                                <Ellipse Width="148" Height="148" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="LightYellow" />
-                                <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Gold" />
+                                <Rectangle Width="100" Height="200" HorizontalAlignment="Left" VerticalAlignment="Top" Fill="Aqua" />
+                                <Ellipse Width="152" Height="152" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="Magenta" />
+                                <Rectangle Width="80" Height="100" HorizontalAlignment="Right" VerticalAlignment="Bottom" Fill="Yellow" />
                             </Grid>
                             <fluence:AcrylicElement x:Name="LuminosityAcrylicHost" Margin="{DynamicResource DemoSampleInnerCardPadding}" BackdropSource="{Binding ElementName=LuminosityBackdropSource}" />
                         </Grid>
@@ -81,14 +111,14 @@
                     <ContentControl x:Name="DemoSampleSlot03RightRailContentHost" Visibility="Collapsed">
                         <fluence:StackPanel MaxWidth="252" Spacing="8">
                             <TextBlock Text="Tint opacity" />
-                            <fluence:Slider x:Name="LuminosityTintOpacity" Minimum="0" Maximum="1" Value="0.8"
-                                    SmallChange="0.01" ValueChanged="LuminosityRecipeChanged" AutomationProperties.Name="Tint opacity" />
+                            <fluence:Slider x:Name="LuminosityTintOpacity" Width="200" HorizontalAlignment="Left" Minimum="0" Maximum="1" Value="0.8"
+                                    SmallChange="0.001" TickFrequency="0.001" IsSnapToTickEnabled="True" ValueChanged="LuminosityRecipeChanged" AutomationProperties.Name="Tint opacity" />
                             <TextBlock Text="Luminosity opacity" />
-                            <fluence:Slider x:Name="LuminosityOpacity" Minimum="0" Maximum="1" Value="0.8"
-                                    SmallChange="0.01" ValueChanged="LuminosityRecipeChanged" AutomationProperties.Name="Luminosity opacity" />
+                            <fluence:Slider x:Name="LuminosityOpacity" Width="200" HorizontalAlignment="Left" Minimum="0" Maximum="1" Value="0.8"
+                                    SmallChange="0.001" TickFrequency="0.001" IsSnapToTickEnabled="True" ValueChanged="LuminosityRecipeChanged" AutomationProperties.Name="Luminosity opacity" />
                         </fluence:StackPanel>
                     </ContentControl>
-                    <local:DemoSampleControl SampleId="acrylic-luminosity" SampleDescription="Compare tint opacity with luminosity opacity to see how each changes the acrylic material." />
+                    <local:DemoSampleControl x:Name="LuminositySample" SampleId="acrylic-luminosity" SampleDescription="Compare tint opacity with luminosity opacity to see how each changes the acrylic material." />
                 </StackPanel>
             </fluence:SmoothScrollViewer>
         </Grid>
